@@ -280,8 +280,7 @@ export default function Authenticated({ user, header, children }) {
             active: url.startsWith('/vehicles') || url.startsWith('/vehicle-usages') || url.startsWith('/company') || url.startsWith('/users') || (url.startsWith('/salaries') && !url.startsWith('/salaries/my-slip')) || url.startsWith('/sops') || url.startsWith('/absensi/rekap') || (url.startsWith('/wbs-reports') && !url.startsWith('/wbs-reports/my-reports')),
             children: [
                 { name: 'Laporan WBS', href: route('wbs-reports.index'), active: url === '/wbs-reports' || url.startsWith('/wbs-reports?'), show: hasFeature('Laporan WBS') },
-                { name: 'Data Armada', href: route('vehicles.index'), active: url.startsWith('/vehicles'), show: hasFeature('Data Armada') },
-                { name: 'Penggunaan Kendaraan', href: route('vehicle-usages.index'), active: url.startsWith('/vehicle-usages'), show: hasFeature('Penggunaan Kendaraan') },
+                { name: 'Data Armada', href: route('vehicles.index'), active: url.startsWith('/vehicles') || url.startsWith('/vehicle-usages'), show: hasFeature('Data Armada') },
                 { name: 'Data Perusahaan', href: route('company.index'), active: url.startsWith('/company'), show: hasFeature('Data Perusahaan') },
                 { name: 'Data Pengguna', href: route('users.index'), active: url.startsWith('/users'), show: hasFeature('Data Pengguna') },
                 { name: 'Manajemen Gaji', href: route('salaries.index'), active: url.startsWith('/salaries') && !url.startsWith('/salaries/my-slip'), show: hasFeature('Manajemen Gaji') },
