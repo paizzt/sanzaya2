@@ -628,21 +628,21 @@ export default function Index({
 
     const getUserAllowedPtSummary = (user) => {
         if (isSuperAdminRole(user)) {
-            return { label: 'Semua PT', tone: 'bg-emerald-600 text-white' };
+            return { label: 'Semua PT', dot: 'bg-emerald-600', text: 'text-emerald-700' };
         }
         if (Array.isArray(user.allowed_companies)) {
             if (user.allowed_companies.length === 0) {
-                return { label: '0 PT', tone: 'bg-rose-600 text-white' };
+                return { label: 'Tidak ada PT aktif', dot: 'bg-rose-600', text: 'text-rose-700' };
             }
             if (companies.length > 0 && user.allowed_companies.length >= companies.length) {
-                return { label: `Semua PT (${user.allowed_companies.length})`, tone: 'bg-blue-600 text-white' };
+                return { label: `Semua PT (${user.allowed_companies.length})`, dot: 'bg-blue-600', text: 'text-gray-600' };
             }
-            return { label: `${user.allowed_companies.length} PT`, tone: 'bg-blue-600 text-white' };
+            return { label: `${user.allowed_companies.length} PT diizinkan`, dot: 'bg-blue-600', text: 'text-gray-600' };
         }
         if (user.company_id) {
-            return { label: '1 PT Utama', tone: 'bg-gray-700 text-white' };
+            return { label: '1 PT utama', dot: 'bg-gray-500', text: 'text-gray-600' };
         }
-        return { label: 'Default', tone: 'bg-gray-600 text-white' };
+        return { label: 'Default', dot: 'bg-gray-400', text: 'text-gray-500' };
     };
 
     const groupedFeatures = useMemo(() => {
@@ -702,21 +702,23 @@ export default function Index({
 
             <div className="pb-6 pt-0 space-y-4 sm:space-y-6">
                 {/* Header Section */}
-                <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-200 space-y-4">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 space-y-4">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div className="min-w-0">
-                            <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2.5">
-                                <span className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-                                    <Users className="w-5 h-5" />
+                            <div className="flex items-baseline gap-2.5 flex-wrap">
+                                <h1 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">
+                                    Daftar Karyawan &amp; Admin
+                                </h1>
+                                <span className="text-xs font-medium text-gray-500 tabular-nums">
+                                    ({filteredUsers.length}{hasActiveFilter ? ` dari ${users.length}` : ''} pengguna)
                                 </span>
-                                <span className="truncate">Daftar Karyawan &amp; Admin</span>
-                            </h1>
-                            <p className="mt-1.5 text-xs sm:text-sm text-gray-600">
+                            </div>
+                            <p className="mt-1 text-xs sm:text-sm text-gray-500">
                                 Kelola akun, jabatan, divisi, akses perusahaan (PT), serta saklar fitur per pengguna.
                             </p>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
                             <div className="w-full sm:w-auto">
                                 <ExportDropdown
                                     pdfRoute={route('users.export.pdf')}
@@ -727,7 +729,7 @@ export default function Index({
                             <button
                                 type="button"
                                 onClick={openCreateModal}
-                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl font-bold text-xs sm:text-sm transition-colors shadow-sm w-full sm:w-auto whitespace-nowrap"
+                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-sm w-full sm:w-auto whitespace-nowrap"
                             >
                                 <Plus className="w-4 h-4 shrink-0" />
                                 Tambah Pengguna
@@ -736,9 +738,9 @@ export default function Index({
                     </div>
 
                     {/* Search & Filter Bar */}
-                    <div className="pt-4 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-                        <div className="sm:col-span-2 lg:col-span-5 relative min-w-0">
-                            <label className="block text-xs font-semibold text-gray-700 mb-1">Cari Pengguna</label>
+                    <div className="pt-3.5 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                        <div className="sm:col-span-2 lg:col-span-6 relative min-w-0">
+                            <label className="block text-xs font-medium text-gray-600 mb-1">Cari Pengguna</label>
                             <div className="relative">
                                 <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                 <input
@@ -749,7 +751,7 @@ export default function Index({
                                         setSearchUserTerm(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="w-full min-h-[44px] pl-10 pr-9 py-2 border border-gray-300 rounded-xl text-sm text-gray-900 bg-white focus:border-blue-600 focus:ring-blue-600"
+                                    className="w-full min-h-[42px] pl-10 pr-9 py-2 border border-gray-300 rounded-xl text-sm text-gray-900 bg-white focus:border-blue-600 focus:ring-blue-600"
                                 />
                                 {searchUserTerm && (
                                     <button
@@ -768,7 +770,7 @@ export default function Index({
                         </div>
 
                         <div className="lg:col-span-3 relative z-20 min-w-0">
-                            <label className="block text-xs font-semibold text-gray-700 mb-1">Filter Role</label>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">Role</label>
                             <CustomSelect
                                 value={roleFilter}
                                 onChange={(val) => {
@@ -781,7 +783,7 @@ export default function Index({
                         </div>
 
                         <div className="lg:col-span-3 relative z-10 min-w-0">
-                            <label className="block text-xs font-semibold text-gray-700 mb-1">Filter PT Utama</label>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">PT Utama</label>
                             <CustomSelect
                                 value={companyFilter}
                                 onChange={(val) => {
@@ -792,39 +794,25 @@ export default function Index({
                                 icon={Building}
                             />
                         </div>
-
-                        <div className="sm:col-span-2 lg:col-span-1 flex items-center justify-between lg:justify-end gap-2">
-                            {hasActiveFilter ? (
-                                <button
-                                    type="button"
-                                    onClick={resetListFilters}
-                                    title="Reset filter"
-                                    className="w-full lg:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2.5 min-h-[44px] bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-xl text-xs font-bold transition-colors"
-                                >
-                                    <RotateCcw className="w-4 h-4 shrink-0" />
-                                    <span className="lg:hidden">Reset Filter</span>
-                                </button>
-                            ) : (
-                                <span className="inline-flex items-center justify-center px-3 py-2 min-h-[44px] w-full lg:w-auto rounded-xl bg-gray-100 border border-gray-200 text-xs font-bold text-gray-700 tabular-nums whitespace-nowrap">
-                                    {filteredUsers.length} User
-                                </span>
-                            )}
-                        </div>
                     </div>
 
                     {hasActiveFilter && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
-                            <span>
-                                Menampilkan <strong className="text-gray-900 tabular-nums">{filteredUsers.length}</strong> dari{' '}
-                                <strong className="text-gray-900 tabular-nums">{users.length}</strong> pengguna
-                            </span>
+                        <div className="flex items-center justify-end">
+                            <button
+                                type="button"
+                                onClick={resetListFilters}
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+                            >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                                Reset filter
+                            </button>
                         </div>
                     )}
                 </div>
 
                 {/* User List Card Container */}
-                <div className="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-200 overflow-hidden">
-                    {/* Mobile & Tablet Card List (< lg) */}
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                    {/* Mobile & Tablet List (< lg) */}
                     <div className="block lg:hidden divide-y divide-gray-200">
                         {paginatedUsers.length > 0 ? (
                             paginatedUsers.map((user) => {
@@ -833,79 +821,48 @@ export default function Index({
                                 const isSuper = isSuperAdminRole(user);
 
                                 return (
-                                    <div key={user.id} className="p-4 bg-white space-y-3">
-                                        {/* Top Row: Avatar, Name, Email & Role */}
+                                    <div key={user.id} className="p-4 bg-white space-y-2.5">
                                         <div
                                             onClick={() => openPreviewModal(user)}
-                                            className="flex items-start justify-between gap-3 cursor-pointer"
+                                            className="cursor-pointer space-y-1.5"
                                         >
-                                            <div className="flex items-center gap-3 min-w-0 flex-1">
-                                                <div className="w-11 h-11 shrink-0 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-base">
-                                                    {(user.name || '?').charAt(0).toUpperCase()}
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <h3 className="font-bold text-gray-900 text-sm sm:text-base truncate">
-                                                        {user.name}
-                                                    </h3>
-                                                    <p className="text-xs text-gray-600 truncate">{user.email}</p>
-                                                </div>
+                                            <div className="flex items-baseline justify-between gap-2">
+                                                <h3 className="font-semibold text-gray-900 text-sm sm:text-base truncate">
+                                                    {user.name}
+                                                </h3>
+                                                <span className={`shrink-0 text-xs font-semibold ${isSuper ? 'text-blue-700' : 'text-gray-700'}`}>
+                                                    {roleName}
+                                                </span>
                                             </div>
-                                            <span className="shrink-0 bg-indigo-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                                                {roleName}
-                                            </span>
-                                        </div>
+                                            <p className="text-xs text-gray-500 truncate">{user.email}</p>
 
-                                        {/* Info Grid */}
-                                        <div
-                                            onClick={() => openPreviewModal(user)}
-                                            className="grid grid-cols-2 gap-2 bg-gray-100 p-3 rounded-xl border border-gray-200 text-xs cursor-pointer"
-                                        >
-                                            <div className="min-w-0">
-                                                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
-                                                    PT Utama
-                                                </span>
-                                                <span className="font-semibold text-gray-900 block truncate mt-0.5">
-                                                    {user.company?.name || '-'}
-                                                </span>
-                                            </div>
-                                            <div className="min-w-0">
-                                                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
-                                                    Jabatan &amp; Divisi
-                                                </span>
-                                                <span className="font-semibold text-gray-900 block truncate mt-0.5">
+                                            <div className="pt-1 text-xs text-gray-600 space-y-0.5">
+                                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                                    <span className="font-medium text-gray-800">{user.company?.name || '-'}</span>
+                                                    <span className="text-gray-300">&bull;</span>
+                                                    <span className={`inline-flex items-center gap-1.5 ${ptAccess.text}`}>
+                                                        <span className={`w-1.5 h-1.5 rounded-full ${ptAccess.dot}`} />
+                                                        {ptAccess.label}
+                                                    </span>
+                                                </div>
+                                                <div className="text-gray-500 truncate">
                                                     {isSuper
                                                         ? 'Semua Akses'
                                                         : `${user.position?.name || '-'} / ${user.division?.name || '-'}`}
-                                                </span>
-                                            </div>
-                                            <div className="min-w-0">
-                                                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
-                                                    Rekening
-                                                </span>
-                                                <span className="font-semibold text-gray-900 block truncate mt-0.5 tabular-nums">
-                                                    {user.bank_account_number
-                                                        ? `${user.bank_name || 'Bank'} • ${user.bank_account_number}`
-                                                        : '-'}
-                                                </span>
-                                            </div>
-                                            <div className="min-w-0">
-                                                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
-                                                    Akses PT
-                                                </span>
-                                                <span
-                                                    className={`inline-block mt-0.5 px-2 py-0.5 rounded text-[11px] font-bold ${ptAccess.tone}`}
-                                                >
-                                                    {ptAccess.label}
-                                                </span>
+                                                    {user.bank_account_number && (
+                                                        <span className="tabular-nums">
+                                                            {' '}&bull; {user.bank_name || 'Bank'} {user.bank_account_number}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
 
-                                        {/* Action Buttons */}
-                                        <div className="grid grid-cols-4 gap-2 pt-1">
+                                        <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
                                             <button
                                                 type="button"
                                                 onClick={() => openPreviewModal(user)}
-                                                className="inline-flex items-center justify-center gap-1 py-2 min-h-[40px] bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-xl text-xs font-bold transition-colors"
+                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[38px] bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-xs font-semibold transition-colors"
                                             >
                                                 <Eye className="w-3.5 h-3.5 shrink-0" />
                                                 <span>Detail</span>
@@ -913,7 +870,7 @@ export default function Index({
                                             <button
                                                 type="button"
                                                 onClick={() => openBarcodeModal(user)}
-                                                className="inline-flex items-center justify-center gap-1 py-2 min-h-[40px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-colors"
+                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[38px] bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-xs font-semibold transition-colors"
                                             >
                                                 <QrCode className="w-3.5 h-3.5 shrink-0" />
                                                 <span>QR</span>
@@ -921,9 +878,7 @@ export default function Index({
                                             <button
                                                 type="button"
                                                 onClick={() => openEditModal(user)}
-                                                className={`inline-flex items-center justify-center gap-1 py-2 min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors ${
-                                                    auth?.user?.id === user.id ? 'col-span-2' : ''
-                                                }`}
+                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[38px] bg-white hover:bg-blue-50 text-blue-700 border border-gray-300 rounded-lg text-xs font-semibold transition-colors"
                                             >
                                                 <Edit className="w-3.5 h-3.5 shrink-0" />
                                                 <span>Edit</span>
@@ -932,10 +887,10 @@ export default function Index({
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDelete(user.id)}
-                                                    className="inline-flex items-center justify-center gap-1 py-2 min-h-[40px] bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors"
+                                                    className="inline-flex items-center justify-center px-3 py-2 min-h-[38px] bg-white hover:bg-rose-50 text-rose-700 border border-gray-300 rounded-lg text-xs font-semibold transition-colors"
+                                                    title="Hapus"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                                                    <span>Hapus</span>
                                                 </button>
                                             )}
                                         </div>
@@ -954,19 +909,19 @@ export default function Index({
                     {/* Desktop Table (>= lg) */}
                     <div className="hidden lg:block overflow-x-auto">
                         <table className="w-full text-sm text-left text-gray-700 border-collapse">
-                            <thead className="text-xs text-gray-700 uppercase tracking-wider bg-gray-100 border-b border-gray-200">
+                            <thead className="text-xs text-gray-600 uppercase tracking-wider bg-gray-50 border-b border-gray-200">
                                 <tr>
-                                    <th className="px-5 py-3.5 font-bold">Nama &amp; Akun</th>
-                                    <th className="px-4 py-3.5 font-bold">Perusahaan &amp; Akses PT</th>
-                                    <th className="px-4 py-3.5 font-bold">Role</th>
-                                    <th className="px-4 py-3.5 font-bold">Jabatan &amp; Divisi</th>
-                                    <th className="px-4 py-3.5 font-bold">Nomor Rekening</th>
-                                    <th className="px-5 py-3.5 font-bold text-right">Aksi</th>
+                                    <th className="px-5 py-3 font-semibold">Nama &amp; Akun</th>
+                                    <th className="px-4 py-3 font-semibold">Perusahaan &amp; Akses PT</th>
+                                    <th className="px-4 py-3 font-semibold">Role</th>
+                                    <th className="px-4 py-3 font-semibold">Jabatan &amp; Divisi</th>
+                                    <th className="px-4 py-3 font-semibold">Rekening</th>
+                                    <th className="px-5 py-3 font-semibold text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-200">
                                 {paginatedUsers.map((user) => {
-                                    const roleName = user.roles && user.roles.length > 0 ? user.roles[0].name : 'Tidak ada role';
+                                    const roleName = user.roles && user.roles.length > 0 ? user.roles[0].name : '-';
                                     const ptAccess = getUserAllowedPtSummary(user);
                                     const isSuper = isSuperAdminRole(user);
 
@@ -974,66 +929,59 @@ export default function Index({
                                         <tr
                                             key={user.id}
                                             onClick={() => openPreviewModal(user)}
-                                            className="bg-white hover:bg-gray-100 transition-colors cursor-pointer"
+                                            className="bg-white hover:bg-gray-50 transition-colors cursor-pointer"
                                         >
                                             <td className="px-5 py-3.5">
-                                                <div className="flex items-center gap-3 min-w-0">
-                                                    <div className="w-10 h-10 shrink-0 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
-                                                        {(user.name || '?').charAt(0).toUpperCase()}
+                                                <div className="min-w-0">
+                                                    <div className="font-semibold text-gray-900 truncate max-w-[230px]">
+                                                        {user.name}
                                                     </div>
-                                                    <div className="min-w-0">
-                                                        <div className="font-bold text-gray-900 truncate max-w-[220px]">
-                                                            {user.name}
-                                                        </div>
-                                                        <div className="text-xs text-gray-600 truncate max-w-[220px]">
-                                                            {user.email}
-                                                        </div>
+                                                    <div className="text-xs text-gray-500 truncate max-w-[230px]">
+                                                        {user.email}
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3.5">
-                                                <div className="flex flex-col items-start gap-1">
-                                                    <span className="text-xs font-semibold text-gray-800 inline-flex items-center gap-1">
-                                                        <Building className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-                                                        <span className="truncate max-w-[200px]">
-                                                            {user.company?.name || '-'}
-                                                        </span>
-                                                    </span>
-                                                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${ptAccess.tone}`}>
-                                                        Akses: {ptAccess.label}
-                                                    </span>
+                                                <div className="min-w-0">
+                                                    <div className="text-sm font-medium text-gray-900 truncate max-w-[210px]">
+                                                        {user.company?.name || '-'}
+                                                    </div>
+                                                    <div className={`text-xs inline-flex items-center gap-1.5 mt-0.5 ${ptAccess.text}`}>
+                                                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ptAccess.dot}`} />
+                                                        <span>{ptAccess.label}</span>
+                                                    </div>
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap">
-                                                <span className="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                                                <span className={`text-sm ${isSuper ? 'font-semibold text-blue-700' : 'font-medium text-gray-800'}`}>
                                                     {roleName}
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3.5">
                                                 {!isSuper ? (
-                                                    <div className="flex flex-col">
-                                                        <span className="font-semibold text-gray-900 text-xs sm:text-sm">
+                                                    <div className="min-w-0">
+                                                        <div className="font-medium text-gray-900 text-sm">
                                                             {user.position?.name || '-'}
-                                                        </span>
-                                                        <span className="text-xs text-gray-600">
+                                                        </div>
+                                                        <div className="text-xs text-gray-500">
                                                             {user.division?.name || '-'}
-                                                        </span>
+                                                        </div>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-xs font-semibold text-emerald-700">
+                                                    <span className="text-xs font-medium text-emerald-700">
                                                         Semua Akses
                                                     </span>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 {user.bank_account_number ? (
-                                                    <div className="flex flex-col">
-                                                        <span className="font-semibold text-gray-900 tabular-nums">
+                                                    <div>
+                                                        <div className="font-medium text-gray-900 tabular-nums text-sm">
                                                             {user.bank_account_number}
-                                                        </span>
-                                                        <span className="text-xs text-gray-600">
+                                                        </div>
+                                                        <div className="text-xs text-gray-500">
                                                             {user.bank_name || 'Bank'}
-                                                        </span>
+                                                        </div>
                                                     </div>
                                                 ) : (
                                                     <span className="text-gray-400 text-xs">-</span>
@@ -1047,7 +995,7 @@ export default function Index({
                                                     <button
                                                         type="button"
                                                         onClick={() => openBarcodeModal(user)}
-                                                        className="inline-flex items-center justify-center p-2 min-w-[36px] min-h-[36px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors"
+                                                        className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-gray-100 text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg transition-colors"
                                                         title="Unduh Barcode (Tanda Tangan)"
                                                     >
                                                         <QrCode className="w-4 h-4" />
@@ -1055,7 +1003,7 @@ export default function Index({
                                                     <button
                                                         type="button"
                                                         onClick={() => openEditModal(user)}
-                                                        className="inline-flex items-center justify-center p-2 min-w-[36px] min-h-[36px] bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                                                        className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-blue-50 text-gray-600 hover:text-blue-700 border border-gray-200 rounded-lg transition-colors"
                                                         title="Edit Pengguna"
                                                     >
                                                         <Edit className="w-4 h-4" />
@@ -1064,7 +1012,7 @@ export default function Index({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDelete(user.id)}
-                                                            className="inline-flex items-center justify-center p-2 min-w-[36px] min-h-[36px] bg-rose-600 hover:bg-rose-700 text-white rounded-lg transition-colors"
+                                                            className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-rose-50 text-gray-600 hover:text-rose-700 border border-gray-200 rounded-lg transition-colors"
                                                             title="Hapus Pengguna"
                                                         >
                                                             <Trash2 className="w-4 h-4" />
@@ -1117,18 +1065,13 @@ export default function Index({
                         >
                             {/* Sticky Modal Header */}
                             <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-gray-200 bg-white shrink-0">
-                                <div className="flex items-center gap-3 min-w-0">
-                                    <span className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-                                        {isEditMode ? <Edit className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-                                    </span>
-                                    <div className="min-w-0">
-                                        <h3 className="text-base sm:text-lg font-bold text-gray-900 truncate">
-                                            {isEditMode ? `Edit Pengguna: ${editingUser?.name || ''}` : 'Tambah Pengguna Baru'}
-                                        </h3>
-                                        <p className="text-xs text-gray-500 truncate">
-                                            Pilih tab di bawah untuk mengatur akun, kepegawaian, akses PT &amp; fitur, atau tampilan.
-                                        </p>
-                                    </div>
+                                <div className="min-w-0">
+                                    <h3 className="text-base sm:text-lg font-bold text-gray-900 truncate">
+                                        {isEditMode ? `Edit Pengguna: ${editingUser?.name || ''}` : 'Tambah Pengguna Baru'}
+                                    </h3>
+                                    <p className="text-xs text-gray-500 truncate mt-0.5">
+                                        Pilih tab di bawah untuk mengatur akun, kepegawaian, akses PT &amp; fitur, atau tampilan.
+                                    </p>
                                 </div>
                                 <button
                                     type="button"
@@ -1327,8 +1270,8 @@ export default function Index({
                                                         <h4 className="font-bold text-sm text-gray-900 flex items-center gap-2">
                                                             <MapPin className="w-4 h-4 text-blue-600" /> Area Marketing
                                                         </h4>
-                                                        <span className="bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums">
-                                                            {data.marketing_areas.length} Dipilih
+                                                        <span className="text-xs font-semibold text-gray-600 tabular-nums">
+                                                            {data.marketing_areas.length} dipilih
                                                         </span>
                                                     </div>
                                                     <p className="text-xs text-gray-600 mb-3">
@@ -1609,8 +1552,8 @@ export default function Index({
                                                                             {comp.name}
                                                                         </span>
                                                                         {isPrimary && (
-                                                                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-600 text-white font-bold uppercase shrink-0">
-                                                                                Utama
+                                                                            <span className="text-xs text-blue-700 font-semibold shrink-0">
+                                                                                (Utama)
                                                                             </span>
                                                                         )}
                                                                     </div>
@@ -1778,8 +1721,8 @@ export default function Index({
                                                         <h5 className="font-bold text-sm text-gray-900">Navigasi Bawah (Mobile)</h5>
                                                         <p className="text-xs text-gray-600">Pilih maksimal 4 pintasan menu bawah.</p>
                                                     </div>
-                                                    <span className="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold tabular-nums shrink-0">
-                                                        {bottomNavCount} / 4
+                                                    <span className="text-xs font-semibold text-gray-600 tabular-nums shrink-0">
+                                                        {bottomNavCount}/4 dipilih
                                                     </span>
                                                 </div>
                                                 <div className="space-y-1.5 max-h-[360px] overflow-y-auto pr-1 custom-scrollbar">
@@ -1839,8 +1782,8 @@ export default function Index({
                                                         <h5 className="font-bold text-sm text-gray-900">Widget Dashboard</h5>
                                                         <p className="text-xs text-gray-600">Pilih maksimal 10 widget pada halaman utama.</p>
                                                     </div>
-                                                    <span className="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold tabular-nums shrink-0">
-                                                        {dashboardWidgetCount} / 10
+                                                    <span className="text-xs font-semibold text-gray-600 tabular-nums shrink-0">
+                                                        {dashboardWidgetCount}/10 dipilih
                                                     </span>
                                                 </div>
                                                 <div className="space-y-1.5 max-h-[360px] overflow-y-auto pr-1 custom-scrollbar">
@@ -1939,16 +1882,13 @@ export default function Index({
                             onClick={(e) => e.stopPropagation()}
                         >
                             <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-gray-200 bg-white shrink-0">
-                                <div className="flex items-center gap-3 min-w-0">
-                                    <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shrink-0">
-                                        {(previewUser.name || '?').charAt(0).toUpperCase()}
-                                    </div>
-                                    <div className="min-w-0">
-                                        <h3 className="text-base sm:text-lg font-bold text-gray-900 truncate">
-                                            {previewUser.name}
-                                        </h3>
-                                        <p className="text-xs text-gray-600 truncate">{previewUser.email}</p>
-                                    </div>
+                                <div className="min-w-0">
+                                    <h3 className="text-base sm:text-lg font-bold text-gray-900 truncate">
+                                        {previewUser.name}
+                                    </h3>
+                                    <p className="text-xs text-gray-500 truncate mt-0.5">
+                                        {previewUser.roles && previewUser.roles.length > 0 ? previewUser.roles[0].name : 'Tanpa Role'} &bull; {previewUser.email}
+                                    </p>
                                 </div>
                                 <button
                                     type="button"
@@ -1969,21 +1909,22 @@ export default function Index({
                                         </h4>
 
                                         <div>
-                                            <p className="text-xs text-gray-500 font-semibold">Perusahaan (PT) Utama</p>
-                                            <p className="font-bold text-sm text-gray-900 mt-0.5">
+                                            <p className="text-xs text-gray-500 font-medium">Perusahaan (PT) Utama</p>
+                                            <p className="font-semibold text-sm text-gray-900 mt-0.5">
                                                 {previewUser.company?.name || '-'}
                                             </p>
                                         </div>
 
                                         <div>
-                                            <p className="text-xs text-gray-500 font-semibold mb-1.5">
+                                            <p className="text-xs text-gray-500 font-medium">
                                                 Akses Data PT yang Diizinkan
                                             </p>
-                                            <div className="flex flex-wrap gap-1.5">
+                                            <div className="mt-1 text-sm text-gray-900 font-medium leading-relaxed">
                                                 {(() => {
                                                     if (isSuperAdminRole(previewUser)) {
                                                         return (
-                                                            <span className="text-xs bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg">
+                                                            <span className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                                                                <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
                                                                 Semua PT (Akses Penuh Superadmin)
                                                             </span>
                                                         );
@@ -1991,7 +1932,8 @@ export default function Index({
                                                     if (Array.isArray(previewUser.allowed_companies)) {
                                                         if (previewUser.allowed_companies.length === 0) {
                                                             return (
-                                                                <span className="text-xs bg-rose-600 text-white font-bold px-2.5 py-1 rounded-lg">
+                                                                <span className="inline-flex items-center gap-1.5 text-rose-700 font-semibold">
+                                                                    <span className="w-2 h-2 rounded-full bg-rose-600 shrink-0" />
                                                                     Tidak ada PT aktif (Semua saklar nonaktif)
                                                                 </span>
                                                             );
@@ -2000,77 +1942,66 @@ export default function Index({
                                                             previewUser.allowed_companies.map(Number).includes(Number(c.id))
                                                         );
                                                         if (matchedComps.length > 0) {
-                                                            return matchedComps.map((c) => (
-                                                                <span
-                                                                    key={c.id}
-                                                                    className="text-xs bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1"
-                                                                >
-                                                                    <Building className="w-3 h-3 shrink-0" /> {c.name}
-                                                                </span>
-                                                            ));
+                                                            return (
+                                                                <ul className="space-y-1">
+                                                                    {matchedComps.map((c) => (
+                                                                        <li key={c.id} className="flex items-center gap-2 text-gray-800">
+                                                                            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                                                                            <span>{c.name}</span>
+                                                                        </li>
+                                                                    ))}
+                                                                </ul>
+                                                            );
                                                         }
                                                     }
                                                     if (previewUser.company?.name) {
-                                                        return (
-                                                            <span className="text-xs bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
-                                                                <Building className="w-3 h-3 shrink-0" /> {previewUser.company.name}
-                                                            </span>
-                                                        );
+                                                        return <span>{previewUser.company.name}</span>;
                                                     }
-                                                    return (
-                                                        <span className="text-xs bg-gray-700 text-white font-bold px-2.5 py-1 rounded-lg">
-                                                            Semua PT (Default)
-                                                        </span>
-                                                    );
+                                                    return <span className="text-gray-600">Semua PT (Default)</span>;
                                                 })()}
                                             </div>
                                         </div>
 
                                         <div>
-                                            <p className="text-xs text-gray-500 font-semibold">Role Sistem</p>
-                                            <span className="inline-block bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg mt-1">
+                                            <p className="text-xs text-gray-500 font-medium">Role Sistem</p>
+                                            <p className="font-semibold text-sm text-gray-900 mt-0.5">
                                                 {previewUser.roles && previewUser.roles.length > 0 ? previewUser.roles[0].name : '-'}
-                                            </span>
+                                            </p>
                                         </div>
 
                                         {!isSuperAdminRole(previewUser) && (
                                             <>
                                                 <div>
-                                                    <p className="text-xs text-gray-500 font-semibold">Jabatan &amp; Divisi</p>
-                                                    <p className="font-bold text-sm text-gray-900 mt-0.5">
+                                                    <p className="text-xs text-gray-500 font-medium">Jabatan &amp; Divisi</p>
+                                                    <p className="font-semibold text-sm text-gray-900 mt-0.5">
                                                         {previewUser.position?.name || '-'} / {previewUser.division?.name || '-'}
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-xs text-gray-500 font-semibold">Area Marketing</p>
-                                                    <div className="flex flex-wrap gap-1.5 mt-1">
-                                                        {previewUser.marketing_areas && previewUser.marketing_areas.length > 0 ? (
-                                                            previewUser.marketing_areas.map((area) => (
-                                                                <span
-                                                                    key={area.id}
-                                                                    className="text-xs bg-white text-gray-800 font-medium px-2.5 py-1 rounded-lg border border-gray-300"
-                                                                >
-                                                                    {area.name}
-                                                                </span>
-                                                            ))
-                                                        ) : (
-                                                            <span className="text-sm text-gray-500">-</span>
-                                                        )}
-                                                    </div>
+                                                    <p className="text-xs text-gray-500 font-medium">Area Marketing</p>
+                                                    <p className="text-sm font-medium text-gray-900 mt-0.5 leading-relaxed">
+                                                        {previewUser.marketing_areas && previewUser.marketing_areas.length > 0
+                                                            ? previewUser.marketing_areas.map((area) => area.name).join(', ')
+                                                            : '-'}
+                                                    </p>
                                                 </div>
                                             </>
                                         )}
 
                                         <div className="pt-3 border-t border-gray-200">
-                                            <p className="text-xs text-gray-500 font-semibold mb-1.5">Saklar Unduh PDF</p>
+                                            <p className="text-xs text-gray-500 font-medium mb-1">Saklar Unduh PDF</p>
                                             <span
-                                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold ${
+                                                className={`inline-flex items-center gap-2 text-sm font-semibold ${
                                                     isUserPdfEnabled(previewUser.id)
-                                                        ? 'bg-emerald-600 text-white'
-                                                        : 'bg-rose-600 text-white'
+                                                        ? 'text-emerald-700'
+                                                        : 'text-rose-700'
                                                 }`}
                                             >
-                                                <FileText className="w-3.5 h-3.5" />
+                                                <span
+                                                    className={`w-2 h-2 rounded-full shrink-0 ${
+                                                        isUserPdfEnabled(previewUser.id) ? 'bg-emerald-600' : 'bg-rose-600'
+                                                    }`}
+                                                />
                                                 {isUserPdfEnabled(previewUser.id)
                                                     ? 'Aktif (Diizinkan Unduh PDF)'
                                                     : 'Nonaktif (Dilarang Unduh PDF)'}
