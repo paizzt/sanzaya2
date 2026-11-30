@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import ExportDropdown from '@/Components/ExportDropdown';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import EmployeeAttendanceCalendarModal from '@/Components/EmployeeAttendanceCalendarModal';
@@ -1669,9 +1670,9 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                     )}
                 </div>
 
-                {showSettingsModal && (
+                {showSettingsModal && typeof document !== 'undefined' && createPortal(
                     <div
-                        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900 p-0 sm:p-4"
+                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setShowSettingsModal(false);
                         }}
@@ -1809,7 +1810,8 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                 </div>
                             </form>
                         </div>
-                    </div>
+                    </div>,
+                    document.body
                 )}
 
                 <EmployeeAttendanceCalendarModal

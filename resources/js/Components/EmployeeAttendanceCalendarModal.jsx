@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
     X,
     ChevronLeft,
@@ -444,9 +445,9 @@ export default function EmployeeAttendanceCalendarModal({
 
     const listDays = calendarData.days.filter((d) => d.record || d.category === 'tidak_hadir');
 
-    return (
+    const modalContent = (
         <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900 p-0 sm:p-4"
+            className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
             onClick={(e) => {
                 if (e.target === e.currentTarget) onClose?.();
             }}
@@ -455,7 +456,7 @@ export default function EmployeeAttendanceCalendarModal({
             aria-label={`Kalender Kehadiran ${employee.name}`}
         >
             <div
-                className="bg-white w-full sm:max-w-3xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200 max-h-[92dvh] flex flex-col overflow-hidden"
+                className="bg-white w-full sm:max-w-4xl lg:max-w-5xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200 max-h-[92dvh] flex flex-col overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Modal Header */}
@@ -602,9 +603,9 @@ export default function EmployeeAttendanceCalendarModal({
                     </div>
 
                     {viewMode === 'calendar' ? (
-                        <>
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
                             {/* 7-Column Calendar Grid */}
-                            <div className={`grid grid-cols-7 gap-1 sm:gap-2 transition-opacity ${isLoading ? 'opacity-50 pointer-events-none' : ''}`}>
+                            <div className={`lg:col-span-7 grid grid-cols-7 gap-1 sm:gap-1.5 transition-opacity ${isLoading ? 'opacity-50 pointer-events-none' : ''}`}>
                                 {CALENDAR_DAY_HEADERS.map((dayName, idx) => (
                                     <div
                                         key={dayName}
@@ -615,7 +616,7 @@ export default function EmployeeAttendanceCalendarModal({
                                 ))}
 
                                 {Array.from({ length: calendarData.leadingEmptyCount }).map((_, idx) => (
-                                    <div key={`empty-${idx}`} className="min-h-[44px] sm:min-h-[60px]" aria-hidden="true" />
+                                    <div key={`empty-${idx}`} className="min-h-[44px] sm:min-h-[52px]" aria-hidden="true" />
                                 ))}
 
                                 {calendarData.days.map((day) => {
@@ -636,7 +637,7 @@ export default function EmployeeAttendanceCalendarModal({
                                             aria-label={`${fullDateLabel}, status ${day.fullLabel}`}
                                             aria-pressed={isSelected}
                                             title={`${fullDateLabel} (${day.fullLabel})`}
-                                            className={`relative min-w-0 w-full min-h-[44px] sm:min-h-[60px] p-1 sm:p-1.5 rounded-xl border transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${style.cell} ${
+                                            className={`relative min-w-0 w-full min-h-[44px] sm:min-h-[52px] p-1 sm:p-1.5 rounded-xl border transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${style.cell} ${
                                                 isSelected
                                                     ? 'ring-2 ring-gray-900 ring-offset-1'
                                                     : day.isToday
@@ -672,7 +673,7 @@ export default function EmployeeAttendanceCalendarModal({
 
                             {/* Selected Day Detail Panel */}
                             {selectedDayInfo && (
-                                <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
+                                <div className="lg:col-span-5 p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex flex-wrap items-center gap-2 min-w-0">
                                             <p className="font-bold text-sm sm:text-base text-gray-900">
@@ -879,7 +880,7 @@ export default function EmployeeAttendanceCalendarModal({
                                     )}
                                 </div>
                             )}
-                        </>
+                        </div>
                     ) : (
                         /* Compact Monthly List Mode */
                         <div className="space-y-2.5">
@@ -951,4 +952,10 @@ export default function EmployeeAttendanceCalendarModal({
             </div>
         </div>
     );
+
+    if (typeof document !== 'undefined') {
+        return createPortal(modalContent, document.body);
+    }
+
+    return modalContent;
 }

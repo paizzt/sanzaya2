@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
@@ -1100,9 +1101,9 @@ export default function Index({
                 </div>
 
                 {/* MODAL FORM (TABBED, RESPONSIVE, SOLID) */}
-                {isModalOpen && (
+                {isModalOpen && typeof document !== 'undefined' && createPortal(
                     <div
-                        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900 p-0 sm:p-4"
+                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setIsModalOpen(false);
                         }}
@@ -1918,13 +1919,14 @@ export default function Index({
                                 </div>
                             </form>
                         </div>
-                    </div>
+                    </div>,
+                    document.body
                 )}
 
                 {/* MODAL PREVIEW DETAIL KARYAWAN (SOLID, RESPONSIVE) */}
-                {isPreviewModalOpen && previewUser && (
+                {isPreviewModalOpen && previewUser && typeof document !== 'undefined' && createPortal(
                     <div
-                        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900 p-0 sm:p-4"
+                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setIsPreviewModalOpen(false);
                         }}
@@ -2222,13 +2224,14 @@ export default function Index({
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div>,
+                    document.body
                 )}
 
                 {/* MODAL BARCODE (SOLID, RESPONSIVE) */}
-                {barcodeModalOpen && barcodeUser && (
+                {barcodeModalOpen && barcodeUser && typeof document !== 'undefined' && createPortal(
                     <div
-                        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900 p-0 sm:p-4"
+                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setBarcodeModalOpen(false);
                         }}
@@ -2292,7 +2295,8 @@ export default function Index({
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div>,
+                    document.body
                 )}
             </div>
         </AuthenticatedLayout>
