@@ -5,133 +5,346 @@
     <title>Rekap Absensi</title>
     @php
         $allowedFonts = ['sans-serif', 'serif', 'Arial, Helvetica, sans-serif', "'Times New Roman', Times, serif", 'monospace', 'Arial, sans-serif', 'Helvetica, sans-serif'];
-        $pdfFont = in_array(request('font'), $allowedFonts, true) ? request('font') : 'sans-serif';
-        $pdfSize = max(8, min(24, (int) request('size', 10)));
+        $pdfFont = in_array(request('font'), $allowedFonts, true) ? request('font') : 'Helvetica, Arial, sans-serif';
+        $pdfSize = max(8, min(24, (int) request('size', 11)));
+        $tableFontSize = max(7.5, min(12, round($pdfSize * 0.78, 1)));
+        $thFontSize = max(7, round($tableFontSize - 0.5, 1));
+
+        $idDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        $idMonths = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $filterMonthNum = (int) ($filters['month'] ?? 0);
+        $periodMonthLabel = $idMonths[$filterMonthNum] ?? ($filters['month'] ?? 'Semua Bulan');
+        $periodYearLabel = $filters['year'] ?? date('Y');
+        $now = \Carbon\Carbon::now();
+        $printedDateId = $now->day . ' ' . ($idMonths[$now->month] ?? $now->format('F')) . ' ' . $now->year;
+        $printedDateTimeId = $printedDateId . ', ' . $now->format('H:i');
     @endphp
     <style>
-        @page { margin-top: 1.27cm; margin-left: 1.27cm; margin-right: 1.27cm; margin-bottom: 1.8cm; }
-
+        @page {
+            margin: 1.6cm 1.5cm 2.1cm 1.5cm;
+        }
+        * {
+            box-sizing: border-box;
+        }
         body {
             font-family: {!! $pdfFont !!};
             font-size: {{ $pdfSize }}px;
-            color: #374151;
+            color: #1e293b;
             margin: 0;
             padding: 0;
+            line-height: 1.4;
         }
 
-        .header { text-align: center; margin-bottom: 15px; border-bottom: 2px solid #3b82f6; padding-bottom: 8px; }
-        .header h2 { margin: 0; padding: 0; font-size: 16px; color: #111827; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
-        .header p { margin: 4px 0 0 0; color: #6b7280; font-size: 9px; }
+        .doc-header {
+            width: 100%;
+            border-bottom: 2.5px solid #1e3a8a;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .doc-header td {
+            border: none;
+            padding: 0;
+            vertical-align: bottom;
+        }
+        .doc-brand {
+            font-size: 9px;
+            font-weight: bold;
+            color: #2563eb;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+        .doc-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: bold;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .doc-subtitle {
+            margin: 3px 0 0 0;
+            font-size: 9.5px;
+            color: #475569;
+        }
+        .doc-meta {
+            text-align: right;
+            font-size: 8.5px;
+            color: #475569;
+            line-height: 1.5;
+        }
 
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; table-layout: fixed; }
-        th, td { border: 1px solid #d1d5db; padding: 5px 6px; text-align: left; word-wrap: break-word; overflow-wrap: break-word; font-size: 8.5px; }
-        th { background-color: #f1f5f9; font-weight: bold; color: #1e293b; text-transform: uppercase; font-size: 8px; }
+        .kpi-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+        }
+        .kpi-table td.kpi-cell {
+            border: none;
+            padding: 0 4px;
+            width: 16.66%;
+            vertical-align: top;
+        }
+        .kpi-table td.kpi-cell:first-child { padding-left: 0; }
+        .kpi-table td.kpi-cell:last-child { padding-right: 0; }
+        .kpi-card {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-top: 3px solid #2563eb;
+            border-radius: 4px;
+            padding: 7px 6px;
+            text-align: center;
+        }
+        .kpi-card.hadir { border-top-color: #16a34a; }
+        .kpi-card.sakit { border-top-color: #ea580c; }
+        .kpi-card.izin { border-top-color: #2563eb; }
+        .kpi-card.alpa { border-top-color: #dc2626; }
+        .kpi-card.terlambat { border-top-color: #e11d48; }
+        .kpi-card.lembur { border-top-color: #7c3aed; }
+        .kpi-label {
+            font-size: 7.5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 3px;
+        }
+        .kpi-val {
+            font-size: 12px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+        .kpi-unit {
+            font-size: 7.5px;
+            color: #64748b;
+            font-weight: normal;
+        }
+
+        .satpam-strip {
+            margin-bottom: 12px;
+            padding: 6px 10px;
+            background-color: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 4px;
+            font-size: 8.5px;
+            color: #312e81;
+        }
+
+        .section-heading {
+            font-size: 10px;
+            font-weight: bold;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin: 14px 0 6px 0;
+            padding-bottom: 3px;
+            border-bottom: 1.5px solid #cbd5e1;
+            page-break-after: avoid;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+            table-layout: fixed;
+        }
+        .data-table thead { display: table-header-group; }
+        .data-table tfoot { display: table-footer-group; }
+        .data-table tr { page-break-inside: avoid; }
+        .data-table th {
+            background-color: #1e40af;
+            color: #ffffff;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: {{ $thFontSize }}px;
+            padding: 6px 6px;
+            border: 1px solid #1e3a8a;
+            text-align: left;
+            vertical-align: middle;
+        }
+        .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 5px 6px;
+            text-align: left;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            font-size: {{ $tableFontSize }}px;
+            vertical-align: top;
+            line-height: 1.35;
+        }
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
         .text-center { text-align: center !important; }
         .text-right { text-align: right !important; }
+        .status-hadir { color: #15803d; font-weight: bold; }
+        .status-sakit { color: #c2410c; font-weight: bold; }
+        .status-izin { color: #1d4ed8; font-weight: bold; }
+        .status-alpa { color: #dc2626; font-weight: bold; }
+        .status-terlambat { color: #be123c; font-weight: bold; }
+        .status-lembur { color: #6d28d9; font-weight: bold; }
 
-        .summary-box { 
-            margin-top: 10px; 
-            padding: 8px 12px; 
-            border: 1px solid #e2e8f0; 
-            border-radius: 6px; 
-            background: #f8fafc;
-            display: inline-block;
-            font-size: 8.5px;
+        .signature-wrap {
+            margin-top: 24px;
+            page-break-inside: avoid;
+            width: 100%;
         }
-        .summary-box p { margin: 2px 0; }
-        .status-hadir { color: #10b981; font-weight: bold; }
-        .status-sakit { color: #f59e0b; font-weight: bold; }
-        .status-izin { color: #3b82f6; font-weight: bold; }
-        .status-alpa { color: #ef4444; font-weight: bold; }
-        .status-terlambat { color: #e11d48; font-weight: bold; } /* rose-600 */
-    
-        /* PDF Fixes for Overflow & Layout */
-        tr { page-break-inside: avoid; }
-        thead { display: table-header-group; }
-        tfoot { display: table-footer-group; }
-        .page-break { page-break-after: always; }
+        .signature-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .signature-table td {
+            border: none;
+            padding: 0;
+        }
+        .signature-box {
+            text-align: center;
+            width: 210px;
+            margin-left: auto;
+            font-size: 9.5px;
+            color: #1e293b;
+        }
+        .signature-box p { margin: 2px 0; }
+        .signature-space { height: 50px; }
+        .signature-name { font-weight: bold; text-decoration: underline; color: #0f172a; }
 
-        .footer { 
-            position: fixed; 
-            bottom: -1.2cm; 
-            left: 0; 
-            right: 0; 
-            height: 20px; 
-            text-align: right; 
-            font-size: 8px; 
-            color: #94a3b8; 
-            font-style: italic; 
-            border-top: 1px solid #e2e8f0; 
-            padding-top: 5px; 
+        .pdf-footer {
+            position: fixed;
+            bottom: -1.35cm;
+            left: 0;
+            right: 0;
+            height: 22px;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 5px;
+        }
+        .pdf-footer-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .pdf-footer-table td {
+            border: none;
+            padding: 0;
+            font-size: 8px;
+            color: #64748b;
+        }
+        .page-num:after {
+            content: "Halaman " counter(page);
         }
     </style>
 </head>
 <body>
-
-    <div class="footer">
-        * Dokumen ini di-generate secara otomatis oleh Sistem Sanzaya.
-    </div>
-
-    <div class="header">
-        <h2>Laporan Rekapitulasi Absensi</h2>
-        <p>Periode: Bulan {{ $filters['month'] }} Tahun {{ $filters['year'] }}</p>
-    </div>
-
-    <div class="summary-box">
-        <strong>Ringkasan Kehadiran:</strong>
-        <p>Hadir: <span class="status-hadir">{{ $summary['hadir'] }} hari</span></p>
-        <p>Sakit: <span class="status-sakit">{{ $summary['sakit'] }} hari</span></p>
-        <p>Izin: <span class="status-izin">{{ $summary['izin'] }} hari</span></p>
-        <p>Alpa: <span class="status-alpa">{{ $summary['alpa'] }} hari</span></p>
-        <p>Terlambat: <span class="status-terlambat">{{ $summary['terlambat'] ?? 0 }} hari</span></p>
-        <p>Lembur: <span style="color:#8b5cf6; font-weight:bold;">{{ $summary['lembur'] ?? 0 }} hari</span></p>
-        @if(!empty($summary['shift_siang']) || !empty($summary['shift_malam']))
-        <p>Shift Satpam: <span style="color:#d97706; font-weight:bold;">Siang {{ $summary['shift_siang'] ?? 0 }}</span> | <span style="color:#4f46e5; font-weight:bold;">Malam {{ $summary['shift_malam'] ?? 0 }}</span></p>
-        @endif
-    </div>
-
-    @if(isset($userSummaries) && count($userSummaries) > 0)
-    <div style="margin-top: 15px;">
-        <strong style="font-size: 9.5px;">Ringkasan Kehadiran per Karyawan:</strong>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width: 32%;">Nama Karyawan</th>
-                    <th class="text-center" style="width: 11%;">Hadir</th>
-                    <th class="text-center" style="width: 11%;">Sakit</th>
-                    <th class="text-center" style="width: 11%;">Izin</th>
-                    <th class="text-center" style="width: 11%;">Alpa</th>
-                    <th class="text-center" style="width: 12%;">Terlambat</th>
-                    <th class="text-center" style="width: 12%;">Lembur</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($userSummaries as $u)
-                <tr>
-                    <td>
-                        {{ $u['name'] }}
-                        @if(!empty($u['is_satpam']))
-                            <small style="color: #4f46e5; font-weight: bold;">(Satpam)</small>
-                            <br><small style="color: #6b7280;">Siang: {{ $u['shift_siang'] ?? 0 }} | Malam: {{ $u['shift_malam'] ?? 0 }}</small>
-                        @endif
-                    </td>
-                    <td class="text-center status-hadir">{{ $u['hadir'] }}</td>
-                    <td class="text-center status-sakit">{{ $u['sakit'] }}</td>
-                    <td class="text-center status-izin">{{ $u['izin'] }}</td>
-                    <td class="text-center status-alpa">{{ !empty($u['is_satpam']) ? '-' : $u['alpa'] }}</td>
-                    <td class="text-center status-terlambat">{{ !empty($u['is_satpam']) ? '-' : ($u['terlambat'] ?? 0) }}</td>
-                    <td class="text-center" style="color:#8b5cf6; font-weight:bold;">{{ !empty($u['is_satpam']) ? '-' : ($u['lembur'] ?? 0) }}</td>
-                </tr>
-                @endforeach
-            </tbody>
+    <div class="pdf-footer">
+        <table class="pdf-footer-table">
+            <tr>
+                <td style="text-align: left; font-style: italic;">Dokumen ini dihasilkan secara otomatis oleh Sistem Sanzaya</td>
+                <td style="text-align: right; font-weight: bold;"><span class="page-num"></span></td>
+            </tr>
         </table>
+    </div>
+
+    <table class="doc-header">
+        <tr>
+            <td style="width: 68%;">
+                <div class="doc-brand">Sanzaya Group</div>
+                <h2 class="doc-title">Laporan Rekapitulasi Absensi</h2>
+                <p class="doc-subtitle">Periode: <strong>{{ $periodMonthLabel }} {{ $periodYearLabel }}</strong></p>
+            </td>
+            <td style="width: 32%;" class="doc-meta">
+                <div><strong>Tanggal Cetak:</strong> {{ $printedDateTimeId }}</div>
+                <div><strong>Total Catatan:</strong> {{ is_countable($recapList ?? []) ? count($recapList) : 0 }} entri</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="kpi-table">
+        <tr>
+            <td class="kpi-cell">
+                <div class="kpi-card hadir">
+                    <div class="kpi-label">Hadir</div>
+                    <div class="kpi-val status-hadir">{{ $summary['hadir'] ?? 0 }} <span class="kpi-unit">hari</span></div>
+                </div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-card sakit">
+                    <div class="kpi-label">Sakit</div>
+                    <div class="kpi-val status-sakit">{{ $summary['sakit'] ?? 0 }} <span class="kpi-unit">hari</span></div>
+                </div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-card izin">
+                    <div class="kpi-label">Izin</div>
+                    <div class="kpi-val status-izin">{{ $summary['izin'] ?? 0 }} <span class="kpi-unit">hari</span></div>
+                </div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-card alpa">
+                    <div class="kpi-label">Alpa</div>
+                    <div class="kpi-val status-alpa">{{ $summary['alpa'] ?? 0 }} <span class="kpi-unit">hari</span></div>
+                </div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-card terlambat">
+                    <div class="kpi-label">Terlambat</div>
+                    <div class="kpi-val status-terlambat">{{ $summary['terlambat'] ?? 0 }} <span class="kpi-unit">hari</span></div>
+                </div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-card lembur">
+                    <div class="kpi-label">Lembur</div>
+                    <div class="kpi-val status-lembur">{{ $summary['lembur'] ?? 0 }} <span class="kpi-unit">hari</span></div>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    @if(!empty($summary['shift_siang']) || !empty($summary['shift_malam']))
+    <div class="satpam-strip">
+        <strong>Ringkasan Shift Satpam:</strong>
+        Shift Siang: <strong style="color: #b45309;">{{ $summary['shift_siang'] ?? 0 }}</strong> &nbsp;|&nbsp;
+        Shift Malam: <strong style="color: #4338ca;">{{ $summary['shift_malam'] ?? 0 }}</strong>
     </div>
     @endif
 
-    <div style="margin-top: 20px;">
-        <strong style="font-size: 9.5px;">Rincian Kehadiran:</strong>
-    </div>
-    <table>
+    @if(isset($userSummaries) && count($userSummaries) > 0)
+    <div class="section-heading">Ringkasan Kehadiran per Karyawan</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th class="text-center" style="width: 5%;">No</th>
+                <th style="width: 31%;">Nama Karyawan</th>
+                <th class="text-center" style="width: 10%;">Hadir</th>
+                <th class="text-center" style="width: 10%;">Sakit</th>
+                <th class="text-center" style="width: 10%;">Izin</th>
+                <th class="text-center" style="width: 10%;">Alpa</th>
+                <th class="text-center" style="width: 12%;">Terlambat</th>
+                <th class="text-center" style="width: 12%;">Lembur</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($userSummaries as $uIdx => $u)
+            <tr>
+                <td class="text-center">{{ $uIdx + 1 }}</td>
+                <td>
+                    <strong>{{ $u['name'] }}</strong>
+                    @if(!empty($u['is_satpam']))
+                        <small style="color: #4f46e5; font-weight: bold;">(Satpam)</small>
+                        <br><small style="color: #64748b;">Siang: {{ $u['shift_siang'] ?? 0 }} | Malam: {{ $u['shift_malam'] ?? 0 }}</small>
+                    @endif
+                </td>
+                <td class="text-center status-hadir">{{ $u['hadir'] }}</td>
+                <td class="text-center status-sakit">{{ $u['sakit'] }}</td>
+                <td class="text-center status-izin">{{ $u['izin'] }}</td>
+                <td class="text-center status-alpa">{{ !empty($u['is_satpam']) ? '-' : $u['alpa'] }}</td>
+                <td class="text-center status-terlambat">{{ !empty($u['is_satpam']) ? '-' : ($u['terlambat'] ?? 0) }}</td>
+                <td class="text-center status-lembur">{{ !empty($u['is_satpam']) ? '-' : ($u['lembur'] ?? 0) }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @endif
+
+    <div class="section-heading">Rincian Kehadiran Harian</div>
+    <table class="data-table">
         <thead>
             <tr>
                 <th class="text-center" style="width: 5%;">No</th>
@@ -148,15 +361,13 @@
                 <tr>
                     <td class="text-center">{{ $index + 1 }}</td>
                     <td>
-                        {{ $item['user_name'] }}
+                        <strong>{{ $item['user_name'] }}</strong>
                         @if(!empty($item['is_satpam']))
                             <br><small style="color: #4f46e5; font-weight: bold;">[SATPAM]</small>
                         @endif
                     </td>
                     <td>
                         @php
-                            $idDays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                            $idMonths = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
                             $rawDate = trim((string) ($item['date'] ?? ''));
                             $dayLabel = '';
                             $dateLabel = $rawDate;
@@ -197,7 +408,7 @@
                     <td>
                         {{ $item['type'] }}
                         @if(!empty($item['shift']))
-                            <br><small style="color: #d97706; font-weight: bold;">[{{ $item['shift'] }}]</small>
+                            <br><small style="color: #b45309; font-weight: bold;">[{{ $item['shift'] }}]</small>
                         @endif
                     </td>
                     <td class="text-center">
@@ -206,45 +417,62 @@
                             <br><small class="status-terlambat">(Terlambat)</small>
                         @endif
                         @if(!empty($item['check_in_notes']))
-                            <br><small style="color: #2563eb;">Masuk: {{ $item['check_in_notes'] }}</small>
+                            <br><small style="color: #1d4ed8;">Masuk: {{ $item['check_in_notes'] }}</small>
                         @endif
                     </td>
                     <td class="text-center">
                         {{ $item['check_out'] ?? '-' }}
                         @if(!empty($item['is_lembur']))
-                            <br><small style="color: #2563eb; font-weight: bold;">(Lembur{{ !empty($item['is_saturday']) ? ' Sabtu' : '' }})</small>
+                            <br><small style="color: #1d4ed8; font-weight: bold;">(Lembur{{ !empty($item['is_saturday']) ? ' Sabtu' : '' }})</small>
                             @if(!empty($item['check_out_notes']) || !empty($item['notes']))
-                                <br><small style="color: #1e40af; font-weight: 500;">Alasan: {{ $item['check_out_notes'] ?? $item['notes'] }}</small>
+                                <br><small style="color: #1e40af;">Alasan: {{ $item['check_out_notes'] ?? $item['notes'] }}</small>
                             @endif
                         @elseif(!empty($item['check_out_notes']))
-                            <br><small style="color: #059669;">Pulang: {{ $item['check_out_notes'] }}</small>
+                            <br><small style="color: #047857;">Pulang: {{ $item['check_out_notes'] }}</small>
                         @endif
                     </td>
                     <td class="text-center">
-                        {{ $item['status'] }}
+                        @php
+                            $stLower = strtolower((string) ($item['status'] ?? ''));
+                            $stClass = match(true) {
+                                str_contains($stLower, 'hadir') => 'status-hadir',
+                                str_contains($stLower, 'sakit') => 'status-sakit',
+                                str_contains($stLower, 'izin') => 'status-izin',
+                                str_contains($stLower, 'alpa') => 'status-alpa',
+                                default => '',
+                            };
+                        @endphp
+                        <span class="{{ $stClass }}">{{ $item['status'] }}</span>
                         @if(!empty($item['is_lembur']) && $item['status'] === 'Hadir')
-                            <br><small style="color: #2563eb; font-weight: bold;">[Lembur]</small>
+                            <br><small style="color: #1d4ed8; font-weight: bold;">[Lembur]</small>
                         @endif
                         @if(!empty($item['notes']) && empty($item['check_in_notes']) && empty($item['check_out_notes']) && empty($item['is_lembur']))
-                            <br><small style="color: #6b7280; font-style: italic;">"{{ $item['notes'] }}"</small>
+                            <br><small style="color: #64748b; font-style: italic;">"{{ $item['notes'] }}"</small>
                         @endif
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="text-center">Tidak ada data absensi untuk periode ini.</td>
+                    <td colspan="7" class="text-center" style="padding: 16px; color: #64748b;">Tidak ada data absensi untuk periode ini.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
-    <div style="margin-top: 25px; float: right; text-align: center; width: 200px; font-size: 8.5px;">
-        <p>Makassar, {{ date('d F Y') }}</p>
-        <p>Mengetahui,</p>
-        <br><br><br>
-        <p><strong>HR / Manager</strong></p>
+    <div class="signature-wrap">
+        <table class="signature-table">
+            <tr>
+                <td style="width: 65%;"></td>
+                <td style="width: 35%;">
+                    <div class="signature-box">
+                        <p>Makassar, {{ $printedDateId }}</p>
+                        <p>Mengetahui,</p>
+                        <div class="signature-space"></div>
+                        <p class="signature-name">HR / Manager</p>
+                    </div>
+                </td>
+            </tr>
+        </table>
     </div>
-    <div style="clear: both;"></div>
-
 </body>
 </html>

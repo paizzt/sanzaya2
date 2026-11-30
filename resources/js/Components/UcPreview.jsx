@@ -31,15 +31,16 @@ const CompanyLogo = ({ logo, fallbackLogo, alt }) => {
 
 const PageContainer = ({ children }) => (
     <div
-        className="bg-white mx-auto shadow-md border border-gray-300 overflow-hidden text-black mb-8 relative font-sans leading-relaxed"
-        style={{ width: '100%', aspectRatio: '210/297', padding: '8% 10% 12% 10%' }}
+        className="bg-white mx-auto shadow-md border border-slate-300 text-slate-900 mb-6 relative font-sans leading-relaxed"
+        style={{ width: '100%', minHeight: '620px', padding: '7.5% 8.5% 11% 8.5%' }}
     >
         {/* Footer Watermark */}
-        <div className="absolute bottom-6 left-0 right-0 bg-[#799fbb] text-white italic font-bold py-2 px-10 text-[8px] sm:text-[10px] lg:text-xs text-left w-full h-8 flex items-center">
-            Make a Different
+        <div className="absolute bottom-0 left-0 right-0 bg-[#1e3a8a] text-white italic font-bold py-2 px-8 text-[9px] sm:text-[10px] lg:text-xs text-left w-full flex items-center justify-between">
+            <span>Make a Different</span>
+            <span className="not-italic text-[8px] sm:text-[9px] opacity-90">Sanzaya Group</span>
         </div>
 
-        <div className="h-full flex flex-col text-[7px] sm:text-[9px] lg:text-[11px] xl:text-xs">
+        <div className="flex flex-col text-[8px] sm:text-[10px] lg:text-[11px] xl:text-xs">
             {children}
         </div>
     </div>
@@ -234,7 +235,7 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                             <td className="py-1.5">Waktu (hari)</td>
                             <td className="py-1.5">:</td>
                             <td className="py-1.5">
-                                <div className="border border-black px-2 py-1 w-[90%]">{data.estimated_days || 0} Hari</div>
+                                <div className="border border-slate-400 bg-slate-50 rounded px-2.5 py-1 w-full">{data.estimated_days || 0} Hari</div>
                             </td>
                         </tr>
                         <tr className="align-top">
@@ -242,7 +243,7 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                             <td className="py-1.5">Tanggal Berangkat</td>
                             <td className="py-1.5">:</td>
                             <td className="py-1.5">
-                                <div className="border border-black px-2 py-1 w-[90%]">{formatDate(data.departure_date)}</div>
+                                <div className="border border-slate-400 bg-slate-50 rounded px-2.5 py-1 w-full">{formatDate(data.departure_date)}</div>
                             </td>
                         </tr>
                         <tr className="align-top">
@@ -250,7 +251,7 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                             <td className="py-1.5">Tanggal Pulang</td>
                             <td className="py-1.5">:</td>
                             <td className="py-1.5">
-                                <div className="border border-black px-2 py-1 w-[90%]">{formatDate(data.return_date)}</div>
+                                <div className="border border-slate-400 bg-slate-50 rounded px-2.5 py-1 w-full">{formatDate(data.return_date)}</div>
                             </td>
                         </tr>
                         <tr className="align-top">
@@ -258,18 +259,18 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                             <td className="py-1.5">Nama & Jabatan<br/>Pendamping</td>
                             <td className="py-1.5">:<br/>&nbsp;</td>
                             <td className="py-1.5">
-                                <div className="mb-1 flex items-center gap-1">
+                                <div className="mb-1 flex items-center gap-1.5">
                                     <span>1.</span>
-                                    <div className="border border-black px-2 py-1 flex-1">
+                                    <div className="border border-slate-400 bg-slate-50 rounded px-2.5 py-1 flex-1">
                                         {data.companions && data.companions[0] 
                                             ? (typeof data.companions[0] === 'string' ? data.companions[0] : (data.companions[0].name || '-')) 
                                              : '-'}
                                         {data.companions && data.companions[0]?.position ? ` (${data.companions[0].position})` : ''}
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-1.5">
                                     <span>2.</span>
-                                    <div className="border border-black px-2 py-1 flex-1">
+                                    <div className="border border-slate-400 bg-slate-50 rounded px-2.5 py-1 flex-1">
                                         {data.companions && data.companions[1] 
                                             ? (typeof data.companions[1] === 'string' ? data.companions[1] : (data.companions[1].name || '-')) 
                                              : '-'}
@@ -284,13 +285,13 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                             <td className="py-1.5">:</td>
                             <td className="py-1.5 flex flex-col gap-1">
                                 <div>
-                                    <span className="inline-block w-3 h-3 border border-black text-center leading-[10px] mr-1">{data.transportation_type?.toLowerCase() === 'darat' ? 'x' : '\u00A0'}</span> Darat
+                                    <span className="inline-block w-3 h-3 border border-slate-700 text-center leading-[10px] mr-1">{data.transportation_type?.toLowerCase() === 'darat' ? 'x' : '\u00A0'}</span> Darat
                                 </div>
                                 <div>
-                                    <span className="inline-block w-3 h-3 border border-black text-center leading-[10px] mr-1">{data.transportation_type?.toLowerCase() === 'laut' ? 'x' : '\u00A0'}</span> Laut
+                                    <span className="inline-block w-3 h-3 border border-slate-700 text-center leading-[10px] mr-1">{data.transportation_type?.toLowerCase() === 'laut' ? 'x' : '\u00A0'}</span> Laut
                                 </div>
                                 <div>
-                                    <span className="inline-block w-3 h-3 border border-black text-center leading-[10px] mr-1">{data.transportation_type?.toLowerCase() === 'udara' ? 'x' : '\u00A0'}</span> Udara
+                                    <span className="inline-block w-3 h-3 border border-slate-700 text-center leading-[10px] mr-1">{data.transportation_type?.toLowerCase() === 'udara' ? 'x' : '\u00A0'}</span> Udara
                                 </div>
                             </td>
                         </tr>
@@ -299,7 +300,7 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                             <td className="py-1.5">No. Polisi</td>
                             <td className="py-1.5">:</td>
                             <td className="py-1.5">
-                                <div className="border border-black px-2 py-1 w-[90%]">{data.vehicle_number || 'Sesuai Lampiran'}</div>
+                                <div className="border border-slate-400 bg-slate-50 rounded px-2.5 py-1 w-full">{data.vehicle_number || 'Sesuai Lampiran'}</div>
                             </td>
                         </tr>
                     </tbody>
@@ -320,13 +321,13 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                     signatureProps={signatureProps}
                 />
 
-                <table className="w-full border-collapse border border-black mt-6">
+                <table className="w-full border-collapse border border-slate-300 mt-5">
                     <thead>
-                        <tr>
-                            <th className="border border-black p-2 bg-white text-center font-bold w-[5%]">NO</th>
-                            <th className="border border-black p-2 bg-white text-center font-bold w-[40%]">ITEM</th>
-                            <th className="border border-black p-2 bg-white text-center font-bold w-[30%]">KETERANGAN</th>
-                            <th className="border border-black p-2 bg-white text-center font-bold w-[25%]">BIAYA (Rp)</th>
+                        <tr className="bg-[#1e40af] text-white">
+                            <th className="border border-[#1e3a8a] p-2 text-center font-bold w-[6%]">NO</th>
+                            <th className="border border-[#1e3a8a] p-2 text-center font-bold w-[40%]">ITEM</th>
+                            <th className="border border-[#1e3a8a] p-2 text-center font-bold w-[30%]">KETERANGAN</th>
+                            <th className="border border-[#1e3a8a] p-2 text-center font-bold w-[24%]">BIAYA (Rp)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -335,43 +336,43 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                             const cost = parseFloat(item.estimated_cost) || 0;
                             const subtotal = qty * cost;
                             return (
-                                <tr key={idx}>
-                                    <td className="border border-black p-2 text-center">{itemCounter++}</td>
-                                    <td className="border border-black p-2">
+                                <tr key={idx} className={idx % 2 === 1 ? 'bg-slate-50' : 'bg-white'}>
+                                    <td className="border border-slate-300 p-2 text-center">{itemCounter++}</td>
+                                    <td className="border border-slate-300 p-2">
                                         {item.item_name 
                                             ? (item.item_name.toUpperCase().startsWith('BIAYA ') ? item.item_name.toUpperCase() : `BIAYA ${item.item_name.toUpperCase()}`) 
                                             : '-'}
                                     </td>
-                                    <td className="border border-black p-2 text-center">{qty} x Rp. {formatRupiah(cost)}</td>
-                                    <td className="border border-black p-2 text-right">Rp. {formatRupiah(subtotal)}</td>
+                                    <td className="border border-slate-300 p-2 text-center">{qty} x Rp {formatRupiah(cost)}</td>
+                                    <td className="border border-slate-300 p-2 text-right">Rp {formatRupiah(subtotal)}</td>
                                 </tr>
                             );
                         })}
-                        <tr>
-                            <td colSpan="3" className="border border-black p-2 font-bold">TOTAL ESTIMASI BIAYA PERJALANAN</td>
-                            <td className="border border-black p-2 text-right font-bold">Rp. {formatRupiah(totalCost)}</td>
+                        <tr className="bg-blue-50">
+                            <td colSpan="3" className="border border-slate-300 p-2 font-bold text-slate-900">TOTAL ESTIMASI BIAYA PERJALANAN</td>
+                            <td className="border border-slate-300 p-2 text-right font-bold text-slate-900">Rp {formatRupiah(totalCost)}</td>
                         </tr>
                         {(!data.payment_option || data.payment_option === 'PANJAR BIAYA 50%') ? (
                             <>
-                                <tr>
-                                    <td colSpan="3" className="border border-black p-2 font-bold">PANJAR BIAYA 50%</td>
-                                    <td className="border border-black p-2 text-right font-bold">Rp. {formatRupiah(panjarCost)}</td>
+                                <tr className="bg-slate-50">
+                                    <td colSpan="3" className="border border-slate-300 p-2 font-bold">PANJAR BIAYA 50%</td>
+                                    <td className="border border-slate-300 p-2 text-right font-bold">Rp {formatRupiah(panjarCost)}</td>
                                 </tr>
-                                <tr>
-                                    <td colSpan="3" className="border border-black p-2 font-bold">SISA BIAYA KLAIM PERJALANAN</td>
-                                    <td className="border border-black p-2 text-right font-bold">Rp. {formatRupiah(panjarCost)}</td>
+                                <tr className="bg-slate-50">
+                                    <td colSpan="3" className="border border-slate-300 p-2 font-bold">SISA BIAYA KLAIM PERJALANAN</td>
+                                    <td className="border border-slate-300 p-2 text-right font-bold">Rp {formatRupiah(panjarCost)}</td>
                                 </tr>
                             </>
                         ) : (
-                            <tr>
-                                <td colSpan="3" className="border border-black p-2 font-bold">BAYAR FULL</td>
-                                <td className="border border-black p-2 text-right font-bold">Rp. {formatRupiah(totalCost)}</td>
+                            <tr className="bg-slate-50">
+                                <td colSpan="3" className="border border-slate-300 p-2 font-bold">BAYAR FULL</td>
+                                <td className="border border-slate-300 p-2 text-right font-bold">Rp {formatRupiah(totalCost)}</td>
                             </tr>
                         )}
                     </tbody>
                 </table>
 
-                <div className="text-red-600 font-bold mt-6">
+                <div className="mt-5 p-2.5 bg-red-50 border border-red-200 border-l-4 border-l-red-600 rounded text-red-800 font-bold">
                     Rek {employeeBankRek} A/N {employeeName} {employeeBankName}
                 </div>
             </PageContainer>

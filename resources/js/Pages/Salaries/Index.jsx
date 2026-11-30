@@ -802,13 +802,19 @@ export default function Index({
                                                 >
                                                     <Eye className="w-4 h-4" />
                                                 </button>
-                                                <a
-                                                    href={route('salaries.slip.pdf', p.id)}
-                                                    className="p-1.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                                                    title="Unduh PDF"
-                                                >
-                                                    <Download className="w-4 h-4" />
-                                                </a>
+                                                <ExportDropdown
+                                                    pdfRoute={route('salaries.slip.pdf', p.id)}
+                                                    defaultOrientation="portrait"
+                                                    trigger={
+                                                        <button
+                                                            type="button"
+                                                            className="p-1.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                                                            title="Pratinjau & Unduh Slip PDF"
+                                                        >
+                                                            <Download className="w-4 h-4" />
+                                                        </button>
+                                                    }
+                                                />
                                                 <button
                                                     type="button"
                                                     onClick={() => openEditModal(p)}
@@ -1002,13 +1008,19 @@ export default function Index({
                                                             >
                                                                 <Eye className="w-4 h-4" />
                                                             </button>
-                                                            <a
-                                                                href={route('salaries.slip.pdf', p.id)}
-                                                                className="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg"
-                                                                title="Unduh"
-                                                            >
-                                                                <Download className="w-4 h-4" />
-                                                            </a>
+                                                            <ExportDropdown
+                                                                pdfRoute={route('salaries.slip.pdf', p.id)}
+                                                                defaultOrientation="portrait"
+                                                                trigger={
+                                                                    <button
+                                                                        type="button"
+                                                                        className="p-1.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                                                                        title="Pratinjau & Unduh Slip PDF"
+                                                                    >
+                                                                        <Download className="w-4 h-4" />
+                                                                    </button>
+                                                                }
+                                                            />
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openEditModal(p)}
@@ -1796,13 +1808,19 @@ export default function Index({
                             <SecondaryButton type="button" onClick={() => setPreviewPayroll(null)}>
                                 Tutup
                             </SecondaryButton>
-                            <a
-                                href={route('salaries.slip.pdf', previewPayroll.id)}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold uppercase"
-                            >
-                                <Download className="w-4 h-4" />
-                                Unduh
-                            </a>
+                            <ExportDropdown
+                                pdfRoute={route('salaries.slip.pdf', previewPayroll.id)}
+                                defaultOrientation="portrait"
+                                trigger={
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold uppercase"
+                                    >
+                                        <Download className="w-4 h-4" />
+                                        Pratinjau &amp; Unduh PDF
+                                    </button>
+                                }
+                            />
                         </div>
                     </div>
                 )}

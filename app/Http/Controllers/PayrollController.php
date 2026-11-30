@@ -1223,16 +1223,20 @@ class PayrollController extends Controller
             }
         }
 
+        $paper = request()->query('paper', 'a4');
+        $paperSize = ($paper === 'f4') ? [0, 0, 609.4488, 935.433] : $paper;
+        $orientation = request()->query('orientation', 'portrait');
+
         $pdf = Pdf::loadView('pdf.slip_gaji', [
             'payroll' => $payroll,
             'company' => $company,
             'logoBase64' => $logoBase64,
             'terbilang' => $payroll->terbilang,
-        ])->setPaper('a4', 'portrait');
+        ])->setPaper($paperSize, $orientation);
 
         $employeeName = $payroll->user?->name ?? 'Karyawan';
         $filename = 'Slip_Gaji_' . str_replace(' ', '_', $employeeName) . '_' . $payroll->month_name . '_' . $payroll->period_year . '.pdf';
-        return $pdf->download($filename);
+        return request()->has('preview') ? $pdf->stream($filename) : $pdf->download($filename);
     }
 
     /**
@@ -1292,15 +1296,20 @@ class PayrollController extends Controller
         ];
         $monthName = $months[$month] ?? (string)$month;
 
+        $paper = request()->query('paper', 'a4');
+        $paperSize = ($paper === 'f4') ? [0, 0, 609.4488, 935.433] : $paper;
+        $orientation = request()->query('orientation', 'landscape');
+
         $pdf = Pdf::loadView('pdf.payroll_recap', [
             'payrolls' => $payrolls,
             'monthName' => $monthName,
             'year' => $year,
             'company' => $company,
             'logoBase64' => $logoBase64,
-        ])->setPaper('a4', 'landscape');
+        ])->setPaper($paperSize, $orientation);
 
-        return $pdf->download("Rekap_Gaji_{$monthName}_{$year}.pdf");
+        $filename = "Rekap_Gaji_{$monthName}_{$year}.pdf";
+        return request()->has('preview') ? $pdf->stream($filename) : $pdf->download($filename);
     }
 
     /**

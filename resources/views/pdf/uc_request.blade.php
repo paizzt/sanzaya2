@@ -1,210 +1,307 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
+    <meta charset="UTF-8">
+    <title>Form Pengajuan Biaya Upcountry (UC)</title>
     @php
         $allowedFonts = ['sans-serif', 'serif', 'Arial, Helvetica, sans-serif', "'Times New Roman', Times, serif", 'monospace', 'Arial, sans-serif', 'Helvetica, sans-serif'];
-        $pdfFont = in_array(request('font'), $allowedFonts, true) ? request('font') : 'sans-serif';
-        $pdfSize = max(8, min(24, (int) request('size', 12)));
+        $pdfFont = in_array(request('font'), $allowedFonts, true) ? request('font') : 'Helvetica, Arial, sans-serif';
+        $pdfSize = max(8, min(24, (int) request('size', 11)));
+
+        $idMonths = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $formatIdDate = function ($val) use ($idMonths) {
+            if (empty($val)) return '-';
+            try {
+                $c = \Carbon\Carbon::parse($val);
+                return $c->day . ' ' . ($idMonths[$c->month] ?? $c->format('F')) . ' ' . $c->year;
+            } catch (\Throwable $e) {
+                return (string) $val;
+            }
+        };
     @endphp
     <style>
+        @page {
+            margin: 1.6cm 1.7cm 2.2cm 1.7cm;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: {!! $pdfFont !!};
+            font-size: {{ $pdfSize }}px;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            line-height: 1.4;
+        }
 
-        body {
-            font-family: {!! $pdfFont !!} !important;
-            font-size: {{ $pdfSize }}px !important;
-        }
-    
-        @page { margin: 1.27cm; }
-        body {
-            font-family: Arial, sans-serif;
-            font-size: 13px;
-            color: #000;
-        }
         table {
-            border-collapse: collapse;
-        }
-        .header {
             width: 100%;
-            margin-bottom: 20px;
+            border-collapse: collapse;
+            table-layout: auto;
         }
-        .header td {
-            vertical-align: top;
-            border: none;
-            padding: 0;
+        tr {
+            page-break-inside: avoid;
+            page-break-after: auto;
         }
-        .company-name {
-            color: #1a75d2;
-            font-size: 16px;
-            font-weight: bold;
-            margin: 0;
-            padding: 0;
-            display: none; /* Hide old text but keep class if used */
+        thead {
+            display: table-header-group;
         }
-        .company-sub {
-            color: #666;
-            font-size: 10px;
-            margin: 0;
-            padding: 0;
-            display: none;
+        tfoot {
+            display: table-footer-group;
         }
-        
+        th, td {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
         .kop-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
+            border-bottom: 2.5px solid #1e3a8a;
         }
         .kop-table td {
             border: none;
-            border-bottom: 2px solid #28305c;
             padding: 0 0 10px 0;
             vertical-align: middle;
         }
         .kop-title {
-            color: #28305c;
-            font-size: 20px;
+            color: #1e3a8a;
+            font-size: 18px;
             font-family: 'Times New Roman', Times, serif;
             font-weight: bold;
             margin: 0;
             padding: 0;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
         .kop-text {
-            font-size: 11px;
-            color: #333;
-            margin: 4px 0 0 0;
-            line-height: 1.3;
+            font-size: 10px;
+            color: #334155;
+            margin: 3px 0 0 0;
+            line-height: 1.35;
+        }
+
+        .header {
+            width: 100%;
+            margin-bottom: 14px;
+        }
+        .header > tbody > tr > td,
+        .header > tr > td {
+            vertical-align: top;
+            border: none;
+            padding: 0;
         }
         .form-title {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: bold;
-            margin-top: 25px;
-            margin-bottom: 0;
+            color: #0f172a;
+            margin: 0;
+            text-transform: uppercase;
         }
         .form-subtitle {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: bold;
-            margin-top: 3px;
-            margin-bottom: 0;
+            color: #1d4ed8;
+            margin: 2px 0 0 0;
         }
-        
+
         .signature-wrapper {
             text-align: right;
             width: 100%;
         }
-        
         .signature-table {
-            font-size: 10px;
+            font-size: 9px;
             text-align: center;
-            width: 320px;
-            margin-left: auto; /* Push to right */
+            width: 315px;
+            margin-left: auto;
+            border: 1px solid #334155;
         }
-        .signature-table th, .signature-table td {
-            border: 1px solid #000;
-            padding: 4px;
+        .signature-table th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #334155;
+            padding: 4px 5px;
+            font-weight: bold;
+        }
+        .signature-table td {
+            border: 1px solid #334155;
+            padding: 4px 5px;
         }
         .signature-name {
             font-weight: bold;
             text-decoration: underline;
-            margin-top: 5px;
+            margin-top: 4px;
+            color: #0f172a;
         }
-        
+
         .date-right {
             text-align: right;
             font-weight: bold;
-            margin-top: 2px;
-            margin-bottom: 8px;
+            font-size: 10px;
+            color: #334155;
+            margin: 0 0 10px 0;
         }
         .intro-text {
-            margin-bottom: 10px;
-            line-height: 1.4;
+            margin-bottom: 12px;
+            line-height: 1.45;
             text-align: justify;
         }
-        
+
         .form-list {
             width: 100%;
+            margin-bottom: 10px;
         }
         .form-list td {
-            padding: 6px 0;
+            padding: 4.5px 0;
             vertical-align: top;
             border: none;
         }
         .box-outline {
-            border: 1px solid #000;
-            padding: 5px 8px;
-            width: 95%; /* Avoid 100% to prevent overflow */
+            border: 1px solid #94a3b8;
+            background-color: #f8fafc;
+            border-radius: 3px;
+            padding: 4.5px 9px;
             display: block;
+            color: #0f172a;
+        }
+        .companion-row {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 4px;
+        }
+        .companion-row td {
+            border: none;
+            padding: 0;
+            vertical-align: middle;
         }
         .checkbox-container {
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
         .checkbox {
             display: inline-block;
             width: 12px;
             height: 12px;
-            border: 1px solid #000;
+            border: 1px solid #1e293b;
+            background-color: #ffffff;
             text-align: center;
-            line-height: 12px;
-            font-size: 10px;
-            margin-right: 5px;
+            line-height: 11px;
+            font-size: 9px;
+            font-weight: bold;
+            margin-right: 6px;
             vertical-align: middle;
         }
-        
+
         .closing-text {
-            margin-top: 20px;
+            margin-top: 16px;
+            line-height: 1.45;
         }
-        
+
+        .lampiran-table {
+            width: 100%;
+            margin-top: 12px;
+        }
+        .lampiran-table th {
+            background-color: #1e40af;
+            color: #ffffff;
+            border: 1px solid #1e3a8a;
+            padding: 7px 8px;
+            font-weight: bold;
+            font-size: 9.5px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        .lampiran-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6.5px 8px;
+            vertical-align: middle;
+        }
+        .lampiran-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .total-row td {
+            background-color: #eff6ff !important;
+            border-top: 1.5px solid #1e40af;
+            color: #0f172a;
+            font-weight: bold;
+        }
+        .sub-summary-row td {
+            background-color: #f8fafc !important;
+            color: #1e293b;
+            font-weight: bold;
+        }
+
+        .text-right { text-align: right !important; white-space: nowrap; }
+        .text-center { text-align: center !important; }
+
+        .payment-callout {
+            margin-top: 14px;
+            padding: 9px 12px;
+            background-color: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-left: 4px solid #dc2626;
+            border-radius: 4px;
+            color: #991b1b;
+            font-weight: bold;
+            font-size: 10px;
+            page-break-inside: avoid;
+        }
+
+        .result-section-label {
+            font-weight: bold;
+            font-size: 11px;
+            color: #1e3a8a;
+            margin: 0 0 6px 0;
+        }
+        .realisasi-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+        .realisasi-table td {
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            font-size: 10.5px;
+            font-weight: bold;
+        }
+        .receipt-card {
+            margin-bottom: 14px;
+            text-align: center;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            padding: 8px;
+            background-color: #f8fafc;
+            page-break-inside: avoid;
+        }
+
         .footer {
             position: fixed;
-            bottom: -30px;
-            left: -35px;
-            right: -35px;
-            height: 30px;
-            background-color: #799fbb;
-            color: white;
-            font-style: italic;
-            font-weight: bold;
-            padding: 8px 40px;
-            font-size: 11px;
+            bottom: -1.55cm;
+            left: -1.7cm;
+            right: -1.7cm;
+            height: 28px;
+            background-color: #1e3a8a;
+            color: #ffffff;
+            padding: 6px 1.7cm;
+            font-size: 9.5px;
         }
-        
+        .footer table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .footer td {
+            border: none;
+            padding: 0;
+            color: #ffffff;
+            font-size: 9.5px;
+        }
+        .page-num:after {
+            content: "Halaman " counter(page);
+        }
+
         .page-break {
             page-break-after: always;
         }
-        
-        .lampiran-table {
-            width: 100%;
-            margin-top: 20px;
-        }
-        .lampiran-table th {
-            background-color: #fff;
-            border: 1px solid #000;
-            padding: 8px;
-            font-weight: bold;
-            text-align: center;
-        }
-        .lampiran-table td {
-            border: 1px solid #000;
-            padding: 8px;
-        }
-        .text-right {
-            text-align: right;
-        }
-        .text-center {
-            text-align: center;
-        }
-        .red-text {
-            color: red;
-            font-weight: bold;
-            font-size: 11px;
-            margin-top: 15px;
-        }
-    
-        /* PDF Fixes for Overflow & Layout */
-        table { width: 100%; border-collapse: collapse; table-layout: auto; }
-        tr { page-break-inside: avoid; page-break-after: auto; }
-        thead { display: table-header-group; }
-        tfoot { display: table-footer-group; }
-        th, td { word-wrap: break-word; overflow-wrap: break-word; }
-        .page-break { page-break-after: always; }
     </style>
 </head>
 <body>
@@ -222,24 +319,29 @@
         }
     @endphp
     <div class="footer">
-        Make a Different
+        <table>
+            <tr>
+                <td style="text-align: left; font-style: italic; font-weight: bold;">Make a Different</td>
+                <td style="text-align: right; font-weight: bold;"><span class="page-num"></span></td>
+            </tr>
+        </table>
     </div>
 
     <!-- PAGE 1: FORM PENGAJUAN -->
     <table class="kop-table">
         <tr>
             @if(!empty($logoSrc))
-                <td width="35%">
-                    <img src="{{ $logoSrc }}" style="max-height: 60px; max-width: 160px;" />
+                <td style="width: 30%;">
+                    <img src="{{ $logoSrc }}" style="max-height: 58px; max-width: 155px;" />
                 </td>
-                <td width="65%" align="center">
+                <td style="width: 70%; text-align: center;">
                     <div class="kop-title">{{ strtoupper($resolvedCompanyName) }}</div>
                     @if(!empty($cleanAddr))
                         <div class="kop-text">{!! nl2br(e($cleanAddr)) !!}</div>
                     @endif
                 </td>
             @else
-                <td width="100%" align="center">
+                <td style="width: 100%; text-align: center;">
                     <div class="kop-title">{{ strtoupper($resolvedCompanyName) }}</div>
                     @if(!empty($cleanAddr))
                         <div class="kop-text">{!! nl2br(e($cleanAddr)) !!}</div>
@@ -251,15 +353,15 @@
 
     <table class="header">
         <tr>
-            <td width="100%" style="vertical-align: middle;">
-                <p class="form-title" style="margin-top: 0;">FORM PENGAJUAN BIAYA</p>
+            <td style="width: 100%; vertical-align: middle;">
+                <p class="form-title">FORM PENGAJUAN BIAYA</p>
                 <p class="form-subtitle">UPCOUNTRY (UC)</p>
             </td>
         </tr>
     </table>
 
     <div class="date-right">
-        Makassar, {{ \Carbon\Carbon::parse($uc->created_at)->locale('id')->translatedFormat('d F Y') }}
+        Makassar, {{ $formatIdDate($uc->created_at) }}
     </div>
 
     <div class="intro-text">
@@ -268,10 +370,10 @@
 
     <table class="form-list">
         <tr>
-            <td width="5%">1.</td>
-            <td width="25%">Nama</td>
-            <td width="2%">:</td>
-            <td width="68%">{{ $uc->user->name ?? 'Staff Pegawai' }}</td>
+            <td style="width: 4%;">1.</td>
+            <td style="width: 26%;">Nama</td>
+            <td style="width: 3%;">:</td>
+            <td style="width: 67%;"><strong>{{ $uc->user->name ?? 'Staff Pegawai' }}</strong></td>
         </tr>
         <tr>
             <td>2.</td>
@@ -283,7 +385,7 @@
             <td>3.</td>
             <td>Tujuan</td>
             <td>:</td>
-            <td>{{ $uc->destination_city }}</td>
+            <td><strong>{{ $uc->destination_city }}</strong></td>
         </tr>
         <tr>
             <td>4.</td>
@@ -301,17 +403,17 @@
             <td>6.</td>
             <td>Tanggal Berangkat</td>
             <td>:</td>
-            <td><div class="box-outline">{{ $uc->departure_date ? \Carbon\Carbon::parse($uc->departure_date)->locale('id')->translatedFormat('d F Y') : '-' }}</div></td>
+            <td><div class="box-outline">{{ $uc->departure_date ? $formatIdDate($uc->departure_date) : '-' }}</div></td>
         </tr>
         <tr>
             <td>7.</td>
             <td>Tanggal Pulang</td>
             <td>:</td>
-            <td><div class="box-outline">{{ $uc->return_date ? \Carbon\Carbon::parse($uc->return_date)->locale('id')->translatedFormat('d F Y') : '-' }}</div></td>
+            <td><div class="box-outline">{{ $uc->return_date ? $formatIdDate($uc->return_date) : '-' }}</div></td>
         </tr>
         <tr>
             <td>8.</td>
-            <td>Nama & Jabatan<br>Pendamping</td>
+            <td>Nama &amp; Jabatan<br>Pendamping</td>
             <td>:<br>&nbsp;</td>
             <td>
                 @php
@@ -323,12 +425,18 @@
                     $comp2 = is_array($rawComp2) ? ($rawComp2['name'] ?? '-') : ($rawComp2 ?? '-');
                     $pos2 = is_array($rawComp2) && !empty($rawComp2['position']) ? '('.$rawComp2['position'].')' : '';
                 @endphp
-                <div style="margin-bottom: 5px;">
-                    1. <div class="box-outline" style="display: inline-block; width: 90%;">{{ !empty($comp1) ? $comp1 : '-' }} {{ $pos1 }}</div>
-                </div>
-                <div>
-                    2. <div class="box-outline" style="display: inline-block; width: 90%;">{{ !empty($comp2) ? $comp2 : '-' }} {{ $pos2 }}</div>
-                </div>
+                <table class="companion-row">
+                    <tr>
+                        <td style="width: 18px;">1.</td>
+                        <td><div class="box-outline">{{ !empty($comp1) ? $comp1 : '-' }} {{ $pos1 }}</div></td>
+                    </tr>
+                </table>
+                <table class="companion-row" style="margin-bottom: 0;">
+                    <tr>
+                        <td style="width: 18px;">2.</td>
+                        <td><div class="box-outline">{{ !empty($comp2) ? $comp2 : '-' }} {{ $pos2 }}</div></td>
+                    </tr>
+                </table>
             </td>
         </tr>
         <tr>
@@ -345,7 +453,7 @@
                 <div class="checkbox-container">
                     <span class="checkbox">{!! $trans == 'laut' ? 'x' : '&nbsp;' !!}</span> Laut
                 </div>
-                <div class="checkbox-container">
+                <div class="checkbox-container" style="margin-bottom: 0;">
                     <span class="checkbox">{!! $trans == 'udara' ? 'x' : '&nbsp;' !!}</span> Udara
                 </div>
             </td>
@@ -362,24 +470,23 @@
         Demikian surat tugas ini kami buat. Atas perhatiannya kami ucapkan terima kasih.
     </div>
 
-
     <div class="page-break"></div>
 
     <!-- PAGE 2: LAMPIRAN -->
     <table class="kop-table">
         <tr>
             @if(!empty($logoSrc))
-                <td width="35%">
-                    <img src="{{ $logoSrc }}" style="max-height: 60px; max-width: 160px;" />
+                <td style="width: 30%;">
+                    <img src="{{ $logoSrc }}" style="max-height: 58px; max-width: 155px;" />
                 </td>
-                <td width="65%" align="center">
+                <td style="width: 70%; text-align: center;">
                     <div class="kop-title">{{ strtoupper($resolvedCompanyName) }}</div>
                     @if(!empty($cleanAddr))
                         <div class="kop-text">{!! nl2br(e($cleanAddr)) !!}</div>
                     @endif
                 </td>
             @else
-                <td width="100%" align="center">
+                <td style="width: 100%; text-align: center;">
                     <div class="kop-title">{{ strtoupper($resolvedCompanyName) }}</div>
                     @if(!empty($cleanAddr))
                         <div class="kop-text">{!! nl2br(e($cleanAddr)) !!}</div>
@@ -391,17 +498,17 @@
 
     <table class="header">
         <tr>
-            <td width="50%" style="vertical-align: middle;">
-                <p class="form-title" style="margin-top: 0;">LAMPIRAN PENGAJUAN</p>
+            <td style="width: 44%; vertical-align: middle; padding-right: 10px;">
+                <p class="form-title">LAMPIRAN PENGAJUAN</p>
                 <p class="form-subtitle">UPCOUNTRY (UC)</p>
             </td>
-            <td width="50%" align="right">
+            <td style="width: 56%; text-align: right;">
                 <div class="signature-wrapper">
                     <table class="signature-table">
                         <tr>
-                            <th width="33%">Dibuat Oleh</th>
-                            <th width="33%">Diperiksa Oleh</th>
-                            <th width="33%">Disetujui Oleh</th>
+                            <th style="width: 33.33%;">Dibuat Oleh</th>
+                            <th style="width: 33.33%;">Diperiksa Oleh</th>
+                            <th style="width: 33.33%;">Disetujui Oleh</th>
                         </tr>
                         @php
                             $employeeName = $uc->user->name ?? 'Staff Pegawai';
@@ -425,24 +532,24 @@
                             }
                         @endphp
                         <tr>
-                            <td style="padding: 10px; height: 50px; vertical-align: bottom;">
+                            <td style="padding: 8px 5px; height: 48px; vertical-align: bottom;">
                                 <div class="signature-name">{{ $employeeName }}</div>
                             </td>
-                            <td style="padding: 10px; height: 50px; vertical-align: bottom;">
+                            <td style="padding: 8px 5px; height: 48px; vertical-align: bottom;">
                                 <div class="signature-name">{{ $creatorName }}</div>
                             </td>
-                            <td style="padding: 10px; height: 50px; vertical-align: bottom;">
+                            <td style="padding: 8px 5px; height: 48px; vertical-align: bottom;">
                                 @if(!empty($approverName))
                                     <div class="signature-name">{{ $approverName }}</div>
                                 @else
-                                    <div class="signature-name" style="text-decoration: none; color: #888;">(.........................)</div>
+                                    <div class="signature-name" style="text-decoration: none; color: #94a3b8;">(.........................)</div>
                                 @endif
                             </td>
                         </tr>
                         <tr>
-                            <td>Staff</td>
-                            <td>{{ $creatorDivision }}</td>
-                            <td>Finance</td>
+                            <td style="font-size: 8.5px; color: #475569;">Staff</td>
+                            <td style="font-size: 8.5px; color: #475569;">{{ $creatorDivision }}</td>
+                            <td style="font-size: 8.5px; color: #475569;">Finance</td>
                         </tr>
                     </table>
                 </div>
@@ -462,10 +569,10 @@
     <table class="lampiran-table">
         <thead>
             <tr>
-                <th width="5%">NO</th>
-                <th width="40%">ITEM</th>
-                <th width="30%">KETERANGAN</th>
-                <th width="25%">BIAYA (Rp)</th>
+                <th style="width: 6%;">NO</th>
+                <th style="width: 40%;">ITEM</th>
+                <th style="width: 30%;">KETERANGAN</th>
+                <th style="width: 24%;">BIAYA (Rp)</th>
             </tr>
         </thead>
         <tbody>
@@ -473,33 +580,33 @@
             <tr>
                 <td class="text-center">{{ $itemCounter++ }}</td>
                 <td>{{ str_starts_with(strtoupper($item->item_name), 'BIAYA ') ? strtoupper($item->item_name) : 'BIAYA ' . strtoupper($item->item_name) }}</td>
-                <td class="text-center">{{ $item->quantity }} x Rp. {{ number_format($item->estimated_cost, 0, ',', '.') }}</td>
-                <td class="text-right">Rp. {{ number_format($item->total_cost, 0, ',', '.') }}</td>
+                <td class="text-center">{{ $item->quantity }} x Rp {{ number_format($item->estimated_cost, 0, ',', '.') }}</td>
+                <td class="text-right">Rp {{ number_format($item->total_cost, 0, ',', '.') }}</td>
             </tr>
             @endforeach
-            <tr>
-                <td colspan="3"><strong>TOTAL ESTIMASI BIAYA PERJALANAN</strong></td>
-                <td class="text-right"><strong>Rp. {{ number_format($totalCost, 0, ',', '.') }}</strong></td>
+            <tr class="total-row">
+                <td colspan="3">TOTAL ESTIMASI BIAYA PERJALANAN</td>
+                <td class="text-right">Rp {{ number_format($totalCost, 0, ',', '.') }}</td>
             </tr>
             @if(empty($uc->payment_option) || $uc->payment_option === 'PANJAR BIAYA 50%')
-            <tr>
-                <td colspan="3"><strong>PANJAR BIAYA 50%</strong></td>
-                <td class="text-right"><strong>Rp. {{ number_format($panjarCost, 0, ',', '.') }}</strong></td>
+            <tr class="sub-summary-row">
+                <td colspan="3">PANJAR BIAYA 50%</td>
+                <td class="text-right">Rp {{ number_format($panjarCost, 0, ',', '.') }}</td>
             </tr>
-            <tr>
-                <td colspan="3"><strong>SISA BIAYA KLAIM PERJALANAN</strong></td>
-                <td class="text-right"><strong>Rp. {{ number_format($panjarCost, 0, ',', '.') }}</strong></td>
+            <tr class="sub-summary-row">
+                <td colspan="3">SISA BIAYA KLAIM PERJALANAN</td>
+                <td class="text-right">Rp {{ number_format($panjarCost, 0, ',', '.') }}</td>
             </tr>
             @else
-            <tr>
-                <td colspan="3"><strong>BAYAR FULL</strong></td>
-                <td class="text-right"><strong>Rp. {{ number_format($totalCost, 0, ',', '.') }}</strong></td>
+            <tr class="sub-summary-row">
+                <td colspan="3">BAYAR FULL</td>
+                <td class="text-right">Rp {{ number_format($totalCost, 0, ',', '.') }}</td>
             </tr>
             @endif
         </tbody>
     </table>
 
-    <div class="red-text">
+    <div class="payment-callout">
         @php
             $rekNumber = !empty($uc->user->bank_account_number) ? $uc->user->bank_account_number : '.......';
             $bankName = !empty($uc->user->bank_name) ? '(' . $uc->user->bank_name . ')' : '(.........................)';
@@ -509,10 +616,10 @@
     </div>
 
     @php
-        $showResult = empty($withoutResult) 
-            && !request('without_result') 
-            && !request('no_result') 
-            && request('type') !== 'uc_only' 
+        $showResult = empty($withoutResult)
+            && !request('without_result')
+            && !request('no_result')
+            && request('type') !== 'uc_only'
             && !empty($uc->result_report);
     @endphp
 
@@ -523,17 +630,17 @@
     <table class="kop-table">
         <tr>
             @if(!empty($logoSrc))
-                <td width="35%">
-                    <img src="{{ $logoSrc }}" style="max-height: 60px; max-width: 160px;" />
+                <td style="width: 30%;">
+                    <img src="{{ $logoSrc }}" style="max-height: 58px; max-width: 155px;" />
                 </td>
-                <td width="65%" align="center">
+                <td style="width: 70%; text-align: center;">
                     <div class="kop-title">{{ strtoupper($resolvedCompanyName) }}</div>
                     @if(!empty($cleanAddr))
                         <div class="kop-text">{!! nl2br(e($cleanAddr)) !!}</div>
                     @endif
                 </td>
             @else
-                <td width="100%" align="center">
+                <td style="width: 100%; text-align: center;">
                     <div class="kop-title">{{ strtoupper($resolvedCompanyName) }}</div>
                     @if(!empty($cleanAddr))
                         <div class="kop-text">{!! nl2br(e($cleanAddr)) !!}</div>
@@ -545,28 +652,28 @@
 
     <table class="header">
         <tr>
-            <td width="50%" style="vertical-align: middle;">
-                <div class="form-title" style="margin-top: 0;">LAPORAN HASIL PERJALANAN</div>
+            <td style="width: 48%; vertical-align: middle; padding-right: 10px;">
+                <div class="form-title">LAPORAN HASIL PERJALANAN</div>
                 <div class="form-subtitle">UPCOUNTRY (UC)</div>
             </td>
-            <td width="50%" align="right">
+            <td style="width: 52%; text-align: right;">
                 <div class="signature-wrapper">
-                    <table class="signature-table">
+                    <table class="signature-table" style="width: 245px;">
                         <tr>
-                            <th width="50%">Dilaporkan Oleh</th>
-                            <th width="50%">Diterima Oleh</th>
+                            <th style="width: 50%;">Dilaporkan Oleh</th>
+                            <th style="width: 50%;">Diterima Oleh</th>
                         </tr>
                         <tr>
-                            <td style="padding: 10px; height: 50px; vertical-align: bottom;">
+                            <td style="padding: 8px 5px; height: 48px; vertical-align: bottom;">
                                 <div class="signature-name">{{ $uc->user->name ?? 'Staff Pegawai' }}</div>
                             </td>
-                            <td style="padding: 10px; height: 50px; vertical-align: bottom;">
+                            <td style="padding: 8px 5px; height: 48px; vertical-align: bottom;">
                                 <div class="signature-name">{{ $uc->approver->name ?? 'Manajer' }}</div>
                             </td>
                         </tr>
                         <tr>
-                            <td>Staff</td>
-                            <td>Manager</td>
+                            <td style="font-size: 8.5px; color: #475569;">Staff</td>
+                            <td style="font-size: 8.5px; color: #475569;">Manager</td>
                         </tr>
                     </table>
                 </div>
@@ -574,37 +681,37 @@
         </tr>
     </table>
 
-    <div style="margin-top: 30px; font-size: 14px;">
-        <p style="font-weight: bold; margin-bottom: 5px;">A. Keterangan / Hasil Perjalanan:</p>
-        <div class="box-outline" style="min-height: 100px; line-height: 1.5;">
+    <div style="margin-top: 16px;">
+        <p class="result-section-label">A. Keterangan / Hasil Perjalanan:</p>
+        <div class="box-outline" style="min-height: 90px; line-height: 1.5; padding: 8px 11px;">
             {!! nl2br(e($uc->result_report)) !!}
         </div>
     </div>
 
-    <div style="margin-top: 25px; font-size: 13px;">
-        <p style="font-weight: bold; margin-bottom: 8px;">B. Rekapitulasi Realisasi Biaya & Nota:</p>
-        <table style="width: 100%; border: 1px solid #1f2937; font-size: 12px; margin-bottom: 10px;">
-            <tr style="background-color: #f3f4f6;">
-                <td style="padding: 6px 12px; border: 1px solid #9ca3af; font-weight: bold; width: 45%;">Total Nota</td>
-                <td style="padding: 6px 12px; border: 1px solid #9ca3af; font-weight: bold; width: 55%; text-align: right;">
+    <div style="margin-top: 18px; page-break-inside: avoid;">
+        <p class="result-section-label">B. Rekapitulasi Realisasi Biaya &amp; Nota:</p>
+        <table class="realisasi-table">
+            <tr style="background-color: #f8fafc;">
+                <td style="width: 48%; color: #334155;">Total Nota</td>
+                <td style="width: 52%; text-align: right; color: #0f172a;">
                     Rp {{ number_format((float)($uc->total_nota ?? 0), 0, ',', '.') }}
                 </td>
             </tr>
             <tr>
-                <td style="padding: 6px 12px; border: 1px solid #9ca3af; font-weight: bold;">Dibayarkan</td>
-                <td style="padding: 6px 12px; border: 1px solid #9ca3af; font-weight: bold; text-align: right;">
+                <td style="color: #334155;">Dibayarkan</td>
+                <td style="text-align: right; color: #0f172a;">
                     Rp {{ number_format((float)($uc->dibayarkan ?? 0), 0, ',', '.') }}
                 </td>
             </tr>
-            <tr style="background-color: #f3f4f6;">
-                <td style="padding: 6px 12px; border: 1px solid #9ca3af; font-weight: bold;">Reimburse Sisa Dana</td>
-                <td style="padding: 6px 12px; border: 1px solid #9ca3af; font-weight: bold; text-align: right; color: {{ (float)($uc->reimburse_sisa_dana ?? 0) > 0 ? '#047857' : '#111827' }};">
+            <tr style="background-color: #f8fafc;">
+                <td style="color: #334155;">Reimburse Sisa Dana</td>
+                <td style="text-align: right; color: {{ (float)($uc->reimburse_sisa_dana ?? 0) > 0 ? '#15803d' : '#0f172a' }};">
                     Rp {{ number_format((float)($uc->reimburse_sisa_dana ?? 0), 0, ',', '.') }}
                 </td>
             </tr>
             <tr>
-                <td style="padding: 6px 12px; border: 1px solid #9ca3af; font-weight: bold;">Pengembalian Dana</td>
-                <td style="padding: 6px 12px; border: 1px solid #9ca3af; font-weight: bold; text-align: right; color: {{ (float)($uc->pengembalian_dana ?? 0) > 0 ? '#1d4ed8' : '#111827' }};">
+                <td style="color: #334155;">Pengembalian Dana</td>
+                <td style="text-align: right; color: {{ (float)($uc->pengembalian_dana ?? 0) > 0 ? '#1d4ed8' : '#0f172a' }};">
                     Rp {{ number_format((float)($uc->pengembalian_dana ?? 0), 0, ',', '.') }}
                 </td>
             </tr>
@@ -614,22 +721,20 @@
     @php
         $receipts = is_array($uc->result_receipts) ? $uc->result_receipts : (json_decode((string)$uc->result_receipts, true) ?? []);
     @endphp
-    
+
     @if(count($receipts) > 0)
-    <div style="margin-top: 30px; font-size: 14px;">
-        <p style="font-weight: bold; margin-bottom: 10px;">C. Lampiran Nota / Bukti Result:</p>
-        <div>
-            @foreach($receipts as $receipt)
-                @php $receiptSrc = \App\Helpers\PdfImageHelper::toPdfSrc($receipt, 700); @endphp @if($receiptSrc)
-                    <div style="margin-bottom: 15px; text-align: center;">
-                        <img src="{{ $receiptSrc }}" style="max-width: 90%; max-height: 400px; border: 1px solid #ccc; padding: 5px;" />
-                    </div>
-                @endif
-            @endforeach
-        </div>
+    <div style="margin-top: 18px;">
+        <p class="result-section-label">C. Lampiran Nota / Bukti Result:</p>
+        @foreach($receipts as $receipt)
+            @php $receiptSrc = \App\Helpers\PdfImageHelper::toPdfSrc($receipt, 700); @endphp
+            @if($receiptSrc)
+                <div class="receipt-card">
+                    <img src="{{ $receiptSrc }}" style="max-width: 92%; max-height: 360px; border: 1px solid #cbd5e1; padding: 3px; background: #ffffff;" />
+                </div>
+            @endif
+        @endforeach
     </div>
     @endif
     @endif
-
 </body>
 </html>

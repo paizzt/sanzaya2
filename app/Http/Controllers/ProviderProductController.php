@@ -85,11 +85,15 @@ class ProviderProductController extends Controller
             });
         }
 
+        $paper = request()->query('paper', 'a4');
+        $paperSize = ($paper === 'f4') ? [0, 0, 609.4488, 935.433] : $paper;
+        $orientation = request()->query('orientation', 'landscape');
+
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.generic_table', [
             'title' => 'Data Barang - ' . $provider->name,
             'headings' => $headings,
             'rows' => $rows
-        ])->setPaper('a4', 'landscape');
+        ])->setPaper($paperSize, $orientation);
 
         return request()->has('preview') ? $pdf->stream(str_replace(' ', '_', 'Data Barang ' . $provider->name) . '.pdf') : $pdf->download(str_replace(' ', '_', 'Data Barang ' . $provider->name) . '.pdf');
     }

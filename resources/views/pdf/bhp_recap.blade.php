@@ -3,94 +3,298 @@
 <head>
     <meta charset="UTF-8">
     <title>Rekap Pengajuan BHP</title>
-    <style>
-        @page { margin: 1.27cm; }
+    @php
+        $allowedFonts = ['sans-serif', 'serif', 'Arial, Helvetica, sans-serif', "'Times New Roman', Times, serif", 'monospace', 'Arial, sans-serif', 'Helvetica, sans-serif'];
+        $pdfFont = in_array(request('font'), $allowedFonts, true) ? request('font') : 'Helvetica, Arial, sans-serif';
+        $pdfSize = max(8, min(24, (int) request('size', 11)));
+        $tableFontSize = max(7.5, min(12, round($pdfSize * 0.80, 1)));
+        $thFontSize = max(7, round($tableFontSize - 0.5, 1));
 
-        @php
-            $allowedFonts = ['sans-serif', 'serif', 'Arial, Helvetica, sans-serif', "'Times New Roman', Times, serif", 'monospace', 'Arial, sans-serif', 'Helvetica, sans-serif'];
-            $pdfFont = in_array(request('font'), $allowedFonts, true) ? request('font') : 'sans-serif';
-            $pdfSize = max(8, min(24, (int) request('size', 12)));
-        @endphp
-        body {
-            font-family: {!! $pdfFont !!} !important;
-            font-size: {{ $pdfSize }}px !important;
+        $idMonths = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $monthNum = ($month && $month != 'Semua') ? (int) $month : 0;
+        $monthName = $monthNum > 0 ? ($idMonths[$monthNum] ?? 'Semua Bulan') : 'Semua Bulan';
+        $yearName = ($year ?? 'Semua') != 'Semua' ? $year : 'Semua Tahun';
+
+        $now = \Carbon\Carbon::now();
+        $printedDateId = $now->day . ' ' . ($idMonths[$now->month] ?? $now->format('F')) . ' ' . $now->year;
+        $printedDateTimeId = $printedDateId . ', ' . $now->format('H:i');
+
+        $totalReq = count($requests);
+        $cntApproved = 0; $cntPending = 0; $cntRejected = 0;
+        foreach ($requests as $r) {
+            $st = strtolower((string) ($r->status ?? ''));
+            if (str_contains($st, 'setuju')) $cntApproved++;
+            elseif (str_contains($st, 'tolak')) $cntRejected++;
+            else $cntPending++;
         }
-    
-        body { font-family: sans-serif; font-size: 12px; }
-        .header { text-align: center; margin-bottom: 20px; }
-        .header h2 { margin: 0; padding: 0; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; }
-        .status-disetujui { color: green; font-weight: bold; }
-        .status-ditolak { color: red; font-weight: bold; }
-        .status-menunggu { color: orange; font-weight: bold; }
-    
-        /* PDF Fixes for Overflow & Layout */
-        table { width: 100%; border-collapse: collapse; table-layout: auto; }
-        tr { page-break-inside: avoid; page-break-after: auto; }
-        thead { display: table-header-group; }
-        tfoot { display: table-footer-group; }
-        th, td { word-wrap: break-word; overflow-wrap: break-word; }
-        .page-break { page-break-after: always; }
+    @endphp
+    <style>
+        @page {
+            margin: 1.6cm 1.5cm 2.1cm 1.5cm;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: {!! $pdfFont !!};
+            font-size: {{ $pdfSize }}px;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            line-height: 1.4;
+        }
+
+        .doc-header {
+            width: 100%;
+            border-bottom: 2.5px solid #1e3a8a;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .doc-header td {
+            border: none;
+            padding: 0;
+            vertical-align: bottom;
+        }
+        .doc-brand {
+            font-size: 9px;
+            font-weight: bold;
+            color: #2563eb;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+        .doc-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: bold;
+            color: #0f172a;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .doc-subtitle {
+            margin: 3px 0 0 0;
+            font-size: 9px;
+            color: #475569;
+        }
+        .doc-meta {
+            text-align: right;
+            font-size: 8.5px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .kpi-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+        }
+        .kpi-table td.kpi-cell {
+            border: none;
+            padding: 0 5px;
+            width: 25%;
+        }
+        .kpi-table td.kpi-cell:first-child { padding-left: 0; }
+        .kpi-table td.kpi-cell:last-child { padding-right: 0; }
+        .kpi-card {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-top: 3px solid #2563eb;
+            border-radius: 4px;
+            padding: 7px 10px;
+            text-align: center;
+        }
+        .kpi-card.green { border-top-color: #16a34a; }
+        .kpi-card.amber { border-top-color: #d97706; }
+        .kpi-card.red { border-top-color: #dc2626; }
+        .kpi-label {
+            font-size: 7.5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 3px;
+        }
+        .kpi-val {
+            font-size: 13px;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+            table-layout: auto;
+        }
+        .data-table thead { display: table-header-group; }
+        .data-table tfoot { display: table-footer-group; }
+        .data-table tr { page-break-inside: avoid; page-break-after: auto; }
+        .data-table th {
+            background-color: #1e40af;
+            color: #ffffff;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: {{ $thFontSize }}px;
+            padding: 6px 6px;
+            border: 1px solid #1e3a8a;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 5px 6px;
+            text-align: left;
+            font-size: {{ $tableFontSize }}px;
+            vertical-align: top;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            line-height: 1.35;
+        }
+        .data-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .text-center { text-align: center !important; }
+        .nowrap { white-space: nowrap; }
+        .status-disetujui { color: #15803d; font-weight: bold; }
+        .status-ditolak { color: #dc2626; font-weight: bold; }
+        .status-menunggu { color: #b45309; font-weight: bold; }
+
+        .signature-wrap {
+            margin-top: 26px;
+            page-break-inside: avoid;
+            width: 100%;
+        }
+        .signature-table { width: 100%; border-collapse: collapse; }
+        .signature-table td { border: none; padding: 0; }
+        .signature-box {
+            text-align: center;
+            width: 230px;
+            margin-left: auto;
+            font-size: 9.5px;
+            color: #1e293b;
+        }
+        .signature-box p { margin: 2px 0; }
+        .signature-space { height: 52px; }
+        .signature-name { font-weight: bold; text-decoration: underline; color: #0f172a; }
+
+        .pdf-footer {
+            position: fixed;
+            bottom: -1.35cm;
+            left: 0;
+            right: 0;
+            height: 22px;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 5px;
+        }
+        .pdf-footer-table { width: 100%; border-collapse: collapse; }
+        .pdf-footer-table td { border: none; padding: 0; font-size: 8px; color: #64748b; }
+        .page-num:after { content: "Halaman " counter(page); }
     </style>
 </head>
 <body>
-    @php
-        $monthName = ($month && $month != 'Semua') ? date('F', strtotime('2024-' . $month . '-01')) : 'Semua Bulan';
-        $yearName = ($year ?? 'Semua') != 'Semua' ? $year : 'Semua Tahun';
-    @endphp
-    <div class="header">
-        <h2>Rekapitulasi Pengajuan BHP (Bahan Medis Habis Pakai)</h2>
-        <p>
-            Periode: {{ $monthName }} {{ $yearName }} | 
-            Filter Status: {{ $status ?? 'Semua' }}
-        </p>
+    <div class="pdf-footer">
+        <table class="pdf-footer-table">
+            <tr>
+                <td style="text-align: left; font-style: italic;">Dokumen ini dihasilkan secara otomatis oleh Sistem Sanzaya</td>
+                <td style="text-align: right; font-weight: bold;"><span class="page-num"></span></td>
+            </tr>
+        </table>
     </div>
 
-    <table>
+    <table class="doc-header">
+        <tr>
+            <td style="width: 68%;">
+                <div class="doc-brand">Sanzaya Group</div>
+                <h2 class="doc-title">Rekapitulasi Pengajuan BHP (Bahan Medis Habis Pakai)</h2>
+                <p class="doc-subtitle">
+                    Periode: <strong>{{ $monthName }} {{ $yearName }}</strong> &nbsp;|&nbsp;
+                    Filter Status: <strong>{{ $status ?? 'Semua' }}</strong>
+                </p>
+            </td>
+            <td style="width: 32%;" class="doc-meta">
+                <div><strong>Tanggal Cetak:</strong> {{ $printedDateTimeId }}</div>
+                <div><strong>Total Pengajuan:</strong> {{ $totalReq }} data</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="kpi-table">
+        <tr>
+            <td class="kpi-cell">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Pengajuan</div>
+                    <div class="kpi-val">{{ $totalReq }}</div>
+                </div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-card green">
+                    <div class="kpi-label">Disetujui</div>
+                    <div class="kpi-val status-disetujui">{{ $cntApproved }}</div>
+                </div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-card amber">
+                    <div class="kpi-label">Menunggu</div>
+                    <div class="kpi-val status-menunggu">{{ $cntPending }}</div>
+                </div>
+            </td>
+            <td class="kpi-cell">
+                <div class="kpi-card red">
+                    <div class="kpi-label">Ditolak</div>
+                    <div class="kpi-val status-ditolak">{{ $cntRejected }}</div>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="data-table">
         <thead>
             <tr>
-                <th>No</th>
-                <th>Nomor Pengajuan</th>
-                <th>Tanggal Pengajuan</th>
-                <th>Pemohon</th>
-                <th>Divisi</th>
-                <th>Nama Barang</th>
-                <th>Spesifikasi</th>
-                <th>Tanggal Target</th>
-                <th>Status</th>
+                <th style="width: 4%;">No</th>
+                <th style="width: 13%;">Nomor Pengajuan</th>
+                <th style="width: 10%;">Tgl Pengajuan</th>
+                <th style="width: 13%;">Pemohon</th>
+                <th style="width: 11%;">Divisi</th>
+                <th style="width: 16%;">Nama Barang</th>
+                <th style="width: 15%;">Spesifikasi</th>
+                <th style="width: 10%;">Tgl Target</th>
+                <th style="width: 8%;">Status</th>
             </tr>
         </thead>
         <tbody>
-            @foreach ($requests as $index => $item)
+            @forelse ($requests as $index => $item)
                 <tr>
-                    <td>{{ $index + 1 }}</td>
-                    <td>{{ $item->request_number }}</td>
-                    <td>{{ !empty($item->request_date) ? date('d-m-Y', strtotime($item->request_date)) : '-' }}</td>
+                    <td class="text-center">{{ $index + 1 }}</td>
+                    <td class="nowrap"><strong>{{ $item->request_number }}</strong></td>
+                    <td class="text-center nowrap">{{ !empty($item->request_date) ? date('d-m-Y', strtotime($item->request_date)) : '-' }}</td>
                     <td>{{ $item->user->name ?? 'Unknown' }}</td>
                     <td>{{ $item->division_name }}</td>
-                    <td>{{ $item->product_name }}</td>
+                    <td><strong>{{ $item->product_name }}</strong></td>
                     <td>{{ $item->specifications }}</td>
-                    <td>{{ !empty($item->target_date) ? date('d-m-Y', strtotime($item->target_date)) : '-' }}</td>
-                    <td class="status-{{ strtolower($item->status) }}">{{ $item->status }}</td>
+                    <td class="text-center nowrap">{{ !empty($item->target_date) ? date('d-m-Y', strtotime($item->target_date)) : '-' }}</td>
+                    <td class="text-center status-{{ strtolower((string) $item->status) }}">{{ $item->status }}</td>
                 </tr>
-            @endforeach
-            @if(count($requests) == 0)
+            @empty
                 <tr>
-                    <td colspan="9" style="text-align: center;">Tidak ada data pengajuan BHP pada periode ini.</td>
+                    <td colspan="9" class="text-center" style="padding: 18px; color: #64748b;">Tidak ada data pengajuan BHP pada periode ini.</td>
                 </tr>
-            @endif
+            @endforelse
         </tbody>
     </table>
 
-    <div style="margin-top: 40px; float: right; text-align: center; width: 250px;">
-        <p>Makassar, {{ date('d F Y') }}</p>
-        <p>Mengetahui,</p>
-        <br><br><br>
-        <p><strong>Admin Logistik / Manager</strong></p>
+    <div class="signature-wrap">
+        <table class="signature-table">
+            <tr>
+                <td style="width: 65%;"></td>
+                <td style="width: 35%;">
+                    <div class="signature-box">
+                        <p>Makassar, {{ $printedDateId }}</p>
+                        <p>Mengetahui,</p>
+                        <div class="signature-space"></div>
+                        <p class="signature-name">Admin Logistik / Manager</p>
+                    </div>
+                </td>
+            </tr>
+        </table>
     </div>
-    <div style="clear: both;"></div>
 </body>
 </html>
-

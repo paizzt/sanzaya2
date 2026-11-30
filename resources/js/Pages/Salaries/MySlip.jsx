@@ -2,6 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
 import { useState, useMemo } from 'react';
 import Modal from '@/Components/Modal';
+import ExportDropdown from '@/Components/ExportDropdown';
 import CustomSelect from '@/Components/CustomSelect';
 import SecondaryButton from '@/Components/SecondaryButton';
 import ClientPagination from '@/Components/ClientPagination';
@@ -216,13 +217,20 @@ export default function MySlip({ auth, slips = [], year, user }) {
                                                         >
                                                             <Eye className="w-4 h-4" />
                                                         </button>
-                                                        <a
-                                                            href={route('salaries.slip.pdf', slip.id)}
-                                                            className="p-2 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                                                            title="Unduh Slip PDF"
-                                                        >
-                                                            <Download className="w-4 h-4" />
-                                                        </a>
+                                                        <ExportDropdown
+                                                            pdfRoute={route('salaries.slip.pdf', slip.id)}
+                                                            defaultOrientation="portrait"
+                                                            bypassPermissionCheck={true}
+                                                            trigger={
+                                                                <button
+                                                                    type="button"
+                                                                    className="p-2 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                                                                    title="Pratinjau & Unduh Slip PDF"
+                                                                >
+                                                                    <Download className="w-4 h-4" />
+                                                                </button>
+                                                            }
+                                                        />
                                                     </div>
                                                 </td>
                                             </tr>
@@ -374,13 +382,20 @@ export default function MySlip({ auth, slips = [], year, user }) {
                             <SecondaryButton type="button" onClick={() => setPreviewSlip(null)} className="rounded-xl px-4 py-2">
                                 Tutup
                             </SecondaryButton>
-                            <a
-                                href={route('salaries.slip.pdf', previewSlip.id)}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold uppercase tracking-widest transition-all shadow-md"
-                            >
-                                <Download className="w-4 h-4" />
-                                Unduh Dokumen PDF
-                            </a>
+                            <ExportDropdown
+                                pdfRoute={route('salaries.slip.pdf', previewSlip.id)}
+                                defaultOrientation="portrait"
+                                bypassPermissionCheck={true}
+                                trigger={
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold uppercase tracking-widest transition-all shadow-md"
+                                    >
+                                        <Download className="w-4 h-4" />
+                                        Pratinjau &amp; Unduh PDF
+                                    </button>
+                                }
+                            />
                         </div>
                     </div>
                 )}
