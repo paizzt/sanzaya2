@@ -14,24 +14,19 @@ import ExportDropdown from '@/Components/ExportDropdown';
 import ClientPagination from '@/Components/ClientPagination';
 import Swal from 'sweetalert2';
 import axios from 'axios';
-import { 
-    Users, 
-    Download, 
-    Plus, 
-    Sparkles, 
-    Search, 
-    Edit, 
-    Trash2, 
-    Eye, 
-    TrendingUp, 
-    TrendingDown, 
-    ShieldCheck, 
-    Wallet, 
-    X, 
+import {
+    Download,
+    Plus,
+    Sparkles,
+    Search,
+    Edit,
+    Trash2,
+    Eye,
+    X,
     ChevronDown,
     Settings,
     RefreshCw,
-    CalendarCheck
+    CalendarCheck,
 } from 'lucide-react';
 
 const getLocalTodayDate = () => {
@@ -54,6 +49,16 @@ const MONTHS = [
     { value: 12, label: 'Desember' },
 ];
 
+const getStatusMeta = (status) => {
+    if (status === 'paid') {
+        return { label: 'Dibayar', dot: 'bg-emerald-600', text: 'text-emerald-700' };
+    }
+    if (status === 'published') {
+        return { label: 'Publik', dot: 'bg-blue-600', text: 'text-blue-700' };
+    }
+    return { label: 'Draft', dot: 'bg-gray-400', text: 'text-gray-600' };
+};
+
 export default function Index({
     auth,
     payrolls = [],
@@ -62,7 +67,7 @@ export default function Index({
     companies = [],
     divisions = [],
     payrollSettings = {},
-    filters = {}
+    filters = {},
 }) {
     const [month, setMonth] = useState(Number(filters.month) || new Date().getMonth() + 1);
     const [year, setYear] = useState(Number(filters.year) || new Date().getFullYear());
@@ -147,17 +152,17 @@ export default function Index({
     };
 
     const updateOvertimeAndLateFields = (updates) => {
-        setData(prev => {
+        setData((prev) => {
             const next = { ...prev, ...updates };
-            const jmlTerlambat = Math.max(0, parseInt(next.jumlah_terlambat) || 0);
+            const jmlTerlambat = Math.max(0, parseInt(next.jumlah_terlambat, 10) || 0);
             const tarifTerlambat = Math.max(0, parseFloat(next.tarif_potongan_terlambat) || 0);
             const potTerlambat = Math.round(jmlTerlambat * tarifTerlambat);
 
-            const jmlWk1 = Math.max(0, parseInt(next.jumlah_lembur_weekday_pertama) || 0);
+            const jmlWk1 = Math.max(0, parseInt(next.jumlah_lembur_weekday_pertama, 10) || 0);
             const tarifWk1 = Math.max(0, parseFloat(next.tarif_lembur_weekday_pertama) || 0);
-            const jmlWkNext = Math.max(0, parseInt(next.jumlah_jam_lembur_weekday_berikutnya) || 0);
+            const jmlWkNext = Math.max(0, parseInt(next.jumlah_jam_lembur_weekday_berikutnya, 10) || 0);
             const tarifWkNext = Math.max(0, parseFloat(next.tarif_lembur_weekday_berikutnya) || 0);
-            const jmlSabtu = Math.max(0, parseInt(next.jumlah_jam_lembur_sabtu) || 0);
+            const jmlSabtu = Math.max(0, parseInt(next.jumlah_jam_lembur_sabtu, 10) || 0);
             const tarifSabtu = Math.max(0, parseFloat(next.tarif_lembur_sabtu) || 0);
 
             const totalLembur = Math.round((jmlWk1 * tarifWk1) + (jmlWkNext * tarifWkNext) + (jmlSabtu * tarifSabtu));
@@ -176,7 +181,7 @@ export default function Index({
             year: newYear,
             company_id: newCompany,
             division_id: newDivision,
-            search: newSearch
+            search: newSearch,
         }, {
             preserveState: true,
             preserveScroll: true,
@@ -213,9 +218,9 @@ export default function Index({
         const totalDiterima = Math.max(0, totalPenerimaan - totalPotongan);
         const sisaOperasional = Math.max(0, operasional - potonganAbsen);
 
-        const subLemburWk1 = (parseInt(data.jumlah_lembur_weekday_pertama) || 0) * (parseFloat(data.tarif_lembur_weekday_pertama) || 0);
-        const subLemburWkNext = (parseInt(data.jumlah_jam_lembur_weekday_berikutnya) || 0) * (parseFloat(data.tarif_lembur_weekday_berikutnya) || 0);
-        const subLemburSabtu = (parseInt(data.jumlah_jam_lembur_sabtu) || 0) * (parseFloat(data.tarif_lembur_sabtu) || 0);
+        const subLemburWk1 = (parseInt(data.jumlah_lembur_weekday_pertama, 10) || 0) * (parseFloat(data.tarif_lembur_weekday_pertama) || 0);
+        const subLemburWkNext = (parseInt(data.jumlah_jam_lembur_weekday_berikutnya, 10) || 0) * (parseFloat(data.tarif_lembur_weekday_berikutnya) || 0);
+        const subLemburSabtu = (parseInt(data.jumlah_jam_lembur_sabtu, 10) || 0) * (parseFloat(data.tarif_lembur_sabtu) || 0);
 
         return {
             totalPenerimaan,
@@ -237,12 +242,12 @@ export default function Index({
         if (!userId) return;
         setLoadingAttendance(true);
         axios.get(route('salaries.user-summary'), {
-            params: { user_id: userId, month: m, year: y }
-        }).then(res => {
+            params: { user_id: userId, month: m, year: y },
+        }).then((res) => {
             const att = res.data.attendance_count;
             setUserAttendance(att);
             if (autoApplyToForm && att) {
-                setData(prev => {
+                setData((prev) => {
                     const tarifTerlambat = parseFloat(prev.tarif_potongan_terlambat) || defaultRates.tarif_potongan_terlambat;
                     const tarifWk1 = parseFloat(prev.tarif_lembur_weekday_pertama) || defaultRates.tarif_lembur_weekday_pertama;
                     const tarifWkNext = parseFloat(prev.tarif_lembur_weekday_berikutnya) || defaultRates.tarif_lembur_weekday_berikutnya;
@@ -280,13 +285,13 @@ export default function Index({
 
         if (!selectedUserId) return;
 
-        const selected = users.find(u => String(u.id) === String(selectedUserId));
+        const selected = users.find((u) => String(u.id) === String(selectedUserId));
         if (selected) {
             const baseSalary = selected.salary || '';
             const operasional = selected.operational_allowance || '';
             const isTanpaBpjs = Boolean(selected.tanpa_potongan_bpjs);
 
-            setData(prev => {
+            setData((prev) => {
                 const gaji = parseFloat(baseSalary) || 0;
                 const kesPct = isTanpaBpjs ? 0 : (parseFloat(prev.bpjs_kesehatan_persen) || 1.0);
                 const tkPct = isTanpaBpjs ? 0 : (parseFloat(prev.bpjs_ketenagakerjaan_persen) || 2.0);
@@ -313,7 +318,7 @@ export default function Index({
     };
 
     const handleToggleFormTanpaBpjs = () => {
-        setData(prev => {
+        setData((prev) => {
             const nextTanpa = !prev.tanpa_potongan_bpjs;
             const gaji = parseFloat(prev.gaji_pokok) || 0;
             if (nextTanpa) {
@@ -454,7 +459,7 @@ export default function Index({
             preserveScroll: true,
             onSuccess: () => {
                 setIsSettingsOpen(false);
-            }
+            },
         });
     };
 
@@ -480,22 +485,22 @@ export default function Index({
             preserveScroll: true,
             onSuccess: () => {
                 setIsFormOpen(false);
-            }
+            },
         });
     };
 
     const handleBatchGenerate = () => {
-        const monthLabel = MONTHS.find(m => m.value === Number(month))?.label || month;
+        const monthLabel = MONTHS.find((m) => m.value === Number(month))?.label || month;
         Swal.fire({
             title: `Generate Gaji ${monthLabel} ${year}?`,
-            text: `Data gaji, lembur, dan keterlambatan akan disinkronkan otomatis dari Data Pengguna & Rekap Absensi.`,
+            text: 'Data gaji, lembur, dan keterlambatan akan disinkronkan otomatis dari Data Pengguna & Rekap Absensi.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#2563eb',
-            cancelButtonColor: '#9ca3af',
+            cancelButtonColor: '#6b7280',
             confirmButtonText: 'Generate',
             cancelButtonText: 'Batal',
-            customClass: { popup: 'rounded-2xl' }
+            customClass: { popup: 'rounded-2xl' },
         }).then((res) => {
             if (res.isConfirmed) {
                 router.post(route('salaries.generate'), {
@@ -513,11 +518,11 @@ export default function Index({
             text: `Data gaji ${p.user?.name} akan dihapus permanen.`,
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#ef4444',
-            cancelButtonColor: '#9ca3af',
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6b7280',
             confirmButtonText: 'Hapus',
             cancelButtonText: 'Batal',
-            customClass: { popup: 'rounded-2xl' }
+            customClass: { popup: 'rounded-2xl' },
         }).then((res) => {
             if (res.isConfirmed) {
                 router.delete(route('salaries.destroy', p.id));
@@ -525,165 +530,172 @@ export default function Index({
         });
     };
 
-    const currentMonthLabel = MONTHS.find(m => m.value === Number(month))?.label || month;
+    const currentMonthLabel = MONTHS.find((m) => m.value === Number(month))?.label || month;
     const paginatedPayrolls = payrolls.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
     return (
         <AuthenticatedLayout
             user={auth.user}
-            header={<h2 className="font-bold text-2xl text-gray-800 leading-tight">Manajemen Gaji</h2>}
+            header={<h2 className="font-bold text-xl sm:text-2xl text-gray-800 leading-tight">Manajemen Gaji</h2>}
         >
             <Head title="Manajemen Gaji" />
 
-            <div className="pb-6 pt-0 space-y-6">
-                {/* Summary Stat Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-                    <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] flex items-center gap-3 sm:gap-3.5 hover:shadow-md transition-all">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                            <Users className="w-5 h-5" />
-                        </div>
+            <div className="pb-6 pt-0 space-y-5">
+                {/* Header, Actions & KPI Summary Card */}
+                <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-sm space-y-4">
+                    <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                         <div className="min-w-0">
+                            <div className="flex items-baseline gap-2.5 flex-wrap">
+                                <h1 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">
+                                    Penggajian {currentMonthLabel} {year}
+                                </h1>
+                                <span className="text-xs font-medium text-gray-500 tabular-nums">
+                                    ({summary.total_karyawan || payrolls.length} karyawan)
+                                </span>
+                            </div>
+                            <p className="mt-1 text-xs sm:text-sm text-gray-500">
+                                Kelola rekapitulasi gaji, tunjangan, lembur, dan potongan karyawan.
+                            </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <ExportDropdown
+                                pdfRoute={route('salaries.export.pdf', { month, year, company_id: companyId })}
+                                excelRoute={route('salaries.export.excel', { month, year, company_id: companyId })}
+                            />
+                            <Link
+                                href={route('absensi.rekap', { month, year })}
+                                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl font-semibold text-xs text-gray-800 hover:bg-gray-100 transition-colors"
+                            >
+                                <CalendarCheck className="w-4 h-4 text-gray-600" />
+                                Absensi
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={openSettingsModal}
+                                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl font-semibold text-xs text-gray-800 hover:bg-gray-100 transition-colors"
+                            >
+                                <Settings className="w-4 h-4 text-gray-600" />
+                                Atur Tarif
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleBatchGenerate}
+                                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-gray-900 hover:bg-gray-800 rounded-xl font-semibold text-xs text-white transition-colors"
+                            >
+                                <Sparkles className="w-4 h-4" />
+                                Generate
+                            </button>
+                            <button
+                                type="button"
+                                onClick={openAddModal}
+                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 rounded-xl font-semibold text-xs text-white transition-colors shadow-sm"
+                            >
+                                <Plus className="w-4 h-4" />
+                                Tambah Gaji
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Clean 5-Metric Summary Strip */}
+                    <div className="pt-4 border-t border-gray-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-gray-700">
                             <p className="text-xs text-gray-500 font-medium truncate">Total Karyawan</p>
-                            <h4 className="text-base sm:text-lg font-black text-gray-900 truncate">{summary.total_karyawan || 0}</h4>
+                            <p className="mt-1 text-base sm:text-lg font-bold text-gray-900 tabular-nums">
+                                {summary.total_karyawan || 0}
+                            </p>
                         </div>
-                    </div>
-
-                    <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] flex items-center gap-3 sm:gap-3.5 hover:shadow-md transition-all">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                            <TrendingUp className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
+                        <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-blue-600">
                             <p className="text-xs text-gray-500 font-medium truncate">Total Penerimaan</p>
-                            <h4 className="text-sm sm:text-base font-black text-gray-900 truncate">{formatRp(summary.total_penerimaan)}</h4>
+                            <p className="mt-1 text-sm sm:text-base font-bold text-gray-900 tabular-nums truncate">
+                                {formatRp(summary.total_penerimaan)}
+                            </p>
                         </div>
-                    </div>
-
-                    <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] flex items-center gap-3 sm:gap-3.5 hover:shadow-md transition-all">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-                            <TrendingDown className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
+                        <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-rose-600">
                             <p className="text-xs text-gray-500 font-medium truncate">Total Potongan</p>
-                            <h4 className="text-sm sm:text-base font-black text-red-600 truncate">{formatRp(summary.total_potongan)}</h4>
+                            <p className="mt-1 text-sm sm:text-base font-bold text-rose-700 tabular-nums truncate">
+                                {formatRp(summary.total_potongan)}
+                            </p>
                         </div>
-                    </div>
-
-                    <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] flex items-center gap-3 sm:gap-3.5 hover:shadow-md transition-all">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                            <ShieldCheck className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
+                        <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-indigo-600">
                             <p className="text-xs text-gray-500 font-medium truncate">BPJS Kantor</p>
-                            <h4 className="text-sm sm:text-base font-black text-indigo-600 truncate">{formatRp(summary.total_bpjs_perusahaan)}</h4>
+                            <p className="mt-1 text-sm sm:text-base font-bold text-indigo-700 tabular-nums truncate">
+                                {formatRp(summary.total_bpjs_perusahaan)}
+                            </p>
                         </div>
-                    </div>
-
-                    <div className="col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.03)] flex items-center gap-3 sm:gap-3.5 hover:shadow-md transition-all">
-                        <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-                            <Wallet className="w-5 h-5" />
+                        <div className="col-span-2 sm:col-span-1 bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-emerald-600">
+                            <p className="text-xs text-gray-500 font-medium truncate">Gaji Bersih (THP)</p>
+                            <p className="mt-1 text-sm sm:text-base font-bold text-emerald-700 tabular-nums truncate">
+                                {formatRp(summary.total_diterima)}
+                            </p>
                         </div>
-                        <div className="min-w-0">
-                            <p className="text-xs text-gray-500 font-medium truncate">Gaji Bersih</p>
-                            <h4 className="text-sm sm:text-base font-black text-emerald-700 truncate">{formatRp(summary.total_diterima)}</h4>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Page Heading & Actions Card */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-gray-100">
-                    <div>
-                        <h1 className="text-xl sm:text-2xl font-black text-gray-900">
-                            Penggajian {currentMonthLabel} {year}
-                        </h1>
-                        <p className="text-xs text-gray-500 mt-0.5 font-medium">
-                            Kelola rekapitulasi gaji, tunjangan, lembur, dan potongan karyawan
-                        </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                        <ExportDropdown
-                            pdfRoute={route('salaries.export.pdf', { month, year, company_id: companyId })}
-                            excelRoute={route('salaries.export.excel', { month, year, company_id: companyId })}
-                        />
-                        <Link
-                            href={route('absensi.rekap', { month, year })}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 bg-white border border-gray-200 rounded-xl font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50 transition-colors shadow-sm"
-                        >
-                            <CalendarCheck className="w-4 h-4 text-blue-600" />
-                            Absensi
-                        </Link>
-                        <button
-                            type="button"
-                            onClick={openSettingsModal}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 bg-amber-500 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-amber-600 transition-colors shadow-sm"
-                        >
-                            <Settings className="w-4 h-4" />
-                            Tarif
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleBatchGenerate}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 bg-indigo-600 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 transition-colors shadow-sm"
-                        >
-                            <Sparkles className="w-4 h-4" />
-                            Generate
-                        </button>
-                        <button
-                            type="button"
-                            onClick={openAddModal}
-                            className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 sm:py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 transition-colors shadow-sm"
-                        >
-                            <Plus className="w-4 h-4" />
-                            Tambah
-                        </button>
                     </div>
                 </div>
 
                 {/* Main Card: Filter + Table + Pagination */}
-                <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
                     {/* Filter Bar */}
-                    <div className="p-4 border-b border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-gray-50/70">
-                        <div className="relative">
-                            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                            <input
-                                type="text"
-                                placeholder="Cari nama / NIK..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                        applyFilter(month, year, companyId, divisionId, search);
-                                    }
-                                }}
-                                className="w-full pl-9 pr-4 py-2 text-sm rounded-xl border-gray-200 bg-white focus:border-blue-500 focus:ring-blue-500"
-                            />
+                    <div className="p-4 border-b border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 bg-gray-50 items-end">
+                        <div className="sm:col-span-2 lg:col-span-4">
+                            <label className="block text-xs font-medium text-gray-600 mb-1">Cari Karyawan</label>
+                            <div className="relative">
+                                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type="text"
+                                    placeholder="Ketik nama / NIK lalu Enter..."
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            applyFilter(month, year, companyId, divisionId, search);
+                                        }
+                                    }}
+                                    className="w-full min-h-[42px] pl-9 pr-9 py-2 text-sm rounded-xl border border-gray-300 bg-white text-gray-900 focus:border-blue-600 focus:ring-blue-600"
+                                />
+                                {search && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSearch('');
+                                            applyFilter(month, year, companyId, divisionId, '');
+                                        }}
+                                        aria-label="Hapus pencarian"
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700 rounded-lg"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                )}
+                            </div>
                         </div>
 
-                        <div>
+                        <div className="lg:col-span-2 relative z-40">
+                            <label className="block text-xs font-medium text-gray-600 mb-1">Bulan</label>
                             <CustomSelect
                                 value={month}
                                 onChange={(val) => {
-                                    const m = parseInt(val);
+                                    const m = parseInt(val, 10);
                                     setMonth(m);
                                     applyFilter(m, year, companyId, divisionId, search);
                                 }}
-                                options={MONTHS.map(m => ({ value: m.value, label: m.label }))}
+                                options={MONTHS.map((m) => ({ value: m.value, label: m.label }))}
                             />
                         </div>
 
-                        <div>
+                        <div className="lg:col-span-2 relative z-30">
+                            <label className="block text-xs font-medium text-gray-600 mb-1">Tahun</label>
                             <CustomSelect
                                 value={year}
                                 onChange={(val) => {
-                                    const y = parseInt(val);
+                                    const y = parseInt(val, 10);
                                     setYear(y);
                                     applyFilter(month, y, companyId, divisionId, search);
                                 }}
-                                options={[2024, 2025, 2026, 2027, 2028].map(y => ({ value: y, label: String(y) }))}
+                                options={[2024, 2025, 2026, 2027, 2028].map((y) => ({ value: y, label: String(y) }))}
                             />
                         </div>
 
-                        <div>
+                        <div className="lg:col-span-2 relative z-20">
+                            <label className="block text-xs font-medium text-gray-600 mb-1">Perusahaan</label>
                             <CustomSelect
                                 value={companyId}
                                 onChange={(val) => {
@@ -692,12 +704,13 @@ export default function Index({
                                 }}
                                 options={[
                                     { value: '', label: 'Semua Perusahaan' },
-                                    ...companies.map(c => ({ value: c.id, label: c.name }))
+                                    ...companies.map((c) => ({ value: c.id, label: c.name })),
                                 ]}
                             />
                         </div>
 
-                        <div>
+                        <div className="lg:col-span-2 relative z-10">
+                            <label className="block text-xs font-medium text-gray-600 mb-1">Divisi</label>
                             <CustomSelect
                                 value={divisionId}
                                 onChange={(val) => {
@@ -706,14 +719,14 @@ export default function Index({
                                 }}
                                 options={[
                                     { value: '', label: 'Semua Divisi' },
-                                    ...divisions.map(d => ({ value: d.id, label: d.name }))
+                                    ...divisions.map((d) => ({ value: d.id, label: d.name })),
                                 ]}
                             />
                         </div>
                     </div>
 
-                    {/* Mobile Card List for Payrolls */}
-                    <div className="block md:hidden divide-y divide-gray-100">
+                    {/* Mobile Card List (< md) */}
+                    <div className="block md:hidden divide-y divide-gray-200">
                         {paginatedPayrolls.length === 0 ? (
                             <div className="p-8 text-center text-gray-500 text-sm">
                                 Belum ada data gaji pada periode {currentMonthLabel} {year}.
@@ -722,82 +735,80 @@ export default function Index({
                             paginatedPayrolls.map((p) => {
                                 const isExpanded = expandedId === p.id;
                                 const jmlTerlambat = Number(p.jumlah_terlambat || 0);
+                                const statusMeta = getStatusMeta(p.status);
+
                                 return (
-                                    <div key={p.id} className="p-4 space-y-3 hover:bg-gray-50/50 transition-colors">
-                                        {/* Header: Name, NIK, Position, Status Badge */}
+                                    <div key={p.id} className="p-4 bg-white space-y-3">
+                                        {/* Top Row */}
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0 flex-1">
-                                                <h4 className="font-bold text-gray-900 text-sm truncate">{p.user?.name ?? '-'}</h4>
-                                                <p className="text-xs text-gray-500">
-                                                    {p.user?.position?.name || 'Karyawan'} • {p.user?.division?.name || '-'}
+                                                <h4 className="font-semibold text-gray-900 text-sm truncate">
+                                                    {p.user?.name ?? '-'}
+                                                </h4>
+                                                <p className="text-xs text-gray-500 truncate">
+                                                    {p.user?.position?.name || 'Karyawan'} &bull; {p.user?.division?.name || '-'}
                                                 </p>
-                                                <p className="text-[11px] text-gray-400">
+                                                <p className="text-[11px] text-gray-400 tabular-nums">
                                                     {p.user?.employee_id || p.user?.nik || '-'}
                                                 </p>
                                             </div>
-                                            <span className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                                p.status === 'paid' ? 'bg-emerald-600 text-white' :
-                                                p.status === 'published' ? 'bg-blue-600 text-white' :
-                                                'bg-gray-600 text-white'
-                                            }`}>
-                                                {p.status === 'paid' ? 'Dibayar' : p.status === 'published' ? 'Publik' : 'Draft'}
+                                            <span className={`shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold ${statusMeta.text}`}>
+                                                <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
+                                                {statusMeta.label}
                                             </span>
                                         </div>
 
-                                        {/* Financial Summary Box */}
-                                        <div className="bg-gray-50 rounded-2xl p-3 border border-gray-100 space-y-2">
-                                            <div className="grid grid-cols-2 gap-2 text-xs">
+                                        {/* Financial Grid */}
+                                        <div className="bg-gray-50 rounded-xl p-3 border border-gray-200 space-y-2">
+                                            <div className="grid grid-cols-2 gap-2.5 text-xs">
                                                 <div>
-                                                    <span className="text-[10px] text-gray-400 block font-medium">Gaji Pokok</span>
-                                                    <span className="font-bold text-gray-800">{formatRp(p.gaji_pokok)}</span>
+                                                    <span className="text-gray-500 block">Gaji Pokok</span>
+                                                    <span className="font-semibold text-gray-900 tabular-nums">{formatRp(p.gaji_pokok)}</span>
                                                 </div>
                                                 <div>
-                                                    <span className="text-[10px] text-gray-400 block font-medium">Operasional</span>
-                                                    <span className="font-bold text-gray-800">{formatRp(p.operasional)}</span>
+                                                    <span className="text-gray-500 block">Operasional</span>
+                                                    <span className="font-semibold text-gray-900 tabular-nums">{formatRp(p.operasional)}</span>
                                                     {p.potongan_absen > 0 && (
-                                                        <span className="text-[10px] text-red-600 block">
+                                                        <span className="text-[11px] text-rose-700 block tabular-nums">
                                                             Telat {jmlTerlambat}x (-{formatRp(p.potongan_absen)})
                                                         </span>
                                                     )}
                                                 </div>
                                                 <div>
-                                                    <span className="text-[10px] text-gray-400 block font-medium">Lembur</span>
-                                                    <span className="font-bold text-blue-600">{formatRp(p.lembur)}</span>
+                                                    <span className="text-gray-500 block">Lembur</span>
+                                                    <span className="font-semibold text-blue-700 tabular-nums">{formatRp(p.lembur)}</span>
                                                 </div>
                                                 <div>
-                                                    <span className="text-[10px] text-gray-400 block font-medium">Total Potongan</span>
-                                                    <span className="font-bold text-red-600">{formatRp(p.total_potongan)}</span>
+                                                    <span className="text-gray-500 block">Total Potongan</span>
+                                                    <span className="font-semibold text-rose-700 tabular-nums">{formatRp(p.total_potongan)}</span>
                                                     {p.tanpa_potongan_bpjs && (
-                                                        <span className="inline-block ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">
-                                                            Tanpa BPJS
-                                                        </span>
+                                                        <span className="text-[11px] text-blue-700 font-medium block">Tanpa BPJS</span>
                                                     )}
                                                 </div>
                                             </div>
 
-                                            {/* Gaji Bersih Row */}
-                                            <div className="pt-2 border-t border-gray-200/60 flex items-center justify-between">
-                                                <span className="text-xs font-semibold text-gray-600">Gaji Bersih (THP):</span>
-                                                <span className="text-base font-extrabold text-emerald-600">{formatRp(p.total_diterima)}</span>
+                                            <div className="pt-2 border-t border-gray-200 flex items-center justify-between">
+                                                <span className="text-xs font-semibold text-gray-700">Gaji Bersih (THP)</span>
+                                                <span className="text-sm font-bold text-emerald-700 tabular-nums">{formatRp(p.total_diterima)}</span>
                                             </div>
                                         </div>
 
-                                        {/* Action Toolbar on Mobile */}
+                                        {/* Mobile Toolbar */}
                                         <div className="flex items-center justify-between gap-2 pt-1">
                                             <button
                                                 type="button"
                                                 onClick={() => setExpandedId(isExpanded ? null : p.id)}
-                                                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors"
+                                                className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900 transition-colors"
                                             >
                                                 <span>{isExpanded ? 'Tutup Rincian' : 'Lihat Rincian'}</span>
                                                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                                             </button>
 
-                                            <div className="flex items-center gap-1">
+                                            <div className="flex items-center gap-1.5">
                                                 <button
                                                     type="button"
                                                     onClick={() => setPreviewPayroll(p)}
-                                                    className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                    className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-blue-700 hover:bg-gray-50 rounded-lg transition-colors"
                                                     title="Lihat Slip"
                                                 >
                                                     <Eye className="w-4 h-4" />
@@ -808,7 +819,7 @@ export default function Index({
                                                     trigger={
                                                         <button
                                                             type="button"
-                                                            className="p-1.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                                                            className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
                                                             title="Pratinjau & Unduh Slip PDF"
                                                         >
                                                             <Download className="w-4 h-4" />
@@ -818,7 +829,7 @@ export default function Index({
                                                 <button
                                                     type="button"
                                                     onClick={() => openEditModal(p)}
-                                                    className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                    className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
                                                     title="Edit"
                                                 >
                                                     <Edit className="w-4 h-4" />
@@ -826,7 +837,7 @@ export default function Index({
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDelete(p)}
-                                                    className="p-1.5 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                                    className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors"
                                                     title="Hapus"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
@@ -836,18 +847,18 @@ export default function Index({
 
                                         {/* Expanded Mobile Detail */}
                                         {isExpanded && (
-                                            <div className="pt-2 space-y-3">
-                                                <div className="bg-blue-50/50 p-3.5 rounded-2xl border border-blue-100 space-y-2.5 text-xs">
-                                                    <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-blue-200/60">
-                                                        <span className="font-bold text-blue-900">Rincian Lengkap Penggajian</span>
+                                            <div className="pt-2 space-y-2.5">
+                                                <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-2.5 text-xs">
+                                                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200">
+                                                        <span className="font-bold text-gray-900">Rincian Lengkap</span>
                                                         <div className="flex flex-wrap items-center gap-1.5">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleQuickToggleBpjs(p)}
-                                                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
+                                                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${
                                                                     p.tanpa_potongan_bpjs
-                                                                        ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                                                        : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-100'
+                                                                        ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
+                                                                        : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-100'
                                                                 }`}
                                                             >
                                                                 <span className={`inline-block w-2 h-2 rounded-full ${p.tanpa_potongan_bpjs ? 'bg-white' : 'bg-gray-400'}`} />
@@ -855,57 +866,54 @@ export default function Index({
                                                             </button>
                                                             <Link
                                                                 href={route('absensi.rekap', { month: p.period_month, year: p.period_year, user_id: p.user_id })}
-                                                                className="text-[11px] font-bold text-gray-800 bg-white border border-gray-300 hover:bg-gray-100 px-2.5 py-1 rounded-lg transition-colors"
+                                                                className="text-[11px] font-semibold text-gray-800 bg-white border border-gray-300 hover:bg-gray-100 px-2.5 py-1 rounded-lg transition-colors"
                                                             >
                                                                 Buka Absensi
                                                             </Link>
                                                         </div>
                                                     </div>
 
-                                                    {/* Penerimaan Sub-card */}
-                                                    <div className="space-y-1 bg-white p-2.5 rounded-xl border border-gray-100">
-                                                        <div className="font-bold text-gray-800 flex justify-between border-b border-gray-100 pb-1">
+                                                    <div className="space-y-1 bg-white p-3 rounded-lg border border-gray-200">
+                                                        <div className="font-bold text-gray-900 flex justify-between border-b border-gray-100 pb-1">
                                                             <span>Total Penerimaan</span>
-                                                            <span className="text-blue-600">{formatRp(p.total_penerimaan)}</span>
+                                                            <span className="text-blue-700 tabular-nums">{formatRp(p.total_penerimaan)}</span>
                                                         </div>
-                                                        <div className="flex justify-between text-gray-600"><span>Gaji Pokok:</span><strong>{formatRp(p.gaji_pokok)}</strong></div>
-                                                        <div className="flex justify-between text-gray-600"><span>Operasional:</span><strong>{formatRp(p.operasional)}</strong></div>
-                                                        <div className="flex justify-between text-gray-600"><span>T. Jabatan:</span><strong>{formatRp(p.tunjangan_jabatan)}</strong></div>
-                                                        <div className="flex justify-between text-gray-600"><span>THR:</span><strong>{formatRp(p.thr)}</strong></div>
+                                                        <div className="flex justify-between text-gray-600"><span>Gaji Pokok</span><strong className="text-gray-900 tabular-nums">{formatRp(p.gaji_pokok)}</strong></div>
+                                                        <div className="flex justify-between text-gray-600"><span>Operasional</span><strong className="text-gray-900 tabular-nums">{formatRp(p.operasional)}</strong></div>
+                                                        <div className="flex justify-between text-gray-600"><span>T. Jabatan</span><strong className="text-gray-900 tabular-nums">{formatRp(p.tunjangan_jabatan)}</strong></div>
+                                                        <div className="flex justify-between text-gray-600"><span>THR</span><strong className="text-gray-900 tabular-nums">{formatRp(p.thr)}</strong></div>
                                                         <div className="flex justify-between text-blue-700">
-                                                            <span>Lembur ({p.jumlah_lembur_weekday_pertama || 0}x 20:00, +{p.jumlah_jam_lembur_weekday_berikutnya || 0}j, Sabtu {p.jumlah_jam_lembur_sabtu || 0}j):</span>
-                                                            <strong>{formatRp(p.lembur)}</strong>
+                                                            <span>Lembur ({p.jumlah_lembur_weekday_pertama || 0}x 20:00, +{p.jumlah_jam_lembur_weekday_berikutnya || 0}j, Sabtu {p.jumlah_jam_lembur_sabtu || 0}j)</span>
+                                                            <strong className="tabular-nums">{formatRp(p.lembur)}</strong>
                                                         </div>
                                                     </div>
 
-                                                    {/* Potongan Sub-card */}
-                                                    <div className="space-y-1 bg-white p-2.5 rounded-xl border border-gray-100">
-                                                        <div className="font-bold text-gray-800 flex justify-between border-b border-gray-100 pb-1">
+                                                    <div className="space-y-1 bg-white p-3 rounded-lg border border-gray-200">
+                                                        <div className="font-bold text-gray-900 flex justify-between border-b border-gray-100 pb-1">
                                                             <span>Total Potongan</span>
-                                                            <span className="text-red-600">{formatRp(p.total_potongan)}</span>
+                                                            <span className="text-rose-700 tabular-nums">{formatRp(p.total_potongan)}</span>
                                                         </div>
-                                                        <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_persen}%):</span><strong>{formatRp(p.bpjs_kesehatan)}</strong></div>
-                                                        <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_persen}%):</span><strong>{formatRp(p.bpjs_ketenagakerjaan)}</strong></div>
-                                                        <div className="flex justify-between text-gray-600"><span>Pajak:</span><strong>{formatRp(p.pajak)}</strong></div>
-                                                        <div className="flex justify-between text-gray-600"><span>Piutang:</span><strong>{formatRp(p.piutang)}</strong></div>
-                                                        <div className="flex justify-between text-red-600">
-                                                            <span>Terlambat ({p.jumlah_terlambat || 0}x):</span>
-                                                            <strong>{formatRp(p.potongan_absen)}</strong>
+                                                        <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_kesehatan)}</strong></div>
+                                                        <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_ketenagakerjaan)}</strong></div>
+                                                        <div className="flex justify-between text-gray-600"><span>Pajak</span><strong className="text-gray-900 tabular-nums">{formatRp(p.pajak)}</strong></div>
+                                                        <div className="flex justify-between text-gray-600"><span>Piutang</span><strong className="text-gray-900 tabular-nums">{formatRp(p.piutang)}</strong></div>
+                                                        <div className="flex justify-between text-rose-700">
+                                                            <span>Terlambat ({p.jumlah_terlambat || 0}x)</span>
+                                                            <strong className="tabular-nums">{formatRp(p.potongan_absen)}</strong>
                                                         </div>
                                                         <div className="flex justify-between text-emerald-700 font-semibold">
-                                                            <span>Sisa Operasional:</span>
-                                                            <strong>{formatRp(Math.max(0, (p.operasional || 0) - (p.potongan_absen || 0)))}</strong>
+                                                            <span>Sisa Operasional</span>
+                                                            <strong className="tabular-nums">{formatRp(Math.max(0, (p.operasional || 0) - (p.potongan_absen || 0)))}</strong>
                                                         </div>
                                                     </div>
 
-                                                    {/* BPJS Kantor Sub-card */}
-                                                    <div className="space-y-1 bg-white p-2.5 rounded-xl border border-gray-100">
-                                                        <div className="font-bold text-gray-800 flex justify-between border-b border-gray-100 pb-1">
+                                                    <div className="space-y-1 bg-white p-3 rounded-lg border border-gray-200">
+                                                        <div className="font-bold text-gray-900 flex justify-between border-b border-gray-100 pb-1">
                                                             <span>BPJS Ditanggung Kantor</span>
-                                                            <span className="text-indigo-600">{formatRp(p.total_bpjs_perusahaan)}</span>
+                                                            <span className="text-indigo-700 tabular-nums">{formatRp(p.total_bpjs_perusahaan)}</span>
                                                         </div>
-                                                        <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_perusahaan_persen}%):</span><strong>{formatRp(p.bpjs_kesehatan_perusahaan)}</strong></div>
-                                                        <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_perusahaan_persen}%):</span><strong>{formatRp(p.bpjs_ketenagakerjaan_perusahaan)}</strong></div>
+                                                        <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_perusahaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_kesehatan_perusahaan)}</strong></div>
+                                                        <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_perusahaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_ketenagakerjaan_perusahaan)}</strong></div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -916,26 +924,26 @@ export default function Index({
                         )}
                     </div>
 
-                    {/* Desktop Table for Payrolls */}
+                    {/* Desktop Table (>= md) */}
                     <div className="hidden md:block overflow-x-auto">
-                        <table className="w-full text-sm text-left text-gray-600">
-                            <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-100">
+                        <table className="w-full text-sm text-left text-gray-700 border-collapse">
+                            <thead className="text-xs text-gray-600 uppercase tracking-wider bg-gray-50 border-b border-gray-200">
                                 <tr>
-                                    <th className="px-5 py-3.5">Karyawan</th>
-                                    <th className="px-5 py-3.5">Divisi</th>
-                                    <th className="px-5 py-3.5 text-right">Gaji Pokok</th>
-                                    <th className="px-5 py-3.5 text-right">Operasional</th>
-                                    <th className="px-5 py-3.5 text-right">Lembur</th>
-                                    <th className="px-5 py-3.5 text-right">Potongan</th>
-                                    <th className="px-5 py-3.5 text-right">Bersih (THP)</th>
-                                    <th className="px-5 py-3.5 text-center">Status</th>
-                                    <th className="px-5 py-3.5 text-center">Aksi</th>
+                                    <th className="px-5 py-3 font-semibold">Karyawan</th>
+                                    <th className="px-4 py-3 font-semibold">Jabatan &amp; Divisi</th>
+                                    <th className="px-4 py-3 font-semibold text-right">Gaji Pokok</th>
+                                    <th className="px-4 py-3 font-semibold text-right">Operasional</th>
+                                    <th className="px-4 py-3 font-semibold text-right">Lembur</th>
+                                    <th className="px-4 py-3 font-semibold text-right">Potongan</th>
+                                    <th className="px-4 py-3 font-semibold text-right">Bersih (THP)</th>
+                                    <th className="px-4 py-3 font-semibold">Status</th>
+                                    <th className="px-5 py-3 font-semibold text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className="divide-y divide-gray-200">
                                 {paginatedPayrolls.length === 0 ? (
                                     <tr>
-                                        <td colSpan="9" className="px-6 py-10 text-center text-gray-500">
+                                        <td colSpan="9" className="px-6 py-10 text-center text-gray-500 text-sm">
                                             Belum ada data gaji pada periode {currentMonthLabel} {year}.
                                         </td>
                                     </tr>
@@ -943,68 +951,65 @@ export default function Index({
                                     paginatedPayrolls.map((p) => {
                                         const isExpanded = expandedId === p.id;
                                         const jmlTerlambat = Number(p.jumlah_terlambat || 0);
+                                        const statusMeta = getStatusMeta(p.status);
+
                                         return (
                                             <Fragment key={p.id}>
-                                                <tr 
+                                                <tr
                                                     onClick={() => setExpandedId(isExpanded ? null : p.id)}
-                                                    className={`border-b border-gray-100 transition-colors cursor-pointer ${
+                                                    className={`transition-colors cursor-pointer ${
                                                         isExpanded ? 'bg-blue-50' : 'bg-white hover:bg-gray-50'
                                                     }`}
                                                 >
-                                                    <td className="px-5 py-3.5 font-semibold text-gray-900">
-                                                        <div className="flex items-center gap-2">
+                                                    <td className="px-5 py-3.5">
+                                                        <div className="flex items-center gap-1.5 font-semibold text-gray-900">
                                                             <span>{p.user?.name ?? '-'}</span>
-                                                            <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isExpanded ? 'rotate-180 text-blue-600' : ''}`} />
+                                                            <ChevronDown className={`w-4 h-4 text-gray-400 shrink-0 transition-transform ${isExpanded ? 'rotate-180 text-blue-700' : ''}`} />
                                                         </div>
-                                                        <div className="text-xs text-gray-400 font-normal">
+                                                        <div className="text-xs text-gray-500 tabular-nums">
                                                             {p.user?.employee_id || p.user?.nik || '-'}
                                                         </div>
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-xs text-gray-600">
-                                                        <div className="font-medium text-gray-800">{p.user?.position?.name || 'Karyawan'}</div>
-                                                        <div>{p.user?.division?.name || '-'}</div>
+                                                    <td className="px-4 py-3.5">
+                                                        <div className="font-medium text-gray-900 text-sm">{p.user?.position?.name || 'Karyawan'}</div>
+                                                        <div className="text-xs text-gray-500">{p.user?.division?.name || '-'}</div>
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right font-medium text-gray-900 whitespace-nowrap">
+                                                    <td className="px-4 py-3.5 text-right font-medium text-gray-900 whitespace-nowrap tabular-nums">
                                                         {formatRp(p.gaji_pokok)}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                                                    <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums">
                                                         <div className="font-medium text-gray-900">{formatRp(p.operasional)}</div>
                                                         {p.potongan_absen > 0 && (
-                                                            <div className="text-[11px] text-red-600">
-                                                                Terlambat {jmlTerlambat}x (-{formatRp(p.potongan_absen)})
+                                                            <div className="text-[11px] text-rose-700">
+                                                                Telat {jmlTerlambat}x (-{formatRp(p.potongan_absen)})
                                                             </div>
                                                         )}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right font-medium text-blue-600 whitespace-nowrap">
+                                                    <td className="px-4 py-3.5 text-right font-medium text-blue-700 whitespace-nowrap tabular-nums">
                                                         {formatRp(p.lembur)}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right font-medium text-red-600 whitespace-nowrap">
-                                                        <div>{formatRp(p.total_potongan)}</div>
+                                                    <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums">
+                                                        <div className="font-medium text-rose-700">{formatRp(p.total_potongan)}</div>
                                                         {p.tanpa_potongan_bpjs && (
-                                                            <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">
-                                                                Tanpa BPJS
-                                                            </span>
+                                                            <div className="text-[11px] text-blue-700 font-medium">Tanpa BPJS</div>
                                                         )}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-right font-bold text-emerald-600 whitespace-nowrap">
+                                                    <td className="px-4 py-3.5 text-right font-bold text-emerald-700 whitespace-nowrap tabular-nums">
                                                         {formatRp(p.total_diterima)}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-center whitespace-nowrap">
-                                                        <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
-                                                            p.status === 'paid' ? 'bg-emerald-600 text-white' :
-                                                            p.status === 'published' ? 'bg-blue-600 text-white' :
-                                                            'bg-gray-600 text-white'
-                                                        }`}>
-                                                            {p.status === 'paid' ? 'Dibayar' : p.status === 'published' ? 'Publik' : 'Draft'}
+                                                    <td className="px-4 py-3.5 whitespace-nowrap">
+                                                        <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${statusMeta.text}`}>
+                                                            <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
+                                                            {statusMeta.label}
                                                         </span>
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-center">
-                                                        <div className="flex justify-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                                                        <div className="inline-flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setPreviewPayroll(p)}
-                                                                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg"
-                                                                title="Lihat"
+                                                                className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-gray-100 text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg transition-colors"
+                                                                title="Lihat Slip"
                                                             >
                                                                 <Eye className="w-4 h-4" />
                                                             </button>
@@ -1014,7 +1019,7 @@ export default function Index({
                                                                 trigger={
                                                                     <button
                                                                         type="button"
-                                                                        className="p-1.5 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                                                                        className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 rounded-lg transition-colors"
                                                                         title="Pratinjau & Unduh Slip PDF"
                                                                     >
                                                                         <Download className="w-4 h-4" />
@@ -1024,7 +1029,7 @@ export default function Index({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openEditModal(p)}
-                                                                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg"
+                                                                className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-blue-50 text-gray-600 hover:text-blue-700 border border-gray-200 rounded-lg transition-colors"
                                                                 title="Edit"
                                                             >
                                                                 <Edit className="w-4 h-4" />
@@ -1032,7 +1037,7 @@ export default function Index({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleDelete(p)}
-                                                                className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg"
+                                                                className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-rose-50 text-gray-600 hover:text-rose-700 border border-gray-200 rounded-lg transition-colors"
                                                                 title="Hapus"
                                                             >
                                                                 <Trash2 className="w-4 h-4" />
@@ -1042,21 +1047,21 @@ export default function Index({
                                                 </tr>
 
                                                 {isExpanded && (
-                                                    <tr key={`${p.id}-detail`} className="bg-gray-50 border-b border-gray-100">
+                                                    <tr key={`${p.id}-detail`} className="bg-gray-50">
                                                         <td colSpan="9" className="p-4">
                                                             <div className="bg-white p-4 rounded-xl border border-gray-200 space-y-3">
-                                                                <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-                                                                    <div className="text-xs font-bold text-gray-800">
-                                                                        {p.user?.name} &bull; {MONTHS.find(m => m.value === p.period_month)?.label} {p.period_year}
+                                                                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-gray-200">
+                                                                    <div className="text-xs font-bold text-gray-900">
+                                                                        {p.user?.name} &bull; {MONTHS.find((m) => m.value === p.period_month)?.label} {p.period_year}
                                                                     </div>
                                                                     <div className="flex flex-wrap items-center gap-2">
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => handleQuickToggleBpjs(p)}
-                                                                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                                                                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                                                                                 p.tanpa_potongan_bpjs
-                                                                                    ? 'bg-blue-600 text-white hover:bg-blue-700'
-                                                                                    : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-100'
+                                                                                    ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
+                                                                                    : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-100'
                                                                             }`}
                                                                             title="Aktifkan/Nonaktifkan Potongan BPJS Karyawan"
                                                                         >
@@ -1065,67 +1070,67 @@ export default function Index({
                                                                         </button>
                                                                         <Link
                                                                             href={route('absensi.rekap', { month: p.period_month, year: p.period_year, user_id: p.user_id })}
-                                                                            className="px-3 py-1 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 text-xs font-semibold"
+                                                                            className="px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-gray-800 hover:bg-gray-100 text-xs font-semibold transition-colors"
                                                                         >
-                                                                            Absensi
+                                                                            Buka Absensi
                                                                         </Link>
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => openEditModal(p)}
-                                                                            className="px-3 py-1 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold"
+                                                                            className="px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold transition-colors"
                                                                         >
-                                                                            Edit
+                                                                            Edit Gaji
                                                                         </button>
                                                                     </div>
                                                                 </div>
 
                                                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                                                                    <div className="bg-gray-50 p-3 rounded-xl space-y-1.5">
-                                                                        <div className="font-bold text-gray-800 border-b border-gray-200 pb-1 flex justify-between">
+                                                                    <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-1.5">
+                                                                        <div className="font-bold text-gray-900 border-b border-gray-200 pb-1.5 flex justify-between">
                                                                             <span>Penerimaan</span>
-                                                                            <span className="text-blue-600">{formatRp(p.total_penerimaan)}</span>
+                                                                            <span className="text-blue-700 tabular-nums">{formatRp(p.total_penerimaan)}</span>
                                                                         </div>
-                                                                        <div className="flex justify-between"><span>Gaji Pokok:</span><strong>{formatRp(p.gaji_pokok)}</strong></div>
-                                                                        <div className="flex justify-between"><span>Operasional:</span><strong>{formatRp(p.operasional)}</strong></div>
-                                                                        <div className="flex justify-between"><span>T. Jabatan:</span><strong>{formatRp(p.tunjangan_jabatan)}</strong></div>
-                                                                        <div className="flex justify-between"><span>THR:</span><strong>{formatRp(p.thr)}</strong></div>
+                                                                        <div className="flex justify-between text-gray-600"><span>Gaji Pokok</span><strong className="text-gray-900 tabular-nums">{formatRp(p.gaji_pokok)}</strong></div>
+                                                                        <div className="flex justify-between text-gray-600"><span>Operasional</span><strong className="text-gray-900 tabular-nums">{formatRp(p.operasional)}</strong></div>
+                                                                        <div className="flex justify-between text-gray-600"><span>T. Jabatan</span><strong className="text-gray-900 tabular-nums">{formatRp(p.tunjangan_jabatan)}</strong></div>
+                                                                        <div className="flex justify-between text-gray-600"><span>THR</span><strong className="text-gray-900 tabular-nums">{formatRp(p.thr)}</strong></div>
                                                                         <div className="flex justify-between text-blue-700">
-                                                                            <span>Lembur ({p.jumlah_lembur_weekday_pertama || 0}x 20:00, +{p.jumlah_jam_lembur_weekday_berikutnya || 0}j, Sabtu {p.jumlah_jam_lembur_sabtu || 0}j):</span>
-                                                                            <strong>{formatRp(p.lembur)}</strong>
+                                                                            <span>Lembur ({p.jumlah_lembur_weekday_pertama || 0}x 20:00, +{p.jumlah_jam_lembur_weekday_berikutnya || 0}j, Sabtu {p.jumlah_jam_lembur_sabtu || 0}j)</span>
+                                                                            <strong className="tabular-nums">{formatRp(p.lembur)}</strong>
                                                                         </div>
                                                                     </div>
 
-                                                                    <div className="bg-gray-50 p-3 rounded-xl space-y-1.5">
-                                                                        <div className="font-bold text-gray-800 border-b border-gray-200 pb-1 flex justify-between">
+                                                                    <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-1.5">
+                                                                        <div className="font-bold text-gray-900 border-b border-gray-200 pb-1.5 flex justify-between">
                                                                             <span>Potongan</span>
-                                                                            <span className="text-red-600">{formatRp(p.total_potongan)}</span>
+                                                                            <span className="text-rose-700 tabular-nums">{formatRp(p.total_potongan)}</span>
                                                                         </div>
-                                                                        <div className="flex justify-between"><span>BPJS Kes ({p.bpjs_kesehatan_persen}%):</span><strong>{formatRp(p.bpjs_kesehatan)}</strong></div>
-                                                                        <div className="flex justify-between"><span>BPJS TK ({p.bpjs_ketenagakerjaan_persen}%):</span><strong>{formatRp(p.bpjs_ketenagakerjaan)}</strong></div>
-                                                                        <div className="flex justify-between"><span>Pajak:</span><strong>{formatRp(p.pajak)}</strong></div>
-                                                                        <div className="flex justify-between"><span>Piutang:</span><strong>{formatRp(p.piutang)}</strong></div>
-                                                                        <div className="flex justify-between text-red-600">
-                                                                            <span>Terlambat ({p.jumlah_terlambat || 0}x):</span>
-                                                                            <strong>{formatRp(p.potongan_absen)}</strong>
+                                                                        <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_kesehatan)}</strong></div>
+                                                                        <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_ketenagakerjaan)}</strong></div>
+                                                                        <div className="flex justify-between text-gray-600"><span>Pajak</span><strong className="text-gray-900 tabular-nums">{formatRp(p.pajak)}</strong></div>
+                                                                        <div className="flex justify-between text-gray-600"><span>Piutang</span><strong className="text-gray-900 tabular-nums">{formatRp(p.piutang)}</strong></div>
+                                                                        <div className="flex justify-between text-rose-700">
+                                                                            <span>Terlambat ({p.jumlah_terlambat || 0}x)</span>
+                                                                            <strong className="tabular-nums">{formatRp(p.potongan_absen)}</strong>
                                                                         </div>
                                                                         <div className="flex justify-between text-emerald-700 font-semibold">
-                                                                            <span>Sisa Operasional:</span>
-                                                                            <strong>{formatRp(Math.max(0, (p.operasional || 0) - (p.potongan_absen || 0)))}</strong>
+                                                                            <span>Sisa Operasional</span>
+                                                                            <strong className="tabular-nums">{formatRp(Math.max(0, (p.operasional || 0) - (p.potongan_absen || 0)))}</strong>
                                                                         </div>
                                                                     </div>
 
-                                                                    <div className="bg-gray-50 p-3 rounded-xl flex flex-col justify-between">
-                                                                        <div className="space-y-1">
-                                                                            <div className="font-bold text-gray-800 border-b border-gray-200 pb-1 flex justify-between">
+                                                                    <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 flex flex-col justify-between gap-2">
+                                                                        <div className="space-y-1.5">
+                                                                            <div className="font-bold text-gray-900 border-b border-gray-200 pb-1.5 flex justify-between">
                                                                                 <span>BPJS Kantor</span>
-                                                                                <span className="text-indigo-600">{formatRp(p.total_bpjs_perusahaan)}</span>
+                                                                                <span className="text-indigo-700 tabular-nums">{formatRp(p.total_bpjs_perusahaan)}</span>
                                                                             </div>
-                                                                            <div className="flex justify-between"><span>BPJS Kes ({p.bpjs_kesehatan_perusahaan_persen}%):</span><strong>{formatRp(p.bpjs_kesehatan_perusahaan)}</strong></div>
-                                                                            <div className="flex justify-between"><span>BPJS TK ({p.bpjs_ketenagakerjaan_perusahaan_persen}%):</span><strong>{formatRp(p.bpjs_ketenagakerjaan_perusahaan)}</strong></div>
+                                                                            <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_perusahaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_kesehatan_perusahaan)}</strong></div>
+                                                                            <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_perusahaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_ketenagakerjaan_perusahaan)}</strong></div>
                                                                         </div>
-                                                                        <div className="pt-2 border-t border-gray-200 flex justify-between items-center">
-                                                                            <span className="font-bold text-gray-800">Gaji Bersih:</span>
-                                                                            <span className="text-base font-bold text-emerald-600">{formatRp(p.total_diterima)}</span>
+                                                                        <div className="pt-2.5 border-t border-gray-200 flex justify-between items-center">
+                                                                            <span className="font-bold text-gray-900">Gaji Bersih (THP)</span>
+                                                                            <span className="text-sm font-bold text-emerald-700 tabular-nums">{formatRp(p.total_diterima)}</span>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -1142,7 +1147,7 @@ export default function Index({
                     </div>
 
                     {payrolls.length > 0 && (
-                        <div className="border-t border-gray-100">
+                        <div className="border-t border-gray-200">
                             <ClientPagination
                                 total={payrolls.length}
                                 itemsPerPage={itemsPerPage}
@@ -1158,21 +1163,26 @@ export default function Index({
 
             {/* Modal: Pengaturan Tarif Lembur & Keterlambatan */}
             <Modal show={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} maxWidth="lg">
-                <form onSubmit={handleSaveSettings} className="p-6">
-                    <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                        <h3 className="font-bold text-gray-900 text-base">
-                            Atur Tarif Lembur & Keterlambatan
-                        </h3>
+                <form onSubmit={handleSaveSettings} className="flex flex-col bg-white">
+                    <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-200 bg-gray-50">
+                        <div>
+                            <h3 className="font-bold text-gray-900 text-base">
+                                Atur Tarif Lembur &amp; Keterlambatan
+                            </h3>
+                            <p className="text-xs text-gray-500 mt-0.5">
+                                Tarif otomatis diterapkan saat generate &amp; sinkronisasi gaji.
+                            </p>
+                        </div>
                         <button
                             type="button"
                             onClick={() => setIsSettingsOpen(false)}
-                            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg"
+                            className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors"
                         >
-                            <X className="w-5 h-5" />
+                            <X className="w-4 h-4 sm:w-5 sm:h-5" />
                         </button>
                     </div>
 
-                    <div className="mt-4 space-y-4">
+                    <div className="p-5 sm:p-6 space-y-4">
                         <div>
                             <InputLabel value="Potongan Operasional per Terlambat (Rp)" />
                             <CurrencyInput
@@ -1185,7 +1195,7 @@ export default function Index({
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <InputLabel value="Lembur Sen–Jum Jam 20:00 Pertama (Rp)" />
+                                <InputLabel value="Lembur Sen-Jum Jam 20:00 Pertama (Rp)" />
                                 <CurrencyInput
                                     className="mt-1 block w-full"
                                     value={settingsForm.data.tarif_lembur_weekday_pertama}
@@ -1195,7 +1205,7 @@ export default function Index({
                             </div>
 
                             <div>
-                                <InputLabel value="Lembur Sen–Jum Jam Berikutnya s/d 12:00 (Rp)" />
+                                <InputLabel value="Lembur Sen-Jum Jam Berikutnya s/d 12:00 (Rp)" />
                                 <CurrencyInput
                                     className="mt-1 block w-full"
                                     value={settingsForm.data.tarif_lembur_weekday_berikutnya}
@@ -1215,18 +1225,18 @@ export default function Index({
                             />
                         </div>
 
-                        <label className="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer text-xs text-gray-700">
+                        <label className="flex items-center gap-2.5 p-3.5 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer text-xs text-gray-700">
                             <input
                                 type="checkbox"
                                 checked={settingsForm.data.sync_existing}
                                 onChange={(e) => settingsForm.setData('sync_existing', e.target.checked)}
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-600"
                             />
                             <span>Sinkronkan semua gaji periode {currentMonthLabel} {year} dengan Rekap Absensi</span>
                         </label>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+                    <div className="px-5 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-2">
                         <SecondaryButton type="button" onClick={() => setIsSettingsOpen(false)}>
                             Batal
                         </SecondaryButton>
@@ -1239,27 +1249,32 @@ export default function Index({
 
             {/* Modal: Tambah / Edit Gaji */}
             <Modal show={isFormOpen} onClose={() => setIsFormOpen(false)} maxWidth="3xl">
-                <form onSubmit={handleSubmit} className="p-6">
-                    <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                        <h3 className="font-bold text-gray-900 text-base">
-                            {editingPayroll ? 'Edit Gaji Karyawan' : 'Tambah Gaji Karyawan'}
-                        </h3>
+                <form onSubmit={handleSubmit} className="flex flex-col bg-white">
+                    <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-200 bg-gray-50">
+                        <div>
+                            <h3 className="font-bold text-gray-900 text-base sm:text-lg">
+                                {editingPayroll ? 'Edit Gaji Karyawan' : 'Tambah Gaji Karyawan'}
+                            </h3>
+                            <p className="text-xs text-gray-500 mt-0.5">
+                                Hitung penerimaan, lembur, potongan keterlambatan, dan BPJS secara otomatis.
+                            </p>
+                        </div>
                         <button
                             type="button"
                             onClick={() => setIsFormOpen(false)}
-                            className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg"
+                            className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors"
                         >
-                            <X className="w-5 h-5" />
+                            <X className="w-4 h-4 sm:w-5 sm:h-5" />
                         </button>
                     </div>
 
-                    <div className="mt-4 space-y-4 max-h-[72vh] overflow-y-auto pr-1 custom-scrollbar">
+                    <div className="p-5 sm:p-6 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
                         {/* Employee & Period Selector */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 p-3.5 rounded-xl border border-gray-200">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
                             <div>
                                 <InputLabel value="Karyawan *" />
                                 {editingPayroll ? (
-                                    <div className="mt-1 p-2 bg-white border border-gray-200 rounded-xl font-semibold text-gray-900 text-sm">
+                                    <div className="mt-1 px-3 py-2 bg-white border border-gray-200 rounded-xl font-semibold text-gray-900 text-sm">
                                         {editingPayroll.user?.name}
                                     </div>
                                 ) : (
@@ -1267,9 +1282,9 @@ export default function Index({
                                         <CustomSelect
                                             value={data.user_id}
                                             onChange={(val) => handleUserChange(val)}
-                                            options={users.map(u => ({
+                                            options={users.map((u) => ({
                                                 value: u.id,
-                                                label: `${u.name}${u.division?.name ? ` (${u.division.name})` : ''}`
+                                                label: `${u.name}${u.division?.name ? ` (${u.division.name})` : ''}`,
                                             }))}
                                             placeholder="-- Pilih Karyawan --"
                                         />
@@ -1284,20 +1299,20 @@ export default function Index({
                                     <CustomSelect
                                         value={data.period_month}
                                         onChange={(val) => {
-                                            const m = parseInt(val);
+                                            const m = parseInt(val, 10);
                                             setData('period_month', m);
                                             if (data.user_id) fetchAttendanceSummary(data.user_id, m, data.period_year, !editingPayroll);
                                         }}
-                                        options={MONTHS.map(m => ({ value: m.value, label: m.label }))}
+                                        options={MONTHS.map((m) => ({ value: m.value, label: m.label }))}
                                     />
                                     <CustomSelect
                                         value={data.period_year}
                                         onChange={(val) => {
-                                            const y = parseInt(val);
+                                            const y = parseInt(val, 10);
                                             setData('period_year', y);
                                             if (data.user_id) fetchAttendanceSummary(data.user_id, data.period_month, y, !editingPayroll);
                                         }}
-                                        options={[2024, 2025, 2026, 2027, 2028].map(y => ({ value: y, label: String(y) }))}
+                                        options={[2024, 2025, 2026, 2027, 2028].map((y) => ({ value: y, label: String(y) }))}
                                     />
                                 </div>
                             </div>
@@ -1313,13 +1328,13 @@ export default function Index({
                             </div>
                         </div>
 
-                        {/* Lembur & Keterlambatan (Terhubung Rekap Absensi) */}
+                        {/* Lembur & Keterlambatan */}
                         <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3">
-                            <div className="flex items-center justify-between border-b border-gray-200 pb-2">
-                                <div className="text-xs font-bold text-gray-800 flex items-center gap-2">
-                                    <span>Lembur & Keterlambatan (Rekap Absensi)</span>
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2">
+                                <div className="text-xs font-bold text-gray-900 flex flex-wrap items-center gap-2">
+                                    <span>Lembur &amp; Keterlambatan (Rekap Absensi)</span>
                                     {userAttendance && (
-                                        <span className="font-normal text-gray-500">
+                                        <span className="font-normal text-gray-600 tabular-nums">
                                             &bull; Hadir: {userAttendance.hadir} | Terlambat: {userAttendance.terlambat}x | Lembur: {userAttendance.lembur_hari ?? 0} hari
                                         </span>
                                     )}
@@ -1329,9 +1344,9 @@ export default function Index({
                                         type="button"
                                         disabled={loadingAttendance}
                                         onClick={() => fetchAttendanceSummary(data.user_id, data.period_month, data.period_year, true)}
-                                        className="inline-flex items-center gap-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors"
                                     >
-                                        <RefreshCw className={`w-3 h-3 ${loadingAttendance ? 'animate-spin' : ''}`} />
+                                        <RefreshCw className={`w-3.5 h-3.5 ${loadingAttendance ? 'animate-spin' : ''}`} />
                                         Sinkron
                                     </button>
                                 )}
@@ -1339,10 +1354,10 @@ export default function Index({
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {/* Keterlambatan */}
-                                <div className="bg-white p-3 rounded-xl border border-gray-200 space-y-2">
-                                    <div className="flex justify-between text-xs font-bold text-gray-800">
+                                <div className="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5">
+                                    <div className="flex justify-between text-xs font-bold text-gray-900">
                                         <span>Keterlambatan (Potong Operasional)</span>
-                                        <span className="text-red-600">-{formatRp(data.potongan_absen)}</span>
+                                        <span className="text-rose-700 tabular-nums">-{formatRp(data.potongan_absen)}</span>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
                                         <div>
@@ -1365,21 +1380,21 @@ export default function Index({
                                             />
                                         </div>
                                     </div>
-                                    <div className="flex justify-between text-xs text-gray-600 pt-1 border-t border-gray-100">
-                                        <span>Sisa Operasional:</span>
-                                        <strong className="text-emerald-600">{formatRp(computedTotals.sisaOperasional)}</strong>
+                                    <div className="flex justify-between text-xs text-gray-600 pt-2 border-t border-gray-100">
+                                        <span>Sisa Operasional</span>
+                                        <strong className="text-emerald-700 tabular-nums">{formatRp(computedTotals.sisaOperasional)}</strong>
                                     </div>
                                 </div>
 
                                 {/* Lembur */}
-                                <div className="bg-white p-3 rounded-xl border border-gray-200 space-y-2">
-                                    <div className="flex justify-between text-xs font-bold text-gray-800">
+                                <div className="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5">
+                                    <div className="flex justify-between text-xs font-bold text-gray-900">
                                         <span>Rincian Lembur</span>
-                                        <span className="text-blue-600">+{formatRp(data.lembur)}</span>
+                                        <span className="text-blue-700 tabular-nums">+{formatRp(data.lembur)}</span>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
                                         <div>
-                                            <InputLabel value="Sen–Jum 20:00 (Kali)" />
+                                            <InputLabel value="Sen-Jum 20:00 (Kali)" />
                                             <input
                                                 type="number"
                                                 min="0"
@@ -1442,9 +1457,9 @@ export default function Index({
 
                         {/* 1. Penerimaan */}
                         <div className="bg-white p-4 rounded-xl border border-gray-200">
-                            <div className="flex items-center justify-between mb-3 border-b border-gray-100 pb-2">
-                                <h4 className="font-bold text-gray-800 text-xs uppercase">1. Penerimaan</h4>
-                                <span className="text-xs font-bold text-blue-600">{formatRp(computedTotals.totalPenerimaan)}</span>
+                            <div className="flex items-center justify-between mb-3 border-b border-gray-200 pb-2">
+                                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">1. Penerimaan</h4>
+                                <span className="text-xs font-bold text-blue-700 tabular-nums">{formatRp(computedTotals.totalPenerimaan)}</span>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1499,9 +1514,9 @@ export default function Index({
 
                         {/* 2. Potongan */}
                         <div className="bg-white p-4 rounded-xl border border-gray-200">
-                            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-gray-100 pb-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-gray-200 pb-2">
                                 <div className="flex flex-wrap items-center gap-2.5">
-                                    <h4 className="font-bold text-gray-800 text-xs uppercase">2. Potongan</h4>
+                                    <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">2. Potongan</h4>
                                     <button
                                         type="button"
                                         onClick={handleToggleFormTanpaBpjs}
@@ -1518,7 +1533,7 @@ export default function Index({
                                         </span>
                                     </button>
                                 </div>
-                                <span className="text-xs font-bold text-red-600">{formatRp(computedTotals.totalPotongan)}</span>
+                                <span className="text-xs font-bold text-rose-700 tabular-nums">{formatRp(computedTotals.totalPotongan)}</span>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1538,7 +1553,7 @@ export default function Index({
                                                     setData('bpjs_kesehatan_persen', pct);
                                                     if (data.gaji_pokok) {
                                                         const val = Math.round((parseFloat(data.gaji_pokok) * parseFloat(pct || 0)) / 100);
-                                                        setData(prev => ({ ...prev, bpjs_kesehatan_persen: pct, bpjs_kesehatan: val }));
+                                                        setData((prev) => ({ ...prev, bpjs_kesehatan_persen: pct, bpjs_kesehatan: val }));
                                                     }
                                                 }}
                                                 className="w-12 text-xs py-0.5 px-1 rounded border-gray-300 text-right disabled:bg-gray-100"
@@ -1571,7 +1586,7 @@ export default function Index({
                                                     setData('bpjs_ketenagakerjaan_persen', pct);
                                                     if (data.gaji_pokok) {
                                                         const val = Math.round((parseFloat(data.gaji_pokok) * parseFloat(pct || 0)) / 100);
-                                                        setData(prev => ({ ...prev, bpjs_ketenagakerjaan_persen: pct, bpjs_ketenagakerjaan: val }));
+                                                        setData((prev) => ({ ...prev, bpjs_ketenagakerjaan_persen: pct, bpjs_ketenagakerjaan: val }));
                                                     }
                                                 }}
                                                 className="w-12 text-xs py-0.5 px-1 rounded border-gray-300 text-right disabled:bg-gray-100"
@@ -1632,9 +1647,9 @@ export default function Index({
 
                         {/* 3. BPJS Perusahaan */}
                         <div className="bg-white p-4 rounded-xl border border-gray-200">
-                            <div className="flex items-center justify-between mb-3 border-b border-gray-100 pb-2">
-                                <h4 className="font-bold text-gray-800 text-xs uppercase">3. BPJS Perusahaan</h4>
-                                <span className="text-xs font-bold text-indigo-600">{formatRp(computedTotals.totalBpjsPerusahaan)}</span>
+                            <div className="flex items-center justify-between mb-3 border-b border-gray-200 pb-2">
+                                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">3. BPJS Perusahaan</h4>
+                                <span className="text-xs font-bold text-indigo-700 tabular-nums">{formatRp(computedTotals.totalBpjsPerusahaan)}</span>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1653,7 +1668,7 @@ export default function Index({
                                                     setData('bpjs_kesehatan_perusahaan_persen', pct);
                                                     if (data.gaji_pokok) {
                                                         const val = Math.round((parseFloat(data.gaji_pokok) * parseFloat(pct || 0)) / 100);
-                                                        setData(prev => ({ ...prev, bpjs_kesehatan_perusahaan_persen: pct, bpjs_kesehatan_perusahaan: val }));
+                                                        setData((prev) => ({ ...prev, bpjs_kesehatan_perusahaan_persen: pct, bpjs_kesehatan_perusahaan: val }));
                                                     }
                                                 }}
                                                 className="w-12 text-xs py-0.5 px-1 rounded border-gray-300 text-right"
@@ -1684,7 +1699,7 @@ export default function Index({
                                                     setData('bpjs_ketenagakerjaan_perusahaan_persen', pct);
                                                     if (data.gaji_pokok) {
                                                         const val = Math.round((parseFloat(data.gaji_pokok) * parseFloat(pct || 0)) / 100);
-                                                        setData(prev => ({ ...prev, bpjs_ketenagakerjaan_perusahaan_persen: pct, bpjs_ketenagakerjaan_perusahaan: val }));
+                                                        setData((prev) => ({ ...prev, bpjs_ketenagakerjaan_perusahaan_persen: pct, bpjs_ketenagakerjaan_perusahaan: val }));
                                                     }
                                                 }}
                                                 className="w-12 text-xs py-0.5 px-1 rounded border-gray-300 text-right"
@@ -1703,10 +1718,10 @@ export default function Index({
                         </div>
 
                         {/* THP & Status */}
-                        <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <span className="text-xs font-bold text-emerald-800 uppercase block">Gaji Bersih (THP)</span>
-                                <span className="text-xl font-bold text-emerald-700">{formatRp(computedTotals.totalDiterima)}</span>
+                                <span className="text-xs font-bold text-emerald-900 uppercase block tracking-wide">Gaji Bersih (THP)</span>
+                                <span className="text-xl font-extrabold text-emerald-800 tabular-nums">{formatRp(computedTotals.totalDiterima)}</span>
                             </div>
 
                             <div className="w-full sm:w-48">
@@ -1727,13 +1742,13 @@ export default function Index({
                             <TextInput
                                 value={data.notes}
                                 onChange={(e) => setData('notes', e.target.value)}
-                                placeholder="Catatan..."
+                                placeholder="Catatan tambahan..."
                                 className="mt-1 block w-full text-sm"
                             />
                         </div>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
+                    <div className="px-5 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-2">
                         <SecondaryButton type="button" onClick={() => setIsFormOpen(false)}>
                             Batal
                         </SecondaryButton>
@@ -1747,64 +1762,60 @@ export default function Index({
             {/* Modal: Preview Slip Gaji */}
             <Modal show={!!previewPayroll} onClose={() => setPreviewPayroll(null)} maxWidth="xl">
                 {previewPayroll && (
-                    <div className="p-6">
-                        <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                            <h3 className="font-bold text-gray-900 text-base">Slip Gaji</h3>
+                    <div className="flex flex-col bg-white">
+                        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-gray-200 bg-gray-50">
+                            <div className="min-w-0">
+                                <h3 className="font-bold text-gray-900 text-base truncate">
+                                    Slip Gaji {MONTHS.find((m) => m.value === previewPayroll.period_month)?.label} {previewPayroll.period_year}
+                                </h3>
+                                <p className="text-xs text-gray-500 truncate mt-0.5">
+                                    {previewPayroll.user?.name} &bull; {previewPayroll.company?.name || previewPayroll.user?.company?.name || 'SANZAYA'}
+                                </p>
+                            </div>
                             <button
+                                type="button"
                                 onClick={() => setPreviewPayroll(null)}
-                                className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg"
+                                className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="w-4 h-4 sm:w-5 sm:h-5" />
                             </button>
                         </div>
 
-                        <div className="mt-4 p-4 bg-white border border-gray-200 rounded-xl text-xs space-y-3">
-                            <div className="flex justify-between items-start border-b border-gray-100 pb-2">
-                                <div>
-                                    <h4 className="font-bold text-gray-900 text-sm uppercase">
-                                        {previewPayroll.company?.name || previewPayroll.user?.company?.name || 'SANZAYA'}
-                                    </h4>
-                                    <p className="text-gray-500">{previewPayroll.user?.name}</p>
-                                </div>
-                                <div className="text-right font-semibold text-blue-600">
-                                    {MONTHS.find(m => m.value === previewPayroll.period_month)?.label} {previewPayroll.period_year}
-                                </div>
-                            </div>
-
+                        <div className="p-5 sm:p-6 space-y-4 text-xs">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="space-y-1">
-                                    <div className="font-bold text-gray-800 border-b border-gray-100 pb-1">Penerimaan</div>
-                                    <div className="flex justify-between"><span>Gaji Pokok:</span><strong>{formatRp(previewPayroll.gaji_pokok)}</strong></div>
-                                    <div className="flex justify-between"><span>Operasional:</span><strong>{formatRp(previewPayroll.operasional)}</strong></div>
-                                    <div className="flex justify-between"><span>T. Jabatan:</span><strong>{formatRp(previewPayroll.tunjangan_jabatan)}</strong></div>
-                                    <div className="flex justify-between"><span>THR:</span><strong>{formatRp(previewPayroll.thr)}</strong></div>
-                                    <div className="flex justify-between"><span>Lembur:</span><strong>{formatRp(previewPayroll.lembur)}</strong></div>
-                                    <div className="flex justify-between border-t border-gray-100 pt-1 font-bold text-blue-600">
-                                        <span>Total:</span><span>{formatRp(previewPayroll.total_penerimaan)}</span>
+                                <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-1.5">
+                                    <div className="font-bold text-gray-900 border-b border-gray-200 pb-1.5 uppercase tracking-wider">Penerimaan</div>
+                                    <div className="flex justify-between text-gray-600"><span>Gaji Pokok</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.gaji_pokok)}</strong></div>
+                                    <div className="flex justify-between text-gray-600"><span>Operasional</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.operasional)}</strong></div>
+                                    <div className="flex justify-between text-gray-600"><span>T. Jabatan</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.tunjangan_jabatan)}</strong></div>
+                                    <div className="flex justify-between text-gray-600"><span>THR</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.thr)}</strong></div>
+                                    <div className="flex justify-between text-gray-600"><span>Lembur</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.lembur)}</strong></div>
+                                    <div className="flex justify-between border-t border-gray-200 pt-1.5 font-bold text-blue-700">
+                                        <span>Total</span><span className="tabular-nums">{formatRp(previewPayroll.total_penerimaan)}</span>
                                     </div>
                                 </div>
 
-                                <div className="space-y-1">
-                                    <div className="font-bold text-gray-800 border-b border-gray-100 pb-1">Potongan</div>
-                                    <div className="flex justify-between"><span>BPJS Kes:</span><strong>{formatRp(previewPayroll.bpjs_kesehatan)}</strong></div>
-                                    <div className="flex justify-between"><span>BPJS TK:</span><strong>{formatRp(previewPayroll.bpjs_ketenagakerjaan)}</strong></div>
-                                    <div className="flex justify-between"><span>Pajak:</span><strong>{formatRp(previewPayroll.pajak)}</strong></div>
-                                    <div className="flex justify-between"><span>Piutang:</span><strong>{formatRp(previewPayroll.piutang)}</strong></div>
-                                    <div className="flex justify-between"><span>Terlambat ({previewPayroll.jumlah_terlambat || 0}x):</span><strong>{formatRp(previewPayroll.potongan_absen)}</strong></div>
-                                    <div className="flex justify-between"><span>Lainnya:</span><strong>{formatRp(previewPayroll.potongan_lainnya)}</strong></div>
-                                    <div className="flex justify-between border-t border-gray-100 pt-1 font-bold text-red-600">
-                                        <span>Total:</span><span>{formatRp(previewPayroll.total_potongan)}</span>
+                                <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-1.5">
+                                    <div className="font-bold text-gray-900 border-b border-gray-200 pb-1.5 uppercase tracking-wider">Potongan</div>
+                                    <div className="flex justify-between text-gray-600"><span>BPJS Kes</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.bpjs_kesehatan)}</strong></div>
+                                    <div className="flex justify-between text-gray-600"><span>BPJS TK</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.bpjs_ketenagakerjaan)}</strong></div>
+                                    <div className="flex justify-between text-gray-600"><span>Pajak</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.pajak)}</strong></div>
+                                    <div className="flex justify-between text-gray-600"><span>Piutang</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.piutang)}</strong></div>
+                                    <div className="flex justify-between text-gray-600"><span>Terlambat ({previewPayroll.jumlah_terlambat || 0}x)</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.potongan_absen)}</strong></div>
+                                    <div className="flex justify-between text-gray-600"><span>Lainnya</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.potongan_lainnya)}</strong></div>
+                                    <div className="flex justify-between border-t border-gray-200 pt-1.5 font-bold text-rose-700">
+                                        <span>Total</span><span className="tabular-nums">{formatRp(previewPayroll.total_potongan)}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-xl flex justify-between items-center">
-                                <span className="font-bold text-emerald-900">Gaji Bersih (THP):</span>
-                                <span className="text-base font-bold text-emerald-700">{formatRp(previewPayroll.total_diterima)}</span>
+                            <div className="bg-emerald-50 border border-emerald-300 p-3.5 rounded-xl flex justify-between items-center">
+                                <span className="font-bold text-emerald-900 uppercase tracking-wide">Gaji Bersih (THP)</span>
+                                <span className="text-base font-extrabold text-emerald-800 tabular-nums">{formatRp(previewPayroll.total_diterima)}</span>
                             </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-end gap-2">
+                        <div className="px-5 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-2">
                             <SecondaryButton type="button" onClick={() => setPreviewPayroll(null)}>
                                 Tutup
                             </SecondaryButton>
@@ -1814,7 +1825,7 @@ export default function Index({
                                 trigger={
                                     <button
                                         type="button"
-                                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold uppercase"
+                                        className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors shadow-sm"
                                     >
                                         <Download className="w-4 h-4" />
                                         Pratinjau &amp; Unduh PDF
