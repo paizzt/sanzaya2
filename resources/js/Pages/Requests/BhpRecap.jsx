@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import CustomSelect from '@/Components/CustomSelect';
+import useEscapeKey from '@/Hooks/useEscapeKey';
 
 export default function BhpRecap({ requests }) {
     const { auth } = usePage().props;
@@ -17,6 +18,7 @@ export default function BhpRecap({ requests }) {
     
     // Modal state
     const [isModalOpen, setIsModalOpen] = useState(false);
+    useEscapeKey(isModalOpen, () => setIsModalOpen(false));
     const [selectedRequest, setSelectedRequest] = useState(null);
 
     // Generate options
@@ -132,7 +134,7 @@ export default function BhpRecap({ requests }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                <div className="bg-white rounded-3xl shadow-sm border border-gray-100">
                     <div className="p-4 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-50 rounded-t-3xl">
                         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                             <div className="relative w-full sm:w-80">
@@ -271,7 +273,7 @@ export default function BhpRecap({ requests }) {
                                 <h3 className="text-lg font-bold text-gray-900">Detail Pengajuan BHP</h3>
                                 <p className="text-sm text-gray-500">{selectedRequest.request_number}</p>
                             </div>
-                            <button onClick={closeModal} className="text-gray-400 hover:text-gray-600 transition-colors p-2 hover:bg-gray-100 rounded-full">
+                            <button onClick={closeModal} className="text-gray-500 hover:text-gray-700 transition-colors p-2 hover:bg-gray-100 rounded-full">
                                 <X className="w-5 h-5" />
                             </button>
                         </div>

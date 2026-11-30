@@ -280,7 +280,7 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                                 {activeShares[selectedOutlet] && (
                                     <button 
                                         onClick={handleShareClick}
-                                        className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold hover:bg-emerald-700 transition-colors shadow-sm shadow-emerald-500/30 text-sm whitespace-nowrap"
+                                        className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold hover:bg-emerald-700 transition-colors shadow-sm text-sm whitespace-nowrap"
                                     >
                                         <Share2 className="w-4 h-4" /> <span className="hidden sm:inline">Bagikan</span>
                                     </button>
@@ -295,7 +295,7 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
 
                         <button 
                             onClick={() => openModal()}
-                            className="flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-sm shadow-blue-500/20 text-sm whitespace-nowrap shrink-0"
+                            className="flex items-center gap-2 bg-blue-600 text-white px-3.5 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 rounded-lg font-bold hover:bg-blue-700 transition-colors shadow-sm text-sm whitespace-nowrap shrink-0"
                         >
                             <Plus className="w-4 h-4 mr-2" /> Tambah
                         </button>
@@ -427,13 +427,13 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                                                     <td className="px-3 py-2 text-sm">
                                                         {(item.comparator_1_name || item.comparator_1_link) && (
                                                             <div className="mb-2 pb-2 border-b border-gray-100 last:border-0 last:mb-0 last:pb-0">
-                                                                <div className="text-gray-700"><span className="text-gray-400">1:</span> {item.comparator_1_name || '-'}</div>
+                                                                <div className="text-gray-700"><span className="text-gray-500">1:</span> {item.comparator_1_name || '-'}</div>
                                                                 {item.comparator_1_link && <a href={item.comparator_1_link} target="_blank" className="text-blue-500 hover:underline text-xs">Buka Link 1</a>}
                                                             </div>
                                                         )}
                                                         {(item.comparator_2_name || item.comparator_2_link) && (
                                                             <div>
-                                                                <div className="text-gray-700"><span className="text-gray-400">2:</span> {item.comparator_2_name || '-'}</div>
+                                                                <div className="text-gray-700"><span className="text-gray-500">2:</span> {item.comparator_2_name || '-'}</div>
                                                                 {item.comparator_2_link && <a href={item.comparator_2_link} target="_blank" className="text-blue-500 hover:underline text-xs">Buka Link 2</a>}
                                                             </div>
                                                         )}

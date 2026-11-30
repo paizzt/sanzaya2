@@ -13,6 +13,7 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import CustomSelect from '@/Components/CustomSelect';
 import ClientPagination from '@/Components/ClientPagination';
+import useEscapeKey from '@/Hooks/useEscapeKey';
 
 export default function Index({ providers, filters }) {
     const { auth } = usePage().props;
@@ -20,6 +21,7 @@ export default function Index({ providers, filters }) {
     const [filterType, setFilterType] = useState('All');
     const firstRender = useRef(true);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    useEscapeKey(isModalOpen, () => setIsModalOpen(false));
     const [isEditMode, setIsEditMode] = useState(false);
     const [editingProvider, setEditingProvider] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
@@ -288,18 +290,18 @@ export default function Index({ providers, filters }) {
                         <ExportDropdown pdfRoute={route('providers.export.pdf')} excelRoute={route('providers.export.excel')} />
                         <button 
                             onClick={openCreateModal}
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg shrink-0"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white tracking-wide hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg shrink-0"
                         >
                             <Plus className="w-4 h-4" /> Tambah Penyedia
                         </button>
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                         <div className="relative w-full sm:w-96">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <Search className="h-5 w-5 text-gray-400" />
+                                <Search className="h-5 w-5 text-gray-500" />
                             </div>
                             <input
                                 type="text"
@@ -353,7 +355,7 @@ export default function Index({ providers, filters }) {
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col gap-1">
                                                 <div className="flex items-center gap-1.5 text-gray-700">
-                                                    <Phone className="w-3.5 h-3.5 text-gray-400" />
+                                                    <Phone className="w-3.5 h-3.5 text-gray-500" />
                                                     <span className="font-medium">{provider.phone || '-'}</span>
                                                 </div>
                                                 <div className="text-xs text-gray-500 max-w-[200px] truncate" title={provider.address}>
@@ -364,7 +366,7 @@ export default function Index({ providers, filters }) {
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col gap-1">
                                                 <div className="flex items-center gap-1.5 text-gray-700">
-                                                    <User className="w-3.5 h-3.5 text-gray-400" />
+                                                    <User className="w-3.5 h-3.5 text-gray-500" />
                                                     <span className="font-semibold">{provider.pic_name || '-'}</span>
                                                 </div>
                                                 {provider.pic_phone && (
@@ -381,7 +383,7 @@ export default function Index({ providers, filters }) {
                                                         e.stopPropagation();
                                                         router.get(route('providers.show', provider.id));
                                                     }} 
-                                                    className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" 
+                                                    className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" 
                                                     title="Detail"
                                                 >
                                                     <Eye className="w-4 h-4" />
@@ -391,7 +393,7 @@ export default function Index({ providers, filters }) {
                                                         e.stopPropagation();
                                                         openEditModal(provider);
                                                     }} 
-                                                    className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" 
+                                                    className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" 
                                                     title="Edit"
                                                 >
                                                     <Edit className="w-4 h-4" />
@@ -401,7 +403,7 @@ export default function Index({ providers, filters }) {
                                                         e.stopPropagation();
                                                         handleDelete(provider.id);
                                                     }} 
-                                                    className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" 
+                                                    className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" 
                                                     title="Hapus"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
@@ -443,7 +445,7 @@ export default function Index({ providers, filters }) {
                                         <Store className="w-6 h-6 text-blue-600"/>
                                         {isEditMode ? 'Edit Data Penyedia' : 'Tambah Penyedia Baru'}
                                     </h3>
-                                    <button type="button" onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
+                                    <button type="button" onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
                                 </div>
 
                                 <div className="p-6 space-y-6">

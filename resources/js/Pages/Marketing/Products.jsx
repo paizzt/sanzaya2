@@ -46,10 +46,10 @@ export default function Products({ auth, products, filters }) {
                 </div>
 
                 {/* Filters & Search */}
-                <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex flex-col md:flex-row gap-3 sm:gap-4">
+                <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-3 sm:gap-4">
                     <form onSubmit={handleSearch} className="flex-1">
                         <div className="relative">
-                            <Search className="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                            <Search className="w-5 h-5 text-gray-500 absolute left-4 top-1/2 -translate-y-1/2" />
                             <input
                                 type="text"
                                 value={search}
@@ -92,7 +92,7 @@ export default function Products({ auth, products, filters }) {
                 </div>
 
                 {/* Table Data */}
-                <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden hide-scrollbar">
+                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden hide-scrollbar">
                     <div className="overflow-x-auto hide-scrollbar">
                         <table className="block md:table w-full text-sm text-left text-gray-600">
                             <thead className="hidden md:table-header-group text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-100 font-bold">
@@ -115,7 +115,7 @@ export default function Products({ auth, products, filters }) {
                                         </td>
                                         <td className="block md:table-cell px-0 md:px-6 py-2 md:py-4 border-b border-gray-50 md:border-none mb-2 md:mb-0">
                                             <div className="flex justify-between md:block items-center">
-                                                <span className="md:hidden font-semibold text-gray-400 text-xs uppercase tracking-wider">Kategori</span>
+                                                <span className="md:hidden font-semibold text-gray-500 text-xs uppercase tracking-wider">Kategori</span>
                                                 <span className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
                                                     {product.jenis || '-'}
                                                 </span>
@@ -123,7 +123,7 @@ export default function Products({ auth, products, filters }) {
                                         </td>
                                         <td className="block md:table-cell px-0 md:px-6 py-2 md:py-4 text-gray-500 text-sm">
                                             <div className="flex justify-between md:block items-center">
-                                                <span className="md:hidden font-semibold text-gray-400 text-xs uppercase tracking-wider">Kemasan</span>
+                                                <span className="md:hidden font-semibold text-gray-500 text-xs uppercase tracking-wider">Kemasan</span>
                                                 <span>{product.unit || '-'}</span>
                                             </div>
                                         </td>
@@ -131,7 +131,7 @@ export default function Products({ auth, products, filters }) {
                                 )) : (
                                     <tr className="block md:table-row">
                                         <td colSpan="3" className="block md:table-cell px-6 py-16 text-center">
-                                            <div className="flex flex-col items-center justify-center text-gray-400">
+                                            <div className="flex flex-col items-center justify-center text-gray-500">
                                                 <div className="bg-gray-50 p-4 rounded-full mb-4">
                                                     <Package className="w-12 h-12 text-gray-300" />
                                                 </div>

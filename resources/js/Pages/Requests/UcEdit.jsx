@@ -121,7 +121,7 @@ export default function UcEdit({ ucRequest, users, vehicles, companies = [], isA
             <div className="pb-6 pt-0">
                 <div className="flex flex-col lg:flex-row gap-8">
                     {/* Form Pengajuan UC */}
-                    <div className="w-full lg:w-5/12 xl:w-1/2 bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 h-fit">
+                    <div className="w-full lg:w-5/12 xl:w-1/2 bg-white rounded-3xl p-6 shadow-sm border border-gray-100 h-fit">
                     
                     {/* Kop Surat removed from here */}
 
@@ -240,7 +240,7 @@ export default function UcEdit({ ucRequest, users, vehicles, companies = [], isA
                                             <button
                                                 type="button"
                                                 onClick={() => handleCompanionChange(0, '')}
-                                                className="p-2 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition"
+                                                className="p-2 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition"
                                                 title="Hapus Pendamping 1"
                                             >
                                                 <X className="w-4 h-4" />
@@ -263,7 +263,7 @@ export default function UcEdit({ ucRequest, users, vehicles, companies = [], isA
                                             <button
                                                 type="button"
                                                 onClick={() => handleCompanionChange(1, '')}
-                                                className="p-2 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition"
+                                                className="p-2 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition"
                                                 title="Hapus Pendamping 2"
                                             >
                                                 <X className="w-4 h-4" />
@@ -311,7 +311,7 @@ export default function UcEdit({ ucRequest, users, vehicles, companies = [], isA
                                         <button
                                             type="button"
                                             onClick={() => setData('vehicle_number', '')}
-                                            className="p-2 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition"
+                                            className="p-2 text-gray-500 hover:text-red-600 rounded-lg hover:bg-red-50 transition"
                                             title="Hapus Kendaraan"
                                         >
                                             <X className="w-4 h-4" />
@@ -324,7 +324,7 @@ export default function UcEdit({ ucRequest, users, vehicles, companies = [], isA
                         <div className="p-5 mt-6 bg-gray-50 border border-gray-100 rounded-2xl">
                             <div className="flex justify-between items-center mb-4">
                                 <h4 className="font-semibold text-gray-700 flex items-center gap-2">Estimasi Biaya</h4>
-                                <button type="button" onClick={addItem} className="px-3 py-1.5 bg-blue-100 text-blue-700 text-sm font-semibold rounded-lg hover:bg-blue-200 transition-colors">
+                                <button type="button" onClick={addItem} className="px-3.5 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 bg-blue-100 text-blue-700 text-sm font-semibold rounded-lg hover:bg-blue-200 transition-colors">
                                     + Tambah Item
                                 </button>
                             </div>

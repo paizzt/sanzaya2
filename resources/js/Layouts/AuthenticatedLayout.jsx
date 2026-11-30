@@ -111,6 +111,15 @@ export default function Authenticated({ user, header, children }) {
     const unreadCount = auth?.unread_count || 0;
     const currentUser = user || auth?.user;
 
+    useEffect(() => {
+        if (!showingNavigationDropdown) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') setShowingNavigationDropdown(false);
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [showingNavigationDropdown]);
+
     const hasFeature = (featureName) => {
         if (!auth?.active_feature_names) return true;
         const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -348,12 +357,9 @@ export default function Authenticated({ user, header, children }) {
     return (
         <div className="min-h-screen bg-gray-50 flex overflow-x-hidden w-full max-w-full">
             {/* Sidebar Desktop */}
-            <aside className={`hidden lg:flex flex-col bg-white border-r border-gray-100 shadow-[2px_0_8px_-4px_rgba(0,0,0,0.1)] fixed h-full z-20 transition-all duration-300 ${sidebarCollapsed ? 'w-20' : 'w-64'}`}>
-                <div className="p-6 flex items-center justify-center h-28 border-b border-gray-50 mb-2">
-                    <Link href={route('dashboard')} className={`relative flex items-center justify-center bg-white rounded-2xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-gray-200 hover:shadow-[0_4px_15px_-3px_rgba(6,81,237,0.15)] hover:border-blue-100 transition-all duration-300 group overflow-hidden ${sidebarCollapsed ? 'w-12 h-12 p-2' : 'w-full h-16 p-2'}`}>
-                        {/* Decorative background glow */}
-                        <div className="absolute inset-0 bg-gradient-to-tr from-blue-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                        
+            <aside className={`hidden lg:flex flex-col bg-white border-r border-gray-200 shadow-sm fixed h-full z-20 transition-all duration-300 ${sidebarCollapsed ? 'w-20' : 'w-64'}`}>
+                <div className="p-6 flex items-center justify-center h-28 border-b border-gray-100 mb-2">
+                    <Link href={route('dashboard')} className={`relative flex items-center justify-center bg-white rounded-2xl shadow-sm border border-gray-200 hover:border-blue-300 transition-colors duration-200 group overflow-hidden ${sidebarCollapsed ? 'w-12 h-12 p-2' : 'w-full h-16 p-2'}`}>
                         {auth.user?.company?.logo ? (
                             <img 
                                 src={`/storage/${auth.user.company.logo}`} 
@@ -372,11 +378,13 @@ export default function Authenticated({ user, header, children }) {
                 </div>
                 
                 {/* Collapse Toggle Button */}
-                <div className="p-4 border-t border-gray-50 flex justify-end">
+                <div className="p-4 border-t border-gray-100 flex justify-end">
                     <button 
+                        type="button"
                         onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                        className={`p-2 rounded-xl text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 flex items-center justify-center ${sidebarCollapsed ? 'w-full' : ''}`}
+                        className={`p-2 rounded-xl text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors duration-200 flex items-center justify-center ${sidebarCollapsed ? 'w-full' : ''}`}
                         title={sidebarCollapsed ? "Buka Sidebar" : "Tutup Sidebar"}
+                        aria-label={sidebarCollapsed ? "Buka Sidebar" : "Tutup Sidebar"}
                     >
                         {sidebarCollapsed ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}
                     </button>
@@ -391,12 +399,14 @@ export default function Authenticated({ user, header, children }) {
                         <div className="flex justify-between h-16">
                             <div className="flex items-center lg:hidden">
                                 <button
+                                    type="button"
                                     onClick={() => setShowingNavigationDropdown(!showingNavigationDropdown)}
-                                    className="p-1.5 sm:p-2 rounded-xl text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none transition duration-150 ease-in-out"
+                                    aria-label={showingNavigationDropdown ? "Tutup Menu" : "Buka Menu"}
+                                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition duration-150 ease-in-out"
                                 >
                                     {showingNavigationDropdown ? <X className="w-6 h-6" /> : <LucideMenu className="w-6 h-6" />}
                                 </button>
-                                <Link href={route("dashboard")} className="ml-1.5 sm:ml-3 relative flex items-center justify-center bg-white rounded-xl shadow-[0_2px_8px_-2px_rgba(6,81,237,0.1)] border border-gray-100 p-1 sm:p-1.5 h-9 sm:h-10 w-20 sm:w-24 shrink-0">
+                                <Link href={route("dashboard")} className="ml-1.5 sm:ml-3 relative flex items-center justify-center bg-white rounded-xl shadow-sm border border-gray-200 p-1 sm:p-1.5 h-9 sm:h-10 w-20 sm:w-24 shrink-0">
                                     {auth.user?.company?.logo ? (
                                         <img 
                                             src={`/storage/${auth.user.company.logo}`} 
@@ -419,7 +429,7 @@ export default function Authenticated({ user, header, children }) {
                                 {isInstallable && (
                                     <button
                                         onClick={handleInstallClick}
-                                        className="md:hidden relative p-1.5 sm:p-2 text-gray-400 hover:text-blue-600 transition-colors rounded-full hover:bg-blue-50 focus:outline-none"
+                                        className="md:hidden relative p-1.5 sm:p-2 text-gray-500 hover:text-blue-600 transition-colors rounded-full hover:bg-blue-50 focus:outline-none"
                                         title="Install Aplikasi"
                                     >
                                         <Download className="w-5 h-5" />
@@ -427,7 +437,7 @@ export default function Authenticated({ user, header, children }) {
                                 )}
                                 <Link
                                     href={route('sops.index')}
-                                    className="hidden md:block relative p-2 text-gray-400 hover:text-blue-600 transition-colors rounded-full hover:bg-blue-50 focus:outline-none"
+                                    className="hidden md:block relative p-2 text-gray-500 hover:text-blue-600 transition-colors rounded-full hover:bg-blue-50 focus:outline-none"
                                     title="Lihat SOP"
                                 >
                                     <BookOpen className="w-5 h-5" />
@@ -485,7 +495,7 @@ export default function Authenticated({ user, header, children }) {
                                                                                 <span className="text-sm font-bold text-gray-900">{notif.data?.title || 'Pemberitahuan'}</span>
                                                                             </div>
                                                                             <p className="text-xs text-gray-600 ml-4">{notif.data?.message || ''}</p>
-                                                                            <span className="text-[11px] text-gray-400 ml-4 mt-0.5">Baru saja</span>
+                                                                            <span className="text-[11px] text-gray-500 ml-4 mt-0.5">Baru saja</span>
                                                                         </button>
                                                                     )}
                                                                 </Menu.Item>
@@ -515,7 +525,13 @@ export default function Authenticated({ user, header, children }) {
                                             {(currentUser?.name || 'U').charAt(0).toUpperCase()}
                                         </div>
                                     </Link>
-                                    <button onClick={handleLogout} className="p-1.5 sm:p-2 text-gray-400 hover:text-red-600 transition-colors rounded-full hover:bg-red-50 shrink-0" title="Keluar">
+                                    <button
+                                        type="button"
+                                        onClick={handleLogout}
+                                        aria-label="Keluar"
+                                        className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:p-2 flex items-center justify-center text-gray-500 hover:text-red-600 transition-colors rounded-lg hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 shrink-0"
+                                        title="Keluar"
+                                    >
                                         <LogOut className="w-5 h-5" />
                                     </button>
                                 </div>
@@ -528,9 +544,9 @@ export default function Authenticated({ user, header, children }) {
                 <div className={`lg:hidden fixed inset-0 z-[60] transform transition-transform duration-300 ${showingNavigationDropdown ? 'translate-x-0' : '-translate-x-full'}`}>
                     <div className="absolute inset-0 bg-gray-900/50 backdrop-blur-sm" onClick={() => setShowingNavigationDropdown(false)}></div>
                     <aside className="absolute left-0 top-0 bottom-0 w-64 bg-white shadow-xl flex flex-col">
-                        <div className="p-6 flex items-center border-b border-gray-100 relative h-24">
+                        <div className="p-6 flex items-center border-b border-gray-200 relative h-24">
                             <div className="flex-1 flex justify-center w-full px-2">
-                                <Link href={route("dashboard")} className="relative flex items-center justify-center bg-white rounded-2xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-gray-100 p-2 h-16 w-full max-w-[200px]">
+                                <Link href={route("dashboard")} className="relative flex items-center justify-center bg-white rounded-2xl shadow-sm border border-gray-200 p-2 h-16 w-full max-w-[200px]">
                                     {auth.user?.company?.logo ? (
                                         <img 
                                             src={`/storage/${auth.user.company.logo}`} 
@@ -542,7 +558,12 @@ export default function Authenticated({ user, header, children }) {
                                     )}
                                 </Link>
                             </div>
-                            <button onClick={() => setShowingNavigationDropdown(false)} className="absolute right-6 p-2 rounded-xl text-gray-400 hover:text-gray-500 hover:bg-gray-100">
+                            <button
+                                type="button"
+                                onClick={() => setShowingNavigationDropdown(false)}
+                                aria-label="Tutup Menu"
+                                className="absolute right-4 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                            >
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
@@ -570,7 +591,7 @@ export default function Authenticated({ user, header, children }) {
             </div>
             
             {/* Bottom Navigation for Mobile */}
-            <div className="lg:hidden fixed bottom-0 left-0 right-0 w-full max-w-full bg-white border-t border-gray-100 pb-safe z-50 flex justify-around p-2 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+            <div className="lg:hidden fixed bottom-0 left-0 right-0 w-full max-w-full bg-white border-t border-gray-200 pb-safe z-50 flex justify-around p-1.5 shadow-sm">
                 {(() => {
                     const allItems = [];
                     baseNavItems.forEach(parent => {
@@ -614,9 +635,9 @@ export default function Authenticated({ user, header, children }) {
                     return allItems.filter(item => {
                         return item.show && prefs.includes(item.id);
                     }).slice(0, 4).map((item) => (
-                        <Link key={item.name} href={item.href} className={`flex flex-col items-center p-2 rounded-xl ${item.active ? 'text-blue-600' : 'text-gray-400 hover:text-gray-600'} w-1/4`}>
-                            <item.icon className={`w-6 h-6 mb-1 flex-shrink-0 ${item.active ? 'animate-bounce' : ''}`} />
-                            <span className="text-[10px] font-medium text-center leading-tight line-clamp-1">{item.name}</span>
+                        <Link key={item.name} href={item.href} className={`flex flex-col items-center justify-center min-h-[44px] py-1.5 px-1 rounded-xl transition-colors ${item.active ? 'text-blue-600 bg-blue-50 font-semibold' : 'text-gray-500 hover:text-gray-800'} w-1/4`}>
+                            <item.icon className="w-5 h-5 mb-1 flex-shrink-0" />
+                            <span className="text-[11px] font-medium text-center leading-tight line-clamp-1">{item.name}</span>
                         </Link>
                     ));
                 })()}

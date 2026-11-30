@@ -41,13 +41,13 @@ export default function ForgotPassword({ status }) {
 
             <form onSubmit={submit} className="space-y-5">
                 <div>
-                    <InputLabel htmlFor="email" value="EMAIL PERUSAHAAN" className="text-[11px] font-bold text-gray-500 tracking-widest mb-1.5" />
+                    <InputLabel htmlFor="email" value="Email Perusahaan" className="text-xs font-semibold text-gray-700 mb-1.5" />
                     <TextInput
                         id="email"
                         type="email"
                         name="email"
                         value={data.email}
-                        className="mt-1 block w-full px-4 py-3.5 rounded-xl border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.05)] transition-all duration-300 text-sm"
+                        className="mt-1 block w-full px-4 py-3 rounded-xl border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 shadow-sm transition-colors text-sm"
                         isFocused={true}
                         onChange={(e) => setData('email', e.target.value)}
                     />
@@ -55,7 +55,7 @@ export default function ForgotPassword({ status }) {
                 </div>
 
                 <div className="pt-5 flex flex-col gap-3">
-                    <PrimaryButton className="w-full justify-center py-3.5 rounded-xl text-[15px] font-semibold tracking-wide bg-blue-500 hover:bg-blue-600 active:scale-[0.98] transition-all duration-300 shadow-[0_8px_20px_-6px_rgba(59,130,246,0.4)] hover:shadow-[0_10px_25px_-6px_rgba(59,130,246,0.5)] border-0" disabled={processing}>
+                    <PrimaryButton className="w-full justify-center py-3.5 rounded-xl text-[15px] font-semibold bg-blue-600 hover:bg-blue-700 transition-colors shadow-sm border-0" disabled={processing}>
                         {processing ? (
                             <span className="flex items-center gap-2">
                                 <Loader2 className="w-5 h-5 animate-spin" />

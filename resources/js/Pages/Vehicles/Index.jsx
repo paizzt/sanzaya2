@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import Pagination from '@/Components/Pagination';
+import useEscapeKey from '@/Hooks/useEscapeKey';
 
 dayjs.locale('id');
 
@@ -96,6 +97,13 @@ export default function Index({ vehicles }) {
     const [selectedVehicle, setSelectedVehicle] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isUsageFormOpen, setIsUsageFormOpen] = useState(false);
+    useEscapeKey(isUsageFormOpen || isModalOpen, () => {
+        if (isUsageFormOpen) {
+            setIsUsageFormOpen(false);
+        } else {
+            setIsModalOpen(false);
+        }
+    });
     const [usageType, setUsageType] = useState('pergi');
     const [currentUsageId, setCurrentUsageId] = useState(null);
 
@@ -173,7 +181,7 @@ export default function Index({ vehicles }) {
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
                         <Link 
                             href={route('vehicle-usages.index')}
-                            className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-gray-50 text-gray-700 rounded-xl font-semibold text-xs uppercase tracking-widest hover:bg-gray-100 hover:text-blue-600 transition-colors gap-2 whitespace-nowrap"
+                            className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-gray-50 text-gray-700 rounded-xl font-semibold text-xs tracking-wide hover:bg-gray-100 hover:text-blue-600 transition-colors gap-2 whitespace-nowrap"
                         >
                             <History className="w-4 h-4" /> Riwayat Jalan
                         </Link>
@@ -183,7 +191,7 @@ export default function Index({ vehicles }) {
                         {canManage && (
                             <Link 
                                 href={route('vehicles.create')}
-                                className="col-span-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg w-full sm:w-auto whitespace-nowrap"
+                                className="col-span-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white tracking-wide hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg w-full sm:w-auto whitespace-nowrap"
                             >
                                 <Plus className="w-4 h-4" /> Tambah Armada
                             </Link>
@@ -191,7 +199,7 @@ export default function Index({ vehicles }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left text-gray-500">
                             <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-100">
@@ -215,7 +223,7 @@ export default function Index({ vehicles }) {
                                                     src={resolveVehicleImageUrl(vehicle.photo, vehicle.photo_url)}
                                                     alt={vehicle.license_plate}
                                                     className="w-16 h-12 object-cover rounded-lg border border-gray-200"
-                                                    fallbackClassName="w-16 h-12 rounded-lg bg-gray-100 flex items-center justify-center border border-gray-200 text-gray-400"
+                                                    fallbackClassName="w-16 h-12 rounded-lg bg-gray-100 flex items-center justify-center border border-gray-200 text-gray-500"
                                                     iconClassName="w-6 h-6"
                                                 />
                                                 <div>
@@ -273,7 +281,7 @@ export default function Index({ vehicles }) {
                                                                 if (isInUse) setCurrentUsageId(latestUsage.id);
                                                                 setIsUsageFormOpen(true); 
                                                             }}
-                                                            className={`p-2 rounded-lg transition-colors tooltip flex items-center justify-center gap-1.5 font-semibold text-xs whitespace-nowrap ${isInUse ? 'text-orange-500 hover:bg-orange-50' : 'text-gray-400 hover:text-green-600 hover:bg-green-50'}`}
+                                                            className={`p-2 rounded-lg transition-colors tooltip flex items-center justify-center gap-1.5 font-semibold text-xs whitespace-nowrap ${isInUse ? 'text-orange-500 hover:bg-orange-50' : 'text-gray-500 hover:text-green-600 hover:bg-green-50'}`}
                                                             title={isInUse ? "Catat Pulang" : "Catat Pergi"}
                                                         >
                                                             <ClipboardEdit className="w-4 h-4" />
@@ -285,21 +293,21 @@ export default function Index({ vehicles }) {
                                                     <>
                                                         <button 
                                                             onClick={() => { setSelectedVehicle(vehicle); setIsModalOpen(true); }}
-                                                            className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors tooltip"
+                                                            className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors tooltip"
                                                             title="Lihat Detail"
                                                         >
                                                             <Eye className="w-4 h-4" />
                                                         </button>
                                                         <Link 
                                                             href={route('vehicles.edit', vehicle.id)}
-                                                            className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors tooltip"
+                                                            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors tooltip"
                                                             title="Edit Data"
                                                         >
                                                             <Edit className="w-4 h-4" />
                                                         </Link>
                                                         <button 
                                                             onClick={() => handleDelete(vehicle.id)}
-                                                            className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors tooltip"
+                                                            className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors tooltip"
                                                             title="Hapus"
                                                         >
                                                             <Trash2 className="w-4 h-4" />
@@ -340,7 +348,7 @@ export default function Index({ vehicles }) {
                             </h3>
                             <button 
                                 onClick={() => setIsModalOpen(false)}
-                                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+                                className="p-2 text-gray-500 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
                             >
                                 <X className="w-6 h-6" />
                             </button>
@@ -357,7 +365,7 @@ export default function Index({ vehicles }) {
                                             src={resolveVehicleImageUrl(selectedVehicle.photo, selectedVehicle.photo_url)}
                                             alt={selectedVehicle.license_plate}
                                             className="w-full h-48 object-cover rounded-xl"
-                                            fallbackClassName="w-full h-48 bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-400 border border-gray-200 border-dashed"
+                                            fallbackClassName="w-full h-48 bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-500 border border-gray-200 border-dashed"
                                             iconClassName="w-12 h-12"
                                             showLabel={true}
                                         />
@@ -671,7 +679,7 @@ export default function Index({ vehicles }) {
                                         reset();
                                         clearErrors();
                                     }}
-                                    className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+                                    className="p-2 text-gray-500 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
                                 >
                                     <X className="w-6 h-6" />
                                 </button>

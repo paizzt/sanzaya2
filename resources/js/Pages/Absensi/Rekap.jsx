@@ -523,7 +523,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
             <div className="pb-6 pt-0 space-y-4 sm:space-y-6">
 
                 {/* Role Tabs Filter */}
-                <div className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-[0_8px_30px_rgb(0,0,0,0.03)] border border-gray-100">
+                <div className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-sm border border-gray-100">
                     <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                         <button
                             type="button"
@@ -577,7 +577,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                 </div>
 
                 {/* Filter & Search Section */}
-                <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative z-30">
+                <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative z-30">
                     <div className="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-3 items-end">
                         <div className="col-span-1 md:col-span-3 xl:col-span-2 relative z-40 min-w-0">
                             <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">Bulan</label>
@@ -805,7 +805,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                 )}
 
                 {/* User Summaries Table */}
-                <div className="bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="min-w-0">
                             <h3 className="font-bold text-sm sm:text-lg text-gray-800 flex items-center gap-2">
@@ -922,7 +922,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="grid grid-cols-3 gap-2 text-center">
+                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
                                             <div className="bg-blue-600 text-white rounded-xl py-2 px-1.5 shadow-sm">
                                                 <span className="text-[11px] text-blue-100 font-semibold block">Hadir</span>
                                                 <span className="text-sm font-black text-white tabular-nums">{u.hadir}</span>
@@ -1077,7 +1077,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                 </div>
 
                 {/* Table Data */}
-                <div className="bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
                         <h3 className="font-bold text-sm sm:text-lg text-gray-800 flex items-center gap-2 min-w-0">
                             <FileText className="w-5 h-5 text-blue-500 shrink-0" />
@@ -1435,7 +1435,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                         {item.shift}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-gray-400 text-xs">-</span>
+                                                    <span className="text-gray-500 text-xs">-</span>
                                                 )}
                                             </td>
                                             <td className="py-4 px-6 text-center font-medium">

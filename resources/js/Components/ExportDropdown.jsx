@@ -215,14 +215,26 @@ export default function ExportDropdown({
     return (
         <>
             {trigger ? (
-                <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleOpen(); }} className="inline-block">
+                <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleOpen(); }}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleOpen();
+                        }
+                    }}
+                    className="inline-block focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg"
+                >
                     {trigger}
                 </div>
             ) : (
                 <button
                     type="button"
                     onClick={handleOpen}
-                    className={`inline-flex items-center justify-center px-4 py-2.5 bg-white text-gray-800 border border-gray-300 rounded-xl font-semibold text-xs uppercase tracking-widest hover:bg-gray-100 hover:text-blue-700 transition-colors shadow-sm gap-2 whitespace-nowrap shrink-0 ${className}`}
+                    className={`inline-flex items-center justify-center px-4 py-2.5 bg-white text-gray-800 border border-gray-300 rounded-xl font-semibold text-xs tracking-wide hover:bg-gray-100 hover:text-blue-700 transition-colors shadow-sm gap-2 whitespace-nowrap shrink-0 ${className}`}
                 >
                     <Download className="w-4 h-4 text-emerald-600" />
                     {effectivePdfRoute && !effectiveExcelRoute ? 'Unduh PDF' : (effectiveExcelRoute && !effectivePdfRoute ? 'Unduh Excel' : 'Unduh')}

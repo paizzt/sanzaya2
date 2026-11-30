@@ -11,10 +11,12 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import CustomSelect from '@/Components/CustomSelect';
 import ClientPagination from '@/Components/ClientPagination';
+import useEscapeKey from '@/Hooks/useEscapeKey';
 
 export default function Index({ outlets, areas }) {
     const { flash } = usePage().props;
     const [isModalOpen, setIsModalOpen] = useState(false);
+    useEscapeKey(isModalOpen, () => setIsModalOpen(false));
     const [isEditMode, setIsEditMode] = useState(false);
     const [editingOutlet, setEditingOutlet] = useState(null);
     const [selectedIds, setSelectedIds] = useState([]);
@@ -214,7 +216,7 @@ export default function Index({ outlets, areas }) {
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
                     <div 
                         onClick={() => { setFilterType(''); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${(!filterType && !filterPareto) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${(!filterType && !filterPareto) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
                             <Store className="w-6 h-6" />
@@ -226,7 +228,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'RS' ? '' : 'RS'); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'RS' ? 'border-red-500 ring-2 ring-red-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'RS' ? 'border-red-500 ring-2 ring-red-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-red-50 text-red-600 rounded-2xl">
                             <Building className="w-6 h-6" />
@@ -238,7 +240,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'DINKES' ? '' : 'DINKES'); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'DINKES' ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'DINKES' ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
                             <Store className="w-6 h-6" />
@@ -250,7 +252,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'KLINIK' ? '' : 'KLINIK'); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'KLINIK' ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'KLINIK' ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
                             <Store className="w-6 h-6" />
@@ -262,7 +264,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterPareto(!filterPareto); setFilterType(''); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterPareto ? 'border-amber-500 ring-2 ring-amber-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterPareto ? 'border-amber-500 ring-2 ring-amber-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl">
                             <Store className="w-6 h-6" />
@@ -286,7 +288,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div className="flex flex-col md:flex-row flex-wrap items-center gap-3 w-full 2xl:w-auto justify-end">
                         <div className="relative w-full md:w-56 shrink-0">
-                            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
                                 type="text"
                                 className="w-full pl-9 pr-4 py-2 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl shadow-sm text-sm"
@@ -319,21 +321,21 @@ export default function Index({ outlets, areas }) {
                                 <ExportDropdown pdfRoute={route('outlets.export.pdf')} excelRoute={route('outlets.export.excel')} />
                                 <button 
                                 onClick={() => router.get(route('outlet-mappings.index'))}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-all shadow-lg shadow-indigo-500/30 whitespace-nowrap text-sm"
+                                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-colors shadow-sm whitespace-nowrap text-sm"
                             >
                                 <Store className="w-4 h-4" /> Pemetaan
                             </button>
                             {selectedIds.length > 0 && (
                                 <button 
                                     onClick={handleBulkDelete}
-                                    className="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-all shadow-lg shadow-red-500/30 whitespace-nowrap text-sm"
+                                    className="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-colors shadow-sm whitespace-nowrap text-sm"
                                 >
                                     <Trash2 className="w-4 h-4" /> Hapus ({selectedIds.length})
                                 </button>
                             )}
                             <button 
                                 onClick={openCreateModal}
-                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg shrink-0"
+                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white tracking-wide hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg shrink-0"
                             >
                                 <Plus className="w-4 h-4" /> Tambah
                             </button>
@@ -342,7 +344,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                     {filteredOutlets.length > 0 && (
                         <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                             <div className="text-sm font-medium text-gray-500 bg-white px-4 py-2 rounded-xl border border-gray-200 shadow-sm">
@@ -386,7 +388,7 @@ export default function Index({ outlets, areas }) {
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-1 text-gray-700">
-                                                <MapPin className="w-4 h-4 text-gray-400" />
+                                                <MapPin className="w-4 h-4 text-gray-500" />
                                                 {outlet.city || outlet.marketing_area?.name || '-'}
                                             </div>
                                         </td>
@@ -394,11 +396,11 @@ export default function Index({ outlets, areas }) {
                                             {outlet.pic_name ? (
                                                 <div className="flex flex-col gap-1">
                                                     <span className="font-semibold text-gray-800 flex items-center gap-1">
-                                                        <UserIcon className="w-3 h-3 text-gray-400" /> {outlet.pic_name}
+                                                        <UserIcon className="w-3 h-3 text-gray-500" /> {outlet.pic_name}
                                                     </span>
                                                     {outlet.pic_position && (
                                                         <span className="text-xs text-gray-500 flex items-center gap-1">
-                                                            <Briefcase className="w-3 h-3 text-gray-400" /> {outlet.pic_position}
+                                                            <Briefcase className="w-3 h-3 text-gray-500" /> {outlet.pic_position}
                                                         </span>
                                                     )}
                                                     {outlet.phone && (
@@ -408,13 +410,13 @@ export default function Index({ outlets, areas }) {
                                                     )}
                                                 </div>
                                             ) : (
-                                                <span className="text-xs text-gray-400 italic">Tidak ada data PIC</span>
+                                                <span className="text-xs text-gray-500 italic">Tidak ada data PIC</span>
                                             )}
                                         </td>
                                         <td className="px-6 py-4 text-center">
                                             <div className="flex justify-center gap-2">
-                                                <button onClick={() => openEditModal(outlet)} className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit Outlet"><Edit className="w-4 h-4" /></button>
-                                                <button onClick={() => handleDelete(outlet.id)} className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" title="Hapus Outlet"><Trash2 className="w-4 h-4" /></button>
+                                                <button onClick={() => openEditModal(outlet)} className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit Outlet"><Edit className="w-4 h-4" /></button>
+                                                <button onClick={() => handleDelete(outlet.id)} className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" title="Hapus Outlet"><Trash2 className="w-4 h-4" /></button>
                                             </div>
                                         </td>
                                     </tr>
@@ -448,7 +450,7 @@ export default function Index({ outlets, areas }) {
                                     {isEditMode ? <Edit className="w-5 h-5 text-blue-600"/> : <Plus className="w-5 h-5 text-blue-600 mr-2"/>}
                                     {isEditMode ? 'Edit Outlet' : 'Tambah Outlet Baru'}
                                 </h3>
-                                <button type="button" onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
+                                <button type="button" onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
                             </div>
 
                             <form onSubmit={submitForm} className="p-6">

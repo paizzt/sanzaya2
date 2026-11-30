@@ -335,7 +335,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                     
                     {/* Form Section */}
                     <div className="lg:col-span-1">
-                        <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
                             <h3 className="font-bold text-lg text-gray-800 mb-6 flex items-center gap-2">
                                 <FileText className="text-blue-600 w-5 h-5" />
                                 Buat Pengajuan Baru
@@ -421,9 +421,9 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                     <div className="mt-1 flex items-center justify-center w-full">
                                         <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors">
                                             <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                                <UploadCloud className="w-8 h-8 text-gray-400 mb-2" />
+                                                <UploadCloud className="w-8 h-8 text-gray-500 mb-2" />
                                                 <p className="mb-1 text-sm text-gray-600"><span className="font-semibold text-blue-600">Klik untuk upload lampiran</span></p>
-                                                <p className="text-xs text-gray-400">PNG, JPG, PDF (Maks 5MB)</p>
+                                                <p className="text-xs text-gray-500">PNG, JPG, PDF (Maks 5MB)</p>
                                                 {data.attachment && (
                                                     <p className="text-xs font-bold text-white mt-2 bg-emerald-700 px-2.5 py-1 rounded-md truncate max-w-[220px]">
                                                         {data.attachment.name}
@@ -456,7 +456,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
 
                     {/* History Section */}
                     <div className="lg:col-span-2">
-                        <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
                             <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-6">
                                 <h3 className="font-bold text-lg text-gray-800 flex items-center gap-2">
                                     <Clock className="w-5 h-5 text-blue-600" />
@@ -468,10 +468,10 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                             </div>
                             
                             {requests.length === 0 ? (
-                                <div className="text-center py-12 text-gray-400">
+                                <div className="text-center py-12 text-gray-500">
                                     <FileText className="w-12 h-12 mx-auto mb-3 opacity-20" />
                                     <p className="font-medium text-sm">Belum ada riwayat pengajuan</p>
-                                    <p className="text-xs text-gray-400 mt-1">Formulir yang Anda ajukan akan muncul di sini.</p>
+                                    <p className="text-xs text-gray-500 mt-1">Formulir yang Anda ajukan akan muncul di sini.</p>
                                 </div>
                             ) : (
                                 <>
@@ -486,7 +486,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                             return (
                                                 <div 
                                                     key={req.id} 
-                                                    className="p-4 md:p-5 rounded-2xl border border-gray-100 bg-white hover:border-blue-100 hover:shadow-[0_4px_20px_rgb(0,0,0,0.04)] transition-all flex flex-col md:flex-row md:items-start justify-between gap-4"
+                                                    className="p-4 md:p-5 rounded-2xl border border-gray-100 bg-white hover:border-blue-100 hover:shadow-sm transition-all flex flex-col md:flex-row md:items-start justify-between gap-4"
                                                 >
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -530,7 +530,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                                                 </button>
                                                             </div>
                                                         ) : (
-                                                            <div className="mt-2.5 flex items-center gap-1.5 text-xs text-gray-400 italic">
+                                                            <div className="mt-2.5 flex items-center gap-1.5 text-xs text-gray-500 italic">
                                                                 <Paperclip className="w-3 h-3 opacity-40" />
                                                                 <span>Tidak ada lampiran</span>
                                                             </div>
@@ -571,7 +571,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleOpenEditModal(req)}
-                                                                        className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                                        className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                                                                         title="Edit Rentang Tanggal"
                                                                     >
                                                                         <Pencil className="w-4 h-4" />
@@ -581,7 +581,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleDelete(req.id)}
-                                                                        className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                                                        className="p-1.5 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                                                                         title="Hapus Pengajuan"
                                                                     >
                                                                         <Trash2 className="w-4 h-4" />
@@ -638,7 +638,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                         </div>
                         <button
                             onClick={handleClosePreview}
-                            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+                            className="p-2 text-gray-500 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
                         >
                             <X className="w-5 h-5" />
                         </button>
@@ -655,7 +655,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                             <div className="flex flex-col items-center justify-center gap-2 py-10 px-4 text-center text-gray-500">
                                 <ImageIcon className="w-10 h-10 text-gray-300" />
                                 <p className="text-sm font-medium text-gray-600">Gagal memuat pratinjau gambar.</p>
-                                <p className="text-xs text-gray-400">Silakan gunakan tombol Unduh di bawah untuk menyimpan lampiran.</p>
+                                <p className="text-xs text-gray-500">Silakan gunakan tombol Unduh di bawah untuk menyimpan lampiran.</p>
                             </div>
                         ) : (
                             <img
@@ -677,7 +677,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                     </div>
 
                     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-gray-500">
                             Sistem Sanzaya &bull; Dokumen Lampiran
                         </span>
                         <div className="flex items-center gap-2">
@@ -711,7 +711,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                         <button 
                             type="button"
                             onClick={() => setEditModal(prev => ({ ...prev, isOpen: false }))}
-                            className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                            className="text-gray-500 hover:text-gray-600 p-1 rounded-lg"
                         >
                             <X className="w-5 h-5" />
                         </button>
@@ -806,7 +806,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                             </button>
                             <PrimaryButton 
                                 disabled={editModal.processing}
-                                className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-blue-500/20"
+                                className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors"
                             >
                                 {editModal.processing ? 'Menyimpan...' : 'Simpan Perubahan'}
                             </PrimaryButton>

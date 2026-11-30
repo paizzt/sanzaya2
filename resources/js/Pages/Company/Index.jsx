@@ -209,7 +209,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
 
             <div className="py-6">
                 <div className="space-y-6">
-                    <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div>
                             <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
                                 <Building2 className="w-6 h-6 text-blue-600" />
@@ -251,7 +251,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                                                 </div>
                                                 <h3 className="text-lg font-bold text-gray-800 mb-1">{company.name}</h3>
                                                 <p className="text-sm text-gray-500 line-clamp-2 mb-2">
-                                                    {company.address || <span className="italic text-gray-400">Belum ada alamat</span>}
+                                                    {company.address || <span className="italic text-gray-500">Belum ada alamat</span>}
                                                 </p>
                                                 {company.latitude && company.longitude && (
                                                     <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-md">
@@ -282,13 +282,13 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                             ) : (
                                 <div className="text-center py-16 px-4">
                                     <div className="bg-gray-50 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4">
-                                        <Building className="w-12 h-12 text-gray-400" />
+                                        <Building className="w-12 h-12 text-gray-500" />
                                     </div>
                                     <h3 className="text-lg font-medium text-gray-900 mb-2">Belum Ada Data Perusahaan</h3>
                                     <p className="text-gray-500 max-w-md mx-auto mb-6">Tambahkan profil perusahaan Anda untuk menggunakannya dalam manajemen pengguna dan dokumen lainnya.</p>
                                     <button
                                         onClick={() => openModal()}
-                                        className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-lg font-semibold text-sm text-white tracking-widest hover:bg-blue-700 transition ease-in-out duration-150 shadow-sm"
+                                        className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-lg font-semibold text-sm text-white tracking-wide hover:bg-blue-700 transition ease-in-out duration-150 shadow-sm"
                                     >
                                         <Plus className="w-5 h-5 mr-2" />
                                         Tambah Perusahaan Pertama
@@ -307,7 +307,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                         <h3 className="text-lg font-bold text-gray-900">
                             {isEditing ? 'Edit Data Perusahaan' : 'Tambah Perusahaan Baru'}
                         </h3>
-                        <button onClick={closeModal} className="text-gray-400 hover:text-gray-600 transition">
+                        <button onClick={closeModal} className="text-gray-500 hover:text-gray-600 transition">
                             <X className="w-6 h-6" />
                         </button>
                     </div>
@@ -325,7 +325,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                                             <img src={logoPreview} alt="Logo" className="w-full h-full object-contain p-2" />
                                         ) : (
                                             <div className="text-center p-4">
-                                                <Building2 className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                                                <Building2 className="w-8 h-8 text-gray-500 mx-auto mb-2" />
                                                 <span className="text-xs text-gray-500">Belum ada logo</span>
                                             </div>
                                         )}
@@ -335,7 +335,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                                     <button
                                         type="button"
                                         onClick={() => logoInputRef.current?.click()}
-                                        className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150 gap-2"
+                                        className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-xs text-gray-700 tracking-wide shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150 gap-2"
                                     >
                                         <Upload className="w-4 h-4" />
                                         Pilih Gambar
@@ -360,7 +360,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <Building2 className="h-5 w-5 text-gray-400" />
+                                    <Building2 className="h-5 w-5 text-gray-500" />
                                 </div>
                                 <input
                                     id="name"
@@ -381,7 +381,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                             </label>
                             <div className="relative">
                                 <div className="absolute top-3 left-3 pointer-events-none">
-                                    <MapPin className="h-5 w-5 text-gray-400" />
+                                    <MapPin className="h-5 w-5 text-gray-500" />
                                 </div>
                                 <textarea
                                     id="address"
@@ -444,14 +444,14 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                             <button
                                 type="button"
                                 onClick={closeModal}
-                                className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-sm text-gray-700 tracking-widest hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                                className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-sm text-gray-700 tracking-wide hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150"
                             >
                                 Batal
                             </button>
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 shrink-0"
+                                className="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold tracking-wide text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 shrink-0"
                             >
                                 <Save className="w-4 h-4" />
                                 {processing ? 'Menyimpan...' : 'Simpan'}
@@ -466,7 +466,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                 <div className="p-6">
                     <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
                         <h3 className="text-xl font-bold text-gray-800">Atur Target Perusahaan</h3>
-                        <button type="button" onClick={() => setTargetModalOpen(false)} className="text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors">
+                        <button type="button" onClick={() => setTargetModalOpen(false)} className="text-gray-500 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors">
                             <X className="w-5 h-5" />
                         </button>
                     </div>
@@ -497,7 +497,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                                                         {target.companies && target.companies.length > 0 ? (
                                                             target.companies.map(c => c.name).join(', ')
                                                         ) : (
-                                                            <span className="italic text-gray-400">Belum ada PT tergabung</span>
+                                                            <span className="italic text-gray-500">Belum ada PT tergabung</span>
                                                         )}
                                                     </div>
                                                 </div>

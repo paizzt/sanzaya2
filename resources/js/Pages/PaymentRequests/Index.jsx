@@ -303,7 +303,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                         </div>
                     )}
 
-                    <div className="bg-white overflow-visible shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-gray-100 rounded-2xl p-3.5 sm:p-6">
+                    <div className="bg-white overflow-visible shadow-sm border border-gray-100 rounded-2xl p-3.5 sm:p-6">
                         {/* Mobile Header: Title & Buat Baru */}
                         <div className="flex items-center justify-between gap-2 mb-4 lg:hidden pb-3 border-b border-gray-100">
                             <div>
@@ -336,7 +336,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                             <button
                                                 type="button"
                                                 onClick={() => { setSearch(''); router.get(route(isApprovalView ? 'payment-approvals.index' : 'payment-requests.index'), { ...filters, search: '' }, { preserveState: true }); }}
-                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5"
+                                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600 p-0.5"
                                             >
                                                 <X size={14} />
                                             </button>
@@ -467,7 +467,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                             <div className="flex items-center justify-between gap-2">
                                                 <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                                                     <span className="text-xs font-bold text-gray-700 flex items-center gap-1">
-                                                        <Calendar size={13} className="text-gray-400 shrink-0" />
+                                                        <Calendar size={13} className="text-gray-500 shrink-0" />
                                                         {pr.submission_date ? dayjs(pr.submission_date).format('DD MMM YYYY') : '-'}
                                                     </span>
                                                     {renderCategoryBadge(pr.category, pr.purpose)}
@@ -479,7 +479,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
 
                                             {/* Tujuan Pembayaran */}
                                             <div>
-                                                <div className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Perihal / Tujuan</div>
+                                                <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Perihal / Tujuan</div>
                                                 <div className="text-sm font-bold text-gray-900 leading-snug mt-0.5 break-words line-clamp-2">
                                                     {pr.purpose || '-'}
                                                 </div>
@@ -488,7 +488,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                             {/* Requester & Recipient Box */}
                                             <div className="grid grid-cols-2 gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-100 text-xs">
                                                 <div className="min-w-0">
-                                                    <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Pengaju</span>
+                                                    <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider block">Pengaju</span>
                                                     <span className="font-bold text-gray-800 block truncate">{pr.requester?.name || '-'}</span>
                                                     <span className="text-[11px] text-gray-500 block truncate">{pr.division?.name || '-'}</span>
                                                     {pr.company_name && (
@@ -498,7 +498,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                     )}
                                                 </div>
                                                 <div className="border-l border-gray-200 pl-2.5 min-w-0">
-                                                    <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Penerima</span>
+                                                    <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider block">Penerima</span>
                                                     <span className="font-bold text-gray-800 block break-words line-clamp-2">{pr.recipient_name || '-'}</span>
                                                 </div>
                                             </div>
@@ -524,7 +524,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                             {/* Bottom: Total & Actions */}
                                             <div className="flex items-center justify-between pt-2 border-t border-gray-100 gap-2">
                                                 <div>
-                                                    <span className="text-[10px] text-gray-400 block uppercase font-bold tracking-wider">Grand Total</span>
+                                                    <span className="text-[10px] text-gray-500 block uppercase font-bold tracking-wider">Grand Total</span>
                                                     <span className="text-base font-black text-blue-600 block">
                                                         {formatCurrency(pr.grand_total)}
                                                     </span>

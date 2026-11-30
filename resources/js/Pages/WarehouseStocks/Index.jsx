@@ -13,6 +13,7 @@ import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
 import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
+import useEscapeKey from '@/Hooks/useEscapeKey';
 
 export default function Index({ items, isShared, providers = [] }) {
     const { auth } = usePage().props;
@@ -21,6 +22,10 @@ export default function Index({ items, isShared, providers = [] }) {
     const [isEditMode, setIsEditMode] = useState(false);
     const [editingItem, setEditingItem] = useState(null);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+    useEscapeKey(isModalOpen || isDetailModalOpen, () => {
+        if (isModalOpen) setIsModalOpen(false);
+        if (isDetailModalOpen) setIsDetailModalOpen(false);
+    });
     const [copied, setCopied] = useState(false);
     const [selectedColumns, setSelectedColumns] = useState({
         code: true,
@@ -224,7 +229,7 @@ export default function Index({ items, isShared, providers = [] }) {
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
                     {/* Total Stok Barang */}
-                    <div className="bg-white rounded-2xl py-6 px-4 shadow-[0_2px_10px_rgb(0,0,0,0.04)] border-2 border-blue-200 flex flex-col items-center justify-center text-center">
+                    <div className="bg-white rounded-2xl py-6 px-4 shadow-sm border-2 border-blue-200 flex flex-col items-center justify-center text-center">
                         <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center mb-3">
                             <Boxes className="w-5 h-5 text-blue-500" />
                         </div>
@@ -235,7 +240,7 @@ export default function Index({ items, isShared, providers = [] }) {
                     </div>
 
                     {/* Total Nilai Gudang */}
-                    <div className="bg-white rounded-2xl py-6 px-4 shadow-[0_2px_10px_rgb(0,0,0,0.04)] border-2 border-emerald-200 flex flex-col items-center justify-center text-center">
+                    <div className="bg-white rounded-2xl py-6 px-4 shadow-sm border-2 border-emerald-200 flex flex-col items-center justify-center text-center">
                         <div className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center mb-3">
                             <Banknote className="w-5 h-5 text-emerald-600" />
                         </div>
@@ -265,14 +270,14 @@ export default function Index({ items, isShared, providers = [] }) {
                         <ExportDropdown pdfRoute={route('warehouse-stocks.export.pdf')} excelRoute={route('warehouse-stocks.export.excel')} />
                         <button 
                             onClick={openCreateModal}
-                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg shrink-0 w-full sm:w-auto"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white tracking-wide hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg shrink-0 w-full sm:w-auto"
                         >
                             <Plus className="w-4 h-4" /> Tambah Stok
                         </button>
                     </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex flex-col gap-4">
+                <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-4">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className={`p-3 rounded-xl ${isShared ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'}`}>
@@ -331,11 +336,11 @@ export default function Index({ items, isShared, providers = [] }) {
                     )}
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                         <div className="relative w-full sm:w-96">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <Search className="h-5 w-5 text-gray-400" />
+                                <Search className="h-5 w-5 text-gray-500" />
                             </div>
                             <input
                                 type="text"
@@ -406,14 +411,14 @@ export default function Index({ items, isShared, providers = [] }) {
                                             <div className="flex justify-center gap-2">
                                                 <button 
                                                     onClick={(e) => { e.stopPropagation(); openEditModal(item); }} 
-                                                    className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" 
+                                                    className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" 
                                                     title="Edit"
                                                 >
                                                     <Edit className="w-4 h-4" />
                                                 </button>
                                                 <button 
                                                     onClick={(e) => { e.stopPropagation(); handleDelete(item.id); }} 
-                                                    className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" 
+                                                    className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" 
                                                     title="Hapus"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
@@ -455,7 +460,7 @@ export default function Index({ items, isShared, providers = [] }) {
                                         <Box className="w-6 h-6 text-blue-600"/>
                                         {isEditMode ? 'Edit Data Stok' : 'Tambah Stok Baru'}
                                     </h3>
-                                    <button type="button" onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
+                                    <button type="button" onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
                                 </div>
 
                                 <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
@@ -601,7 +606,7 @@ export default function Index({ items, isShared, providers = [] }) {
                                         <Info className="w-6 h-6 text-green-600"/>
                                         Detail & Update Info Tambahan
                                     </h3>
-                                    <button type="button" onClick={() => setIsDetailModalOpen(false)} className="text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
+                                    <button type="button" onClick={() => setIsDetailModalOpen(false)} className="text-gray-500 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
                                 </div>
 
                                 <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">

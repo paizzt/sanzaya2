@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import imageCompression from 'browser-image-compression';
 import Webcam from 'react-webcam';
 import ClientPagination from '@/Components/ClientPagination';
+import useEscapeKey from '@/Hooks/useEscapeKey';
 
 const dataURLtoFile = (dataurl, filename) => {
     var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1],
@@ -272,6 +273,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
 
     const [isLocating, setIsLocating] = useState(false);
     const [showWebcamModal, setShowWebcamModal] = useState(false);
+    useEscapeKey(showWebcamModal, () => setShowWebcamModal(false));
     const [pendingAttendance, setPendingAttendance] = useState(null);
     const [webcamReason, setWebcamReason] = useState('');
     const [cameraError, setCameraError] = useState(false);
@@ -1180,7 +1182,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                     </p>
                                 )}
                             </div>
-                            <button onClick={() => setShowWebcamModal(false)} className="text-gray-400 hover:text-red-500 p-1">
+                            <button type="button" onClick={() => setShowWebcamModal(false)} aria-label="Tutup Kamera" className="text-gray-600 hover:text-red-600 p-1.5 rounded-lg hover:bg-gray-100">
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                 </svg>

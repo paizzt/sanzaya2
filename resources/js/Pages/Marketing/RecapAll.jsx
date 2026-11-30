@@ -324,7 +324,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                 </div>
 
                 {/* Tab Navigation (Responsif Tanpa Scroll Horizontal di Mobile) */}
-                <div className="grid grid-cols-3 md:flex md:flex-wrap items-center gap-2 w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-3 md:flex md:flex-wrap items-center gap-2 w-full">
                     <button
                         type="button"
                         onClick={() => setActiveTab('laporan')}
@@ -446,7 +446,18 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                                     </thead>
                                     <tbody className="divide-y divide-gray-200 bg-white">
                                         {reports?.data?.length > 0 ? reports.data.map((r, i) => (
-                                            <tr key={r.id} onClick={() => openModal(r)} className="hover:bg-gray-50 cursor-pointer transition-colors">
+                                            <tr
+                                                key={r.id}
+                                                tabIndex={0}
+                                                onClick={() => openModal(r)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' || e.key === ' ') {
+                                                        e.preventDefault();
+                                                        openModal(r);
+                                                    }
+                                                }}
+                                                className="hover:bg-gray-50 cursor-pointer transition-colors focus:outline-none focus-visible:bg-blue-50"
+                                            >
                                                 <td className="px-6 py-4 text-center text-gray-600 font-medium">
                                                     {(reports.current_page - 1) * reports.per_page + i + 1}
                                                 </td>
@@ -800,7 +811,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                     <h2 className="text-xl font-black text-gray-800">
                         {summaryModalType === 'reported' ? 'Sudah Melapor Hari Ini' : summaryModalType === 'period_reported' ? 'Total Laporan Periode Ini' : summaryModalType === 'unreported' ? 'Belum Melapor Hari Ini' : ''}
                     </h2>
-                    <button onClick={() => setSummaryModalType(null)} className="text-gray-400 hover:text-gray-800 transition-colors bg-white hover:bg-gray-100 p-2 rounded-full shadow-sm min-h-[44px] min-w-[44px] flex items-center justify-center">
+                    <button onClick={() => setSummaryModalType(null)} className="text-gray-500 hover:text-gray-800 transition-colors bg-white hover:bg-gray-100 p-2 rounded-full shadow-sm min-h-[44px] min-w-[44px] flex items-center justify-center">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
@@ -892,7 +903,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                     <h2 className="text-lg font-black text-gray-800">
                         List Outlet Target
                     </h2>
-                    <button onClick={() => setSelectedTarget(null)} className="text-gray-400 hover:text-gray-800 transition-colors bg-white hover:bg-gray-100 p-2 rounded-full shadow-sm min-h-[44px] min-w-[44px] flex items-center justify-center">
+                    <button onClick={() => setSelectedTarget(null)} className="text-gray-500 hover:text-gray-800 transition-colors bg-white hover:bg-gray-100 p-2 rounded-full shadow-sm min-h-[44px] min-w-[44px] flex items-center justify-center">
                         <X className="w-5 h-5" />
                     </button>
                 </div>

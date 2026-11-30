@@ -368,7 +368,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                                     </td>
                                                     <td className="px-6 py-4 font-medium">
                                                         {mapping.is_ignored ? (
-                                                            <span className="text-gray-400 italic text-xs bg-gray-100 px-2 py-1 rounded">Diabaikan</span>
+                                                            <span className="text-gray-600 italic text-xs bg-gray-100 px-2 py-1 rounded">Diabaikan</span>
                                                         ) : (
                                                             <span className="text-green-600">{mapping.outlet?.name || '-'}</span>
                                                         )}
@@ -512,7 +512,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                                     </td>
                                                     <td className="px-6 py-4 font-medium">
                                                         {mapping.is_ignored ? (
-                                                            <span className="text-gray-400 italic text-xs bg-gray-100 px-2 py-1 rounded">Diabaikan</span>
+                                                            <span className="text-gray-600 italic text-xs bg-gray-100 px-2 py-1 rounded">Diabaikan</span>
                                                         ) : (
                                                             <span className="text-green-600">{mapping.provider?.name || '-'}</span>
                                                         )}

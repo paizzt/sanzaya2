@@ -59,7 +59,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
 
     
     const renderJsonData = (jsonString) => {
-        if (!jsonString) return <span className="text-gray-400 italic">Tidak ada data</span>;
+        if (!jsonString) return <span className="text-gray-500 italic">Tidak ada data</span>;
         try {
             const data = JSON.parse(jsonString);
             
@@ -89,7 +89,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                 return true;
             });
 
-            if (filteredData.length === 0) return <span className="text-gray-400 italic">Tidak ada perubahan data penting</span>;
+            if (filteredData.length === 0) return <span className="text-gray-500 italic">Tidak ada perubahan data penting</span>;
             
             return (
                 <div className="space-y-3">
@@ -100,9 +100,9 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                             </div>
                             <div className="sm:w-2/3 text-gray-800 bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
                                 {key === 'remember_token' || key === 'password' ? (
-                                    <span className="text-gray-400 italic text-xs">(Disembunyikan demi keamanan)</span>
+                                    <span className="text-gray-500 italic text-xs">(Disembunyikan demi keamanan)</span>
                                 ) : value === null ? (
-                                    <span className="text-gray-400 italic">Kosong</span>
+                                    <span className="text-gray-500 italic">Kosong</span>
                                 ) : (
                                     String(value)
                                 )}
@@ -153,7 +153,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                 </div>
                                 <div className="relative w-full md:w-auto flex">
                                     <div className="relative w-full">
-                                        <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                        <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
                                         <TextInput
                                             type="text"
                                             value={search}
@@ -276,7 +276,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                 <p className="text-sm text-gray-500">#{selectedLog?.id} • {selectedLog?.module}</p>
                             </div>
                         </div>
-                        <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-500">
+                        <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-500">
                             <span className="sr-only">Close</span>
                             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -296,11 +296,11 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                 <div className="font-medium text-gray-900">{dayjs(selectedLog?.created_at).format('DD MMM YYYY, HH:mm:ss')}</div>
                             </div>
                             <div className="flex items-center gap-1.5">
-                                <Globe className="w-3.5 h-3.5 text-gray-400" />
+                                <Globe className="w-3.5 h-3.5 text-gray-500" />
                                 <span className="text-xs text-gray-600 font-mono">{selectedLog?.ip_address}</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                                <MonitorSmartphone className="w-3.5 h-3.5 text-gray-400" />
+                                <MonitorSmartphone className="w-3.5 h-3.5 text-gray-500" />
                                 <span className="text-xs text-gray-600 truncate" title={selectedLog?.user_agent}>{selectedLog?.user_agent}</span>
                             </div>
                         </div>

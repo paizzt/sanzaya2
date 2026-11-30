@@ -8,7 +8,7 @@ const StatCard = ({ title, value, icon: Icon, color, delay, onClick }) => {
     return (
         <div 
             onClick={onClick}
-            className={`bg-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex items-center gap-4 transition-all duration-300 ${onClick ? 'cursor-pointer hover:-translate-y-1 hover:shadow-lg hover:border-gray-200' : ''}`}
+            className={`bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 flex items-center gap-4 transition-all duration-300 ${onClick ? 'cursor-pointer hover:-translate-y-1 hover:shadow-lg hover:border-gray-200' : ''}`}
         >
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center bg-${color}-50 text-${color}-500 shadow-inner flex-shrink-0`}>
                 <Icon className="w-6 h-6" />
@@ -121,7 +121,7 @@ export default function Dashboard({ auth, stats, isAdmin }) {
                     {/* Admin Specific Metrics */}
                     <div className="order-2 lg:order-1 lg:col-span-2">
                         {isAdmin && (
-                            <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 h-full">
+                            <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 h-full">
                                 <div className="flex justify-between items-center mb-6 border-b border-gray-50 pb-4">
                                     <h3 className="font-bold text-lg text-gray-800 flex items-center gap-2">
                                         <Archive className="text-indigo-500 w-5 h-5"/>
@@ -145,7 +145,7 @@ export default function Dashboard({ auth, stats, isAdmin }) {
                             </div>
                         )}
                         {!isAdmin && (
-                            <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 h-full flex flex-col items-center justify-center text-center">
+                            <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 h-full flex flex-col items-center justify-center text-center">
                                 <div className="w-48 h-48 flex items-center justify-center rounded-full bg-blue-50 mb-4">
                                     <Sparkles className="w-24 h-24 text-blue-500 opacity-80" />
                                 </div>
@@ -179,7 +179,7 @@ export default function Dashboard({ auth, stats, isAdmin }) {
                             {activeModal === 'uc' && 'Daftar Pengajuan UC (Pending)'}
                             {activeModal === 'bhp' && 'Daftar Pengajuan BHP (Pending)'}
                         </h2>
-                        <button onClick={() => setActiveModal(null)} className="p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 rounded-full transition-colors">
+                        <button onClick={() => setActiveModal(null)} className="p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 rounded-full transition-colors">
                             <X className="w-5 h-5" />
                         </button>
                     </div>

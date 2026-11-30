@@ -159,7 +159,7 @@ export default function Show({ auth, division }) {
                     {auth.user?.roles?.some(r => r.name === 'SUPERADMIN') && (
                     <button
                         onClick={() => setShowAddModal(true)}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white tracking-wide hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg"
                     >
                         <Plus className="w-4 h-4 mr-2" />
                         Tambah Pekerjaan
@@ -202,7 +202,7 @@ export default function Show({ auth, division }) {
                                         {auth.user?.roles?.some(r => r.name === 'SUPERADMIN') && (
                                         <button 
                                             onClick={(e) => handleDelete(sop.id, e)}
-                                            className="text-gray-400 hover:text-red-500 p-2 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                                            className="text-gray-500 hover:text-red-600 p-2 hover:bg-red-50 rounded-lg transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
                                             title="Hapus Pekerjaan"
                                         >
                                             <Trash2 className="w-5 h-5" />
@@ -287,7 +287,7 @@ export default function Show({ auth, division }) {
                                         </button>
                                         <button
                                             onClick={submitEdit}
-                                            className="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 shrink-0"
+                                            className="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold tracking-wide text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 shrink-0"
                                             disabled={processingEdit}
                                         >
                                             <Check className="w-4 h-4" />
@@ -297,7 +297,7 @@ export default function Show({ auth, division }) {
                                 )}
                                 <button
                                     onClick={() => setSelectedSop(null)}
-                                    className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg ml-2"
+                                    className="p-1.5 text-gray-500 hover:text-gray-600 hover:bg-gray-100 rounded-lg ml-2"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
@@ -339,7 +339,7 @@ export default function Show({ auth, division }) {
                                                                     }}
                                                                     className="hidden"
                                                                 />
-                                                                <ImageIcon className="w-4 h-4 text-gray-400" />
+                                                                <ImageIcon className="w-4 h-4 text-gray-500" />
                                                                 <span className="text-xs text-gray-500 truncate max-w-[200px]">
                                                                     {editData.step_images[index] 
                                                                         ? editData.step_images[index].name 
@@ -366,7 +366,7 @@ export default function Show({ auth, division }) {
                                                                 existing_step_images: newExistingImages.length ? newExistingImages : [null]
                                                             });
                                                         }}
-                                                        className="p-2 text-gray-400 hover:text-red-500 bg-white border border-gray-200 hover:border-red-200 hover:bg-red-50 rounded-lg transition-colors"
+                                                        className="p-2 text-gray-500 hover:text-red-500 bg-white border border-gray-200 hover:border-red-200 hover:bg-red-50 rounded-lg transition-colors"
                                                         title="Hapus Tahap"
                                                     >
                                                         <Trash2 className="w-4 h-4" />
@@ -453,7 +453,7 @@ export default function Show({ auth, division }) {
                                                 })}
                                             </div>
                                         ) : (
-                                            <p className="text-gray-400 italic">Belum ada tahapan yang ditambahkan.</p>
+                                            <p className="text-gray-500 italic">Belum ada tahapan yang ditambahkan.</p>
                                         )}
                                     </div>
 
@@ -468,7 +468,7 @@ export default function Show({ auth, division }) {
                                     )}
 
                                     {(!selectedSop.steps || selectedSop.steps.length === 0 || selectedSop.steps[0] === '') && !selectedSop.description && (
-                                        <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+                                        <div className="flex flex-col items-center justify-center py-16 text-gray-500">
                                             <FileText className="w-12 h-12 mb-4 text-gray-200" />
                                             <p>Detail SOP belum diisi.</p>
                                             {auth.user?.roles?.some(r => r.name === 'SUPERADMIN') && (

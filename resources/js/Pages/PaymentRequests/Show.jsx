@@ -203,7 +203,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                 trigger={
                                     <button 
                                         type="button"
-                                        className="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150 shadow-sm cursor-pointer"
+                                        className="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150 shadow-sm cursor-pointer"
                                     >
                                         <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -447,7 +447,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                     <button 
                                                         onClick={handleApprove}
                                                         disabled={processing}
-                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-500 focus:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
+                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-green-500 focus:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
                                                     >
                                                         Setujui
                                                     </button>
@@ -456,7 +456,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                     <button 
                                                         onClick={handleRevise}
                                                         disabled={processing}
-                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-amber-500 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-amber-400 focus:bg-amber-400 active:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
+                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-amber-500 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-amber-400 focus:bg-amber-400 active:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
                                                     >
                                                         Revisi
                                                     </button>
@@ -465,7 +465,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                     <button 
                                                         onClick={handleReject}
                                                         disabled={processing}
-                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 focus:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
+                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-red-500 focus:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
                                                     >
                                                         Tolak
                                                     </button>
@@ -485,7 +485,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                     <div className="relative">
                                         <div className="absolute -left-6 top-1 w-4 h-4 rounded-full bg-blue-500 border-2 border-white shadow-xs"></div>
                                         <div className="flex flex-col">
-                                            <span className="text-xs text-gray-400 font-bold uppercase tracking-wider">Dibuat Oleh</span>
+                                            <span className="text-xs text-gray-500 font-bold uppercase tracking-wider">Dibuat Oleh</span>
                                             <span className="text-gray-900 font-semibold text-sm">{paymentRequest.requester?.name || '-'}</span>
                                             <span className="text-xs text-gray-500">
                                                 {paymentRequest.created_at ? dayjs(paymentRequest.created_at).format('DD MMM YYYY, HH:mm') : '-'}
@@ -568,7 +568,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                     {/* Step: Status Saat Ini jika masih Menunggu */}
                                     {paymentRequest.workflow_status === 'waiting_ga' && (
                                         <div className="relative">
-                                            <div className="absolute -left-6 top-1 w-4 h-4 rounded-full bg-amber-400 animate-pulse border-2 border-white shadow-xs"></div>
+                                            <div className="absolute -left-6 top-1 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow-xs"></div>
                                             <div className="flex flex-col">
                                                 <span className="text-xs text-amber-600 font-bold uppercase tracking-wider">Status Terkini</span>
                                                 <span className="text-gray-800 font-semibold text-sm">Menunggu Persetujuan Finance</span>
@@ -577,7 +577,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                     )}
                                     {paymentRequest.workflow_status === 'waiting_supervisor' && (
                                         <div className="relative">
-                                            <div className="absolute -left-6 top-1 w-4 h-4 rounded-full bg-amber-400 animate-pulse border-2 border-white shadow-xs"></div>
+                                            <div className="absolute -left-6 top-1 w-4 h-4 rounded-full bg-amber-500 border-2 border-white shadow-xs"></div>
                                             <div className="flex flex-col">
                                                 <span className="text-xs text-amber-600 font-bold uppercase tracking-wider">Status Terkini</span>
                                                 <span className="text-gray-800 font-semibold text-sm">Menunggu Persetujuan Atasan</span>
@@ -681,7 +681,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                                         {ext || 'FILE'}
                                                                     </span>
                                                                     {att.file_size ? (
-                                                                        <span className="text-[11px] text-gray-400">
+                                                                        <span className="text-[11px] text-gray-500">
                                                                             {(att.file_size / 1024).toFixed(0)} KB
                                                                         </span>
                                                                     ) : null}

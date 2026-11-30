@@ -371,7 +371,7 @@ export default function Create({ auth, vendors, companies, user }) {
                         <div>
                             <h3 className="text-lg font-medium text-gray-900 border-b pb-2 mb-4 flex justify-between items-center">
                                 Rincian Anggaran
-                                <button type="button" onClick={addItem} className="text-sm bg-indigo-50 text-indigo-700 px-3 py-1 rounded hover:bg-indigo-100">
+                                <button type="button" onClick={addItem} className="text-sm font-medium bg-indigo-50 text-indigo-700 px-3.5 py-2 min-h-[44px] sm:min-h-0 rounded-lg hover:bg-indigo-100 transition-colors">
                                     + Tambah Baris
                                 </button>
                             </h3>
@@ -406,7 +406,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                                 </td>
                                                 <td className="px-2 py-2 text-center">
                                                     {data.items.length > 1 && (
-                                                        <button type="button" onClick={() => removeItem(index)} className="text-red-500 hover:text-red-700">✕</button>
+                                                        <button type="button" onClick={() => removeItem(index)} aria-label="Hapus baris" className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 sm:p-1.5 inline-flex items-center justify-center rounded-lg text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors">&times;</button>
                                                     )}
                                                 </td>
                                             </tr>
@@ -554,7 +554,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                                         <p className="text-xs text-gray-700 truncate w-full font-medium" title={file.name}>
                                                             {file.name}
                                                         </p>
-                                                        <span className="text-[10px] text-gray-400 w-full">
+                                                        <span className="text-[11px] text-gray-500 w-full">
                                                             {(file.size / 1024).toFixed(0)} KB
                                                         </span>
                                                         <button

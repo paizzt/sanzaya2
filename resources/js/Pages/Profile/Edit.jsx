@@ -20,8 +20,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                 {/* Row 1: Informasi Profil (Kiri) & Ubah Kata Sandi (Kanan) */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                     {/* Profile Information Section */}
-                    <div className="bg-white rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative flex flex-col">
-                        <div className="absolute top-0 left-0 w-1.5 h-full bg-sky-400"></div>
+                    <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 relative flex flex-col">
                         <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                             <div>
                                 <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
@@ -42,8 +41,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                     </div>
 
                     {/* Update Password Section */}
-                    <div className="bg-white rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative flex flex-col">
-                        <div className="absolute top-0 left-0 w-1.5 h-full bg-sky-400"></div>
+                    <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 relative flex flex-col">
                         <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                             <div>
                                 <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
@@ -64,8 +62,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                 {/* Row 2: Barcode Tanda Tangan (Kiri) & Slip Gaji Saya (Kanan) */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                     {/* Download Barcode Section */}
-                    <div className="bg-white rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative flex flex-col">
-                        <div className="absolute top-0 left-0 w-1.5 h-full bg-sky-400"></div>
+                    <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 relative flex flex-col">
                         <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                             <div className="flex items-center gap-3 mb-4 border-b border-gray-50 pb-4">
                                 <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 shrink-0">
@@ -81,8 +78,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                     </div>
 
                     {/* Slip Gaji Section */}
-                    <div className="bg-white rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative flex flex-col">
-                        <div className="absolute top-0 left-0 w-1.5 h-full bg-sky-400"></div>
+                    <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 relative flex flex-col">
                         <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                             <div>
                                 <div className="flex items-center gap-3 mb-4 border-b border-gray-50 pb-4">
@@ -101,10 +97,10 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                             <div>
                                 <Link
                                     href={route('salaries.my-slip')}
-                                    className="inline-flex items-center justify-center w-full sm:w-auto gap-2 px-5 py-2.5 bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white rounded-xl text-sm font-semibold shadow-sm transition-all"
+                                    className="inline-flex items-center justify-center w-full sm:w-auto gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors"
                                 >
                                     <Receipt className="w-4 h-4" />
-                                    Buka
+                                    Lihat Slip Gaji
                                 </Link>
                             </div>
                         </div>
@@ -112,8 +108,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                 </div>
 
                 {/* Row 3: Preferensi Tampilan */}
-                <div className="bg-white rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative">
-                    <div className="absolute top-0 left-0 w-1.5 h-full bg-sky-400"></div>
+                <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 relative">
                     <div className="p-5 sm:p-6 md:p-8">
                         <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
                             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 shrink-0">
@@ -129,8 +124,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                 </div>
 
                 {/* Row 4: Hapus Akun */}
-                <div className="bg-white rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-red-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] relative">
-                    <div className="absolute top-0 left-0 w-1.5 h-full bg-red-500"></div>
+                <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-red-200 relative">
                     <div className="p-5 sm:p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600 shrink-0">

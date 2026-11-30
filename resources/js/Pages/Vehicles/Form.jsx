@@ -117,7 +117,7 @@ export default function Form({ vehicle }) {
                 <form onSubmit={submit} className="space-y-6">
                     
                     {/* Data Kendaraan */}
-                    <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
                         <h4 className="text-lg font-bold text-gray-800 flex items-center gap-2 mb-6 border-b pb-4">
                             <Truck className="w-5 h-5 text-blue-600" />
                             Informasi Kendaraan
@@ -215,9 +215,9 @@ export default function Form({ vehicle }) {
                                             </button>
                                         </div>
                                     ) : (
-                                        <div onClick={() => photoInputRef.current?.click()} className="w-24 h-24 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-blue-500 hover:text-blue-500 cursor-pointer transition-colors">
+                                        <button type="button" onClick={() => photoInputRef.current?.click()} className="w-24 h-24 rounded-xl border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-600 hover:border-blue-600 hover:text-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer transition-colors">
                                             <span className="text-xs font-medium">Pilih Foto</span>
-                                        </div>
+                                        </button>
                                     )}
                                     <input type="file" className="hidden" ref={photoInputRef} onChange={handlePhotoChange} accept="image/*" />
                                     <div className="text-xs text-gray-500 flex-1">
@@ -230,7 +230,7 @@ export default function Form({ vehicle }) {
                     </div>
 
                     {/* Administrasi & Legalitas */}
-                    <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
                         <h4 className="text-lg font-bold text-gray-800 flex items-center gap-2 mb-6 border-b pb-4">
                             <FileText className="w-5 h-5 text-indigo-600" />
                             Administrasi & Legalitas
@@ -308,7 +308,7 @@ export default function Form({ vehicle }) {
                     </div>
 
                     {/* Perawatan & Operasional */}
-                    <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
                         <h4 className="text-lg font-bold text-gray-800 flex items-center gap-2 mb-6 border-b pb-4">
                             <Wrench className="w-5 h-5 text-orange-600" />
                             Perawatan & Operasional
@@ -381,7 +381,7 @@ export default function Form({ vehicle }) {
                     </div>
 
                     {/* Target Penggantian Sparepart */}
-                    <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
                         <h4 className="text-lg font-bold text-gray-800 flex items-center gap-2 mb-6 border-b pb-4">
                             <Wrench className="w-5 h-5 text-indigo-600" />
                             Target Penggantian Suku Cadang (Sparepart)
@@ -485,7 +485,7 @@ export default function Form({ vehicle }) {
                         <button 
                             type="submit"
                             disabled={processing}
-                            className="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 shrink-0"
+                            className="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold tracking-wide text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 shrink-0"
                         >
                             {processing ? 'Menyimpan...' : 'Simpan'}
                         </button>

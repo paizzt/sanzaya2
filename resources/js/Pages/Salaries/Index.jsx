@@ -748,7 +748,7 @@ export default function Index({
                                                 <p className="text-xs text-gray-500 truncate">
                                                     {p.user?.position?.name || 'Karyawan'} &bull; {p.user?.division?.name || '-'}
                                                 </p>
-                                                <p className="text-[11px] text-gray-400 tabular-nums">
+                                                <p className="text-[11px] text-gray-500 tabular-nums">
                                                     {p.user?.employee_id || p.user?.nik || '-'}
                                                 </p>
                                             </div>

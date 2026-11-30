@@ -463,7 +463,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
 
                 {/* Stats / Status */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                    <div className="bg-gradient-to-br from-slate-700 to-gray-900 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-white shadow-sm flex items-center justify-between gap-4 min-w-0">
+                    <div className="bg-slate-900 rounded-2xl p-4 sm:p-6 text-white shadow-sm border border-slate-800 flex items-center justify-between gap-4 min-w-0">
                         <div className="min-w-0 flex-1">
                             <p className="text-gray-300 text-xs sm:text-sm font-medium mb-1">Status {activeTab.toUpperCase()}</p>
                             <h2 className="text-xl sm:text-2xl font-bold leading-snug break-words">
@@ -478,7 +478,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex flex-col justify-center min-w-0">
+                    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col justify-center min-w-0">
                         <p className="text-gray-600 text-xs sm:text-sm font-medium mb-3">
                             Tarik seluruh baris data <span className="font-bold text-gray-800">{activeTab}</span> terbaru sekarang:
                         </p>
@@ -520,7 +520,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
                     {/* Form Konfigurasi */}
                     <div className="xl:col-span-8 min-w-0">
-                        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100">
                             {activeTab === 'logistik' && renderLogistikForm()}
                             {activeTab === 'pesanan' && renderPesananForm()}
                             {activeTab === 'piutang' && renderPiutangForm()}
@@ -530,7 +530,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
 
                     {/* Petunjuk Penggunaan */}
                     <div className="xl:col-span-4 min-w-0 xl:sticky xl:top-6">
-                        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 h-fit">
+                        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 h-fit">
                             <h3 className="font-bold text-base sm:text-lg text-gray-800 mb-4 sm:mb-5 border-b border-gray-100 pb-3 flex items-center gap-2">
                                 <Key className="text-gray-500 w-5 h-5 shrink-0" />
                                 <span>Petunjuk Setup API</span>

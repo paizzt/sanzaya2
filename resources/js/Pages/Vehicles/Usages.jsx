@@ -87,7 +87,7 @@ export default function Usages({ usages, vehicles, filters }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left text-gray-500">
                             <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-100">
@@ -137,7 +137,7 @@ export default function Usages({ usages, vehicles, filters }) {
                                             {usage.gas_expense > 0 ? (
                                                 <span className="font-semibold text-red-600">Rp {Number(usage.gas_expense).toLocaleString('id-ID')}</span>
                                             ) : (
-                                                <span className="text-gray-400">-</span>
+                                                <span className="text-gray-500">-</span>
                                             )}
                                         </td>
                                         <td className="px-6 py-4 text-center">
@@ -161,7 +161,7 @@ export default function Usages({ usages, vehicles, filters }) {
                                                     )
                                                 )}
                                                 {!usage.usage_photo && !usage.receipt_photo && (
-                                                    <span className="text-xs text-gray-400">-</span>
+                                                    <span className="text-xs text-gray-500">-</span>
                                                 )}
                                             </div>
                                         </td>

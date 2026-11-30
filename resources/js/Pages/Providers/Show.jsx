@@ -12,11 +12,13 @@ import TextInput from '@/Components/TextInput';
 import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import ExportDropdown from '@/Components/ExportDropdown';
+import useEscapeKey from '@/Hooks/useEscapeKey';
 
 export default function Show({ provider, products, filters }) {
     const { auth } = usePage().props;
     const [searchTerm, setSearchTerm] = useState(filters?.search || '');
     const [isModalOpen, setIsModalOpen] = useState(false);
+    useEscapeKey(isModalOpen, () => setIsModalOpen(false));
     const [isEditMode, setIsEditMode] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
 
@@ -237,7 +239,7 @@ export default function Show({ provider, products, filters }) {
                                     <div>
                                         <p className="text-sm font-medium text-gray-500 mb-2">Catatan:</p>
                                         <div className="bg-gray-50 rounded-xl p-4 min-h-[100px] text-sm text-gray-700 whitespace-pre-wrap border border-gray-100">
-                                            {provider.notes || <span className="text-gray-400 italic">Tidak ada catatan.</span>}
+                                            {provider.notes || <span className="text-gray-500 italic">Tidak ada catatan.</span>}
                                         </div>
                                     </div>
                                 </div>
@@ -277,7 +279,7 @@ export default function Show({ provider, products, filters }) {
                                 </div>
                                 <button
                                     onClick={openAddModal}
-                                    className="inline-flex justify-center items-center rounded-xl border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 w-full sm:w-auto h-[42px] whitespace-nowrap"
+                                    className="inline-flex justify-center items-center rounded-xl border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold tracking-wide text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 w-full sm:w-auto h-[42px] whitespace-nowrap"
                                 >
                                     <Plus className="w-4 h-4 mr-2" />
                                     Tambah

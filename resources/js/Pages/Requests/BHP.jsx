@@ -53,7 +53,7 @@ export default function BHP({ requests, today }) {
                     {/* Left Column: Form & History */}
                     <div className="lg:col-span-7 space-y-8">
                         {/* Form Pengajuan BHP */}
-                        <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
                             <div className="mb-6 border-b border-gray-50 pb-4">
                                 <h3 className="font-bold text-xl text-gray-800 flex items-center gap-2">
                                     <ShoppingCart className="text-orange-500" /> Form Pengajuan BHP
@@ -125,13 +125,13 @@ export default function BHP({ requests, today }) {
                         </div>
 
                         {/* Daftar BHP */}
-                        <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
                             <h3 className="font-bold text-xl text-gray-800 mb-6 flex items-center gap-2 border-b border-gray-50 pb-4">
                                 <Box className="text-blue-500" /> Riwayat Pengajuan BHP
                             </h3>
 
                             {requests.length === 0 ? (
-                                <div className="text-center py-10 text-gray-400">
+                                <div className="text-center py-10 text-gray-500">
                                     <ShoppingCart className="w-12 h-12 mx-auto mb-3 opacity-20" />
                                     <p>Belum ada riwayat pengajuan BHP</p>
                                 </div>
@@ -147,7 +147,7 @@ export default function BHP({ requests, today }) {
                                                 <p className="text-sm text-gray-600 mb-4">{req.specifications}</p>
                                             </div>
                                             <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
-                                                <p className="text-xs font-semibold text-gray-500"><span className="font-normal text-gray-400">Dibutuhkan: </span>{req.target_date}</p>
+                                                <p className="text-xs font-semibold text-gray-500"><span className="font-normal text-gray-500">Dibutuhkan: </span>{req.target_date}</p>
                                                 <div className="flex gap-2">
                                                     <span className={`text-xs font-bold ${req.status === 'Disetujui' ? 'text-emerald-700' : req.status === 'Ditolak' ? 'text-rose-600' : 'text-amber-600'}`}>
                                                         {req.status}
@@ -155,7 +155,7 @@ export default function BHP({ requests, today }) {
                                                     {/* Simulate approval logic for demo purposes */}
                                                     {req.status !== 'Ditolak' && (
                                                         <ExportDropdown pdfRoute={route('requests.bhp.pdf', req.id)} trigger={
-                                                        <button className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1 shadow-xs">
+                                                        <button type="button" className="px-3.5 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1 shadow-xs">
                                                             <Download className="w-3 h-3" /> PDF
                                                         </button>
                                                     } />
@@ -176,7 +176,7 @@ export default function BHP({ requests, today }) {
                                 <FileText className="text-gray-500" /> Preview Cetak (A4)
                             </h3>
                             
-                            <div className="bg-white shadow-[0_10px_40px_rgba(0,0,0,0.1)] rounded-sm p-8 sm:p-10 w-full aspect-[1/1.414] relative border border-gray-200 font-serif text-gray-900 mx-auto max-w-[500px]">
+                            <div className="bg-white shadow-md rounded-sm p-8 sm:p-10 w-full aspect-[1/1.414] relative border border-gray-200 font-serif text-gray-900 mx-auto max-w-[500px]">
                                 {/* Paper watermark / styling */}
                                 <div className="absolute inset-0 border-[20px] border-white pointer-events-none rounded-sm"></div>
 

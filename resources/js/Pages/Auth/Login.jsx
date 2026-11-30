@@ -100,14 +100,14 @@ export default function Login({ status, canResetPassword }) {
 
             <form onSubmit={submit} className="space-y-5" noValidate>
                 <div>
-                    <InputLabel htmlFor="email" value="USERNAME / EMAIL" className="text-[11px] font-bold text-gray-500 tracking-widest mb-1.5" />
+                    <InputLabel htmlFor="email" value="Username / Email" className="text-xs font-semibold text-gray-700 mb-1.5" />
 
                     <TextInput
                         id="email"
                         type="text" placeholder="Masukkan username atau email"
                         name="email"
                         value={data.email}
-                        className="mt-1 block w-full px-4 py-3.5 rounded-xl border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.05)] transition-all duration-300 text-sm"
+                        className="mt-1 block w-full px-4 py-3 rounded-xl border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 shadow-sm transition-colors text-sm"
                         autoComplete="username"
                         isFocused={true}
                         onChange={(e) => setData('email', e.target.value)}
@@ -117,7 +117,7 @@ export default function Login({ status, canResetPassword }) {
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="password" value="KATA SANDI" className="text-[11px] font-bold text-gray-500 tracking-widest mb-1.5" />
+                    <InputLabel htmlFor="password" value="Kata Sandi" className="text-xs font-semibold text-gray-700 mb-1.5" />
 
                     <div className="relative">
                         <TextInput
@@ -125,14 +125,15 @@ export default function Login({ status, canResetPassword }) {
                             type={showPassword ? "text" : "password"}
                             name="password"
                             value={data.password}
-                            className="mt-1 block w-full px-4 py-3.5 pr-12 rounded-xl border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.05)] transition-all duration-300 text-sm"
+                            className="mt-1 block w-full px-4 py-3 pr-12 rounded-xl border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-100 shadow-sm transition-colors text-sm"
                             autoComplete="current-password"
                             onChange={(e) => setData('password', e.target.value)}
                             />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none"
+                            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                            className="absolute right-2 top-1/2 transform -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center text-gray-500 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                         >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -167,7 +168,7 @@ export default function Login({ status, canResetPassword }) {
                 </div>
 
                 <div className="pt-5">
-                    <button type="submit" className="w-full inline-flex items-center justify-center px-4 py-3.5 bg-blue-600 border border-transparent rounded-xl font-bold text-[15px] text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-[0_8px_20px_-6px_rgba(59,130,246,0.4)] hover:shadow-[0_10px_25px_-6px_rgba(59,130,246,0.5)] disabled:opacity-50" disabled={processing}>
+                    <button type="submit" className="w-full inline-flex items-center justify-center px-4 py-3.5 bg-blue-600 border border-transparent rounded-xl font-bold text-[15px] text-white hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 transition-colors shadow-sm disabled:opacity-50" disabled={processing}>
                         {processing ? (
                             <span className="flex items-center gap-2">
                                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -248,7 +249,7 @@ export default function Login({ status, canResetPassword }) {
                                 setIsWbsModalOpen(false);
                                 wbsForm.reset();
                             }}
-                            className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150 mr-2"
+                            className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-xs text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150 mr-2"
                         >
                             Batal
                         </button>

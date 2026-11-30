@@ -1,8 +1,10 @@
 import { QrCode, X, Download } from 'lucide-react';
 import { useState } from 'react';
+import useEscapeKey from '@/Hooks/useEscapeKey';
 
 export default function DownloadBarcodeForm({ user }) {
     const [barcodeModalOpen, setBarcodeModalOpen] = useState(false);
+    useEscapeKey(barcodeModalOpen, () => setBarcodeModalOpen(false));
 
     const downloadImage = (format) => {
         const svgUrl = `/users/${user.id}/download-barcode`;
@@ -71,7 +73,7 @@ export default function DownloadBarcodeForm({ user }) {
                                 <h3 className="text-lg font-bold text-gray-900">Unduh Barcode</h3>
                                 <p className="text-xs text-gray-500">{user.name}</p>
                             </div>
-                            <button type="button" onClick={() => setBarcodeModalOpen(false)} className="text-gray-400 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
+                            <button type="button" onClick={() => setBarcodeModalOpen(false)} className="text-gray-500 hover:text-gray-800 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
                         </div>
                         <div className="p-6 overflow-y-auto flex flex-col items-center">
                             <div className="bg-gray-50 p-4 rounded-2xl mb-6 shadow-inner border border-gray-100">

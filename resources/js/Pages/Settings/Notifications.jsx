@@ -65,7 +65,7 @@ export default function Notifications({ setting }) {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* VAPID Status */}
-                    <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex flex-col justify-between">
+                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
                         <div>
                             <h3 className="font-bold text-lg text-gray-800 mb-2 flex items-center gap-2">
                                 <Key className="text-orange-500 w-5 h-5" /> VAPID Keys Status
@@ -93,7 +93,7 @@ export default function Notifications({ setting }) {
                     </div>
 
                     {/* Subscription Note */}
-                    <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 flex flex-col justify-center">
+                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col justify-center">
                         <h3 className="font-bold text-lg text-gray-800 mb-2 flex items-center gap-2">
                             <BellRing className="text-indigo-600 w-5 h-5" /> Notifikasi Karyawan
                         </h3>
@@ -104,7 +104,7 @@ export default function Notifications({ setting }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
+                <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
                     <h3 className="font-bold text-lg text-gray-800 mb-6 flex items-center gap-2 border-b border-gray-50 pb-4">
                         <Clock className="text-blue-600 w-5 h-5" />
                         Jadwal Pengingat Notifikasi
@@ -153,7 +153,7 @@ export default function Notifications({ setting }) {
                                 value={data.days_active}
                                 onChange={(e) => setData('days_active', e.target.value)}
                             />
-                            <p className="text-xs text-gray-400 mt-1">Default: 1,2,3,4,5 (Senin sampai Jumat)</p>
+                            <p className="text-xs text-gray-500 mt-1">Default: 1,2,3,4,5 (Senin sampai Jumat)</p>
                             <InputError message={errors.days_active} className="mt-2" />
                         </div>
 

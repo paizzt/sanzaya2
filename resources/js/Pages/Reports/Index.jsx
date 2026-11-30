@@ -379,7 +379,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                                     {detailModal.type === 'produk' && typeof value === 'object' && value?.qty !== undefined && (
                                                         <p className="text-[11px] text-gray-500 mt-0.5 break-words">
                                                             Qty: <span className="font-semibold text-gray-700">{Number(value?.qty || 0).toLocaleString('id-ID')} {value?.satuan || ''}</span>
-                                                            {value?.count && <span className="ml-2 text-gray-400">({value.count} transaksi)</span>}
+                                                            {value?.count && <span className="ml-2 text-gray-500">({value.count} transaksi)</span>}
                                                         </p>
                                                     )}
                                                     {detailModal.type === 'outlet' && typeof value === 'object' && value?.count && (
@@ -506,7 +506,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
         return (
             <div className="flex flex-col gap-5 sm:gap-6 mb-6">
                 {dataBulan.length > 0 && (
-                    <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 w-full min-w-0">
+                    <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 w-full min-w-0">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-gray-100 gap-2.5">
                             <h4 className="font-bold text-sm sm:text-base text-gray-800 flex items-center gap-2 min-w-0">
                                 <TrendingUp className="w-5 h-5 text-indigo-600 shrink-0" />
@@ -654,7 +654,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                 {(dataSales.length > 0 || dataBrand.length > 0) && (
                     <div className={`grid grid-cols-1 ${dataSales.length > 0 && dataBrand.length > 0 ? 'lg:grid-cols-2' : ''} gap-5 sm:gap-6`}>
                         {dataSales.length > 0 && (
-                            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 min-w-0">
+                            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 min-w-0">
                                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                                     <PieChart className="w-5 h-5 text-blue-600 shrink-0" />
                                     <span className="truncate">Top 10 Penjualan per Sales</span>
@@ -680,7 +680,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                         )}
 
                         {dataBrand.length > 0 && (
-                            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 min-w-0">
+                            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 min-w-0">
                                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                                     <Package className="w-5 h-5 text-emerald-600 shrink-0" />
                                     <span className="truncate">Penjualan per Brand</span>
@@ -783,7 +783,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
 
         return (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 mb-6">
-                <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 col-span-1 min-w-0">
+                <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 col-span-1 min-w-0">
                     <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                         <Package className="w-5 h-5 text-emerald-600 shrink-0" />
                         <span className="truncate">Status Pengiriman</span>
@@ -803,7 +803,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                         />
                     </div>
                 </div>
-                <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 col-span-1 lg:col-span-2 min-w-0">
+                <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 col-span-1 lg:col-span-2 min-w-0">
                     <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                         <BarChart2 className="w-5 h-5 text-blue-600 shrink-0" />
                         <span className="truncate">Top 10 Faktur per Outlet</span>
@@ -879,7 +879,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
         };
 
         return (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 mb-6 min-w-0">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 mb-6 min-w-0">
                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                     <TrendingUp className="w-5 h-5 text-indigo-600 shrink-0" />
                     <span className="truncate">Top 10 Total Piutang Outlet</span>
@@ -954,7 +954,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
         };
 
         return (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 mb-6 min-w-0">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 mb-6 min-w-0">
                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                     <Activity className="w-5 h-5 text-orange-600 shrink-0" />
                     <span className="truncate">Top 10 Hutang Penyedia</span>
@@ -1527,7 +1527,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => ((summary.target_detail && Object.keys(summary.target_detail).length > 0) || (summary.pt_penjualan_bulan_ini && Object.keys(summary.pt_penjualan_bulan_ini).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Bulanan', type: 'target', data: summary.target_detail || {} })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => ((summary.target_detail && Object.keys(summary.target_detail).length > 0) || (summary.pt_penjualan_bulan_ini && Object.keys(summary.pt_penjualan_bulan_ini).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Bulanan', type: 'target', data: summary.target_detail || {} }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer min-w-0"
                                 style={{ backgroundImage: getProgressBg(summary.capaian_target) }}
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
@@ -1558,7 +1558,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => ((summary.target_tahunan_detail && Object.keys(summary.target_tahunan_detail).length > 0) || (summary.pt_penjualan_tahunan && Object.keys(summary.pt_penjualan_tahunan).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Tahunan', type: 'target', data: summary.target_tahunan_detail || {} })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => ((summary.target_tahunan_detail && Object.keys(summary.target_tahunan_detail).length > 0) || (summary.pt_penjualan_tahunan && Object.keys(summary.pt_penjualan_tahunan).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Tahunan', type: 'target', data: summary.target_tahunan_detail || {} }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer min-w-0"
                                 style={{ backgroundImage: getProgressBg(summary.capaian_tahunan) }}
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
@@ -1589,7 +1589,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Top Outlet', type: 'outlet', data: summary.outlet_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Top Outlet', type: 'outlet', data: summary.outlet_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <Store className="w-24 h-24 text-blue-600" />
@@ -1609,7 +1609,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Top Produk', type: 'produk', data: summary.produk_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Top Produk', type: 'produk', data: summary.produk_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <Package className="w-24 h-24 text-orange-600" />
@@ -1633,7 +1633,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Total Faktur', type: 'faktur', data: summaryPesanan.faktur_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Total Faktur', type: 'faktur', data: summaryPesanan.faktur_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <TrendingUp className="w-24 h-24 text-emerald-600" />
@@ -1652,7 +1652,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Barang Terkirim', type: 'terkirim', data: summaryPesanan.terkirim_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Barang Terkirim', type: 'terkirim', data: summaryPesanan.terkirim_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <ShoppingCart className="w-24 h-24 text-emerald-600" />
@@ -1671,7 +1671,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Belum Terkirim', type: 'belum_terkirim', data: summaryPesanan.belum_terkirim_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Belum Terkirim', type: 'belum_terkirim', data: summaryPesanan.belum_terkirim_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <Activity className="w-24 h-24 text-red-600" />
@@ -1690,7 +1690,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Total Surat', type: 'total_surat', data: summaryPesanan.pesanan_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Total Surat', type: 'total_surat', data: summaryPesanan.pesanan_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <Store className="w-24 h-24 text-blue-600" />
@@ -1713,7 +1713,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Total Piutang (Gabungan)', type: 'gabungan', data: summaryPiutang.gabungan_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Total Piutang (Gabungan)', type: 'gabungan', data: summaryPiutang.gabungan_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <CreditCard className="w-24 h-24 text-gray-600" />
@@ -1732,7 +1732,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Piutang Sanzaya', type: 'sanzaya', data: summaryPiutang.sanzaya_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Piutang Sanzaya', type: 'sanzaya', data: summaryPiutang.sanzaya_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <TrendingUp className="w-24 h-24 text-blue-600" />
@@ -1751,7 +1751,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Piutang Ruma', type: 'ruma', data: summaryPiutang.ruma_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Piutang Ruma', type: 'ruma', data: summaryPiutang.ruma_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <TrendingUp className="w-24 h-24 text-blue-600" />
@@ -1770,7 +1770,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <Store className="w-24 h-24 text-orange-600" />
@@ -1793,7 +1793,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Total Nominal', type: 'hutang', data: summaryHutang.hutang_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Total Nominal', type: 'hutang', data: summaryHutang.hutang_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <TrendingUp className="w-24 h-24 text-orange-600" />
@@ -1812,7 +1812,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <UserIcon className="w-24 h-24 text-blue-600" />
@@ -1831,7 +1831,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0 sm:col-span-2 lg:col-span-1"
+                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0 sm:col-span-2 lg:col-span-1"
                             >
                                 <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
                                     <Database className="w-24 h-24 text-green-600" />
@@ -1859,7 +1859,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                         {tab === 'piutang' && renderPiutangChart()}
                         {tab === 'hutang' && renderHutangChart()}
 
-                        <div id="data-table-container" className="bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
+                        <div id="data-table-container" className="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                             {tab === 'logistik' && renderLogistikTable()}
                             {tab === 'pesanan' && renderPesananTable()}
                             {tab === 'piutang' && renderPiutangTable()}

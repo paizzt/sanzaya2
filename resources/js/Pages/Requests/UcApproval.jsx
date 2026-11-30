@@ -998,7 +998,7 @@ export default function UcApproval({
                                                         {req.result_report ? (
                                                             <p className="text-slate-700 line-clamp-2 leading-relaxed">{req.result_report}</p>
                                                         ) : (
-                                                            <p className="text-slate-400 italic">Menunggu laporan hasil dinas &amp; nota</p>
+                                                            <p className="text-slate-600 italic">Menunggu laporan hasil dinas &amp; nota</p>
                                                         )}
 
                                                         {(req.total_nota || req.dibayarkan || req.reimburse_sisa_dana || req.pengembalian_dana) && (
@@ -1312,7 +1312,7 @@ export default function UcApproval({
                                                                     {req.result_report}
                                                                 </p>
                                                             ) : (
-                                                                <span className="text-xs text-slate-400 italic block">
+                                                                <span className="text-xs text-slate-600 italic block">
                                                                     Menunggu laporan hasil dinas &amp; nota dari pengaju
                                                                 </span>
                                                             )}
@@ -1476,7 +1476,7 @@ export default function UcApproval({
                                                                     {req.result_report}
                                                                 </p>
                                                             ) : (
-                                                                <span className="text-xs text-slate-400">-</span>
+                                                                <span className="text-xs text-slate-500">-</span>
                                                             )}
                                                             {photos.length > 0 && (
                                                                 <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
@@ -1715,7 +1715,7 @@ export default function UcApproval({
                                                             className={`font-bold text-base tabular-nums ${
                                                                 Number(selectedRequest.reimburse_sisa_dana) > 0
                                                                     ? 'text-emerald-700'
-                                                                    : 'text-slate-400'
+                                                                    : 'text-slate-600'
                                                             }`}
                                                         >
                                                             {formatRupiah(selectedRequest.reimburse_sisa_dana)}
@@ -1732,7 +1732,7 @@ export default function UcApproval({
                                                             className={`font-bold text-base tabular-nums ${
                                                                 Number(selectedRequest.pengembalian_dana) > 0
                                                                     ? 'text-blue-700'
-                                                                    : 'text-slate-400'
+                                                                    : 'text-slate-600'
                                                             }`}
                                                         >
                                                             {formatRupiah(selectedRequest.pengembalian_dana)}
@@ -1757,7 +1757,7 @@ export default function UcApproval({
                                                     {selectedRequest.result_report ? (
                                                         selectedRequest.result_report
                                                     ) : (
-                                                        <span className="text-slate-400 italic">
+                                                        <span className="text-slate-600 italic">
                                                             Belum ada laporan hasil yang diisi oleh pengaju.
                                                         </span>
                                                     )}
@@ -1777,7 +1777,7 @@ export default function UcApproval({
                                                 </div>
 
                                                 {photos.length === 0 ? (
-                                                    <div className="p-4 text-center text-xs text-slate-400 italic bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                                                    <div className="p-4 text-center text-xs text-slate-600 italic bg-slate-50 rounded-xl border border-dashed border-slate-300">
                                                         Tidak ada lampiran bukti nota.
                                                     </div>
                                                 ) : (
@@ -1883,7 +1883,7 @@ export default function UcApproval({
                                         ) : (
                                             <div className="p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
                                                 <InputLabel value="Keputusan Persetujuan" className="mb-2.5 font-bold text-slate-800" />
-                                                <div className="grid grid-cols-3 gap-2.5">
+                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                                     <button
                                                         type="button"
                                                         onClick={() => setData('status', modalSource === 'result' ? 'Selesai' : 'Disetujui')}
