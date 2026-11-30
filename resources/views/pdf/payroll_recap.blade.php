@@ -114,16 +114,11 @@
         .kpi-table td.kpi-cell:first-child { padding-left: 0; }
         .kpi-table td.kpi-cell:last-child { padding-right: 0; }
         .kpi-card {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-top: 3px solid #1e40af;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 6px 8px;
             text-align: center;
         }
-        .kpi-card.green { border-top-color: #16a34a; }
-        .kpi-card.red { border-top-color: #dc2626; }
-        .kpi-card.blue { border-top-color: #2563eb; }
         .kpi-label {
             font-size: 7.5px;
             text-transform: uppercase;
@@ -319,9 +314,9 @@
                     <td class="text-right">{{ number_format($p->piutang, 0, ',', '.') }}</td>
                     <td class="text-right">{{ number_format($p->potongan_absen, 0, ',', '.') }}</td>
                     <td class="text-right">{{ number_format($p->potongan_lainnya, 0, ',', '.') }}</td>
-                    <td class="text-right" style="font-weight: bold; background-color: #fef2f2; color: #dc2626;">{{ number_format($p->total_potongan, 0, ',', '.') }}</td>
+                    <td class="text-right" style="font-weight: bold; color: #b91c1c;">{{ number_format($p->total_potongan, 0, ',', '.') }}</td>
                     <td class="text-right" style="color: #1d4ed8;">{{ number_format($p->total_bpjs_perusahaan, 0, ',', '.') }}</td>
-                    <td class="text-right" style="font-weight: bold; background-color: #f0fdf4; color: #15803d;">{{ number_format($p->total_diterima, 0, ',', '.') }}</td>
+                    <td class="text-right" style="font-weight: bold; color: #15803d;">{{ number_format($p->total_diterima, 0, ',', '.') }}</td>
                 </tr>
             @empty
                 <tr>

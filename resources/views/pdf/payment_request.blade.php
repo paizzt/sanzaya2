@@ -154,8 +154,7 @@
         }
         .box-outline {
             border: 1px solid #94a3b8;
-            background-color: #f8fafc;
-            border-radius: 3px;
+            background-color: #ffffff;
             padding: 4px 8px;
             display: block;
             font-weight: bold;
@@ -191,9 +190,9 @@
             padding: 5px 8px;
         }
         .grand-total-row td {
-            background-color: #eff6ff !important;
-            border-top: 2px solid #1e40af;
-            color: #1e3a8a;
+            background-color: #f1f5f9 !important;
+            border-top: 2px solid #1e3a8a;
+            color: #0f172a;
             font-weight: bold;
             padding: 7px 8px;
         }
@@ -215,15 +214,12 @@
         .text-center { text-align: center !important; }
         .bold { font-weight: bold; }
 
-        .payment-callout {
+        .payment-info {
             margin-top: 12px;
-            padding: 9px 12px;
-            background-color: #fef2f2;
-            border: 1px solid #fca5a5;
-            border-left: 4px solid #dc2626;
-            border-radius: 4px;
-            color: #991b1b;
-            font-weight: bold;
+            padding: 8px 11px;
+            background-color: #ffffff;
+            border: 1px solid #334155;
+            color: #0f172a;
             font-size: 10px;
             page-break-inside: avoid;
         }
@@ -232,9 +228,8 @@
             margin-bottom: 18px;
             text-align: center;
             border: 1px solid #cbd5e1;
-            border-radius: 5px;
             padding: 10px;
-            background-color: #f8fafc;
+            background-color: #ffffff;
             page-break-inside: avoid;
         }
 
@@ -462,11 +457,14 @@
         </tbody>
     </table>
 
-    <div class="payment-callout">
-        <div>Rek {{ $paymentRequest->bank_or_wallet ?? '...' }} A/N {{ $paymentRequest->account_name ?: $paymentRequest->recipient_name }} ({{ $paymentRequest->account_number ?? '...' }})</div>
+    <div class="payment-info">
+        <div>
+            <span style="color: #475569; font-weight: bold;">Rekening Tujuan:</span>
+            <strong>Rek {{ $paymentRequest->bank_or_wallet ?? '...' }} A/N {{ $paymentRequest->account_name ?: $paymentRequest->recipient_name }} ({{ $paymentRequest->account_number ?? '...' }})</strong>
+        </div>
         @if($paymentRequest->payment_deadline)
-            <div style="margin-top: 3px; font-size: 9.5px; color: #b91c1c;">
-                * Batas Akhir Pembayaran: {{ $formatIdDate($paymentRequest->payment_deadline) }}
+            <div style="margin-top: 3px; font-size: 9.5px; color: #b91c1c; font-weight: bold;">
+                Batas Akhir Pembayaran: {{ $formatIdDate($paymentRequest->payment_deadline) }}
             </div>
         @endif
     </div>

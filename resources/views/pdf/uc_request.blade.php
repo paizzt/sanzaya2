@@ -159,8 +159,7 @@
         }
         .box-outline {
             border: 1px solid #94a3b8;
-            background-color: #f8fafc;
-            border-radius: 3px;
+            background-color: #ffffff;
             padding: 4.5px 9px;
             display: block;
             color: #0f172a;
@@ -220,13 +219,13 @@
             background-color: #f8fafc;
         }
         .total-row td {
-            background-color: #eff6ff !important;
-            border-top: 1.5px solid #1e40af;
+            background-color: #f1f5f9 !important;
+            border-top: 1.5px solid #1e3a8a;
             color: #0f172a;
             font-weight: bold;
         }
         .sub-summary-row td {
-            background-color: #f8fafc !important;
+            background-color: #ffffff !important;
             color: #1e293b;
             font-weight: bold;
         }
@@ -234,17 +233,19 @@
         .text-right { text-align: right !important; white-space: nowrap; }
         .text-center { text-align: center !important; }
 
-        .payment-callout {
+        .payment-info {
             margin-top: 14px;
-            padding: 9px 12px;
-            background-color: #fef2f2;
-            border: 1px solid #fca5a5;
-            border-left: 4px solid #dc2626;
-            border-radius: 4px;
-            color: #991b1b;
-            font-weight: bold;
+            padding: 8px 11px;
+            background-color: #ffffff;
+            border: 1px solid #334155;
+            color: #0f172a;
             font-size: 10px;
             page-break-inside: avoid;
+        }
+        .payment-info-label {
+            color: #475569;
+            font-weight: bold;
+            margin-right: 4px;
         }
 
         .result-section-label {
@@ -268,9 +269,8 @@
             margin-bottom: 14px;
             text-align: center;
             border: 1px solid #cbd5e1;
-            border-radius: 5px;
             padding: 8px;
-            background-color: #f8fafc;
+            background-color: #ffffff;
             page-break-inside: avoid;
         }
 
@@ -606,13 +606,14 @@
         </tbody>
     </table>
 
-    <div class="payment-callout">
+    <div class="payment-info">
         @php
             $rekNumber = !empty($uc->user->bank_account_number) ? $uc->user->bank_account_number : '.......';
             $bankName = !empty($uc->user->bank_name) ? '(' . $uc->user->bank_name . ')' : '(.........................)';
             $empName = $uc->user->name ?? 'Staff Pegawai';
         @endphp
-        Rek {{ $rekNumber }} A/N {{ $empName }} {{ $bankName }}
+        <span class="payment-info-label">Rekening Tujuan:</span>
+        <strong>Rek {{ $rekNumber }} A/N {{ $empName }} {{ $bankName }}</strong>
     </div>
 
     @php

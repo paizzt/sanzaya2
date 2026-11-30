@@ -83,9 +83,8 @@
         }
 
         .employee-box {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 9px 12px;
             margin-bottom: 14px;
         }
@@ -154,9 +153,9 @@
             background-color: #f8fafc;
         }
         .salary-table .subtotal-row td {
-            background-color: #eff6ff;
+            background-color: #f1f5f9;
             font-weight: bold;
-            border-top: 1.5px solid #1e40af;
+            border-top: 1.5px solid #1e3a8a;
             border-bottom: 1px solid #cbd5e1;
             color: #0f172a;
             padding: 6.5px 8px;
@@ -167,13 +166,12 @@
         }
 
         .bpjs-company-box {
-            background-color: #eff6ff;
-            border: 1px solid #93c5fd;
-            border-radius: 5px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 8px 12px;
             margin-bottom: 12px;
             font-size: 9px;
-            color: #1e40af;
+            color: #0f172a;
             page-break-inside: avoid;
         }
         .bpjs-company-box table {
@@ -186,9 +184,8 @@
         }
 
         .thp-box {
-            background-color: #f0fdf4;
-            border: 2px solid #16a34a;
-            border-radius: 6px;
+            background-color: #ffffff;
+            border: 2px solid #1e3a8a;
             padding: 11px 14px;
             margin-bottom: 14px;
             page-break-inside: avoid;
@@ -202,16 +199,16 @@
             padding: 0;
         }
         .thp-label {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: bold;
-            color: #15803d;
+            color: #1e3a8a;
             text-transform: uppercase;
             letter-spacing: 0.3px;
         }
         .thp-value {
             font-size: 17px;
             font-weight: bold;
-            color: #166534;
+            color: #0f172a;
             text-align: right;
             white-space: nowrap;
         }
@@ -225,11 +222,10 @@
         .notes-box {
             margin-bottom: 14px;
             font-size: 9.5px;
-            color: #475569;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
+            color: #334155;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 7px 10px;
-            border-radius: 4px;
             page-break-inside: avoid;
         }
 
@@ -435,9 +431,9 @@
                             <td>Potongan Lainnya</td>
                             <td class="text-right">{{ number_format($payroll->potongan_lainnya, 0, ',', '.') }}</td>
                         </tr>
-                        <tr class="subtotal-row" style="background-color: #fef2f2;">
-                            <td style="background-color: #fef2f2; border-top-color: #dc2626; color: #991b1b;">TOTAL POTONGAN</td>
-                            <td class="text-right" style="background-color: #fef2f2; border-top-color: #dc2626; color: #991b1b;">{{ number_format($payroll->total_potongan, 0, ',', '.') }}</td>
+                        <tr class="subtotal-row">
+                            <td style="background-color: #f1f5f9; border-top-color: #991b1b; color: #991b1b;">TOTAL POTONGAN</td>
+                            <td class="text-right" style="background-color: #f1f5f9; border-top-color: #991b1b; color: #991b1b;">{{ number_format($payroll->total_potongan, 0, ',', '.') }}</td>
                         </tr>
                     </tbody>
                 </table>

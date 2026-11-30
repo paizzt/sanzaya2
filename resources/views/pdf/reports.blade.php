@@ -109,10 +109,8 @@
         table.layout-grid > tr > td:last-child { padding-right: 0; }
 
         .kpi-card {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-top: 3px solid #0284c7;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 8px 9px;
         }
         .kpi-label {
@@ -131,8 +129,7 @@
 
         .chart-card {
             background-color: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 5px;
+            border: 1px solid #94a3b8;
             padding: 8px 10px;
             text-align: center;
             margin-bottom: 10px;
@@ -341,7 +338,7 @@
             <tr>
                 @foreach($kpiRow as $card)
                 <td style="width: {{ $colWidth }}%;">
-                    <div class="kpi-card" style="border-top-color: {{ $card['border'] }};">
+                    <div class="kpi-card">
                         <p class="kpi-label" style="color: {{ $card['labelColor'] }};">{{ $card['label'] }}</p>
                         <p class="kpi-val" style="color: {{ $card['valColor'] }};">{{ $card['value'] }}</p>
                     </div>
@@ -380,10 +377,10 @@
                         </td>
                     </tr>
                     @endforeach
-                    <tr style="background-color: #e0f2fe; font-weight: bold;">
-                        <td colspan="2" style="text-transform: uppercase; color: #0f172a;">Total Gabungan Penjualan</td>
-                        <td class="text-right nowrap" style="color: #0369a1;">Rp {{ number_format($summary['total_penjualan'], 0, ',', '.') }}</td>
-                        <td class="text-center" style="color: #0369a1;">100%</td>
+                    <tr style="background-color: #f1f5f9; font-weight: bold;">
+                        <td colspan="2" style="text-transform: uppercase; color: #0f172a; border-top: 1.5px solid #1e3a8a;">Total Gabungan Penjualan</td>
+                        <td class="text-right nowrap" style="color: #0f172a; border-top: 1.5px solid #1e3a8a;">Rp {{ number_format($summary['total_penjualan'], 0, ',', '.') }}</td>
+                        <td class="text-center" style="color: #0f172a; border-top: 1.5px solid #1e3a8a;">100%</td>
                     </tr>
                 </tbody>
             </table>
@@ -495,7 +492,7 @@
                     <table class="mini-table">
                         @foreach($chunk as $nama => $total)
                         <tr>
-                            <th style="background-color: #eff6ff; width: 60%;">{{ $nama }}</th>
+                            <th style="background-color: #f1f5f9; width: 60%;">{{ $nama }}</th>
                             <td class="text-right nowrap" style="font-weight: bold; width: 40%;">Rp {{ number_format($total, 0, ',', '.') }}</td>
                         </tr>
                         @endforeach

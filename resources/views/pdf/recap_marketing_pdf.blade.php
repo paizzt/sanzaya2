@@ -68,9 +68,8 @@
         .filter-box {
             margin-bottom: 14px;
             padding: 7px 11px;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             font-size: 9px;
         }
         .filter-box table {
@@ -95,12 +94,10 @@
         }
 
         .kendala-card {
-            border: 1px solid #cbd5e1;
-            border-left: 3.5px solid #2563eb;
-            background-color: #f8fafc;
+            border: 1px solid #94a3b8;
+            background-color: #ffffff;
             padding: 8px 12px;
             margin-bottom: 9px;
-            border-radius: 4px;
             page-break-inside: auto;
         }
         .kendala-user {

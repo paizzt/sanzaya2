@@ -88,19 +88,11 @@
         .kpi-table td.kpi-cell:first-child { padding-left: 0; }
         .kpi-table td.kpi-cell:last-child { padding-right: 0; }
         .kpi-card {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-top: 3px solid #2563eb;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 7px 6px;
             text-align: center;
         }
-        .kpi-card.hadir { border-top-color: #16a34a; }
-        .kpi-card.sakit { border-top-color: #ea580c; }
-        .kpi-card.izin { border-top-color: #2563eb; }
-        .kpi-card.alpa { border-top-color: #dc2626; }
-        .kpi-card.terlambat { border-top-color: #e11d48; }
-        .kpi-card.lembur { border-top-color: #7c3aed; }
         .kpi-label {
             font-size: 7.5px;
             font-weight: bold;
@@ -122,11 +114,10 @@
         .satpam-strip {
             margin-bottom: 12px;
             padding: 6px 10px;
-            background-color: #eef2ff;
-            border: 1px solid #c7d2fe;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             font-size: 8.5px;
-            color: #312e81;
+            color: #0f172a;
         }
 
         .section-heading {
@@ -363,7 +354,7 @@
                     <td>
                         <strong>{{ $item['user_name'] }}</strong>
                         @if(!empty($item['is_satpam']))
-                            <br><small style="color: #4f46e5; font-weight: bold;">[SATPAM]</small>
+                            <br><small style="color: #475569; font-weight: bold;">Satpam</small>
                         @endif
                     </td>
                     <td>
@@ -408,7 +399,7 @@
                     <td>
                         {{ $item['type'] }}
                         @if(!empty($item['shift']))
-                            <br><small style="color: #b45309; font-weight: bold;">[{{ $item['shift'] }}]</small>
+                            <br><small style="color: #475569; font-weight: bold;">{{ $item['shift'] }}</small>
                         @endif
                     </td>
                     <td class="text-center">
@@ -444,7 +435,7 @@
                         @endphp
                         <span class="{{ $stClass }}">{{ $item['status'] }}</span>
                         @if(!empty($item['is_lembur']) && $item['status'] === 'Hadir')
-                            <br><small style="color: #1d4ed8; font-weight: bold;">[Lembur]</small>
+                            <br><small style="color: #1d4ed8; font-weight: bold;">Lembur</small>
                         @endif
                         @if(!empty($item['notes']) && empty($item['check_in_notes']) && empty($item['check_out_notes']) && empty($item['is_lembur']))
                             <br><small style="color: #64748b; font-style: italic;">"{{ $item['notes'] }}"</small>

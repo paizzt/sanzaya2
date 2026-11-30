@@ -112,10 +112,10 @@
             background-color: #f8fafc;
         }
         .data-table tfoot td {
-            background-color: #eff6ff;
+            background-color: #f1f5f9;
             font-weight: bold;
-            color: #1e3a8a;
-            border-top: 2px solid #1e40af;
+            color: #0f172a;
+            border-top: 2px solid #1e3a8a;
             padding: 6px 6px;
         }
         .text-center { text-align: center !important; }

@@ -348,23 +348,23 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                                 </tr>
                             );
                         })}
-                        <tr className="bg-blue-50">
+                        <tr className="bg-slate-100">
                             <td colSpan="3" className="border border-slate-300 p-2 font-bold text-slate-900">TOTAL ESTIMASI BIAYA PERJALANAN</td>
                             <td className="border border-slate-300 p-2 text-right font-bold text-slate-900">Rp {formatRupiah(totalCost)}</td>
                         </tr>
                         {(!data.payment_option || data.payment_option === 'PANJAR BIAYA 50%') ? (
                             <>
-                                <tr className="bg-slate-50">
+                                <tr className="bg-white">
                                     <td colSpan="3" className="border border-slate-300 p-2 font-bold">PANJAR BIAYA 50%</td>
                                     <td className="border border-slate-300 p-2 text-right font-bold">Rp {formatRupiah(panjarCost)}</td>
                                 </tr>
-                                <tr className="bg-slate-50">
+                                <tr className="bg-white">
                                     <td colSpan="3" className="border border-slate-300 p-2 font-bold">SISA BIAYA KLAIM PERJALANAN</td>
                                     <td className="border border-slate-300 p-2 text-right font-bold">Rp {formatRupiah(panjarCost)}</td>
                                 </tr>
                             </>
                         ) : (
-                            <tr className="bg-slate-50">
+                            <tr className="bg-white">
                                 <td colSpan="3" className="border border-slate-300 p-2 font-bold">BAYAR FULL</td>
                                 <td className="border border-slate-300 p-2 text-right font-bold">Rp {formatRupiah(totalCost)}</td>
                             </tr>
@@ -372,8 +372,9 @@ export default function UcPreview({ data = {}, user, creator, users = [], compan
                     </tbody>
                 </table>
 
-                <div className="mt-5 p-2.5 bg-red-50 border border-red-200 border-l-4 border-l-red-600 rounded text-red-800 font-bold">
-                    Rek {employeeBankRek} A/N {employeeName} {employeeBankName}
+                <div className="mt-5 px-3 py-2 bg-white border border-slate-700 text-slate-900">
+                    <span className="text-slate-600 font-semibold mr-1.5">Rekening Tujuan:</span>
+                    <span className="font-bold">Rek {employeeBankRek} A/N {employeeName} {employeeBankName}</span>
                 </div>
             </PageContainer>
         </div>

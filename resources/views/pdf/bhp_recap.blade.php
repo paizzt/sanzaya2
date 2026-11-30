@@ -96,16 +96,11 @@
         .kpi-table td.kpi-cell:first-child { padding-left: 0; }
         .kpi-table td.kpi-cell:last-child { padding-right: 0; }
         .kpi-card {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-top: 3px solid #2563eb;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 7px 10px;
             text-align: center;
         }
-        .kpi-card.green { border-top-color: #16a34a; }
-        .kpi-card.amber { border-top-color: #d97706; }
-        .kpi-card.red { border-top-color: #dc2626; }
         .kpi-label {
             font-size: 7.5px;
             font-weight: bold;

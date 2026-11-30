@@ -21,8 +21,7 @@
         $now = \Carbon\Carbon::now();
         $printedDateId = $now->day . ' ' . ($idMonths[$now->month] ?? $now->format('F')) . ' ' . $now->year;
         $stLower = strtolower((string) ($bhp->status ?? 'menunggu'));
-        $stColor = str_contains($stLower, 'setuju') ? '#15803d' : (str_contains($stLower, 'tolak') ? '#dc2626' : '#b45309');
-        $stBg = str_contains($stLower, 'setuju') ? '#dcfce7' : (str_contains($stLower, 'tolak') ? '#fee2e2' : '#fef3c7');
+        $stColor = str_contains($stLower, 'setuju') ? '#15803d' : (str_contains($stLower, 'tolak') ? '#b91c1c' : '#b45309');
     @endphp
     <style>
         @page {
@@ -71,16 +70,17 @@
             font-size: 9.5px;
             color: #475569;
         }
-        .status-pill {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 4px;
-            font-size: 9.5px;
+        .status-text {
+            font-size: 10px;
             font-weight: bold;
             text-transform: uppercase;
-            background-color: {{ $stBg }};
             color: {{ $stColor }};
-            border: 1px solid {{ $stColor }};
+        }
+        .status-label {
+            font-size: 8.5px;
+            color: #475569;
+            display: block;
+            margin-bottom: 1px;
         }
 
         table.detail-table {
@@ -192,7 +192,8 @@
                 @endif
             </td>
             <td style="width: 28%; text-align: right;">
-                <span class="status-pill">{{ $bhp->status ?? 'Menunggu' }}</span>
+                <span class="status-label">Status Pengajuan</span>
+                <span class="status-text">{{ $bhp->status ?? 'Menunggu' }}</span>
             </td>
         </tr>
     </table>

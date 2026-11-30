@@ -73,20 +73,18 @@
         .active-filters {
             margin-bottom: 12px;
             padding: 6px 10px;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             font-size: 8.5px;
             color: #334155;
         }
-        .filter-badge {
-            display: inline-block;
-            background-color: #eff6ff;
-            color: #1e3a8a;
-            padding: 2px 7px;
-            border-radius: 3px;
-            margin: 2px 5px 2px 0;
-            border: 1px solid #bfdbfe;
+        .filter-item {
+            display: inline;
+            color: #0f172a;
+        }
+        .filter-sep {
+            color: #94a3b8;
+            margin: 0 6px;
         }
 
         .summary-grid {
@@ -106,20 +104,14 @@
             padding-right: 0;
         }
         .summary-box {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-top: 3px solid #2563eb;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 8px 10px;
             text-align: center;
         }
-        .summary-box.blue { border-top-color: #2563eb; }
-        .summary-box.green { border-top-color: #16a34a; }
-        .summary-box.indigo { border-top-color: #4f46e5; }
-        .summary-box.orange { border-top-color: #ea580c; }
         .summary-title {
             font-size: 8px;
-            color: #64748b;
+            color: #475569;
             text-transform: uppercase;
             font-weight: bold;
             margin-bottom: 4px;
@@ -132,10 +124,8 @@
         }
 
         .sc-card {
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-top: 3px solid #1e40af;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 8px 10px;
         }
         .sc-title {
@@ -164,9 +154,8 @@
 
         .breakdown-box {
             margin-bottom: 12px;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 4px;
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
             padding: 8px 10px;
         }
         .breakdown-title {
@@ -321,9 +310,10 @@
 
     @if(isset($activeFilters) && count($activeFilters) > 0)
     <div class="active-filters">
-        <strong style="margin-right: 4px; color: #1e293b;">Filter Aktif:</strong>
+        <strong style="margin-right: 4px; color: #0f172a;">Filter Aktif:</strong>
         @foreach($activeFilters as $key => $val)
-            <span class="filter-badge">{{ $key }}: <strong>{{ $val }}</strong></span>
+            @if(!$loop->first)<span class="filter-sep">|</span>@endif
+            <span class="filter-item">{{ $key }}: <strong>{{ $val }}</strong></span>
         @endforeach
     </div>
     @endif
