@@ -135,7 +135,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
     const [selectedSales, setSelectedSales] = useState(salesFilter || '');
     const [selectedOutlet, setSelectedOutlet] = useState(outletFilter || '');
     const [selectedMonth, setSelectedMonth] = useState(monthFilter || '');
-    const [selectedPt, setSelectedPt] = useState(ptFilter ? ptFilter.split(',') : []);
+    const [selectedPt, setSelectedPt] = useState(ptFilter ? ptFilter.split(',').map(s => s.trim()).filter(Boolean) : []);
     const [selectedKeterangan, setSelectedKeterangan] = useState(keteranganFilter || '');
     const [isTabDropdownOpen, setIsTabDropdownOpen] = useState(false);
     const tabDropdownRef = useRef(null);
@@ -149,7 +149,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
     }, [monthFilter]);
 
     useEffect(() => {
-        setSelectedPt(ptFilter ? ptFilter.split(',') : []);
+        setSelectedPt(ptFilter ? ptFilter.split(',').map(s => s.trim()).filter(Boolean) : []);
     }, [ptFilter]);
 
     useEffect(() => {
@@ -1393,7 +1393,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                     <div className="bg-white p-3.5 sm:p-4 lg:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 relative z-30">
                         <form
                             onSubmit={handleSearch}
-                            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 2xl:grid-cols-12 gap-2.5 sm:gap-3 items-center"
+                            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 2xl:grid-cols-12 gap-2.5 sm:gap-3 items-start"
                         >
                             {/* Pilihan Jenis Laporan */}
                             <div
@@ -1479,7 +1479,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                     <div
                                         className={`relative z-20 min-w-0 ${
                                             isFiveControlBar
-                                                ? 'sm:col-span-1 lg:col-span-2 2xl:col-span-2'
+                                                ? 'sm:col-span-2 lg:col-span-2 2xl:col-span-3'
                                                 : 'sm:col-span-2 lg:col-span-2 2xl:col-span-3'
                                         }`}
                                     >
@@ -1487,7 +1487,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                             value={selectedPt}
                                             onChange={(value) => {
                                                 setSelectedPt(value);
-                                                router.get(route('reports.index'), { tab: tab, search: searchTerm, sales_filter: selectedSales, outlet_filter: selectedOutlet, pt_filter: value.length > 0 ? value.join(',') : '', month_filter: selectedMonth }, { preserveState: true });
+                                                router.get(route('reports.index'), { tab: tab, search: searchTerm, sales_filter: selectedSales, outlet_filter: selectedOutlet, pt_filter: value.length > 0 ? value.join(',') : '', month_filter: selectedMonth }, { preserveState: true, preserveScroll: true });
                                             }}
                                             options={[
                                                 ...(Array.isArray(ptNames) ? ptNames : Object.values(ptNames || {})).map(name => ({ value: name, label: name }))
@@ -1537,7 +1537,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                             <div
                                 className={`flex items-center gap-2 min-w-0 z-0 ${
                                     isFiveControlBar
-                                        ? 'sm:col-span-2 lg:col-span-4 2xl:col-span-4'
+                                        ? 'sm:col-span-1 lg:col-span-4 2xl:col-span-3'
                                         : (isFourControlBar
                                             ? 'sm:col-span-2 lg:col-span-6 2xl:col-span-5'
                                             : 'sm:col-span-2 lg:col-span-6 2xl:col-span-6')

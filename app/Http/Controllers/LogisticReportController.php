@@ -11,6 +11,22 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class LogisticReportController extends Controller
 {
+    private function normalizeCompanyIds($raw): array
+    {
+        if ($raw === null || $raw === '') {
+            return [];
+        }
+        $items = is_array($raw) ? $raw : explode(',', (string) $raw);
+        $ids = [];
+        foreach ($items as $item) {
+            $trimmed = trim((string) $item);
+            if ($trimmed !== '') {
+                $ids[] = $trimmed;
+            }
+        }
+        return array_values(array_unique($ids));
+    }
+
     private function attachGrandTotals($items)
     {
         $totalsByFaktur = [];
@@ -53,8 +69,9 @@ class LogisticReportController extends Controller
             $query->whereIn('company_id', $allowedCompanyIds);
         }
 
-        if ($request->filled('company_id')) {
-            $query->where('company_id', $request->company_id);
+        $selectedCompanyIds = $this->normalizeCompanyIds($request->input('company_id'));
+        if (!empty($selectedCompanyIds)) {
+            $query->whereIn('company_id', $selectedCompanyIds);
         }
         if ($request->filled('nama_sales')) {
             $query->where('nama_sales', $request->nama_sales);
@@ -261,8 +278,9 @@ class LogisticReportController extends Controller
             $query->whereIn('company_id', $allowedCompanyIds);
         }
 
-        if ($request->filled('company_id')) {
-            $query->where('company_id', $request->company_id);
+        $selectedCompanyIds = $this->normalizeCompanyIds($request->input('company_id'));
+        if (!empty($selectedCompanyIds)) {
+            $query->whereIn('company_id', $selectedCompanyIds);
         }
         if ($request->filled('nama_sales')) {
             $query->where('nama_sales', $request->nama_sales);
@@ -298,9 +316,11 @@ class LogisticReportController extends Controller
             $activeFilters['Bulan'] = implode(', ', $bulanTexts);
         }
         if ($request->filled('tahun')) $activeFilters['Tahun'] = $request->tahun;
-        if ($request->filled('company_id')) {
-            $company = \App\Models\Company::find($request->company_id);
-            if($company) $activeFilters['Nama PT'] = $company->name;
+        if (!empty($selectedCompanyIds)) {
+            $companyNames = \App\Models\Company::whereIn('id', $selectedCompanyIds)->orderBy('name')->pluck('name')->toArray();
+            if (!empty($companyNames)) {
+                $activeFilters['Nama PT'] = implode(', ', $companyNames);
+            }
         }
         if ($request->filled('nama_sales')) $activeFilters['Nama Sales'] = $request->nama_sales;
         if ($request->filled('jenis_barang')) $activeFilters['Jenis Barang'] = $request->jenis_barang;
@@ -387,8 +407,9 @@ class LogisticReportController extends Controller
             $query->whereIn('company_id', $allowedCompanyIds);
         }
 
-        if ($request->filled('company_id')) {
-            $query->where('company_id', $request->company_id);
+        $selectedCompanyIds = $this->normalizeCompanyIds($request->input('company_id'));
+        if (!empty($selectedCompanyIds)) {
+            $query->whereIn('company_id', $selectedCompanyIds);
         }
         if ($request->filled('nama_sales')) {
             $query->where('nama_sales', $request->nama_sales);

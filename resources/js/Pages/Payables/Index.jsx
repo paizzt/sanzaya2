@@ -25,8 +25,8 @@ export default function Index({ auth, items = [], providers, companies, filters,
     const safeFilters = (filters && typeof filters === 'object' && !Array.isArray(filters)) ? filters : {};
 
     const [filterSearch, setFilterSearch] = useState(safeFilters.search || '');
-    const [filterPt, setFilterPt] = useState(safeFilters.pt ? (Array.isArray(safeFilters.pt) ? safeFilters.pt : safeFilters.pt.split(',')) : []);
-    const [filterYear, setFilterYear] = useState(safeFilters.year ? (Array.isArray(safeFilters.year) ? safeFilters.year : safeFilters.year.split(',')) : []);
+    const [filterPt, setFilterPt] = useState(safeFilters.pt ? (Array.isArray(safeFilters.pt) ? safeFilters.pt : String(safeFilters.pt).split(',')).map(s => String(s).trim()).filter(Boolean) : []);
+    const [filterYear, setFilterYear] = useState(safeFilters.year ? (Array.isArray(safeFilters.year) ? safeFilters.year : String(safeFilters.year).split(',')).map(s => String(s).trim()).filter(Boolean) : []);
     const [filterSort, setFilterSort] = useState(typeof safeFilters.sort === 'string' ? safeFilters.sort : '');
 
     const applyFilter = () => {

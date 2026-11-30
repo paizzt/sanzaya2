@@ -110,9 +110,9 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
     const [editingItem, setEditingItem] = useState(null);
 
     const [filterData, setFilterData] = useState({
-        bulan: filters?.bulan ? (Array.isArray(filters.bulan) ? filters.bulan : [filters.bulan]) : [],
+        bulan: filters?.bulan ? (Array.isArray(filters.bulan) ? filters.bulan : String(filters.bulan).split(',')).map(v => String(v).trim()).filter(Boolean) : [],
         tahun: filters?.tahun || '',
-        company_id: filters?.company_id || '',
+        company_id: filters?.company_id ? (Array.isArray(filters.company_id) ? filters.company_id : String(filters.company_id).split(',')).map(v => String(v).trim()).filter(Boolean) : [],
         jenis_barang: filters?.jenis_barang || '',
         outlet_id: filters?.outlet_id || '',
         nama_sales: filters?.nama_sales || '',
@@ -162,7 +162,7 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
     };
 
     const resetFilter = () => {
-        const cleared = { bulan: [], tahun: '', company_id: '', jenis_barang: '', outlet_id: '', nama_sales: '' };
+        const cleared = { bulan: [], tahun: '', company_id: [], jenis_barang: '', outlet_id: '', nama_sales: '' };
         setFilterData(cleared);
         router.get(route('logistic-reports.index'), cleared, { preserveState: true, replace: true });
     };
@@ -443,12 +443,12 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
                             
                             {/* Filter Form */}
                             <form onSubmit={handleFilter} className="mb-6 flex flex-wrap gap-4 p-4 bg-gray-50 rounded-lg border border-gray-100 items-end">
-                                <div className="w-full md:w-40">
+                                <div className="w-full md:w-48">
                                     <InputLabel value="Bulan" className="mb-1" />
                                     <MultiSelect 
                                         options={monthOptions} 
                                         value={filterData.bulan} 
-                                        onChange={val => setFilterData({...filterData, bulan: val})} 
+                                        onChange={val => setFilterData({...filterData, bulan: val})} placeholder="Semua Bulan"
                                         />
                                 </div>
                                 <div className="w-full md:w-32">
@@ -459,15 +459,16 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
                                         onChange={val => setFilterData({...filterData, tahun: val})} 
                                         />
                                 </div>
-                                <div className="w-full md:flex-1 min-w-[200px]">
+                                <div className="w-full md:flex-1 min-w-[240px]">
                                     <InputLabel value="Nama PT" className="mb-1" />
-                                    <SearchableSelect 
-                                        options={[{value:'', label:'Semua PT'}, ...(companies || []).map(c => ({ value: c.id.toString(), label: c.name }))]} 
-                                        value={filterData.company_id} 
-                                        onChange={val => setFilterData({...filterData, company_id: val})} 
-                                        />
+                                    <MultiSelect
+                                        options={(companies || []).map(c => ({ value: c.id.toString(), label: c.name }))}
+                                        value={filterData.company_id}
+                                        onChange={val => setFilterData({...filterData, company_id: val})}
+                                        placeholder="Semua PT"
+                                    />
                                 </div>
-                                <div className="w-full md:w-40">
+                                <div className="w-full md:w-48">
                                     <InputLabel value="Jenis Barang" className="mb-1" />
                                     <SearchableSelect 
                                         options={[
