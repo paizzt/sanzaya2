@@ -24,6 +24,7 @@ import {
     CreditCard,
     CheckCircle2,
     RotateCcw,
+    Download,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useState, useEffect, useMemo } from 'react';
@@ -152,6 +153,31 @@ const SUPERADMIN_ROLE_NAMES = [
 
 const isSuperAdminRole = (user) =>
     Boolean(user?.roles?.some((r) => SUPERADMIN_ROLE_NAMES.includes(r.name)));
+
+const AVATAR_PALETTE = [
+    'bg-blue-600',
+    'bg-emerald-600',
+    'bg-violet-600',
+    'bg-amber-600',
+    'bg-cyan-700',
+    'bg-slate-700',
+];
+
+const getAvatarColor = (name = '', isSuper = false) => {
+    if (isSuper) return 'bg-slate-900';
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+        hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
+};
+
+const getInitials = (name = '') => {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
 
 const TAB_FIELD_MAP = {
     akun: ['name', 'email', 'password', 'role', 'company_id', 'position_id', 'division_name', 'spreadsheet_sales_name', 'monthly_target', 'marketing_areas'],
@@ -693,176 +719,287 @@ export default function Index({
     const bottomNavCount = data.preferences?.bottom_nav?.length || 0;
     const dashboardWidgetCount = data.preferences?.dashboard?.length || 0;
 
+    const userStats = useMemo(() => {
+        const adminManagerCount = users.filter((u) => {
+            const r = (u.roles && u.roles[0]?.name ? u.roles[0].name : '').toLowerCase();
+            return (
+                isSuperAdminRole(u) ||
+                r.includes('admin') ||
+                r.includes('manager') ||
+                r.includes('finance') ||
+                r.includes('direktur')
+            );
+        }).length;
+        const withBankCount = users.filter((u) => Boolean(u.bank_account_number)).length;
+        return {
+            total: users.length,
+            companies: companies.length,
+            adminManager: adminManagerCount,
+            withBank: withBankCount,
+        };
+    }, [users, companies]);
+
     return (
         <AuthenticatedLayout
             user={auth.user}
-            header={<h2 className="font-bold text-xl sm:text-2xl text-gray-800 leading-tight">Manajemen Pengguna</h2>}
+            header={<h2 className="font-bold text-xl sm:text-2xl text-slate-900 leading-tight">Manajemen Pengguna</h2>}
         >
             <Head title="Pengguna" />
 
-            <div className="pb-6 pt-0 space-y-4 sm:space-y-6">
-                {/* Header Section */}
-                <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 space-y-4">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <div className="min-w-0">
-                            <div className="flex items-baseline gap-2.5 flex-wrap">
-                                <h1 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">
-                                    Daftar Karyawan &amp; Admin
-                                </h1>
-                                <span className="text-xs font-medium text-gray-500 tabular-nums">
-                                    ({filteredUsers.length}{hasActiveFilter ? ` dari ${users.length}` : ''} pengguna)
-                                </span>
+            <div className="pb-8 pt-1 space-y-5">
+                {/* Command Hero Banner */}
+                <div className="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-800">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                            <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <Users className="w-6 h-6" />
                             </div>
-                            <p className="mt-1 text-xs sm:text-sm text-gray-500">
-                                Kelola akun, jabatan, divisi, akses perusahaan (PT), serta saklar fitur per pengguna.
-                            </p>
+                            <div className="min-w-0">
+                                <h1 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
+                                    Manajemen Data Pengguna
+                                </h1>
+                                <p className="mt-0.5 text-xs sm:text-sm text-slate-300">
+                                    Kelola akun karyawan, jabatan, divisi, akses perusahaan (PT), serta saklar fitur sistem.
+                                </p>
+                            </div>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
                             <div className="w-full sm:w-auto">
                                 <ExportDropdown
                                     pdfRoute={route('users.export.pdf')}
                                     excelRoute={route('users.export.excel')}
-                                    className="w-full justify-center"
+                                    trigger={
+                                        <button
+                                            type="button"
+                                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-sm w-full sm:w-auto whitespace-nowrap cursor-pointer"
+                                        >
+                                            <Download className="w-4 h-4 text-emerald-400 shrink-0" />
+                                            Unduh
+                                        </button>
+                                    }
                                 />
                             </div>
                             <button
                                 type="button"
                                 onClick={openCreateModal}
-                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-sm w-full sm:w-auto whitespace-nowrap"
+                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-sm w-full sm:w-auto whitespace-nowrap cursor-pointer"
                             >
                                 <Plus className="w-4 h-4 shrink-0" />
                                 Tambah Pengguna
                             </button>
                         </div>
                     </div>
+                </div>
 
-                    {/* Search & Filter Bar */}
-                    <div className="pt-3.5 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-                        <div className="sm:col-span-2 lg:col-span-6 relative min-w-0">
-                            <label className="block text-xs font-medium text-gray-600 mb-1">Cari Pengguna</label>
-                            <div className="relative">
-                                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                                <input
-                                    type="text"
-                                    placeholder="Nama, email, role, divisi, PT..."
-                                    value={searchUserTerm}
-                                    onChange={(e) => {
-                                        setSearchUserTerm(e.target.value);
-                                        setCurrentPage(1);
-                                    }}
-                                    className="w-full min-h-[42px] pl-10 pr-9 py-2 border border-gray-300 rounded-xl text-sm text-gray-900 bg-white focus:border-blue-600 focus:ring-blue-600"
-                                />
-                                {searchUserTerm && (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setSearchUserTerm('');
-                                            setCurrentPage(1);
-                                        }}
-                                        aria-label="Hapus pencarian"
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700 rounded-lg"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                )}
-                            </div>
+                {/* Solid KPI Summary Strip */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-blue-600 p-4 shadow-sm flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                            <Users className="w-5 h-5" />
                         </div>
-
-                        <div className="lg:col-span-3 relative z-20 min-w-0">
-                            <label className="block text-xs font-medium text-gray-600 mb-1">Role</label>
-                            <CustomSelect
-                                value={roleFilter}
-                                onChange={(val) => {
-                                    setRoleFilter(val);
-                                    setCurrentPage(1);
-                                }}
-                                options={roleFilterOptions}
-                                icon={ShieldCheck}
-                            />
-                        </div>
-
-                        <div className="lg:col-span-3 relative z-10 min-w-0">
-                            <label className="block text-xs font-medium text-gray-600 mb-1">PT Utama</label>
-                            <CustomSelect
-                                value={companyFilter}
-                                onChange={(val) => {
-                                    setCompanyFilter(val);
-                                    setCurrentPage(1);
-                                }}
-                                options={companyFilterOptions}
-                                icon={Building}
-                            />
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">Total Pengguna</p>
+                            <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
+                                {userStats.total}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">Akun terdaftar</p>
                         </div>
                     </div>
 
-                    {hasActiveFilter && (
-                        <div className="flex items-center justify-end">
-                            <button
-                                type="button"
-                                onClick={resetListFilters}
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-                            >
-                                <RotateCcw className="w-3.5 h-3.5" />
-                                Reset filter
-                            </button>
+                    <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 p-4 shadow-sm flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <Building className="w-5 h-5" />
                         </div>
-                    )}
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">Perusahaan (PT)</p>
+                            <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
+                                {userStats.companies}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">Entitas aktif</p>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-amber-600 p-4 shadow-sm flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
+                            <ShieldCheck className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">Pengelola</p>
+                            <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
+                                {userStats.adminManager}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">Admin, Manager &amp; Finance</p>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-slate-800 p-4 shadow-sm flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0">
+                            <CreditCard className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">
+                                {hasActiveFilter ? 'Hasil Filter' : 'Data Rekening'}
+                            </p>
+                            <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
+                                {hasActiveFilter ? filteredUsers.length : userStats.withBank}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                                {hasActiveFilter ? `Dari ${userStats.total} pengguna` : 'Rekening terisi'}
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
-                {/* User List Card Container */}
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                    {/* Mobile & Tablet List (< lg) */}
-                    <div className="block lg:hidden divide-y divide-gray-200">
+                {/* User Directory Container (Filter + Table / Mobile Cards) */}
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    {/* Cool-Slate Filter Bar */}
+                    <div className="px-4 sm:px-6 py-4 bg-slate-100 border-b border-slate-200 space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                            <div className="sm:col-span-2 lg:col-span-6 relative min-w-0">
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Cari Pengguna</label>
+                                <div className="relative">
+                                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <input
+                                        type="text"
+                                        placeholder="Cari nama, email, role, divisi, atau PT..."
+                                        value={searchUserTerm}
+                                        onChange={(e) => {
+                                            setSearchUserTerm(e.target.value);
+                                            setCurrentPage(1);
+                                        }}
+                                        className="w-full min-h-[42px] pl-10 pr-9 py-2 border border-slate-300 rounded-xl text-sm text-slate-900 bg-white shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                                    />
+                                    {searchUserTerm && (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setSearchUserTerm('');
+                                                setCurrentPage(1);
+                                            }}
+                                            aria-label="Hapus pencarian"
+                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-3 relative z-20 min-w-0">
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Role</label>
+                                <CustomSelect
+                                    value={roleFilter}
+                                    onChange={(val) => {
+                                        setRoleFilter(val);
+                                        setCurrentPage(1);
+                                    }}
+                                    options={roleFilterOptions}
+                                    icon={ShieldCheck}
+                                />
+                            </div>
+
+                            <div className="lg:col-span-3 relative z-10 min-w-0">
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">PT Utama</label>
+                                <CustomSelect
+                                    value={companyFilter}
+                                    onChange={(val) => {
+                                        setCompanyFilter(val);
+                                        setCurrentPage(1);
+                                    }}
+                                    options={companyFilterOptions}
+                                    icon={Building}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <p className="text-xs font-medium text-slate-600">
+                                Menampilkan <strong className="text-slate-900 tabular-nums">{filteredUsers.length}</strong>
+                                {hasActiveFilter ? ` dari ${users.length}` : ''} pengguna
+                            </p>
+                            {hasActiveFilter && (
+                                <button
+                                    type="button"
+                                    onClick={resetListFilters}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                                >
+                                    <RotateCcw className="w-3.5 h-3.5" />
+                                    Reset Filter
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Mobile & Tablet Cards (< lg) */}
+                    <div className="block lg:hidden bg-slate-100 p-3 sm:p-4 space-y-3">
                         {paginatedUsers.length > 0 ? (
                             paginatedUsers.map((user) => {
                                 const roleName = user.roles && user.roles.length > 0 ? user.roles[0].name : 'Tanpa Role';
                                 const ptAccess = getUserAllowedPtSummary(user);
                                 const isSuper = isSuperAdminRole(user);
+                                const avatarBg = getAvatarColor(user.name, isSuper);
 
                                 return (
-                                    <div key={user.id} className="p-4 bg-white space-y-2.5">
+                                    <div
+                                        key={user.id}
+                                        className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
+                                    >
                                         <div
                                             onClick={() => openPreviewModal(user)}
-                                            className="cursor-pointer space-y-1.5"
+                                            className="p-4 cursor-pointer space-y-3"
                                         >
-                                            <div className="flex items-baseline justify-between gap-2">
-                                                <h3 className="font-semibold text-gray-900 text-sm sm:text-base truncate">
-                                                    {user.name}
-                                                </h3>
-                                                <span className={`shrink-0 text-xs font-semibold ${isSuper ? 'text-blue-700' : 'text-gray-700'}`}>
-                                                    {roleName}
-                                                </span>
+                                            <div className="flex items-start gap-3">
+                                                <div
+                                                    className={`w-10 h-10 rounded-xl ${avatarBg} text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm`}
+                                                >
+                                                    {getInitials(user.name)}
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex items-baseline justify-between gap-2">
+                                                        <h3 className="font-bold text-slate-900 text-sm sm:text-base truncate">
+                                                            {user.name}
+                                                        </h3>
+                                                        <span className={`shrink-0 text-xs font-bold ${isSuper ? 'text-blue-700' : 'text-slate-700'}`}>
+                                                            {roleName}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-xs text-slate-500 truncate mt-0.5">{user.email}</p>
+                                                </div>
                                             </div>
-                                            <p className="text-xs text-gray-500 truncate">{user.email}</p>
 
-                                            <div className="pt-1 text-xs text-gray-600 space-y-0.5">
-                                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                                    <span className="font-medium text-gray-800">{user.company?.name || '-'}</span>
-                                                    <span className="text-gray-300">&bull;</span>
-                                                    <span className={`inline-flex items-center gap-1.5 ${ptAccess.text}`}>
+                                            <div className="bg-slate-50 rounded-xl border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                                <div className="min-w-0">
+                                                    <span className="text-[11px] font-semibold text-slate-500 block">Perusahaan &amp; Akses PT</span>
+                                                    <span className="font-semibold text-slate-900 block truncate mt-0.5">
+                                                        {user.company?.name || '-'}
+                                                    </span>
+                                                    <span className={`inline-flex items-center gap-1.5 mt-0.5 font-medium ${ptAccess.text}`}>
                                                         <span className={`w-1.5 h-1.5 rounded-full ${ptAccess.dot}`} />
                                                         {ptAccess.label}
                                                     </span>
                                                 </div>
-                                                <div className="text-gray-500 truncate">
-                                                    {isSuper
-                                                        ? 'Semua Akses'
-                                                        : `${user.position?.name || '-'} / ${user.division?.name || '-'}`}
-                                                    {user.bank_account_number && (
-                                                        <span className="tabular-nums">
-                                                            {' '}&bull; {user.bank_name || 'Bank'} {user.bank_account_number}
-                                                        </span>
-                                                    )}
+                                                <div className="min-w-0">
+                                                    <span className="text-[11px] font-semibold text-slate-500 block">Jabatan &amp; Rekening</span>
+                                                    <span className="font-semibold text-slate-900 block truncate mt-0.5">
+                                                        {isSuper
+                                                            ? 'Semua Akses'
+                                                            : `${user.position?.name || '-'} / ${user.division?.name || '-'}`}
+                                                    </span>
+                                                    <span className="text-slate-600 block truncate mt-0.5 tabular-nums">
+                                                        {user.bank_account_number
+                                                            ? `${user.bank_name || 'Bank'} ${user.bank_account_number}`
+                                                            : 'Rekening belum diisi'}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+                                        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center gap-2">
                                             <button
                                                 type="button"
                                                 onClick={() => openPreviewModal(user)}
-                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[38px] bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-xs font-semibold transition-colors"
+                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[38px] bg-white hover:bg-slate-800 hover:text-white text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                                             >
                                                 <Eye className="w-3.5 h-3.5 shrink-0" />
                                                 <span>Detail</span>
@@ -870,7 +1007,7 @@ export default function Index({
                                             <button
                                                 type="button"
                                                 onClick={() => openBarcodeModal(user)}
-                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[38px] bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-xs font-semibold transition-colors"
+                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[38px] bg-white hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-emerald-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                                             >
                                                 <QrCode className="w-3.5 h-3.5 shrink-0" />
                                                 <span>QR</span>
@@ -878,7 +1015,7 @@ export default function Index({
                                             <button
                                                 type="button"
                                                 onClick={() => openEditModal(user)}
-                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[38px] bg-white hover:bg-blue-50 text-blue-700 border border-gray-300 rounded-lg text-xs font-semibold transition-colors"
+                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-sm"
                                             >
                                                 <Edit className="w-3.5 h-3.5 shrink-0" />
                                                 <span>Edit</span>
@@ -887,7 +1024,7 @@ export default function Index({
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDelete(user.id)}
-                                                    className="inline-flex items-center justify-center px-3 py-2 min-h-[38px] bg-white hover:bg-rose-50 text-rose-700 border border-gray-300 rounded-lg text-xs font-semibold transition-colors"
+                                                    className="inline-flex items-center justify-center px-3 py-2 min-h-[38px] bg-white hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 border border-rose-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                                                     title="Hapus"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5 shrink-0" />
@@ -898,7 +1035,7 @@ export default function Index({
                                 );
                             })
                         ) : (
-                            <div className="p-8 text-center text-gray-500 text-sm">
+                            <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">
                                 {hasActiveFilter
                                     ? 'Tidak ada pengguna yang cocok dengan filter.'
                                     : 'Belum ada pengguna terdaftar.'}
@@ -908,67 +1045,75 @@ export default function Index({
 
                     {/* Desktop Table (>= lg) */}
                     <div className="hidden lg:block overflow-x-auto">
-                        <table className="w-full text-sm text-left text-gray-700 border-collapse">
-                            <thead className="text-xs text-gray-600 uppercase tracking-wider bg-gray-50 border-b border-gray-200">
+                        <table className="w-full text-sm text-left text-slate-700 border-collapse">
+                            <thead className="text-xs text-white uppercase tracking-wider bg-slate-800">
                                 <tr>
-                                    <th className="px-5 py-3 font-semibold">Nama &amp; Akun</th>
-                                    <th className="px-4 py-3 font-semibold">Perusahaan &amp; Akses PT</th>
-                                    <th className="px-4 py-3 font-semibold">Role</th>
-                                    <th className="px-4 py-3 font-semibold">Jabatan &amp; Divisi</th>
-                                    <th className="px-4 py-3 font-semibold">Rekening</th>
-                                    <th className="px-5 py-3 font-semibold text-right">Aksi</th>
+                                    <th className="px-5 py-3.5 font-semibold">Pengguna</th>
+                                    <th className="px-4 py-3.5 font-semibold">Perusahaan &amp; Akses PT</th>
+                                    <th className="px-4 py-3.5 font-semibold">Role</th>
+                                    <th className="px-4 py-3.5 font-semibold">Jabatan &amp; Divisi</th>
+                                    <th className="px-4 py-3.5 font-semibold">Rekening</th>
+                                    <th className="px-5 py-3.5 font-semibold text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-200">
+                            <tbody className="divide-y divide-slate-200">
                                 {paginatedUsers.map((user) => {
                                     const roleName = user.roles && user.roles.length > 0 ? user.roles[0].name : '-';
                                     const ptAccess = getUserAllowedPtSummary(user);
                                     const isSuper = isSuperAdminRole(user);
+                                    const avatarBg = getAvatarColor(user.name, isSuper);
 
                                     return (
                                         <tr
                                             key={user.id}
                                             onClick={() => openPreviewModal(user)}
-                                            className="bg-white hover:bg-gray-50 transition-colors cursor-pointer"
+                                            className="odd:bg-white even:bg-slate-50 hover:bg-blue-50 transition-colors cursor-pointer"
                                         >
                                             <td className="px-5 py-3.5">
-                                                <div className="min-w-0">
-                                                    <div className="font-semibold text-gray-900 truncate max-w-[230px]">
-                                                        {user.name}
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    <div
+                                                        className={`w-9 h-9 rounded-xl ${avatarBg} text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm`}
+                                                    >
+                                                        {getInitials(user.name)}
                                                     </div>
-                                                    <div className="text-xs text-gray-500 truncate max-w-[230px]">
-                                                        {user.email}
+                                                    <div className="min-w-0">
+                                                        <div className="font-bold text-slate-900 truncate max-w-[220px]">
+                                                            {user.name}
+                                                        </div>
+                                                        <div className="text-xs text-slate-500 truncate max-w-[220px]">
+                                                            {user.email}
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3.5">
                                                 <div className="min-w-0">
-                                                    <div className="text-sm font-medium text-gray-900 truncate max-w-[210px]">
+                                                    <div className="text-sm font-semibold text-slate-900 truncate max-w-[210px]">
                                                         {user.company?.name || '-'}
                                                     </div>
-                                                    <div className={`text-xs inline-flex items-center gap-1.5 mt-0.5 ${ptAccess.text}`}>
+                                                    <div className={`text-xs font-medium inline-flex items-center gap-1.5 mt-0.5 ${ptAccess.text}`}>
                                                         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ptAccess.dot}`} />
                                                         <span>{ptAccess.label}</span>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap">
-                                                <span className={`text-sm ${isSuper ? 'font-semibold text-blue-700' : 'font-medium text-gray-800'}`}>
+                                                <span className={`text-sm ${isSuper ? 'font-bold text-blue-700' : 'font-semibold text-slate-800'}`}>
                                                     {roleName}
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3.5">
                                                 {!isSuper ? (
                                                     <div className="min-w-0">
-                                                        <div className="font-medium text-gray-900 text-sm">
+                                                        <div className="font-semibold text-slate-900 text-sm">
                                                             {user.position?.name || '-'}
                                                         </div>
-                                                        <div className="text-xs text-gray-500">
+                                                        <div className="text-xs text-slate-500">
                                                             {user.division?.name || '-'}
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-xs font-medium text-emerald-700">
+                                                    <span className="text-xs font-bold text-emerald-700">
                                                         Semua Akses
                                                     </span>
                                                 )}
@@ -976,15 +1121,15 @@ export default function Index({
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 {user.bank_account_number ? (
                                                     <div>
-                                                        <div className="font-medium text-gray-900 tabular-nums text-sm">
+                                                        <div className="font-semibold text-slate-900 tabular-nums text-sm">
                                                             {user.bank_account_number}
                                                         </div>
-                                                        <div className="text-xs text-gray-500">
+                                                        <div className="text-xs text-slate-500 font-medium">
                                                             {user.bank_name || 'Bank'}
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-gray-400 text-xs">-</span>
+                                                    <span className="text-slate-400 text-xs">-</span>
                                                 )}
                                             </td>
                                             <td className="px-5 py-3.5 text-right whitespace-nowrap">
@@ -994,8 +1139,16 @@ export default function Index({
                                                 >
                                                     <button
                                                         type="button"
+                                                        onClick={() => openPreviewModal(user)}
+                                                        className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-slate-800 text-slate-600 hover:text-white border border-slate-300 hover:border-slate-800 rounded-xl transition-colors cursor-pointer"
+                                                        title="Lihat Detail"
+                                                    >
+                                                        <Eye className="w-4 h-4" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
                                                         onClick={() => openBarcodeModal(user)}
-                                                        className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-gray-100 text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg transition-colors"
+                                                        className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-emerald-600 text-emerald-700 hover:text-white border border-slate-300 hover:border-emerald-600 rounded-xl transition-colors cursor-pointer"
                                                         title="Unduh Barcode (Tanda Tangan)"
                                                     >
                                                         <QrCode className="w-4 h-4" />
@@ -1003,16 +1156,17 @@ export default function Index({
                                                     <button
                                                         type="button"
                                                         onClick={() => openEditModal(user)}
-                                                        className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-blue-50 text-gray-600 hover:text-blue-700 border border-gray-200 rounded-lg transition-colors"
+                                                        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[34px] bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-colors cursor-pointer"
                                                         title="Edit Pengguna"
                                                     >
-                                                        <Edit className="w-4 h-4" />
+                                                        <Edit className="w-3.5 h-3.5" />
+                                                        <span>Edit</span>
                                                     </button>
                                                     {auth?.user?.id !== user.id && (
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDelete(user.id)}
-                                                            className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-rose-50 text-gray-600 hover:text-rose-700 border border-gray-200 rounded-lg transition-colors"
+                                                            className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-300 hover:border-rose-600 rounded-xl transition-colors cursor-pointer"
                                                             title="Hapus Pengguna"
                                                         >
                                                             <Trash2 className="w-4 h-4" />
@@ -1025,7 +1179,7 @@ export default function Index({
                                 })}
                                 {filteredUsers.length === 0 && (
                                     <tr>
-                                        <td colSpan="6" className="px-6 py-10 text-center text-gray-500 text-sm">
+                                        <td colSpan="6" className="px-6 py-12 text-center text-slate-500 text-sm bg-white">
                                             {hasActiveFilter
                                                 ? 'Tidak ada pengguna yang cocok dengan pencarian atau filter.'
                                                 : 'Belum ada pengguna terdaftar.'}
@@ -1037,7 +1191,7 @@ export default function Index({
                     </div>
 
                     {filteredUsers.length > 0 && (
-                        <div className="border-t border-gray-200">
+                        <div className="border-t border-slate-200">
                             <ClientPagination
                                 total={filteredUsers.length}
                                 itemsPerPage={itemsPerPage}
@@ -1064,27 +1218,32 @@ export default function Index({
                             onClick={(e) => e.stopPropagation()}
                         >
                             {/* Sticky Modal Header */}
-                            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-gray-200 bg-white shrink-0">
-                                <div className="min-w-0">
-                                    <h3 className="text-base sm:text-lg font-bold text-gray-900 truncate">
-                                        {isEditMode ? `Edit Pengguna: ${editingUser?.name || ''}` : 'Tambah Pengguna Baru'}
-                                    </h3>
-                                    <p className="text-xs text-gray-500 truncate mt-0.5">
-                                        Pilih tab di bawah untuk mengatur akun, kepegawaian, akses PT &amp; fitur, atau tampilan.
-                                    </p>
+                            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-slate-900 text-white shrink-0">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                                        {isEditMode ? <Edit className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <h3 className="text-base sm:text-lg font-bold text-white truncate">
+                                            {isEditMode ? `Edit Pengguna: ${editingUser?.name || ''}` : 'Tambah Pengguna Baru'}
+                                        </h3>
+                                        <p className="text-xs text-slate-300 truncate mt-0.5">
+                                            Atur akun, kepegawaian, akses perusahaan (PT) &amp; saklar fitur, serta tampilan.
+                                        </p>
+                                    </div>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setIsModalOpen(false)}
                                     aria-label="Tutup form"
-                                    className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors shrink-0"
+                                    className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-colors shrink-0 cursor-pointer"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
                             </div>
 
                             {/* Sticky Form Navigation Tabs */}
-                            <div className="px-4 sm:px-6 py-2.5 bg-gray-100 border-b border-gray-200 shrink-0">
+                            <div className="px-4 sm:px-6 py-2.5 bg-slate-100 border-b border-slate-200 shrink-0">
                                 <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                                     {formTabs.map((tab) => {
                                         const TabIcon = tab.icon;
@@ -1095,10 +1254,10 @@ export default function Index({
                                                 key={tab.id}
                                                 type="button"
                                                 onClick={() => setActiveFormTab(tab.id)}
-                                                className={`relative inline-flex items-center justify-center sm:justify-start gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-colors ${
+                                                className={`relative inline-flex items-center justify-center sm:justify-start gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                                                     isActive
                                                         ? 'bg-blue-600 text-white shadow-sm'
-                                                        : 'bg-white text-gray-700 hover:bg-gray-200 border border-gray-300'
+                                                        : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-300'
                                                 }`}
                                             >
                                                 <TabIcon className="w-4 h-4 shrink-0" />
@@ -1117,14 +1276,17 @@ export default function Index({
 
                             <form onSubmit={submitForm} className="flex flex-col flex-1 min-h-0" noValidate>
                                 {/* Scrollable Tab Body */}
-                                <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 custom-scrollbar bg-white">
+                                <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 custom-scrollbar bg-slate-100">
                                     {/* TAB 1: AKUN & PEKERJAAN */}
                                     {activeFormTab === 'akun' && (
-                                        <div className={`grid grid-cols-1 ${isSalesOrMarketing ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-5 sm:gap-6`}>
+                                        <div className={`grid grid-cols-1 ${isSalesOrMarketing ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-5`}>
                                             {/* Data Akun */}
-                                            <div className="space-y-4 bg-gray-50 p-4 rounded-2xl border border-gray-200">
-                                                <h4 className="font-bold text-sm text-gray-900 border-b border-gray-200 pb-2.5 flex items-center gap-2">
-                                                    <User className="w-4 h-4 text-blue-600" /> Data Akun
+                                            <div className="space-y-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                                <h4 className="font-bold text-sm text-slate-900 border-b border-slate-200 pb-2.5 flex items-center gap-2">
+                                                    <span className="w-7 h-7 rounded-lg bg-blue-600 text-white inline-flex items-center justify-center">
+                                                        <User className="w-4 h-4" />
+                                                    </span>
+                                                    Data Akun
                                                 </h4>
                                                 <div>
                                                     <InputLabel value="Nama Lengkap *" />
@@ -1187,9 +1349,12 @@ export default function Index({
                                             </div>
 
                                             {/* Pekerjaan & Akses */}
-                                            <div className="space-y-4 bg-gray-50 p-4 rounded-2xl border border-gray-200">
-                                                <h4 className="font-bold text-sm text-gray-900 border-b border-gray-200 pb-2.5 flex items-center gap-2">
-                                                    <Briefcase className="w-4 h-4 text-blue-600" /> Pekerjaan &amp; Role
+                                            <div className="space-y-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                                <h4 className="font-bold text-sm text-slate-900 border-b border-slate-200 pb-2.5 flex items-center gap-2">
+                                                    <span className="w-7 h-7 rounded-lg bg-emerald-600 text-white inline-flex items-center justify-center">
+                                                        <Briefcase className="w-4 h-4" />
+                                                    </span>
+                                                    Pekerjaan &amp; Role
                                                 </h4>
                                                 <div className="relative z-30">
                                                     <InputLabel value="Akses (Role) *" />
@@ -1265,10 +1430,13 @@ export default function Index({
 
                                             {/* Area Marketing (khusus Sales / Marketing) */}
                                             {isSalesOrMarketing && (
-                                                <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 flex flex-col">
-                                                    <div className="flex items-center justify-between gap-2 border-b border-gray-200 pb-2.5 mb-3">
-                                                        <h4 className="font-bold text-sm text-gray-900 flex items-center gap-2">
-                                                            <MapPin className="w-4 h-4 text-blue-600" /> Area Marketing
+                                                <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+                                                    <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2.5 mb-3">
+                                                        <h4 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+                                                            <span className="w-7 h-7 rounded-lg bg-amber-600 text-white inline-flex items-center justify-center">
+                                                                <MapPin className="w-4 h-4" />
+                                                            </span>
+                                                            Area Marketing
                                                         </h4>
                                                         <span className="text-xs font-semibold text-gray-600 tabular-nums">
                                                             {data.marketing_areas.length} dipilih
@@ -1317,11 +1485,14 @@ export default function Index({
 
                                     {/* TAB 2: KEPEGAWAIAN & DATA PRIBADI */}
                                     {activeFormTab === 'kepegawaian' && (
-                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                                             {/* Data Pribadi */}
-                                            <div className="space-y-4 bg-gray-50 p-4 rounded-2xl border border-gray-200">
-                                                <h4 className="font-bold text-sm text-gray-900 border-b border-gray-200 pb-2.5 flex items-center gap-2">
-                                                    <User className="w-4 h-4 text-blue-600" /> Data Pribadi
+                                            <div className="space-y-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                                <h4 className="font-bold text-sm text-slate-900 border-b border-slate-200 pb-2.5 flex items-center gap-2">
+                                                    <span className="w-7 h-7 rounded-lg bg-blue-600 text-white inline-flex items-center justify-center">
+                                                        <User className="w-4 h-4" />
+                                                    </span>
+                                                    Data Pribadi
                                                 </h4>
                                                 <div>
                                                     <InputLabel value="NIK (KTP)" />
@@ -1371,9 +1542,12 @@ export default function Index({
                                             </div>
 
                                             {/* Kepegawaian & Finansial */}
-                                            <div className="space-y-4 bg-gray-50 p-4 rounded-2xl border border-gray-200">
-                                                <h4 className="font-bold text-sm text-gray-900 border-b border-gray-200 pb-2.5 flex items-center gap-2">
-                                                    <CreditCard className="w-4 h-4 text-blue-600" /> Kepegawaian &amp; Finansial
+                                            <div className="space-y-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                                <h4 className="font-bold text-sm text-slate-900 border-b border-slate-200 pb-2.5 flex items-center gap-2">
+                                                    <span className="w-7 h-7 rounded-lg bg-emerald-600 text-white inline-flex items-center justify-center">
+                                                        <CreditCard className="w-4 h-4" />
+                                                    </span>
+                                                    Kepegawaian &amp; Finansial
                                                 </h4>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                                     <div>
@@ -1501,14 +1675,16 @@ export default function Index({
                                     {activeFormTab === 'akses' && (
                                         <div className="space-y-5">
                                             {/* Grup Saklar Akses Perusahaan (PT) */}
-                                            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200">
-                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 pb-3 border-b border-gray-200">
+                                            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 pb-3 border-b border-slate-200">
                                                     <div className="min-w-0">
-                                                        <h5 className="font-bold text-sm text-gray-900 flex items-center gap-2">
-                                                            <Building className="w-4 h-4 text-blue-600 shrink-0" />
+                                                        <h5 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+                                                            <span className="w-7 h-7 rounded-lg bg-blue-600 text-white inline-flex items-center justify-center shrink-0">
+                                                                <Building className="w-4 h-4" />
+                                                            </span>
                                                             Akses Data Perusahaan (PT)
                                                         </h5>
-                                                        <p className="text-xs text-gray-600 mt-0.5">
+                                                        <p className="text-xs text-slate-600 mt-1">
                                                             Menentukan PT mana saja yang dapat dilihat &amp; disetujui oleh akun ini.
                                                         </p>
                                                     </div>
@@ -1571,9 +1747,11 @@ export default function Index({
                                             </div>
 
                                             {/* Grup Tanpa Potongan Keterlambatan, Lembur & BPJS */}
-                                            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200">
-                                                <h5 className="font-bold text-sm text-gray-900 mb-3 pb-2.5 border-b border-gray-200 flex items-center gap-2">
-                                                    <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
+                                            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                                <h5 className="font-bold text-sm text-slate-900 mb-3 pb-2.5 border-b border-slate-200 flex items-center gap-2">
+                                                    <span className="w-7 h-7 rounded-lg bg-emerald-600 text-white inline-flex items-center justify-center shrink-0">
+                                                        <CheckCircle2 className="w-4 h-4" />
+                                                    </span>
                                                     Tanpa Potongan Keterlambatan, Lembur &amp; Potongan BPJS
                                                 </h5>
                                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1617,29 +1795,29 @@ export default function Index({
                                             </div>
 
                                             {/* Header & Search untuk Saklar Menu / Fitur */}
-                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-100 p-3.5 rounded-2xl border border-gray-200">
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-800 p-3.5 rounded-2xl border border-slate-700 shadow-sm">
                                                 <div className="relative flex-1 min-w-0">
-                                                    <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                                                     <input
                                                         type="text"
                                                         value={featureSearch}
                                                         onChange={(e) => setFeatureSearch(e.target.value)}
                                                         placeholder="Cari nama menu atau fitur..."
-                                                        className="w-full min-h-[40px] pl-9 pr-3 py-1.5 bg-white border border-gray-300 rounded-xl text-xs sm:text-sm text-gray-900 focus:border-blue-600 focus:ring-blue-600"
+                                                        className="w-full min-h-[40px] pl-9 pr-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:border-blue-600 focus:ring-blue-600"
                                                     />
                                                 </div>
                                                 <div className="flex items-center gap-2 shrink-0">
                                                     <button
                                                         type="button"
                                                         onClick={selectAllFeatures}
-                                                        className="flex-1 sm:flex-initial px-3 py-2 min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors"
+                                                        className="flex-1 sm:flex-initial px-3 py-2 min-h-[40px] bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
                                                     >
                                                         Aktifkan Semua Fitur
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={deselectAllFeatures}
-                                                        className="flex-1 sm:flex-initial px-3 py-2 min-h-[40px] bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-xl text-xs font-bold transition-colors"
+                                                        className="flex-1 sm:flex-initial px-3 py-2 min-h-[40px] bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
                                                     >
                                                         Matikan Semua
                                                     </button>
@@ -1668,11 +1846,11 @@ export default function Index({
                                                     return (
                                                         <div
                                                             key={groupName}
-                                                            className="bg-gray-50 p-4 rounded-2xl border border-gray-200"
+                                                            className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm"
                                                         >
-                                                            <h5 className="font-bold text-sm text-gray-900 mb-3 pb-2 border-b border-gray-200 flex items-center justify-between gap-2">
+                                                            <h5 className="font-bold text-sm text-slate-900 mb-3 pb-2 border-b border-slate-200 flex items-center justify-between gap-2">
                                                                 <span>{groupName}</span>
-                                                                <span className="text-xs font-semibold text-gray-500 tabular-nums">
+                                                                <span className="text-xs font-bold text-blue-700 tabular-nums">
                                                                     {visibleFeatures.filter((f) => data.feature_toggles.includes(f.id)).length} / {visibleFeatures.length} aktif
                                                                 </span>
                                                             </h5>
@@ -1713,15 +1891,15 @@ export default function Index({
 
                                     {/* TAB 4: PREFERENSI TAMPILAN */}
                                     {activeFormTab === 'tampilan' && (
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                             {/* Navigasi Bawah Mobile */}
-                                            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
-                                                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-200">
+                                            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                                                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
                                                     <div>
-                                                        <h5 className="font-bold text-sm text-gray-900">Navigasi Bawah (Mobile)</h5>
-                                                        <p className="text-xs text-gray-600">Pilih maksimal 4 pintasan menu bawah.</p>
+                                                        <h5 className="font-bold text-sm text-slate-900">Navigasi Bawah (Mobile)</h5>
+                                                        <p className="text-xs text-slate-500">Pilih maksimal 4 pintasan menu bawah.</p>
                                                     </div>
-                                                    <span className="text-xs font-semibold text-gray-600 tabular-nums shrink-0">
+                                                    <span className="text-xs font-bold text-blue-700 tabular-nums shrink-0">
                                                         {bottomNavCount}/4 dipilih
                                                     </span>
                                                 </div>
@@ -1776,13 +1954,13 @@ export default function Index({
                                             </div>
 
                                             {/* Widget Dashboard */}
-                                            <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
-                                                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-200">
+                                            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                                                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
                                                     <div>
-                                                        <h5 className="font-bold text-sm text-gray-900">Widget Dashboard</h5>
-                                                        <p className="text-xs text-gray-600">Pilih maksimal 10 widget pada halaman utama.</p>
+                                                        <h5 className="font-bold text-sm text-slate-900">Widget Dashboard</h5>
+                                                        <p className="text-xs text-slate-500">Pilih maksimal 10 widget pada halaman utama.</p>
                                                     </div>
-                                                    <span className="text-xs font-semibold text-gray-600 tabular-nums shrink-0">
+                                                    <span className="text-xs font-bold text-blue-700 tabular-nums shrink-0">
                                                         {dashboardWidgetCount}/10 dipilih
                                                     </span>
                                                 </div>
@@ -1881,31 +2059,41 @@ export default function Index({
                             className="bg-white rounded-t-3xl sm:rounded-3xl max-w-4xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-gray-200 bg-white shrink-0">
-                                <div className="min-w-0">
-                                    <h3 className="text-base sm:text-lg font-bold text-gray-900 truncate">
-                                        {previewUser.name}
-                                    </h3>
-                                    <p className="text-xs text-gray-500 truncate mt-0.5">
-                                        {previewUser.roles && previewUser.roles.length > 0 ? previewUser.roles[0].name : 'Tanpa Role'} &bull; {previewUser.email}
-                                    </p>
+                            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-slate-900 text-white shrink-0">
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                    <div
+                                        className={`w-11 h-11 rounded-xl ${getAvatarColor(previewUser.name, isSuperAdminRole(previewUser))} text-white flex items-center justify-center font-bold text-sm shrink-0 border border-slate-700`}
+                                    >
+                                        {getInitials(previewUser.name)}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <h3 className="text-base sm:text-lg font-bold text-white truncate">
+                                            {previewUser.name}
+                                        </h3>
+                                        <p className="text-xs text-slate-300 truncate mt-0.5">
+                                            {previewUser.roles && previewUser.roles.length > 0 ? previewUser.roles[0].name : 'Tanpa Role'} &bull; {previewUser.email}
+                                        </p>
+                                    </div>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setIsPreviewModalOpen(false)}
                                     aria-label="Tutup detail"
-                                    className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors shrink-0"
+                                    className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-colors shrink-0 cursor-pointer"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
                             </div>
 
-                            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 custom-scrollbar">
+                            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 custom-scrollbar bg-slate-100">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                     {/* Kiri: Info Akun & Hak Akses */}
-                                    <div className="bg-gray-50 p-4 sm:p-5 rounded-2xl border border-gray-200 space-y-4">
-                                        <h4 className="font-bold text-sm text-gray-900 border-b border-gray-200 pb-2 flex items-center gap-2">
-                                            <ShieldCheck className="w-4 h-4 text-blue-600" /> Informasi Akun &amp; Akses
+                                    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                                        <h4 className="font-bold text-sm text-slate-900 border-b border-slate-200 pb-2.5 flex items-center gap-2">
+                                            <span className="w-7 h-7 rounded-lg bg-blue-600 text-white inline-flex items-center justify-center">
+                                                <ShieldCheck className="w-4 h-4" />
+                                            </span>
+                                            Informasi Akun &amp; Akses
                                         </h4>
 
                                         <div>
@@ -2011,9 +2199,12 @@ export default function Index({
 
                                     {/* Kanan: Data Pribadi & Kepegawaian */}
                                     <div className="space-y-4">
-                                        <div className="bg-gray-50 p-4 sm:p-5 rounded-2xl border border-gray-200">
-                                            <h4 className="font-bold text-sm text-gray-900 border-b border-gray-200 pb-2 mb-3.5 flex items-center gap-2">
-                                                <User className="w-4 h-4 text-blue-600" /> Data Pribadi
+                                        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                            <h4 className="font-bold text-sm text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5 flex items-center gap-2">
+                                                <span className="w-7 h-7 rounded-lg bg-amber-600 text-white inline-flex items-center justify-center">
+                                                    <User className="w-4 h-4" />
+                                                </span>
+                                                Data Pribadi
                                             </h4>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
                                                 <div>
@@ -2049,9 +2240,12 @@ export default function Index({
                                             </div>
                                         </div>
 
-                                        <div className="bg-gray-50 p-4 sm:p-5 rounded-2xl border border-gray-200">
-                                            <h4 className="font-bold text-sm text-gray-900 border-b border-gray-200 pb-2 mb-3.5 flex items-center gap-2">
-                                                <Briefcase className="w-4 h-4 text-blue-600" /> Kepegawaian &amp; Finansial
+                                        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
+                                            <h4 className="font-bold text-sm text-slate-900 border-b border-slate-200 pb-2.5 mb-3.5 flex items-center gap-2">
+                                                <span className="w-7 h-7 rounded-lg bg-emerald-600 text-white inline-flex items-center justify-center">
+                                                    <Briefcase className="w-4 h-4" />
+                                                </span>
+                                                Kepegawaian &amp; Finansial
                                             </h4>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
                                                 <div>
@@ -2174,16 +2368,21 @@ export default function Index({
                             className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200 w-full sm:max-w-sm overflow-hidden flex flex-col max-h-[90dvh]"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="px-5 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-100 shrink-0">
-                                <div className="min-w-0">
-                                    <h3 className="text-base font-bold text-gray-900">Unduh Barcode</h3>
-                                    <p className="text-xs text-gray-600 truncate">{barcodeUser.name}</p>
+                            <div className="px-5 py-4 bg-slate-900 text-white flex justify-between items-center shrink-0">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                        <QrCode className="w-5 h-5" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <h3 className="text-base font-bold text-white">Unduh Barcode</h3>
+                                        <p className="text-xs text-slate-300 truncate">{barcodeUser.name}</p>
+                                    </div>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setBarcodeModalOpen(false)}
                                     aria-label="Tutup barcode"
-                                    className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] p-2 bg-white hover:bg-gray-200 text-gray-700 rounded-xl border border-gray-200 transition-colors shrink-0"
+                                    className="inline-flex items-center justify-center min-w-[38px] min-h-[38px] p-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl transition-colors shrink-0 cursor-pointer"
                                 >
                                     <X className="w-5 h-5" />
                                 </button>
