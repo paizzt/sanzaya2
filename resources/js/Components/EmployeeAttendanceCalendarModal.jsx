@@ -42,16 +42,16 @@ const CALENDAR_STYLES = {
         dot: 'bg-white',
     },
     belum_absen: {
-        cell: 'bg-white text-blue-700 border-blue-600 border-dashed hover:bg-blue-50',
+        cell: 'bg-white text-blue-700 border-blue-600 border-dashed hover:bg-gray-100',
         dot: 'bg-blue-600',
     },
     libur: {
-        cell: 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200',
-        dot: 'bg-gray-400',
+        cell: 'bg-gray-200 text-gray-700 border-gray-300 hover:bg-gray-300',
+        dot: 'bg-gray-500',
     },
     mendatang: {
-        cell: 'bg-white text-gray-400 border-gray-200 hover:bg-gray-50',
-        dot: 'bg-transparent',
+        cell: 'bg-white text-gray-500 border-gray-200 hover:bg-gray-100',
+        dot: 'bg-gray-300',
     },
 };
 
@@ -446,7 +446,7 @@ export default function EmployeeAttendanceCalendarModal({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900/60 backdrop-blur-sm p-0 sm:p-4"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900 p-0 sm:p-4"
             onClick={(e) => {
                 if (e.target === e.currentTarget) onClose?.();
             }}
@@ -519,12 +519,12 @@ export default function EmployeeAttendanceCalendarModal({
                             </button>
                         </div>
 
-                        <div className="inline-flex p-1 bg-gray-100 rounded-xl border border-gray-200/70 self-stretch sm:self-auto">
+                        <div className="inline-flex p-1 bg-gray-200 rounded-xl border border-gray-300 self-stretch sm:self-auto">
                             <button
                                 type="button"
                                 onClick={() => setViewMode('calendar')}
                                 className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold transition-colors ${
-                                    viewMode === 'calendar' ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                                    viewMode === 'calendar' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-700 hover:text-gray-900'
                                 }`}
                             >
                                 <CalendarDays className="w-3.5 h-3.5" /> Kalender
@@ -533,7 +533,7 @@ export default function EmployeeAttendanceCalendarModal({
                                 type="button"
                                 onClick={() => setViewMode('list')}
                                 className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold transition-colors ${
-                                    viewMode === 'list' ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                                    viewMode === 'list' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-700 hover:text-gray-900'
                                 }`}
                             >
                                 <List className="w-3.5 h-3.5" /> Daftar ({listDays.length})
@@ -543,7 +543,7 @@ export default function EmployeeAttendanceCalendarModal({
 
                     {/* Error state if month fetch failed */}
                     {loadError && (
-                        <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-red-700">
+                        <div className="p-3.5 rounded-2xl bg-red-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
                             <div className="flex items-center gap-2">
                                 <AlertCircle className="w-4 h-4 shrink-0" />
                                 <span>{loadError}</span>
@@ -551,7 +551,7 @@ export default function EmployeeAttendanceCalendarModal({
                             <button
                                 type="button"
                                 onClick={() => fetchMonthData(failedTarget?.month ?? viewMonth, failedTarget?.year ?? viewYear)}
-                                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shrink-0"
+                                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-white hover:bg-gray-100 text-red-700 rounded-xl text-xs font-bold shrink-0"
                             >
                                 <RefreshCw className="w-3.5 h-3.5" /> Coba Lagi
                             </button>
@@ -559,50 +559,43 @@ export default function EmployeeAttendanceCalendarModal({
                     )}
 
                     {/* Compact Monthly Legend / Stats */}
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/70 tabular-nums">
-                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-700 shrink-0" />
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-700 text-white tabular-nums">
                             Hadir: {calendarData.stats.hadir}
                         </span>
                         {!isSatpam && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200/70 tabular-nums">
-                                <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600 text-white tabular-nums">
                                 Lembur: {calendarData.stats.lembur}
                             </span>
                         )}
                         {!isSatpam && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200/70 tabular-nums">
-                                <span className="w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-600 text-white tabular-nums">
                                 Telat: {calendarData.stats.terlambat}
                             </span>
                         )}
                         {isSatpam && (
                             <>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/70 tabular-nums">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500 text-white tabular-nums">
                                     Shift Siang: {calendarData.stats.shift_siang}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200/70 tabular-nums">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 text-white tabular-nums">
                                     Shift Malam: {calendarData.stats.shift_malam}
                                 </span>
                             </>
                         )}
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 border border-orange-200/70 tabular-nums">
-                            <span className="w-2.5 h-2.5 rounded-full bg-orange-700 shrink-0" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-700 text-white tabular-nums">
                             Sakit: {calendarData.stats.sakit}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-200/70 tabular-nums">
-                            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 border border-amber-500 shrink-0" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-gray-950 tabular-nums">
                             Izin: {calendarData.stats.izin}
                         </span>
                         {calendarData.stats.cuti > 0 && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-800 border border-purple-200/70 tabular-nums">
-                                <span className="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-600 text-white tabular-nums">
                                 Cuti: {calendarData.stats.cuti}
                             </span>
                         )}
                         {!isSatpam && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 text-red-800 border border-red-200/70 tabular-nums">
-                                <span className="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-600 text-white tabular-nums">
                                 Alpa: {calendarData.stats.tidak_hadir}
                             </span>
                         )}
@@ -721,7 +714,7 @@ export default function EmployeeAttendanceCalendarModal({
                                             {/* Jam Masuk & Jam Keluar */}
                                             {(selectedDayInfo.record.check_in && selectedDayInfo.record.check_in !== '-') ||
                                             (selectedDayInfo.record.check_out && selectedDayInfo.record.check_out !== '-') ? (
-                                                <div className="grid grid-cols-2 gap-2.5 bg-white p-3 rounded-xl border border-gray-200/80">
+                                                <div className="grid grid-cols-2 gap-2.5 bg-white p-3 rounded-xl border border-gray-200">
                                                     <div className="space-y-1 min-w-0">
                                                         <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
                                                             {isSatpam ? 'Masuk Shift' : 'Jam Masuk'}
@@ -734,7 +727,7 @@ export default function EmployeeAttendanceCalendarModal({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => onShowPhoto?.(selectedDayInfo.record.check_in_photo, 'Masuk')}
-                                                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 min-h-[34px] rounded-lg transition-colors"
+                                                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-2.5 py-1.5 min-h-[34px] rounded-lg transition-colors"
                                                             >
                                                                 <Camera className="w-3.5 h-3.5" /> Foto Masuk
                                                             </button>
@@ -753,7 +746,7 @@ export default function EmployeeAttendanceCalendarModal({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => onShowPhoto?.(selectedDayInfo.record.check_out_photo, 'Keluar')}
-                                                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 min-h-[34px] rounded-lg transition-colors"
+                                                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-2.5 py-1.5 min-h-[34px] rounded-lg transition-colors"
                                                             >
                                                                 <Camera className="w-3.5 h-3.5" /> Foto Keluar
                                                             </button>
@@ -765,15 +758,15 @@ export default function EmployeeAttendanceCalendarModal({
                                             {/* Notes & Attachments */}
                                             <div className="space-y-2 text-xs">
                                                 {selectedDayInfo.record.check_in_notes && (
-                                                    <div className="text-blue-900 bg-blue-50 border border-blue-200/70 rounded-xl px-3 py-2 break-words">
-                                                        <span className="font-bold">Catatan Masuk:</span> {selectedDayInfo.record.check_in_notes}
+                                                    <div className="text-gray-900 bg-white border border-gray-200 border-l-4 border-l-blue-600 rounded-xl px-3 py-2 break-words">
+                                                        <span className="font-bold text-blue-700">Catatan Masuk:</span> {selectedDayInfo.record.check_in_notes}
                                                     </div>
                                                 )}
 
                                                 {!isSatpam && selectedDayInfo.record.is_lembur && (
-                                                    <div className="text-blue-900 bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2 break-words">
+                                                    <div className="text-gray-900 bg-white border border-gray-200 border-l-4 border-l-blue-600 rounded-xl p-3 space-y-2 break-words">
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <span className="font-bold">Alasan Lembur</span>
+                                                            <span className="font-bold text-blue-700">Alasan Lembur</span>
                                                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                                                 selectedDayInfo.record.overtime_status === 'Disetujui'
                                                                     ? 'bg-emerald-600 text-white'
@@ -790,14 +783,14 @@ export default function EmployeeAttendanceCalendarModal({
                                                             )}
                                                         </p>
                                                         {isAdmin && !String(selectedDayInfo.record.id).startsWith('req_') && !String(selectedDayInfo.record.id).startsWith('alpa_') && (
-                                                            <div className="flex items-center gap-2 pt-2 border-t border-blue-200/70">
+                                                            <div className="flex items-center gap-2 pt-2 border-t border-gray-200">
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => onOvertimeStatus?.(selectedDayInfo.record, 'Disetujui')}
                                                                     disabled={selectedDayInfo.record.overtime_status === 'Disetujui'}
                                                                     className={`flex-1 py-2 min-h-[38px] rounded-xl text-xs font-bold transition-colors ${
                                                                         selectedDayInfo.record.overtime_status === 'Disetujui'
-                                                                            ? 'bg-emerald-100 text-emerald-700 cursor-default'
+                                                                            ? 'bg-gray-300 text-gray-700 cursor-default'
                                                                             : 'bg-emerald-600 hover:bg-emerald-700 text-white'
                                                                     }`}
                                                                 >
@@ -809,7 +802,7 @@ export default function EmployeeAttendanceCalendarModal({
                                                                     disabled={selectedDayInfo.record.overtime_status === 'Ditolak'}
                                                                     className={`flex-1 py-2 min-h-[38px] rounded-xl text-xs font-bold transition-colors ${
                                                                         selectedDayInfo.record.overtime_status === 'Ditolak'
-                                                                            ? 'bg-rose-100 text-rose-700 cursor-default'
+                                                                            ? 'bg-gray-300 text-gray-700 cursor-default'
                                                                             : 'bg-rose-600 hover:bg-rose-700 text-white'
                                                                     }`}
                                                                 >
@@ -821,8 +814,8 @@ export default function EmployeeAttendanceCalendarModal({
                                                 )}
 
                                                 {!selectedDayInfo.record.is_lembur && selectedDayInfo.record.check_out_notes && (
-                                                    <div className="text-emerald-900 bg-emerald-50 border border-emerald-200/70 rounded-xl px-3 py-2 break-words">
-                                                        <span className="font-bold">Catatan Pulang:</span> {selectedDayInfo.record.check_out_notes}
+                                                    <div className="text-gray-900 bg-white border border-gray-200 border-l-4 border-l-emerald-600 rounded-xl px-3 py-2 break-words">
+                                                        <span className="font-bold text-emerald-700">Catatan Pulang:</span> {selectedDayInfo.record.check_out_notes}
                                                     </div>
                                                 )}
 
@@ -838,7 +831,7 @@ export default function EmployeeAttendanceCalendarModal({
                                                         <button
                                                             type="button"
                                                             onClick={() => onShowPhoto?.(selectedDayInfo.record.attachment, 'Lampiran Pengajuan')}
-                                                            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-semibold border border-blue-200/70 transition-colors"
+                                                            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors"
                                                         >
                                                             <Paperclip className="w-3.5 h-3.5" /> Lihat Lampiran
                                                         </button>
@@ -903,7 +896,7 @@ export default function EmployeeAttendanceCalendarModal({
                                             setSelectedDate(day.dateStr);
                                             setViewMode('calendar');
                                         }}
-                                        className="w-full text-left p-3.5 rounded-2xl bg-gray-50 hover:bg-blue-50/50 border border-gray-200/80 transition-colors space-y-1.5"
+                                        className="w-full text-left p-3.5 rounded-2xl bg-gray-100 hover:bg-gray-200 border border-gray-200 transition-colors space-y-1.5"
                                     >
                                         <div className="flex items-start justify-between gap-2">
                                             <span className="font-bold text-xs sm:text-sm text-gray-900">
@@ -943,7 +936,7 @@ export default function EmployeeAttendanceCalendarModal({
                 </div>
 
                 {/* Modal Footer */}
-                <div className="px-4 sm:px-6 py-3 border-t border-gray-100 bg-gray-50/80 flex items-center justify-between gap-3 shrink-0">
+                <div className="px-4 sm:px-6 py-3 border-t border-gray-200 bg-gray-100 flex items-center justify-between gap-3 shrink-0">
                     <span className="text-[11px] sm:text-xs text-gray-500">
                         Ketuk tanggal untuk melihat jam &amp; foto absen
                     </span>

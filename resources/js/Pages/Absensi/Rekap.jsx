@@ -530,7 +530,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             className={`px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center sm:justify-start gap-2 min-w-0 ${
                                 roleTab === 'all'
                                     ? 'bg-blue-600 text-white shadow-sm'
-                                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200/70'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
                             }`}
                         >
                             <Users className="w-4 h-4 shrink-0" />
@@ -542,7 +542,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             className={`px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center sm:justify-start gap-2 min-w-0 ${
                                 roleTab === 'regular'
                                     ? 'bg-blue-600 text-white shadow-sm'
-                                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200/70'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
                             }`}
                         >
                             <UserCheck className="w-4 h-4 shrink-0" />
@@ -554,7 +554,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             className={`px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center sm:justify-start gap-2 min-w-0 ${
                                 roleTab === 'satpam'
                                     ? 'bg-blue-600 text-white shadow-sm'
-                                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200/70'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
                             }`}
                         >
                             <Users className="w-4 h-4 shrink-0" />
@@ -566,7 +566,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             className={`px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl sm:rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center sm:justify-start gap-2 min-w-0 ${
                                 roleTab === 'lembur'
                                     ? 'bg-blue-600 text-white shadow-sm'
-                                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200/70'
+                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200'
                             }`}
                         >
                             <Clock className="w-4 h-4 shrink-0" />
@@ -629,7 +629,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Hadir' ? 'all' : 'Hadir')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Hadir' ? 'ring-2 ring-indigo-500 border-indigo-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
                                 <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -641,7 +641,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Shift Siang' ? 'all' : 'Shift Siang')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Shift Siang' ? 'ring-2 ring-amber-500 border-amber-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -653,7 +653,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Shift Malam' ? 'all' : 'Shift Malam')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Shift Malam' ? 'ring-2 ring-indigo-600 border-indigo-600' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-700 text-white flex items-center justify-center shrink-0">
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -665,7 +665,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Sakit' ? 'all' : 'Sakit')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Sakit' ? 'ring-2 ring-orange-500 border-orange-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0">
                                 <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -677,7 +677,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Izin' ? 'all' : 'Izin')}
                             className={`col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Izin' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
                                 <ClipboardCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -692,7 +692,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'all' ? 'all' : 'all')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'all' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -704,7 +704,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Disetujui' ? 'all' : 'Disetujui')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Disetujui' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
                                 <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -716,7 +716,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Menunggu' ? 'all' : 'Menunggu')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Menunggu' ? 'ring-2 ring-amber-500 border-amber-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -728,7 +728,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Ditolak' ? 'all' : 'Ditolak')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Ditolak' ? 'ring-2 ring-rose-500 border-rose-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
                                 <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -743,7 +743,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Hadir' ? 'all' : 'Hadir')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Hadir' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                                 <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -755,7 +755,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Sakit' ? 'all' : 'Sakit')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Sakit' ? 'ring-2 ring-orange-500 border-orange-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0">
                                 <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -767,7 +767,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Izin' ? 'all' : 'Izin')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Izin' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
                                 <ClipboardCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -779,7 +779,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Alpa' ? 'all' : 'Alpa')}
                             className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Alpa' ? 'ring-2 ring-red-500 border-red-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-50 text-red-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
                                 <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -792,7 +792,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             onClick={() => setStatusFilter(statusFilter === 'Terlambat' ? 'all' : 'Terlambat')}
                             className={`col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Terlambat' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-gray-100'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -835,14 +835,14 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                 <button
                                     type="button"
                                     onClick={() => setShowSettingsModal(true)}
-                                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 rounded-xl text-xs font-bold transition-all"
+                                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] bg-gray-200 hover:bg-gray-300 text-gray-800 border border-gray-300 rounded-xl text-xs font-bold transition-all"
                                 >
                                     <Settings className="w-4 h-4 shrink-0" />
                                     Atur Jam
                                 </button>
                                 <Link
                                     href={route('salaries.index', { month: data.month, year: data.year })}
-                                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition-all"
+                                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all"
                                 >
                                     <Wallet className="w-4 h-4 shrink-0" />
                                     Gaji
@@ -859,11 +859,11 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                     key={u.id || idx}
                                     type="button"
                                     onClick={() => openEmployeeCalendar(u)}
-                                    className="w-full text-left p-4 space-y-3 hover:bg-blue-50/40 active:bg-blue-50/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+                                    className="w-full text-left p-4 space-y-3 bg-white hover:bg-gray-50 active:bg-gray-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
                                 >
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                            <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center shrink-0">
+                                            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
                                                 {(u.name || '?').charAt(0).toUpperCase()}
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -882,69 +882,69 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                     </div>
                                     {roleTab === 'satpam' ? (
                                         <div className="grid grid-cols-2 gap-2 text-center">
-                                            <div className="bg-amber-50 border border-amber-200/70 rounded-xl py-2 px-2.5 flex items-center justify-between">
-                                                <span className="text-xs text-amber-800 font-semibold">Shift Siang</span>
-                                                <span className="text-sm font-black text-amber-900 tabular-nums">{u.shift_siang || 0}</span>
+                                            <div className="bg-amber-500 text-white rounded-xl py-2 px-2.5 flex items-center justify-between shadow-sm">
+                                                <span className="text-xs text-amber-50 font-semibold">Shift Siang</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.shift_siang || 0}</span>
                                             </div>
-                                            <div className="bg-indigo-50 border border-indigo-200/70 rounded-xl py-2 px-2.5 flex items-center justify-between">
-                                                <span className="text-xs text-indigo-800 font-semibold">Shift Malam</span>
-                                                <span className="text-sm font-black text-indigo-900 tabular-nums">{u.shift_malam || 0}</span>
+                                            <div className="bg-indigo-600 text-white rounded-xl py-2 px-2.5 flex items-center justify-between shadow-sm">
+                                                <span className="text-xs text-indigo-100 font-semibold">Shift Malam</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.shift_malam || 0}</span>
                                             </div>
-                                            <div className="bg-orange-50 border border-orange-200/70 rounded-xl py-2 px-2.5 flex items-center justify-between">
-                                                <span className="text-xs text-orange-800 font-semibold">Sakit</span>
-                                                <span className="text-sm font-black text-orange-900 tabular-nums">{u.sakit || 0}</span>
+                                            <div className="bg-orange-500 text-white rounded-xl py-2 px-2.5 flex items-center justify-between shadow-sm">
+                                                <span className="text-xs text-orange-50 font-semibold">Sakit</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.sakit || 0}</span>
                                             </div>
-                                            <div className="bg-emerald-50 border border-emerald-200/70 rounded-xl py-2 px-2.5 flex items-center justify-between">
-                                                <span className="text-xs text-emerald-800 font-semibold">Izin</span>
-                                                <span className="text-sm font-black text-emerald-900 tabular-nums">{u.izin || 0}</span>
+                                            <div className="bg-emerald-600 text-white rounded-xl py-2 px-2.5 flex items-center justify-between shadow-sm">
+                                                <span className="text-xs text-emerald-100 font-semibold">Izin</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.izin || 0}</span>
                                             </div>
                                         </div>
                                     ) : roleTab === 'lembur' ? (
                                         <div className="grid grid-cols-2 gap-2">
-                                            <div className="bg-blue-50 border border-blue-200/70 rounded-xl p-2.5">
-                                                <span className="text-[11px] text-blue-700 font-semibold block">Total Lembur</span>
-                                                <span className="text-sm font-black text-blue-900 tabular-nums">{u.lembur || 0} Kali</span>
+                                            <div className="bg-blue-600 text-white rounded-xl p-2.5 shadow-sm">
+                                                <span className="text-[11px] text-blue-100 font-semibold block">Total Lembur</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.lembur || 0} Kali</span>
                                             </div>
-                                            <div className="bg-indigo-50 border border-indigo-200/70 rounded-xl p-2.5">
-                                                <span className="text-[11px] text-indigo-700 font-semibold block">Weekday (Jam 20)</span>
-                                                <span className="text-sm font-black text-indigo-900 tabular-nums">{u.lembur_weekday_pertama || 0}x</span>
+                                            <div className="bg-indigo-600 text-white rounded-xl p-2.5 shadow-sm">
+                                                <span className="text-[11px] text-indigo-100 font-semibold block">Weekday (Jam 20)</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.lembur_weekday_pertama || 0}x</span>
                                             </div>
-                                            <div className="bg-purple-50 border border-purple-200/70 rounded-xl p-2.5">
-                                                <span className="text-[11px] text-purple-700 font-semibold block">Lembur Weekend</span>
-                                                <span className="text-sm font-black text-purple-900 tabular-nums">{u.lembur_sabtu || 0} Jam</span>
+                                            <div className="bg-purple-600 text-white rounded-xl p-2.5 shadow-sm">
+                                                <span className="text-[11px] text-purple-100 font-semibold block">Lembur Weekend</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.lembur_sabtu || 0} Jam</span>
                                             </div>
-                                            <div className="bg-emerald-50 border border-emerald-200/70 rounded-xl p-2.5">
-                                                <span className="text-[11px] text-emerald-700 font-semibold block">Estimasi Nominal</span>
-                                                <span className="text-xs font-black text-emerald-900 tabular-nums break-words">
+                                            <div className="bg-emerald-600 text-white rounded-xl p-2.5 shadow-sm">
+                                                <span className="text-[11px] text-emerald-100 font-semibold block">Estimasi Nominal</span>
+                                                <span className="text-xs font-black text-white tabular-nums break-words">
                                                     {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(u.nominal_lembur || 0)}
                                                 </span>
                                             </div>
                                         </div>
                                     ) : (
                                         <div className="grid grid-cols-3 gap-2 text-center">
-                                            <div className="bg-blue-50 border border-blue-200/70 rounded-xl py-2 px-1.5">
-                                                <span className="text-[11px] text-blue-700 font-semibold block">Hadir</span>
-                                                <span className="text-sm font-black text-blue-900 tabular-nums">{u.hadir}</span>
+                                            <div className="bg-blue-600 text-white rounded-xl py-2 px-1.5 shadow-sm">
+                                                <span className="text-[11px] text-blue-100 font-semibold block">Hadir</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.hadir}</span>
                                             </div>
-                                            <div className="bg-orange-50 border border-orange-200/70 rounded-xl py-2 px-1.5">
-                                                <span className="text-[11px] text-orange-700 font-semibold block">Sakit</span>
-                                                <span className="text-sm font-black text-orange-900 tabular-nums">{u.sakit}</span>
+                                            <div className="bg-orange-500 text-white rounded-xl py-2 px-1.5 shadow-sm">
+                                                <span className="text-[11px] text-orange-50 font-semibold block">Sakit</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.sakit}</span>
                                             </div>
-                                            <div className="bg-emerald-50 border border-emerald-200/70 rounded-xl py-2 px-1.5">
-                                                <span className="text-[11px] text-emerald-700 font-semibold block">Izin</span>
-                                                <span className="text-sm font-black text-emerald-900 tabular-nums">{u.izin}</span>
+                                            <div className="bg-emerald-600 text-white rounded-xl py-2 px-1.5 shadow-sm">
+                                                <span className="text-[11px] text-emerald-100 font-semibold block">Izin</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.izin}</span>
                                             </div>
-                                            <div className="bg-rose-50 border border-rose-200/70 rounded-xl py-2 px-1.5">
-                                                <span className="text-[11px] text-rose-700 font-semibold block">Alpa</span>
-                                                <span className="text-sm font-black text-rose-900 tabular-nums">{u.alpa}</span>
+                                            <div className="bg-rose-600 text-white rounded-xl py-2 px-1.5 shadow-sm">
+                                                <span className="text-[11px] text-rose-100 font-semibold block">Alpa</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.alpa}</span>
                                             </div>
-                                            <div className="bg-amber-50 border border-amber-200/70 rounded-xl py-2 px-1.5">
-                                                <span className="text-[11px] text-amber-800 font-semibold block">Telat</span>
-                                                <span className="text-sm font-black text-amber-900 tabular-nums">{u.terlambat || 0}</span>
+                                            <div className="bg-amber-500 text-white rounded-xl py-2 px-1.5 shadow-sm">
+                                                <span className="text-[11px] text-amber-50 font-semibold block">Telat</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.terlambat || 0}</span>
                                             </div>
-                                            <div className="bg-indigo-50 border border-indigo-200/70 rounded-xl py-2 px-1.5">
-                                                <span className="text-[11px] text-indigo-700 font-semibold block">Lembur</span>
-                                                <span className="text-sm font-black text-indigo-900 tabular-nums">{u.lembur || 0}</span>
+                                            <div className="bg-indigo-600 text-white rounded-xl py-2 px-1.5 shadow-sm">
+                                                <span className="text-[11px] text-indigo-100 font-semibold block">Lembur</span>
+                                                <span className="text-sm font-black text-white tabular-nums">{u.lembur || 0}</span>
                                             </div>
                                         </div>
                                     )}
@@ -966,7 +966,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 {roleTab === 'satpam' ? (
-                                    <tr className="bg-gray-50/70 text-gray-600 text-xs uppercase tracking-wider border-b border-gray-100">
+                                    <tr className="bg-gray-100 text-gray-700 text-xs uppercase tracking-wider border-b border-gray-200">
                                         <th className="py-3.5 px-5 font-semibold">Nama Satpam</th>
                                         <th className="py-3.5 px-4 font-semibold text-center text-blue-600">Total Hadir</th>
                                         <th className="py-3.5 px-4 font-semibold text-center text-amber-600">Shift Siang</th>
@@ -976,7 +976,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                         <th className="py-3.5 px-5 font-semibold text-right">Kalender</th>
                                     </tr>
                                 ) : roleTab === 'lembur' ? (
-                                    <tr className="bg-gray-50/70 text-gray-600 text-xs uppercase tracking-wider border-b border-gray-100">
+                                    <tr className="bg-gray-100 text-gray-700 text-xs uppercase tracking-wider border-b border-gray-200">
                                         <th className="py-3.5 px-5 font-semibold">Nama Karyawan</th>
                                         <th className="py-3.5 px-4 font-semibold text-center text-blue-600">Total Lembur</th>
                                         <th className="py-3.5 px-4 font-semibold text-center text-indigo-600">Weekday (Jam Pertama)</th>
@@ -986,7 +986,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                         <th className="py-3.5 px-5 font-semibold text-right">Kalender</th>
                                     </tr>
                                 ) : (
-                                    <tr className="bg-gray-50/70 text-gray-600 text-xs uppercase tracking-wider border-b border-gray-100">
+                                    <tr className="bg-gray-100 text-gray-700 text-xs uppercase tracking-wider border-b border-gray-200">
                                         <th className="py-3.5 px-5 font-semibold">Nama Karyawan</th>
                                         <th className="py-3.5 px-4 font-semibold text-center text-blue-600">Hadir</th>
                                         <th className="py-3.5 px-4 font-semibold text-center text-orange-600">Sakit</th>
@@ -1012,12 +1012,12 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                     openEmployeeCalendar(u);
                                                 }
                                             }}
-                                            className="border-b border-gray-50 hover:bg-blue-50/50 transition-colors cursor-pointer group focus:outline-none focus-visible:bg-blue-50"
+                                            className="border-b border-gray-100 bg-white hover:bg-gray-100 transition-colors cursor-pointer group focus:outline-none focus-visible:bg-gray-100"
                                             title={`Klik untuk melihat kalender bulanan ${u.name}`}
                                         >
                                             <td className="py-3.5 px-5 font-semibold text-gray-900 group-hover:text-blue-700 transition-colors">
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                                    <div className="w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-blue-700 transition-colors">
                                                         {(u.name || '?').charAt(0).toUpperCase()}
                                                     </div>
                                                     <span>{u.name}</span>
@@ -1052,7 +1052,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                             )}
 
                                             <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white group-hover:bg-blue-700 transition-colors">
                                                     <CalendarDays className="w-3.5 h-3.5" />
                                                     Kalender
                                                 </span>
@@ -1085,7 +1085,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             </span>
                         </h3>
                         <ExportDropdown pdfRoute={route('absensi.rekap.export-pdf', { month: data.month, year: data.year, user_id: data.user_id })} trigger={
-                            <button type="button" className="text-xs sm:text-sm font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/70 flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl transition-colors">
+                            <button type="button" className="text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl transition-colors shadow-sm">
                                 <Download className="w-4 h-4 shrink-0" /> Export PDF
                             </button>
                         } />
@@ -1099,7 +1099,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                             </div>
                         ) : (
                             paginatedList.map((item, idx) => (
-                                <div key={item.id || idx} className="p-4 space-y-3 hover:bg-gray-50/50 transition-colors">
+                                <div key={item.id || idx} className="p-4 space-y-3 bg-white hover:bg-gray-50 transition-colors">
                                     {/* Top: Name, Date, Type Badge, and Actions */}
                                     <div className="flex items-start justify-between gap-2">
                                         <div className="min-w-0 flex-1">
@@ -1148,7 +1148,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                     )}
 
                                     {/* Check In & Check Out 2-column Box */}
-                                    <div className="grid grid-cols-2 gap-2.5 bg-gray-50 p-3 rounded-xl border border-gray-200/70">
+                                    <div className="grid grid-cols-2 gap-2.5 bg-gray-100 p-3 rounded-xl border border-gray-200">
                                         {/* Masuk */}
                                         <div className="space-y-1.5 min-w-0">
                                             <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">
@@ -1166,7 +1166,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                 <button
                                                     type="button"
                                                     onClick={() => handleShowPhoto(item.check_in_photo, 'Masuk')}
-                                                    className="inline-flex items-center gap-1.5 text-xs text-blue-700 bg-white hover:bg-blue-50 border border-blue-200/70 px-2.5 py-1.5 min-h-[34px] rounded-lg font-semibold transition-colors"
+                                                    className="inline-flex items-center gap-1.5 text-xs text-white bg-blue-600 hover:bg-blue-700 px-2.5 py-1.5 min-h-[34px] rounded-lg font-semibold transition-colors"
                                                 >
                                                     <Camera className="w-3.5 h-3.5 shrink-0" /> Foto Masuk
                                                 </button>
@@ -1198,7 +1198,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                 <button
                                                     type="button"
                                                     onClick={() => handleShowPhoto(item.check_out_photo, 'Keluar')}
-                                                    className="inline-flex items-center gap-1.5 text-xs text-blue-700 bg-white hover:bg-blue-50 border border-blue-200/70 px-2.5 py-1.5 min-h-[34px] rounded-lg font-semibold transition-colors"
+                                                    className="inline-flex items-center gap-1.5 text-xs text-white bg-blue-600 hover:bg-blue-700 px-2.5 py-1.5 min-h-[34px] rounded-lg font-semibold transition-colors"
                                                 >
                                                     <Camera className="w-3.5 h-3.5 shrink-0" /> Foto Keluar
                                                 </button>
@@ -1220,10 +1220,10 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                 <button
                                                     type="button"
                                                     onClick={() => handleShowPhoto(item.attachment, 'Lampiran Pengajuan')}
-                                                    className="inline-flex items-center gap-1.5 text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200/70 px-3 py-1.5 min-h-[36px] rounded-xl font-semibold transition-colors"
+                                                    className="inline-flex items-center gap-1.5 text-xs text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 min-h-[36px] rounded-xl font-semibold transition-colors"
                                                     title="Lihat lampiran pengajuan"
                                                 >
-                                                    <Paperclip className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                                                    <Paperclip className="w-3.5 h-3.5 text-white shrink-0" />
                                                     Lihat Lampiran
                                                 </button>
                                             )}
@@ -1231,16 +1231,16 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
 
                                         {/* Keterangan Masuk */}
                                         {item.check_in_notes && (
-                                            <div className="text-xs text-blue-900 bg-blue-50/80 border border-blue-200/60 rounded-xl px-3 py-2 break-words">
-                                                <span className="font-bold text-blue-950">Masuk:</span> {item.check_in_notes}
+                                            <div className="text-xs text-gray-900 bg-gray-100 border border-gray-200 border-l-4 border-l-blue-600 rounded-xl px-3 py-2 break-words">
+                                                <span className="font-bold text-blue-700">Masuk:</span> {item.check_in_notes}
                                             </div>
                                         )}
 
                                         {/* Alasan Lembur Khusus Jika Lembur */}
                                         {!item.is_satpam && item.is_lembur && (
-                                            <div className="text-xs text-blue-900 bg-blue-50 border border-blue-200 rounded-xl p-3 break-words space-y-2">
+                                            <div className="text-xs text-gray-900 bg-gray-100 border border-gray-200 border-l-4 border-l-blue-600 rounded-xl p-3 break-words space-y-2">
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <span className="font-bold text-blue-950 flex items-center gap-1">
+                                                    <span className="font-bold text-blue-700 flex items-center gap-1">
                                                         <Clock className="w-3.5 h-3.5 text-blue-600 inline" /> Alasan:
                                                     </span>
                                                     <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -1259,14 +1259,14 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                     )}
                                                 </div>
                                                 {(isAdmin || isSuperAdmin) && !item.id.toString().startsWith('req_') && !item.id.toString().startsWith('alpa_') && (
-                                                    <div className="flex items-center gap-2 pt-2 border-t border-blue-200/60">
+                                                    <div className="flex items-center gap-2 pt-2 border-t border-gray-200">
                                                         <button
                                                             type="button"
                                                             onClick={() => handleOvertimeStatus(item, 'Disetujui')}
                                                             disabled={item.overtime_status === 'Disetujui'}
                                                             className={`flex-1 py-2 min-h-[38px] rounded-xl text-xs font-bold transition-colors text-center ${
                                                                 item.overtime_status === 'Disetujui'
-                                                                    ? 'bg-emerald-100 text-emerald-700 cursor-default'
+                                                                    ? 'bg-gray-300 text-gray-700 cursor-default'
                                                                     : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
                                                             }`}
                                                         >
@@ -1278,7 +1278,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                             disabled={item.overtime_status === 'Ditolak'}
                                                             className={`flex-1 py-2 min-h-[38px] rounded-xl text-xs font-bold transition-colors text-center ${
                                                                 item.overtime_status === 'Ditolak'
-                                                                    ? 'bg-rose-100 text-rose-700 cursor-default'
+                                                                    ? 'bg-gray-300 text-gray-700 cursor-default'
                                                                     : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'
                                                             }`}
                                                         >
@@ -1291,14 +1291,14 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
 
                                         {/* Keterangan Pulang Biasa (Jika Tidak Lembur) */}
                                         {!item.is_lembur && item.check_out_notes && (
-                                            <div className="text-xs text-emerald-900 bg-emerald-50/80 border border-emerald-200/60 rounded-xl px-3 py-2 break-words">
-                                                <span className="font-bold text-emerald-950">Pulang:</span> {item.check_out_notes}
+                                            <div className="text-xs text-gray-900 bg-gray-100 border border-gray-200 border-l-4 border-l-emerald-600 rounded-xl px-3 py-2 break-words">
+                                                <span className="font-bold text-emerald-700">Pulang:</span> {item.check_out_notes}
                                             </div>
                                         )}
 
                                         {/* Fallback Legacy Notes */}
                                         {!item.is_lembur && !item.check_in_notes && !item.check_out_notes && item.notes && (
-                                            <div className="text-xs text-gray-600 italic break-words bg-gray-50 px-3 py-2 rounded-xl border border-gray-100">
+                                            <div className="text-xs text-gray-700 italic break-words bg-gray-100 px-3 py-2 rounded-xl border border-gray-200">
                                                 &quot;{item.notes}&quot;
                                             </div>
                                         )}
@@ -1311,7 +1311,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                         <button
                                                             type="button"
                                                             onClick={() => handleEditAbsensi(item)}
-                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/70 rounded-xl text-xs font-semibold transition-colors"
+                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors"
                                                             title="Edit Keterangan Masuk & Pulang"
                                                         >
                                                             <Edit className="w-3.5 h-3.5" />
@@ -1343,7 +1343,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDeleteAbsensi(item.id)}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 rounded-xl text-xs font-semibold transition-colors"
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition-colors"
                                                         title="Hapus Data"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
@@ -1362,7 +1362,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                     <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                                <tr className="bg-gray-50/70 text-gray-600 text-xs uppercase tracking-wider border-b border-gray-100">
+                                <tr className="bg-gray-100 text-gray-700 text-xs uppercase tracking-wider border-b border-gray-200">
                                     <th className="py-3.5 px-5 font-semibold">Karyawan</th>
                                     <th className="py-3.5 px-4 font-semibold">Tanggal</th>
                                     <th className="py-3.5 px-4 font-semibold">Tipe Absen</th>
@@ -1386,7 +1386,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                     </tr>
                                 ) : (
                                     paginatedList.map((item, idx) => (
-                                        <tr key={item.id || idx} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                                        <tr key={item.id || idx} className="border-b border-gray-100 bg-white hover:bg-gray-50 transition-colors">
                                             <td className="py-3.5 px-5 font-medium">
                                                 <div className="flex items-center gap-1.5">
                                                     <button
@@ -1493,16 +1493,16 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
 
                                                     {/* Keterangan Masuk */}
                                                     {item.check_in_notes && (
-                                                        <div className="text-[11px] text-blue-800 bg-blue-50/80 border border-blue-200/60 rounded px-2 py-0.5 max-w-[240px] break-words">
-                                                            <span className="font-bold text-blue-900">Masuk:</span> {item.check_in_notes}
+                                                        <div className="text-[11px] text-gray-900 bg-gray-100 border border-gray-200 border-l-4 border-l-blue-600 rounded px-2 py-0.5 max-w-[240px] break-words">
+                                                            <span className="font-bold text-blue-700">Masuk:</span> {item.check_in_notes}
                                                         </div>
                                                     )}
 
                                                     {/* Alasan Lembur Khusus Jika Lembur */}
                                                     {!item.is_satpam && item.is_lembur && (
-                                                        <div className="text-[11px] text-blue-900 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5 max-w-[280px] break-words space-y-1.5">
+                                                        <div className="text-[11px] text-gray-900 bg-gray-100 border border-gray-200 border-l-4 border-l-blue-600 rounded-lg px-2.5 py-1.5 max-w-[280px] break-words space-y-1.5">
                                                             <div className="flex items-center justify-between gap-2">
-                                                                <span className="font-bold text-blue-950 flex items-center gap-1">
+                                                                <span className="font-bold text-blue-700 flex items-center gap-1">
                                                                     <Clock className="w-3 h-3 text-blue-600 inline" /> Alasan :
                                                                 </span>
                                                                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -1521,14 +1521,14 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                                 )}
                                                             </div>
                                                             {(isAdmin || isSuperAdmin) && !item.id.toString().startsWith('req_') && !item.id.toString().startsWith('alpa_') && (
-                                                                <div className="flex items-center gap-1.5 pt-1 border-t border-blue-200/60">
+                                                                <div className="flex items-center gap-1.5 pt-1 border-t border-gray-200">
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleOvertimeStatus(item, 'Disetujui')}
                                                                         disabled={item.overtime_status === 'Disetujui'}
                                                                         className={`px-2.5 py-1 rounded text-[10px] font-bold transition-colors ${
                                                                             item.overtime_status === 'Disetujui'
-                                                                                ? 'bg-emerald-100 text-emerald-700 cursor-default'
+                                                                                ? 'bg-gray-300 text-gray-700 cursor-default'
                                                                                 : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
                                                                         }`}
                                                                     >
@@ -1540,7 +1540,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                                         disabled={item.overtime_status === 'Ditolak'}
                                                                         className={`px-2.5 py-1 rounded text-[10px] font-bold transition-colors ${
                                                                             item.overtime_status === 'Ditolak'
-                                                                                ? 'bg-rose-100 text-rose-700 cursor-default'
+                                                                                ? 'bg-gray-300 text-gray-700 cursor-default'
                                                                                 : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'
                                                                         }`}
                                                                     >
@@ -1553,8 +1553,8 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
 
                                                     {/* Keterangan Pulang Biasa (Jika Tidak Lembur) */}
                                                     {!item.is_lembur && item.check_out_notes && (
-                                                        <div className="text-[11px] text-emerald-800 bg-emerald-50/80 border border-emerald-200/60 rounded px-2 py-0.5 max-w-[240px] break-words">
-                                                            <span className="font-bold text-emerald-900">Pulang:</span> {item.check_out_notes}
+                                                        <div className="text-[11px] text-gray-900 bg-gray-100 border border-gray-200 border-l-4 border-l-emerald-600 rounded px-2 py-0.5 max-w-[240px] break-words">
+                                                            <span className="font-bold text-emerald-700">Pulang:</span> {item.check_out_notes}
                                                         </div>
                                                     )}
 
@@ -1599,7 +1599,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                     <div className="flex justify-end gap-1">
                                                         <button 
                                                             onClick={() => handleEditAbsensi(item)}
-                                                            className="p-1.5 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                                                            className="p-1.5 text-gray-500 hover:text-white hover:bg-blue-600 rounded-lg transition-colors"
                                                             title="Edit Keterangan"
                                                         >
                                                             <Edit className="w-4 h-4" />
@@ -1607,7 +1607,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                         {!item.id.startsWith('alpa_') && (
                                                             <button 
                                                                 onClick={() => handleDeleteAbsensi(item.id)}
-                                                                className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                                                                className="p-1.5 text-gray-500 hover:text-white hover:bg-rose-600 rounded-lg transition-colors"
                                                                 title="Hapus Data"
                                                             >
                                                                 <Trash2 className="w-4 h-4" />
@@ -1646,7 +1646,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                             className={`min-w-[36px] sm:min-w-[40px] h-9 sm:h-10 flex items-center justify-center rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
                                                 currentPage === page
                                                     ? 'bg-blue-600 text-white shadow-sm'
-                                                    : 'text-gray-600 hover:bg-gray-50 border border-transparent'
+                                                    : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200'
                                             }`}
                                         >
                                             {page}
@@ -1671,7 +1671,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
 
                 {showSettingsModal && (
                     <div
-                        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900/50 backdrop-blur-sm p-0 sm:p-4"
+                        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-gray-900 p-0 sm:p-4"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setShowSettingsModal(false);
                         }}
@@ -1786,7 +1786,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                     </div>
                                 </div>
 
-                                <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-800 leading-relaxed">
+                                <div className="bg-gray-100 border border-gray-200 border-l-4 border-l-blue-600 rounded-xl p-3 text-xs text-gray-800 leading-relaxed">
                                     Maksimal keterlambatan <b>{settingsForm.toleransi_terlambat_lembur_jam} jam</b> di hari esoknya bagi karyawan yang lembur mulai jam <b>{settingsForm.jam_mulai_lembur_weekday}</b> sampai selesai (dan lemburnya sudah Ter-ACC).
                                 </div>
 
