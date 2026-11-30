@@ -288,7 +288,7 @@ export default function Show({ provider, products, filters }) {
 
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm text-left">
-                                <thead className="text-xs text-gray-500 bg-gray-50/50 uppercase border-b border-gray-100">
+                                <thead className="text-xs text-gray-500 bg-gray-50 uppercase border-b border-gray-100">
                                     <tr>
                                         <th className="px-6 py-4 font-semibold">Nama Barang & Kode</th>
                                         <th className="px-6 py-4 font-semibold">No. Registrasi</th>
@@ -541,7 +541,7 @@ export default function Show({ provider, products, filters }) {
                                     </div>
                                 </div>
 
-                                <div className="p-6 border-t border-gray-100 bg-gray-50/50 sticky bottom-0 z-10 rounded-b-3xl flex justify-end gap-3">
+                                <div className="p-6 border-t border-gray-100 bg-gray-50 sticky bottom-0 z-10 rounded-b-3xl flex justify-end gap-3">
                                     <SecondaryButton type="button" onClick={() => setIsModalOpen(false)} className="rounded-xl px-6 py-3">Batal</SecondaryButton>
                                     <PrimaryButton disabled={processing} >
                                         {processing ? 'Menyimpan...' : 'Simpan'}

@@ -350,7 +350,7 @@ export default function Authenticated({ user, header, children }) {
             {/* Sidebar Desktop */}
             <aside className={`hidden lg:flex flex-col bg-white border-r border-gray-100 shadow-[2px_0_8px_-4px_rgba(0,0,0,0.1)] fixed h-full z-20 transition-all duration-300 ${sidebarCollapsed ? 'w-20' : 'w-64'}`}>
                 <div className="p-6 flex items-center justify-center h-28 border-b border-gray-50 mb-2">
-                    <Link href={route('dashboard')} className={`relative flex items-center justify-center bg-white rounded-2xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-gray-100/80 hover:shadow-[0_4px_15px_-3px_rgba(6,81,237,0.15)] hover:border-blue-100 transition-all duration-300 group overflow-hidden ${sidebarCollapsed ? 'w-12 h-12 p-2' : 'w-full h-16 p-2'}`}>
+                    <Link href={route('dashboard')} className={`relative flex items-center justify-center bg-white rounded-2xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-gray-200 hover:shadow-[0_4px_15px_-3px_rgba(6,81,237,0.15)] hover:border-blue-100 transition-all duration-300 group overflow-hidden ${sidebarCollapsed ? 'w-12 h-12 p-2' : 'w-full h-16 p-2'}`}>
                         {/* Decorative background glow */}
                         <div className="absolute inset-0 bg-gradient-to-tr from-blue-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                         
@@ -386,7 +386,7 @@ export default function Authenticated({ user, header, children }) {
             {/* Main Content Area */}
             <div className={`flex-1 min-w-0 max-w-full overflow-x-hidden flex flex-col min-h-screen transition-all duration-300 ${sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'}`}>
                 {/* Topbar */}
-                <header className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100 shadow-sm transition-all duration-300">
+                <header className="bg-white sticky top-0 z-50 border-b border-gray-200 shadow-sm transition-all duration-300">
                     <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
                         <div className="flex justify-between h-16">
                             <div className="flex items-center lg:hidden">
@@ -555,7 +555,7 @@ export default function Authenticated({ user, header, children }) {
                 </div>
 
                 {header && (
-                    <div className="md:hidden bg-white/50 border-b border-gray-100/50 backdrop-blur-sm transition-all duration-300">
+                    <div className="md:hidden bg-white border-b border-gray-200 transition-all duration-300">
                         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
                             {header}
                         </div>

@@ -461,7 +461,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                     router.get(route(isApprovalView ? 'payment-approvals.show' : 'payment-requests.show', pr.id));
                                                 }
                                             }}
-                                            className="bg-white border border-gray-200/90 rounded-2xl p-3.5 sm:p-4 shadow-xs hover:border-blue-400 cursor-pointer transition active:scale-[0.99] space-y-2.5"
+                                            className="bg-white border border-gray-200 rounded-2xl p-3.5 sm:p-4 shadow-xs hover:border-blue-400 cursor-pointer transition active:scale-[0.99] space-y-2.5"
                                         >
                                             {/* Top row: Date + Category Badge on left, Status Badge on right */}
                                             <div className="flex items-center justify-between gap-2">
@@ -486,7 +486,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                             </div>
 
                                             {/* Requester & Recipient Box */}
-                                            <div className="grid grid-cols-2 gap-2 bg-gray-50/80 p-2.5 rounded-xl border border-gray-100 text-xs">
+                                            <div className="grid grid-cols-2 gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-100 text-xs">
                                                 <div className="min-w-0">
                                                     <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Pengaju</span>
                                                     <span className="font-bold text-gray-800 block truncate">{pr.requester?.name || '-'}</span>
@@ -497,7 +497,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="border-l border-gray-200/80 pl-2.5 min-w-0">
+                                                <div className="border-l border-gray-200 pl-2.5 min-w-0">
                                                     <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Penerima</span>
                                                     <span className="font-bold text-gray-800 block break-words line-clamp-2">{pr.recipient_name || '-'}</span>
                                                 </div>
@@ -516,7 +516,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                             )}
 
                                             {!isApprovalView && !revData && pr.notes && (
-                                                <div className="text-xs text-gray-600 bg-blue-50/50 border border-blue-100/60 rounded-xl px-2.5 py-1.5 line-clamp-2">
+                                                <div className="text-xs text-gray-600 bg-blue-50 border border-blue-100 rounded-xl px-2.5 py-1.5 line-clamp-2">
                                                     <span className="font-bold text-blue-900">Catatan:</span> {pr.notes}
                                                 </div>
                                             )}

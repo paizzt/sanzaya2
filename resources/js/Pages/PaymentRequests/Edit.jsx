@@ -249,7 +249,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                             <h4 className="font-bold text-amber-950 text-sm sm:text-base">
                                                 Catatan Revisi dari Finance
                                             </h4>
-                                            <span className="text-xs text-amber-800 font-semibold bg-amber-200/70 px-2.5 py-0.5 rounded-full">
+                                            <span className="text-xs text-amber-800 font-semibold bg-amber-200 px-2.5 py-0.5 rounded-full">
                                                 {latestRevision.acted_at ? dayjs(latestRevision.acted_at).format('DD MMMM YYYY HH:mm') : ''}
                                             </span>
                                         </div>
@@ -672,7 +672,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                 {/* Upload Berkas / Foto Baru */}
                                 <div className="space-y-3">
                                     <InputLabel value="Tambah File Dokumen / Foto Baru" />
-                                    <div className="border-2 border-dashed border-gray-200 hover:border-indigo-400 rounded-2xl p-6 text-center transition-colors bg-gray-50/50">
+                                    <div className="border-2 border-dashed border-gray-200 hover:border-indigo-400 rounded-2xl p-6 text-center transition-colors bg-gray-50">
                                         <input
                                             type="file"
                                             id="lampiran-upload-edit"

@@ -347,7 +347,7 @@ export default function Index({ vehicles }) {
                         </div>
 
                         {/* Body Modal */}
-                        <div className="p-6 overflow-y-auto bg-gray-50/50">
+                        <div className="p-6 overflow-y-auto bg-gray-50">
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                                 
                                 {/* Kolom Kiri: Info Utama & Foto */}

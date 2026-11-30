@@ -218,14 +218,14 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
 
         let color = '';
         if (perc < 34) {
-            color = 'rgba(239, 68, 68, 0.2)';
+            color = '#FEE2E2';
         } else if (perc < 67) {
-            color = 'rgba(234, 179, 8, 0.25)';
+            color = '#FEF3C7';
         } else {
-            color = 'rgba(34, 197, 94, 0.2)';
+            color = '#DCFCE7';
         }
 
-        return `linear-gradient(to right, ${color} ${fillPerc}%, transparent ${fillPerc}%)`;
+        return `linear-gradient(to right, ${color} ${fillPerc}%, #FFFFFF ${fillPerc}%)`;
     };
 
     const handleCardKeyDown = (e, onActivate) => {
@@ -261,7 +261,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
 
                         if (totalValue) {
                             return (
-                                <div className="flex flex-wrap justify-between items-center p-3.5 sm:p-4 mb-2 bg-blue-50/80 rounded-xl border border-blue-100 gap-2">
+                                <div className="flex flex-wrap justify-between items-center p-3.5 sm:p-4 mb-2 bg-blue-50 rounded-xl border border-blue-100 gap-2">
                                     <span className="font-bold text-blue-900 text-xs sm:text-base shrink-0">Total Keseluruhan</span>
                                     <span className="font-bold text-blue-700 text-sm sm:text-lg text-right break-words tabular-nums">{totalValue}</span>
                                 </div>
@@ -294,7 +294,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 </div>
                                 <div className="space-y-2.5 mt-3 max-h-[55vh] overflow-y-auto pr-1 custom-scrollbar">
                                     {Object.entries(ptData || {}).map(([key, value], idx) => (
-                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-indigo-50/30 hover:bg-indigo-50/60 rounded-xl border border-indigo-100 transition-colors gap-1.5 sm:gap-3">
+                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-slate-50 hover:bg-indigo-50 rounded-xl border border-indigo-100 transition-colors gap-1.5 sm:gap-3">
                                             <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
                                                 <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0">
                                                     {idx + 1}
@@ -330,7 +330,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 </div>
                                 <div className="space-y-2.5 mt-3 max-h-[55vh] overflow-y-auto pr-1 custom-scrollbar">
                                     {Object.entries(salesData || {}).map(([key, value], idx) => (
-                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-blue-50/30 hover:bg-blue-50/60 rounded-xl border border-blue-100 transition-colors gap-1.5 sm:gap-3">
+                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-slate-50 hover:bg-blue-50 rounded-xl border border-blue-100 transition-colors gap-1.5 sm:gap-3">
                                             <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
                                                 <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0">
                                                     {idx + 1}
@@ -368,7 +368,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                         <div className="space-y-2.5 mt-3 max-h-[55vh] overflow-y-auto pr-1 custom-scrollbar">
                             {detailModal.type === 'outlet' || detailModal.type === 'produk' ? (
                                 Object.entries(detailModal?.data || {}).map(([key, value], idx) => (
-                                    <div key={idx} className="bg-white rounded-xl border border-gray-200/80 p-3.5 sm:p-4 shadow-sm">
+                                    <div key={idx} className="bg-white rounded-xl border border-gray-200 p-3.5 sm:p-4 shadow-sm">
                                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start border-b border-gray-100 pb-3 mb-3 gap-2">
                                             <div className="flex items-start gap-2.5 min-w-0 flex-1">
                                                 <div className={`w-6 h-6 rounded-full ${detailModal.type === 'outlet' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'} flex items-center justify-center text-xs font-bold shrink-0`}>
@@ -429,7 +429,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                         ? value.replace(/\s*\/\s*Rp\s*[\d\.,]+\s*(\([^\)]+\))/, ' $1')
                                         : value;
                                     return (
-                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-gray-50/70 hover:bg-gray-50 rounded-xl border border-gray-100 transition-colors gap-1.5 sm:gap-3">
+                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-100 transition-colors gap-1.5 sm:gap-3">
                                             <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
                                                 <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0">
                                                     {idx + 1}
@@ -518,13 +518,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                     <button
                                         type="button"
                                         onClick={() => setChartFormat(prev => prev === 'compact' ? 'full' : 'compact')}
-                                        className="text-xs px-3 py-1.5 min-h-[36px] bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-xl font-medium transition-colors border border-gray-200/80 whitespace-nowrap"
+                                        className="text-xs px-3 py-1.5 min-h-[36px] bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-xl font-medium transition-colors border border-gray-200 whitespace-nowrap"
                                     >
                                         {chartFormat === 'compact' ? 'Label: Singkat (M/Jt)' : 'Label: Penuh (Rp)'}
                                     </button>
                                 )}
 
-                                <div className="inline-flex p-0.5 bg-gray-100 rounded-xl text-xs font-semibold border border-gray-200/60">
+                                <div className="inline-flex p-0.5 bg-gray-100 rounded-xl text-xs font-semibold border border-gray-200">
                                     <button
                                         type="button"
                                         onClick={() => setBulanView('chart')}
@@ -555,7 +555,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                         return (
                                             <div
                                                 key={idx}
-                                                className="p-3 rounded-2xl border bg-gray-50/70 hover:bg-gray-50 border-gray-100 transition-all"
+                                                className="p-3 rounded-2xl border bg-gray-50 hover:bg-gray-100 border-gray-100 transition-all"
                                             >
                                                 <div className="flex justify-between items-center gap-2 mb-1.5">
                                                     <div className="flex items-center gap-2 min-w-0">
@@ -568,7 +568,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                                         {'Rp ' + new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 }).format(item.Penjualan)}
                                                     </span>
                                                 </div>
-                                                <div className="w-full bg-gray-200/70 h-1.5 rounded-full overflow-hidden">
+                                                <div className="w-full bg-gray-200 h-1.5 rounded-full overflow-hidden">
                                                     <div
                                                         className="h-full rounded-full bg-blue-500"
                                                         style={{ width: `${percentOfMax}%` }}
@@ -1003,7 +1003,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                     const produkLabel = row.nama_produk || (row.no_faktur ? 'Faktur: ' + row.no_faktur : (row.nama_pt || row.sheet_name || '-'));
                     const totalLabel = row.total ? 'Rp ' + parseRpToNumber(row.total).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
                     return (
-                        <div key={row.id} className="p-4 space-y-2 hover:bg-gray-50/70 transition-colors">
+                        <div key={row.id} className="p-4 space-y-2 hover:bg-gray-50 transition-colors">
                             <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0 flex-1">
                                     <p className="text-xs font-semibold text-gray-900 break-words flex items-start gap-1.5">
@@ -1048,7 +1048,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                     </thead>
                     <tbody>
                         {reportRows.map((row) => (
-                            <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50/80 transition-colors">
+                            <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50 transition-colors">
                                 <td className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-xs xl:text-sm">
                                     <Calendar className="w-3.5 h-3.5 inline mr-1 text-gray-400" /> {row.tanggal}
                                 </td>
@@ -1084,7 +1084,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
             {/* Mobile Cards */}
             <div className="md:hidden divide-y divide-gray-100">
                 {reportRows.map((row) => (
-                    <div key={row.id} className="p-4 space-y-2.5 hover:bg-gray-50/70 transition-colors">
+                    <div key={row.id} className="p-4 space-y-2.5 hover:bg-gray-50 transition-colors">
                         <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
                                 <p className="text-xs font-bold text-gray-900 break-words flex items-start gap-1.5">
@@ -1109,7 +1109,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                     {row.jumlah || 0} {row.satuan || ''} • {row.harga_faktur || '-'}
                                 </span>
                             </div>
-                            <div className="bg-emerald-50/50 rounded-xl p-2 border border-emerald-100">
+                            <div className="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
                                 <span className="text-gray-600 block">Total Faktur</span>
                                 <span className="font-bold text-emerald-700 tabular-nums">{row.total_faktur || '-'}</span>
                             </div>
@@ -1155,7 +1155,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                     </thead>
                     <tbody>
                         {reportRows.map((row) => (
-                            <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50/80 transition-colors">
+                            <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50 transition-colors">
                                 <td className="px-4 py-3.5"><Calendar className="w-3.5 h-3.5 inline mr-1 text-gray-400" /> {row.tanggal}</td>
                                 <td className="px-4 py-3.5">{row.nomor_klikkan}</td>
                                 <td className="px-4 py-3.5 font-semibold text-gray-900"><MapPin className="w-3.5 h-3.5 inline mr-1 text-gray-400" /> {row.nama_outlet}</td>
@@ -1191,7 +1191,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
             {/* Mobile Cards */}
             <div className="md:hidden divide-y divide-gray-100">
                 {reportRows.map((row) => (
-                    <div key={row.id} className="p-4 space-y-2.5 hover:bg-gray-50/70 transition-colors">
+                    <div key={row.id} className="p-4 space-y-2.5 hover:bg-gray-50 transition-colors">
                         <div className="flex items-start justify-between gap-2">
                             <p className="text-xs font-bold text-gray-900 break-words flex items-start gap-1.5 min-w-0 flex-1">
                                 <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" />
@@ -1203,14 +1203,14 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-[11px]">
-                            <div className="bg-blue-50/40 rounded-xl p-2.5 border border-blue-100 space-y-1">
+                            <div className="bg-blue-50 rounded-xl p-2.5 border border-blue-100 space-y-1">
                                 <span className="font-bold text-blue-800 block">Sanzaya</span>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Thn 1:</span><span className="tabular-nums">{row.tahun_1 || '-'}</span></div>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Thn 2:</span><span className="tabular-nums">{row.tahun_2 || '-'}</span></div>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Thn 3:</span><span className="tabular-nums">{row.tahun_3 || '-'}</span></div>
                                 <div className="flex justify-between gap-1 font-bold text-blue-700 border-t border-blue-100 pt-1"><span>Total:</span><span className="tabular-nums">{row.total_sanzaya || '-'}</span></div>
                             </div>
-                            <div className="bg-indigo-50/40 rounded-xl p-2.5 border border-indigo-100 space-y-1">
+                            <div className="bg-indigo-50 rounded-xl p-2.5 border border-indigo-100 space-y-1">
                                 <span className="font-bold text-indigo-800 block">Ruma</span>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Ruma 1:</span><span className="tabular-nums">{row.ruma_1 || '-'}</span></div>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Ruma 2:</span><span className="tabular-nums">{row.ruma_2 || '-'}</span></div>
@@ -1233,33 +1233,33 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                     <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-100">
                         <tr>
                             <th className="px-4 xl:px-5 py-3.5" rowSpan="2">Outlet</th>
-                            <th className="px-4 py-2.5 text-center border-b border-gray-100 bg-blue-50/50" colSpan="4">Sanzaya</th>
-                            <th className="px-4 py-2.5 text-center border-b border-gray-100 bg-blue-50/50" colSpan="4">Ruma</th>
+                            <th className="px-4 py-2.5 text-center border-b border-gray-100 bg-blue-50" colSpan="4">Sanzaya</th>
+                            <th className="px-4 py-2.5 text-center border-b border-gray-100 bg-blue-50" colSpan="4">Ruma</th>
                             <th className="px-4 xl:px-5 py-3.5 text-right font-bold whitespace-nowrap" rowSpan="2">Total Gabungan</th>
                         </tr>
                         <tr>
-                            <th className="px-3 py-2 bg-blue-50/50 whitespace-nowrap">Tahun 1</th>
-                            <th className="px-3 py-2 bg-blue-50/50 whitespace-nowrap">Tahun 2</th>
-                            <th className="px-3 py-2 bg-blue-50/50 whitespace-nowrap">Tahun 3</th>
-                            <th className="px-3 py-2 text-right bg-blue-100/50 font-bold whitespace-nowrap">Total</th>
-                            <th className="px-3 py-2 bg-blue-50/50 whitespace-nowrap">Ruma 1</th>
-                            <th className="px-3 py-2 bg-blue-50/50 whitespace-nowrap">Ruma 2</th>
-                            <th className="px-3 py-2 bg-blue-50/50 whitespace-nowrap">Ruma 3</th>
-                            <th className="px-3 py-2 text-right bg-blue-100/50 font-bold whitespace-nowrap">Total Ruma</th>
+                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Tahun 1</th>
+                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Tahun 2</th>
+                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Tahun 3</th>
+                            <th className="px-3 py-2 text-right bg-blue-100 font-bold whitespace-nowrap">Total</th>
+                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Ruma 1</th>
+                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Ruma 2</th>
+                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Ruma 3</th>
+                            <th className="px-3 py-2 text-right bg-blue-100 font-bold whitespace-nowrap">Total Ruma</th>
                         </tr>
                     </thead>
                     <tbody>
                         {reportRows.map((row) => (
-                            <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50/80 transition-colors">
+                            <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50 transition-colors">
                                 <td className="px-4 xl:px-5 py-3.5 font-semibold text-gray-900 min-w-[180px] break-words"><MapPin className="w-3.5 h-3.5 inline mr-1 text-gray-400" /> {row.nama_outlet}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.tahun_1}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.tahun_2}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.tahun_3}</td>
-                                <td className="px-3 py-3 text-right font-bold text-blue-700 bg-blue-50/30 whitespace-nowrap tabular-nums">{row.total_sanzaya}</td>
+                                <td className="px-3 py-3 text-right font-bold text-blue-700 bg-blue-50 whitespace-nowrap tabular-nums">{row.total_sanzaya}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.ruma_1}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.ruma_2}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.ruma_3}</td>
-                                <td className="px-3 py-3 text-right font-bold text-blue-700 bg-blue-50/30 whitespace-nowrap tabular-nums">{row.total_ruma}</td>
+                                <td className="px-3 py-3 text-right font-bold text-blue-700 bg-blue-50 whitespace-nowrap tabular-nums">{row.total_ruma}</td>
                                 <td className="px-4 xl:px-5 py-3.5 text-right font-bold text-gray-900 bg-gray-50 whitespace-nowrap tabular-nums">{row.total_gabungan}</td>
                             </tr>
                         ))}
@@ -1281,7 +1281,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
             {/* Mobile Cards */}
             <div className="md:hidden divide-y divide-gray-100">
                 {reportRows.map((row) => (
-                    <div key={row.id} className="p-4 flex items-start justify-between gap-3 hover:bg-gray-50/70 transition-colors">
+                    <div key={row.id} className="p-4 flex items-start justify-between gap-3 hover:bg-gray-50 transition-colors">
                         <div className="flex items-start gap-2.5 min-w-0 flex-1">
                             <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold shrink-0">
                                 {row.no}
@@ -1310,7 +1310,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                     </thead>
                     <tbody>
                         {reportRows.map((row) => (
-                            <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50/80 transition-colors">
+                            <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50 transition-colors">
                                 <td className="px-4 xl:px-6 py-3.5 text-center font-medium text-gray-900 tabular-nums">{row.no}</td>
                                 <td className="px-4 xl:px-6 py-3.5 font-semibold text-gray-900 break-words">{row.nama_penyedia}</td>
                                 <td className="px-4 xl:px-6 py-3.5 text-right font-bold text-orange-600 whitespace-nowrap tabular-nums">{row.nominal}</td>

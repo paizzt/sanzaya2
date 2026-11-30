@@ -796,7 +796,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
 
             {/* Summary Detail Modal */}
             <Modal show={summaryModalType !== null} onClose={() => setSummaryModalType(null)} maxWidth="xl">
-                <div className="flex justify-between items-center px-6 py-5 border-b border-gray-100 bg-gray-50/50 rounded-t-2xl">
+                <div className="flex justify-between items-center px-6 py-5 border-b border-gray-100 bg-gray-50 rounded-t-2xl">
                     <h2 className="text-xl font-black text-gray-800">
                         {summaryModalType === 'reported' ? 'Sudah Melapor Hari Ini' : summaryModalType === 'period_reported' ? 'Total Laporan Periode Ini' : summaryModalType === 'unreported' ? 'Belum Melapor Hari Ini' : ''}
                     </h2>
@@ -829,7 +829,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                         summary?.reports_per_user_period?.length > 0 ? (
                             <ul className="space-y-2">
                                 {summary.reports_per_user_period.map(u => (
-                                    <li key={u.id} className="flex items-center gap-3 p-3 bg-blue-50/50 rounded-xl border border-blue-100">
+                                    <li key={u.id} className="flex items-center gap-3 p-3 bg-blue-50 rounded-xl border border-blue-100">
                                         <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
                                             <ClipboardList className="w-4 h-4 text-blue-600" />
                                         </div>
@@ -849,7 +849,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                         summary?.not_reported_users?.length > 0 ? (
                             <ul className="space-y-2">
                                 {summary.not_reported_users.map(u => (
-                                    <li key={u.id} className="flex items-center gap-3 p-3 bg-red-50/50 rounded-xl border border-red-100">
+                                    <li key={u.id} className="flex items-center gap-3 p-3 bg-red-50 rounded-xl border border-red-100">
                                         <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center">
                                             <Clock className="w-4 h-4 text-red-600" />
                                         </div>
@@ -872,7 +872,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                 <div className="relative bg-black rounded-lg overflow-hidden flex items-center justify-center min-h-[50vh] p-4">
                     <button 
                         onClick={() => setSelectedImage(null)} 
-                        className="absolute top-4 right-4 text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-colors z-10"
+                        className="absolute top-4 right-4 text-white bg-slate-900 hover:bg-slate-800 p-2 rounded-full transition-colors z-10"
                     >
                         <X className="w-6 h-6" />
                     </button>
@@ -888,7 +888,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
 
             {/* Target Outlets Modal */}
             <Modal show={selectedTarget !== null} onClose={() => setSelectedTarget(null)} maxWidth="lg">
-                <div className="flex justify-between items-center px-6 py-5 border-b border-gray-100 bg-gray-50/50 rounded-t-2xl">
+                <div className="flex justify-between items-center px-6 py-5 border-b border-gray-100 bg-gray-50 rounded-t-2xl">
                     <h2 className="text-lg font-black text-gray-800">
                         List Outlet Target
                     </h2>

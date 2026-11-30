@@ -63,7 +63,7 @@ export default function ItemRequirementsPublic({ groupedItems = {}, outletName, 
                                         </tr>
                                     ) : (
                                         items.map((item, index) => (
-                                            <tr key={item.id} className="hover:bg-gray-50/50 transition-colors">
+                                            <tr key={item.id} className="hover:bg-gray-50 transition-colors">
                                                 <td className="px-3 py-2 text-center text-gray-900 font-medium">{index + 1}</td>
                                                 <td className="px-3 py-2">{item.month_year}</td>
                                                 <td className="px-3 py-2 font-medium text-gray-900">{item.item_name}</td>

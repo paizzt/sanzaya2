@@ -179,7 +179,6 @@ export default function BHP({ requests, today }) {
                             <div className="bg-white shadow-[0_10px_40px_rgba(0,0,0,0.1)] rounded-sm p-8 sm:p-10 w-full aspect-[1/1.414] relative border border-gray-200 font-serif text-gray-900 mx-auto max-w-[500px]">
                                 {/* Paper watermark / styling */}
                                 <div className="absolute inset-0 border-[20px] border-white pointer-events-none rounded-sm"></div>
-                                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/5 opacity-5 pointer-events-none rounded-sm"></div>
 
                                 <div className="relative z-10 h-full flex flex-col">
                                     <div className="text-center border-b-2 border-gray-800 pb-4 mb-6">
@@ -207,7 +206,7 @@ export default function BHP({ requests, today }) {
 
                                     <div className="mt-8 flex-1">
                                         <h4 className="font-semibold mb-3">Rincian Permintaan:</h4>
-                                        <div className="min-h-[150px] border-2 border-dashed border-gray-300 p-4 bg-gray-50/50 rounded-lg">
+                                        <div className="min-h-[150px] border-2 border-dashed border-gray-300 p-4 bg-gray-50 rounded-lg">
                                             {data.product_name || data.specifications ? (
                                                 <>
                                                     <p className="font-bold text-lg mb-1">{data.product_name}</p>

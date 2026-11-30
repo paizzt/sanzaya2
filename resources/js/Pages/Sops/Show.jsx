@@ -312,7 +312,7 @@ export default function Show({ auth, division }) {
                                         <InputLabel value="Tahapan Pekerjaan & Gambar" className="mb-3 text-lg font-bold text-gray-800" />
                                         <div className="space-y-4">
                                             {editData.step_texts.map((text, index) => (
-                                                <div key={index} className="flex gap-3 items-start border border-gray-200 rounded-xl p-4 bg-gray-50/50">
+                                                <div key={index} className="flex gap-3 items-start border border-gray-200 rounded-xl p-4 bg-gray-50">
                                                     <span className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 font-bold rounded-lg flex items-center justify-center text-sm">
                                                         {index + 1}
                                                     </span>
@@ -461,7 +461,7 @@ export default function Show({ auth, division }) {
                                     {selectedSop.description && (
                                         <div>
                                             <h3 className="text-xl font-bold text-gray-900 mb-4">Catatan Tambahan</h3>
-                                            <div className="bg-yellow-50/50 border border-yellow-100 rounded-xl p-5">
+                                            <div className="bg-yellow-50 border border-yellow-100 rounded-xl p-5">
                                                 <p className="text-gray-700 leading-relaxed text-[15px] whitespace-pre-wrap">{selectedSop.description}</p>
                                             </div>
                                         </div>

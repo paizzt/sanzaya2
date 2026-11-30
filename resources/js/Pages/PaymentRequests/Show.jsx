@@ -228,7 +228,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                             <h3 className="text-base font-bold text-amber-950">
                                                 Pengajuan Perlu Direvisi
                                             </h3>
-                                            <span className="text-xs bg-amber-200/80 text-amber-900 font-semibold px-2.5 py-0.5 rounded-full">
+                                            <span className="text-xs bg-amber-200 text-amber-900 font-semibold px-2.5 py-0.5 rounded-full">
                                                 {latestRevision.acted_at ? dayjs(latestRevision.acted_at).format('DD MMMM YYYY HH:mm') : ''}
                                             </span>
                                         </div>
@@ -236,7 +236,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                             Diminta oleh: <span className="font-semibold">{latestRevision.approver?.name || 'Finance'}</span>
                                             {latestRevision.approver?.division?.name ? ` (${latestRevision.approver.division.name})` : ''}
                                         </p>
-                                        <div className="mt-3 p-3.5 bg-white/95 rounded-xl border border-amber-200 shadow-2xs">
+                                        <div className="mt-3 p-3.5 bg-white rounded-xl border border-amber-200 shadow-2xs">
                                             <span className="text-[11px] font-bold text-amber-900 uppercase tracking-wider block mb-1">
                                                 Catatan Revisi dari Finance:
                                             </span>
@@ -719,7 +719,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                 <div className="relative bg-black rounded-xl overflow-hidden p-2">
                     <button 
                         onClick={() => setSelectedImage(null)} 
-                        className="absolute top-4 right-4 p-2 bg-black/60 text-white hover:bg-black/80 rounded-full transition z-10"
+                        className="absolute top-4 right-4 p-2 bg-slate-900 text-white hover:bg-slate-800 rounded-full transition z-10"
                         title="Tutup"
                     >
                         <X className="w-5 h-5" />

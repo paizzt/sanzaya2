@@ -644,7 +644,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                         </button>
                     </div>
 
-                    <div className="bg-gray-50 rounded-2xl p-2 border border-gray-200/80 flex items-center justify-center min-h-[320px] max-h-[70vh] overflow-auto">
+                    <div className="bg-gray-50 rounded-2xl p-2 border border-gray-200 flex items-center justify-center min-h-[320px] max-h-[70vh] overflow-auto">
                         {previewModal.type === 'pdf' ? (
                             <iframe
                                 src={previewModal.url}
@@ -738,7 +738,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                 }`}>{editModal.request.status}</span>
                             </div>
                             {editModal.request.reason && (
-                                <div className="pt-1.5 border-t border-gray-200/60">
+                                <div className="pt-1.5 border-t border-gray-200">
                                     <span className="font-semibold text-gray-700">Alasan: </span>
                                     <span>{editModal.request.reason}</span>
                                 </div>

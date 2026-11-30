@@ -94,11 +94,11 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
             return (
                 <div className="space-y-3">
                     {filteredData.map(([key, value]) => (
-                        <div key={key} className="flex flex-col sm:flex-row sm:items-center sm:gap-4 border-b border-gray-100/80 pb-3 last:border-0 last:pb-0">
+                        <div key={key} className="flex flex-col sm:flex-row sm:items-center sm:gap-4 border-b border-gray-100 pb-3 last:border-0 last:pb-0">
                             <div className="sm:w-1/3 font-semibold text-gray-700">
                                 {kamus[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                             </div>
-                            <div className="sm:w-2/3 text-gray-800 bg-gray-50/50 px-3 py-2 rounded-lg border border-gray-100">
+                            <div className="sm:w-2/3 text-gray-800 bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
                                 {key === 'remember_token' || key === 'password' ? (
                                     <span className="text-gray-400 italic text-xs">(Disembunyikan demi keamanan)</span>
                                 ) : value === null ? (
@@ -181,7 +181,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                 </thead>
                                 <tbody>
                                     {logs.data.map((log) => (
-                                        <tr key={log.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                                        <tr key={log.id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                                             <td className="py-4 px-6">
                                                 <div className="font-medium text-gray-900">
                                                     {dayjs(log.created_at).format('DD MMM YYYY')}
@@ -312,7 +312,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                     <div className="font-semibold text-rose-600 mb-3 flex items-center gap-2">
                                         Data Lama
                                     </div>
-                                    <div className="bg-rose-50/50 p-4 rounded-xl border border-rose-100 text-sm overflow-x-auto">
+                                    <div className="bg-rose-50 p-4 rounded-xl border border-rose-100 text-sm overflow-x-auto">
                                         {renderJsonData(selectedLog?.old_values)}
                                     </div>
                                 </div>
@@ -320,7 +320,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                     <div className="font-semibold text-emerald-600 mb-3 flex items-center gap-2">
                                         Data Baru
                                     </div>
-                                    <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 text-sm overflow-x-auto">
+                                    <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-sm overflow-x-auto">
                                         {renderJsonData(selectedLog?.new_values)}
                                     </div>
                                 </div>
@@ -349,7 +349,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                         </button>
                                     )}
                                 </div>
-                                <div className={`p-4 rounded-xl border text-sm overflow-x-auto ${selectedLog?.action === 'Deleted' ? 'bg-rose-50/50 border-rose-100' : 'bg-emerald-50/50 border-emerald-100'}`}>
+                                <div className={`p-4 rounded-xl border text-sm overflow-x-auto ${selectedLog?.action === 'Deleted' ? 'bg-rose-50 border-rose-100' : 'bg-emerald-50 border-emerald-100'}`}>
                                     {renderJsonData(selectedLog?.action === 'Deleted' ? selectedLog?.old_values : selectedLog?.new_values)}
                                 </div>
                             </div>

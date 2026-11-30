@@ -259,7 +259,7 @@ export default function Index({ auth, items = [], providers, companies, filters,
                                 <div className="bg-amber-50 border border-amber-100 p-4 rounded-2xl shadow-sm flex flex-col justify-center items-center">
                                     <h4 className="text-sm font-semibold text-amber-800 mb-2">Total Semua Hutang</h4>
                                     <span className="text-lg xl:text-xl font-extrabold text-amber-600 break-words text-center">Rp {formatRupiah(totalAll || totalHutangKeseluruhan)}</span>
-                                    <span className="text-xs text-amber-700/70 mt-2 text-center">
+                                    <span className="text-xs text-amber-700 mt-2 text-center">
                                         Terakhir diupdate pada tanggal {formatDate(lastUpdated)}
                                     </span>
                                 </div>
@@ -273,7 +273,7 @@ export default function Index({ auth, items = [], providers, companies, filters,
                                                 <span className="font-bold text-blue-900 break-words">Rp {formatRupiah(amount)}</span>
                                             </div>
                                         ))}
-                                        {yearEntries.length === 0 && <div className="text-sm text-blue-600/70">Tidak ada data</div>}
+                                        {yearEntries.length === 0 && <div className="text-sm text-blue-600">Tidak ada data</div>}
                                     </div>
                                 </div>
                                 
@@ -286,7 +286,7 @@ export default function Index({ auth, items = [], providers, companies, filters,
                                                 <span className="font-bold text-indigo-900 break-words">Rp {formatRupiah(amount)}</span>
                                             </div>
                                         ))}
-                                        {ptEntries.length === 0 && <div className="text-sm text-indigo-600/70">Tidak ada data</div>}
+                                        {ptEntries.length === 0 && <div className="text-sm text-indigo-600">Tidak ada data</div>}
                                     </div>
                                 </div>
 

@@ -130,7 +130,7 @@ export default function MyReports({ reports = [] }) {
                     {/* Mobile & Tablet / Small-Laptop Cards (< xl) */}
                     <div className="xl:hidden">
                         {reports.length > 0 ? (
-                            <div className="p-3.5 sm:p-5 bg-slate-50/60 grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                            <div className="p-3.5 sm:p-5 bg-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                                 {reports.map((report) => {
                                     const badge = getStatusBadge(report.status);
                                     const messageCount = report.messages?.length || 0;
@@ -138,7 +138,7 @@ export default function MyReports({ reports = [] }) {
                                     return (
                                         <article
                                             key={report.id}
-                                            className="bg-white rounded-xl border border-gray-200/80 p-4 flex flex-col justify-between gap-3.5 shadow-sm min-w-0"
+                                            className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between gap-3.5 shadow-sm min-w-0"
                                         >
                                             <div className="space-y-3 min-w-0">
                                                 {/* Meta Row */}
@@ -251,7 +251,7 @@ export default function MyReports({ reports = [] }) {
                                         return (
                                             <tr
                                                 key={report.id}
-                                                className="bg-white hover:bg-sky-50/30 transition-colors"
+                                                className="bg-white hover:bg-sky-50 transition-colors"
                                             >
                                                 <td className="px-6 py-4 align-top whitespace-nowrap">
                                                     <div className="flex flex-col">
@@ -376,7 +376,7 @@ export default function MyReports({ reports = [] }) {
                                         <div
                                             className={`rounded-2xl p-3.5 sm:p-4 max-w-[88%] sm:max-w-[80%] shadow-sm ${
                                                 msg.is_admin
-                                                    ? 'bg-white border border-gray-200/80 text-gray-800 rounded-tl-sm'
+                                                    ? 'bg-white border border-gray-200 text-gray-800 rounded-tl-sm'
                                                     : 'bg-sky-700 text-white rounded-tr-sm'
                                             }`}
                                         >
@@ -405,7 +405,7 @@ export default function MyReports({ reports = [] }) {
                                     value={data.message}
                                     onChange={(e) => setData('message', e.target.value)}
                                     placeholder="Ketik balasan Anda di sini..."
-                                    className="flex-1 min-w-0 min-h-[44px] rounded-xl border-gray-300 bg-gray-50/70 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-base sm:text-sm px-3.5"
+                                    className="flex-1 min-w-0 min-h-[44px] rounded-xl border-gray-300 bg-gray-50 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-base sm:text-sm px-3.5"
                                     required
                                     disabled={processing}
                                 />

@@ -210,7 +210,7 @@ export default function Form({ vehicle }) {
                                     {photoPreview ? (
                                         <div className="relative w-24 h-24 rounded-xl overflow-hidden border border-gray-200">
                                             <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" onError={() => setPhotoPreview(null)} />
-                                            <button type="button" onClick={() => { setPhotoPreview(null); setData('photo', null); if(photoInputRef.current) photoInputRef.current.value = ''; }} className="absolute top-1 right-1 bg-white/80 p-1 rounded-full text-red-600 hover:bg-white transition-colors">
+                                            <button type="button" onClick={() => { setPhotoPreview(null); setData('photo', null); if(photoInputRef.current) photoInputRef.current.value = ''; }} className="absolute top-1 right-1 bg-white p-1 rounded-full text-red-600 hover:bg-white transition-colors">
                                                 &times;
                                             </button>
                                         </div>

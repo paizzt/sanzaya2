@@ -133,7 +133,7 @@ export default function BhpRecap({ requests }) {
                 </div>
 
                 <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100">
-                    <div className="p-4 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-50/50 rounded-t-3xl">
+                    <div className="p-4 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-50 rounded-t-3xl">
                         <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                             <div className="relative w-full sm:w-80">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -209,7 +209,7 @@ export default function BhpRecap({ requests }) {
                                     <tr 
                                         key={req.id} 
                                         onClick={() => openModal(req)}
-                                        className="bg-white border-b border-gray-50 hover:bg-teal-50/30 transition-colors cursor-pointer"
+                                        className="bg-white border-b border-gray-50 hover:bg-teal-50 transition-colors cursor-pointer"
                                     >
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col gap-1">
@@ -266,7 +266,7 @@ export default function BhpRecap({ requests }) {
             {isModalOpen && selectedRequest && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-                        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                        <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                             <div>
                                 <h3 className="text-lg font-bold text-gray-900">Detail Pengajuan BHP</h3>
                                 <p className="text-sm text-gray-500">{selectedRequest.request_number}</p>

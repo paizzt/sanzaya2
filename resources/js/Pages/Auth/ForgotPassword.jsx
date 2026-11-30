@@ -23,7 +23,7 @@ export default function ForgotPassword({ status }) {
 
             <div className="text-center mb-10">
                 <div className="flex justify-center mb-6">
-                    <div className="p-3 bg-white/80 rounded-2xl shadow-sm border border-gray-100/50 backdrop-blur-md">
+                    <div className="p-3 bg-white rounded-2xl shadow-sm border border-slate-200">
                         <ApplicationLogo className="w-20 h-auto" />
                     </div>
                 </div>
@@ -47,7 +47,7 @@ export default function ForgotPassword({ status }) {
                         type="email"
                         name="email"
                         value={data.email}
-                        className="mt-1 block w-full px-4 py-3.5 rounded-xl border-gray-200/80 bg-white/50 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.05)] transition-all duration-300 text-sm"
+                        className="mt-1 block w-full px-4 py-3.5 rounded-xl border-slate-300 bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.05)] transition-all duration-300 text-sm"
                         isFocused={true}
                         onChange={(e) => setData('email', e.target.value)}
                     />

@@ -332,7 +332,7 @@ export default function Index({ items, isShared, providers = [] }) {
                 </div>
 
                 <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
-                    <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50/50">
+                    <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                         <div className="relative w-full sm:w-96">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <Search className="h-5 w-5 text-gray-400" />
@@ -580,7 +580,7 @@ export default function Index({ items, isShared, providers = [] }) {
                                     </div>
                                 </div>
 
-                                <div className="mt-4 flex justify-end gap-3 p-6 border-t border-gray-100 bg-gray-50/50 rounded-b-3xl">
+                                <div className="mt-4 flex justify-end gap-3 p-6 border-t border-gray-100 bg-gray-50 rounded-b-3xl">
                                     <SecondaryButton type="button" onClick={() => setIsModalOpen(false)} className="rounded-xl px-6 py-3">Batal</SecondaryButton>
                                     <PrimaryButton disabled={processing}>
                                         {processing ? 'Menyimpan...' : 'Simpan'}
@@ -696,7 +696,7 @@ export default function Index({ items, isShared, providers = [] }) {
                                     </div>
                                 </div>
 
-                                <div className="mt-4 flex justify-end gap-3 p-6 border-t border-gray-100 bg-gray-50/50 rounded-b-3xl">
+                                <div className="mt-4 flex justify-end gap-3 p-6 border-t border-gray-100 bg-gray-50 rounded-b-3xl">
                                     <SecondaryButton type="button" onClick={() => setIsDetailModalOpen(false)} className="rounded-xl px-6 py-3">Tutup</SecondaryButton>
                                     <PrimaryButton disabled={processing} className="bg-green-600 hover:bg-green-700 focus:bg-green-700 active:bg-green-900">
                                         {processing ? 'Menyimpan...' : 'Update Detail'}

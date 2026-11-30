@@ -74,7 +74,7 @@ export default function UpdatePreferencesForm({ className = '' }) {
             <form onSubmit={submit} className="space-y-6">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Kolom Kiri: Pintasan Navigasi Bawah (Mobile) */}
-                    <div className="bg-gray-50/60 p-4 sm:p-5 rounded-2xl border border-gray-100">
+                    <div className="bg-gray-50 p-4 sm:p-5 rounded-2xl border border-gray-100">
                         <h4 className="font-semibold text-gray-800 flex items-center gap-2 mb-1.5">
                             <PanelBottom className="w-5 h-5 text-sky-500 shrink-0" /> Pintasan Navigasi Bawah (Mobile)
                         </h4>
@@ -91,7 +91,7 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                 const isDisabled = !isChecked && (data.preferences.bottom_nav.length >= 4);
 
                                 return (
-                                    <label key={opt.key} className={`flex items-center p-3 border rounded-xl transition-colors ${isDisabled ? 'opacity-50 cursor-not-allowed border-gray-100 bg-gray-100/60' : 'border-gray-200 bg-white cursor-pointer hover:border-sky-300 hover:bg-sky-50/40'}`}>
+                                    <label key={opt.key} className={`flex items-center p-3 border rounded-xl transition-colors ${isDisabled ? 'opacity-50 cursor-not-allowed border-gray-100 bg-gray-100' : 'border-gray-200 bg-white cursor-pointer hover:border-sky-300 hover:bg-sky-50'}`}>
                                         <input 
                                             type="checkbox" 
                                             className="rounded border-gray-300 text-sky-500 shadow-sm focus:ring-sky-400 mr-3 disabled:opacity-50 shrink-0"
@@ -115,7 +115,7 @@ export default function UpdatePreferencesForm({ className = '' }) {
                     </div>
 
                     {/* Kolom Kanan: Widget Dashboard Beranda */}
-                    <div className="bg-gray-50/60 p-4 sm:p-5 rounded-2xl border border-gray-100">
+                    <div className="bg-gray-50 p-4 sm:p-5 rounded-2xl border border-gray-100">
                         <h4 className="font-semibold text-gray-800 flex items-center gap-2 mb-1.5">
                             <LayoutDashboard className="w-5 h-5 text-sky-500 shrink-0" /> Widget Dashboard Beranda
                         </h4>
@@ -132,7 +132,7 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                 const isDisabled = !isChecked && (data.preferences.dashboard.length >= 10);
 
                                 return (
-                                    <label key={opt.key} className={`flex items-center p-3 border rounded-xl transition-colors ${isDisabled ? 'opacity-50 cursor-not-allowed border-gray-100 bg-gray-100/60' : 'border-gray-200 bg-white cursor-pointer hover:border-sky-300 hover:bg-sky-50/40'}`}>
+                                    <label key={opt.key} className={`flex items-center p-3 border rounded-xl transition-colors ${isDisabled ? 'opacity-50 cursor-not-allowed border-gray-100 bg-gray-100' : 'border-gray-200 bg-white cursor-pointer hover:border-sky-300 hover:bg-sky-50'}`}>
                                         <input 
                                             type="checkbox" 
                                             className="rounded border-gray-300 text-sky-500 shadow-sm focus:ring-sky-400 mr-3 disabled:opacity-50 shrink-0"

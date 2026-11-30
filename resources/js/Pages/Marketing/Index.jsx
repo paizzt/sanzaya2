@@ -339,7 +339,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                     {target?.target_visits > 0 ? Math.round((realization.visits / target.target_visits) * 100) : 0}%
                                 </span>
                             </div>
-                            <div className="w-full bg-blue-700/50 rounded-full h-2 sm:h-2.5 overflow-hidden">
+                            <div className="w-full bg-blue-800 rounded-full h-2 sm:h-2.5 overflow-hidden">
                                 <div
                                     className="bg-white h-full rounded-full transition-all duration-500"
                                     style={{ width: `${Math.min(100, target?.target_visits > 0 ? (realization.visits / target.target_visits) * 100 : 0)}%` }}
@@ -348,7 +348,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                         </div>
 
                         {/* Card ke-2: Total Penjualan Perbulan */}
-                        <Link href={route('reports.index')} className="bg-gradient-to-br from-white to-emerald-50/40 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-emerald-100 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300 block min-w-0">
+                        <Link href={route('reports.index')} className="bg-gradient-to-br from-white to-emerald-50 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-emerald-100 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300 block min-w-0">
                             <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4 min-w-0">
                                 <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center bg-emerald-600 text-white shadow-sm font-bold text-xs sm:text-sm shrink-0 tabular-nums">
                                     {spreadsheet?.monthly_target > 0
@@ -376,7 +376,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                         : 0}%
                                 </span>
                             </div>
-                            <div className="w-full bg-emerald-100/50 rounded-full h-2 sm:h-2.5 overflow-hidden">
+                            <div className="w-full bg-emerald-100 rounded-full h-2 sm:h-2.5 overflow-hidden">
                                 <div
                                     className="bg-emerald-500 h-full rounded-full transition-all duration-1000"
                                     style={{
@@ -750,7 +750,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                         </div>
 
                                         {targetData.target_outlets.filter(item => typeof item === 'string').length > 0 && (
-                                            <div className="mb-4 bg-blue-50/50 p-3.5 sm:p-4 rounded-xl border border-blue-100 min-w-0">
+                                            <div className="mb-4 bg-blue-50 p-3.5 sm:p-4 rounded-xl border border-blue-100 min-w-0">
                                                 <h4 className="font-bold text-gray-700 mb-2 text-xs sm:text-sm">Outlet Tambahan Manual:</h4>
                                                 <div className="flex flex-wrap gap-2">
                                                     {targetData.target_outlets.filter(item => typeof item === 'string').map((outletName, idx) => (
@@ -786,7 +786,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                                         </h4>
                                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
                                                             {visibleOutlets.map(outlet => (
-                                                                <label key={outlet.id} className="flex items-start gap-3 p-3 bg-white rounded-xl border border-gray-200 cursor-pointer hover:border-blue-300 hover:bg-blue-50/30 transition-colors min-w-0">
+                                                                <label key={outlet.id} className="flex items-start gap-3 p-3 bg-white rounded-xl border border-gray-200 cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-colors min-w-0">
                                                                     <input
                                                                         type="checkbox"
                                                                         className="mt-0.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 w-4 h-4 shrink-0"
@@ -868,7 +868,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                         </thead>
                                         <tbody className="block md:table-row-group divide-y divide-transparent md:divide-gray-50">
                                             {reports.length > 0 ? reports.map(r => (
-                                                <tr key={r.id} className="block md:table-row hover:bg-gray-50/50 mb-3 md:mb-0 bg-white md:bg-transparent border border-gray-200 md:border-0 rounded-2xl md:rounded-none shadow-sm md:shadow-none p-3.5 md:p-0 transition-colors">
+                                                <tr key={r.id} className="block md:table-row hover:bg-gray-50 mb-3 md:mb-0 bg-white md:bg-transparent border border-gray-200 md:border-0 rounded-2xl md:rounded-none shadow-sm md:shadow-none p-3.5 md:p-0 transition-colors">
                                                     <td className="block md:table-cell px-0 md:px-4 py-2 md:py-3 border-b border-gray-100 md:border-none">
                                                         <div className="flex justify-between md:block items-start gap-3">
                                                             <span className="md:hidden font-semibold text-gray-500 text-xs shrink-0">Tanggal & Waktu</span>
@@ -957,7 +957,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                         </thead>
                                         <tbody className="divide-y divide-gray-100">
                                             {allTargets && allTargets.length > 0 ? allTargets.map(t => (
-                                                <tr key={t.id} className="hover:bg-gray-50/50">
+                                                <tr key={t.id} className="hover:bg-gray-50">
                                                     <td className="px-2.5 sm:px-4 py-3 font-medium text-gray-800">
                                                         {new Date(t.start_date).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
                                                     </td>
@@ -1032,7 +1032,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
 
             {/* Target Outlets Modal */}
             <Modal show={selectedTarget !== null} onClose={() => setSelectedTarget(null)} maxWidth="lg">
-                <div className="flex justify-between items-center px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 bg-gray-50/50 rounded-t-2xl gap-3">
+                <div className="flex justify-between items-center px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 bg-gray-50 rounded-t-2xl gap-3">
                     <h2 className="text-base sm:text-lg font-black text-gray-800">
                         List Outlet Target
                     </h2>

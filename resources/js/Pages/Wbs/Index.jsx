@@ -170,7 +170,7 @@ export default function Index({ auth, reports }) {
                     {/* Mobile & Tablet / Small-Laptop Card Layout (< xl) */}
                     <div className="xl:hidden">
                         {reportList.length > 0 ? (
-                            <div className="p-3.5 sm:p-5 bg-slate-50/60 grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                            <div className="p-3.5 sm:p-5 bg-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                                 {reportList.map((report) => {
                                     const messageCount = report.messages?.length || 0;
                                     const isUpdating = updatingStatusId === report.id;
@@ -178,7 +178,7 @@ export default function Index({ auth, reports }) {
                                     return (
                                         <article
                                             key={report.id}
-                                            className="bg-white rounded-xl border border-gray-200/80 p-4 flex flex-col justify-between gap-3.5 shadow-sm min-w-0"
+                                            className="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between gap-3.5 shadow-sm min-w-0"
                                         >
                                             <div className="space-y-3 min-w-0">
                                                 {/* Meta Row: Reporter & Timestamp */}
@@ -189,7 +189,7 @@ export default function Index({ auth, reports }) {
                                                             <span>Anonim</span>
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200/70 text-xs font-semibold max-w-full min-w-0">
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold max-w-full min-w-0">
                                                             <User className="w-3.5 h-3.5 shrink-0" />
                                                             <span className="truncate">
                                                                 {report.reporter_name || 'Dengan Identitas'}
@@ -314,7 +314,7 @@ export default function Index({ auth, reports }) {
                                         return (
                                             <tr
                                                 key={report.id}
-                                                className="bg-white hover:bg-sky-50/30 transition-colors"
+                                                className="bg-white hover:bg-sky-50 transition-colors"
                                             >
                                                 <td className="px-5 py-4 align-top whitespace-nowrap">
                                                     <div className="flex flex-col">
@@ -337,7 +337,7 @@ export default function Index({ auth, reports }) {
                                                     ) : (
                                                         <span
                                                             title={report.reporter_name || 'Dengan Identitas'}
-                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200/70 text-xs font-semibold max-w-full"
+                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold max-w-full"
                                                         >
                                                             <User className="w-3.5 h-3.5 shrink-0" />
                                                             <span className="truncate">
@@ -545,7 +545,7 @@ export default function Index({ auth, reports }) {
                         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
                             {/* Original Report */}
                             <div className="flex justify-start">
-                                <div className="bg-white border border-gray-200/80 text-gray-800 rounded-2xl rounded-tl-sm p-3.5 sm:p-4 max-w-[88%] sm:max-w-[80%] shadow-sm">
+                                <div className="bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-tl-sm p-3.5 sm:p-4 max-w-[88%] sm:max-w-[80%] shadow-sm">
                                     <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
                                         {selectedReport.description}
                                     </p>
@@ -566,7 +566,7 @@ export default function Index({ auth, reports }) {
                                             className={`rounded-2xl p-3.5 sm:p-4 max-w-[88%] sm:max-w-[80%] shadow-sm ${
                                                 msg.is_admin
                                                     ? 'bg-sky-700 text-white rounded-tr-sm'
-                                                    : 'bg-white border border-gray-200/80 text-gray-800 rounded-tl-sm'
+                                                    : 'bg-white border border-gray-200 text-gray-800 rounded-tl-sm'
                                             }`}
                                         >
                                             <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
@@ -593,7 +593,7 @@ export default function Index({ auth, reports }) {
                                     value={chatData.message}
                                     onChange={(e) => setChatData('message', e.target.value)}
                                     placeholder="Ketik pesan balasan untuk pelapor..."
-                                    className="flex-1 min-w-0 min-h-[44px] rounded-xl border-gray-300 bg-gray-50/70 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-base sm:text-sm px-3.5"
+                                    className="flex-1 min-w-0 min-h-[44px] rounded-xl border-gray-300 bg-gray-50 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-base sm:text-sm px-3.5"
                                     required
                                     disabled={chatProcessing}
                                 />

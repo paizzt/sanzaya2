@@ -156,8 +156,7 @@ export default function Dashboard({ auth, stats, isAdmin }) {
                     </div>
 
                     {/* Greeting Card */}
-                    <div className="order-1 lg:order-2 bg-blue-500 rounded-3xl p-4 sm:p-6 text-white shadow-xl shadow-blue-500/20 relative overflow-hidden flex flex-col justify-between">
-                        <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white/10 blur-2xl"></div>
+                    <div className="order-1 lg:order-2 bg-blue-600 rounded-3xl p-4 sm:p-6 text-white shadow-md relative overflow-hidden flex flex-col justify-between">
                         <div>
                             <h3 className="font-bold text-lg mb-2 relative z-10">Selamat Datang,</h3>
                             <h2 className="text-3xl font-black mb-6 relative z-10">{auth.user.name}</h2>

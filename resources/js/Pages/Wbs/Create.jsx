@@ -178,7 +178,7 @@ export default function Create() {
 
                             <form onSubmit={submit} className="space-y-5 sm:space-y-6">
                                 {/* Toggle Anonymous */}
-                                <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 flex items-start gap-3 sm:gap-4">
+                                <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 flex items-start gap-3 sm:gap-4">
                                     <div
                                         className={`p-2.5 rounded-xl shrink-0 transition-colors ${
                                             data.is_anonymous
@@ -237,7 +237,7 @@ export default function Create() {
                                     />
                                     <textarea
                                         id="description"
-                                        className="w-full rounded-xl border-gray-300 bg-gray-50/50 focus:bg-white focus:border-sky-600 focus:ring-4 focus:ring-sky-500/10 transition-all text-base sm:text-sm p-3.5 sm:p-4 min-h-[150px] sm:min-h-[170px]"
+                                        className="w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white focus:border-sky-600 focus:ring-4 focus:ring-sky-100 transition-all text-base sm:text-sm p-3.5 sm:p-4 min-h-[150px] sm:min-h-[170px]"
                                         placeholder="Jelaskan secara rinci kronologi kejadian, tempat, waktu, dan siapa saja yang terlibat..."
                                         value={data.description}
                                         onChange={(e) => setData('description', e.target.value)}
@@ -264,8 +264,8 @@ export default function Create() {
                                     />
 
                                     {preview ? (
-                                        <div className="rounded-2xl border border-sky-200 bg-sky-50/30 p-3 sm:p-4">
-                                            <div className="w-full rounded-xl bg-white border border-gray-200/80 p-2 flex items-center justify-center">
+                                        <div className="rounded-2xl border border-sky-200 bg-sky-50 p-3 sm:p-4">
+                                            <div className="w-full rounded-xl bg-white border border-gray-200 p-2 flex items-center justify-center">
                                                 <img
                                                     src={preview}
                                                     alt="Pratinjau bukti foto"
@@ -294,7 +294,7 @@ export default function Create() {
                                     ) : (
                                         <label
                                             htmlFor="file"
-                                            className="flex flex-col items-center justify-center w-full min-h-[156px] sm:min-h-[170px] border-2 border-dashed border-gray-300 bg-gray-50/60 hover:bg-gray-50 hover:border-sky-400 rounded-2xl cursor-pointer transition-colors p-5 text-center"
+                                            className="flex flex-col items-center justify-center w-full min-h-[156px] sm:min-h-[170px] border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100 hover:border-sky-400 rounded-2xl cursor-pointer transition-colors p-5 text-center"
                                         >
                                             <div className="w-12 h-12 bg-sky-100 text-sky-700 rounded-full flex items-center justify-center mb-3">
                                                 <ImageIcon className="w-6 h-6" />

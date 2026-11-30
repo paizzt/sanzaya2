@@ -95,16 +95,16 @@ export default function Products({ auth, products, filters }) {
                 <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden hide-scrollbar">
                     <div className="overflow-x-auto hide-scrollbar">
                         <table className="block md:table w-full text-sm text-left text-gray-600">
-                            <thead className="hidden md:table-header-group text-xs text-gray-500 uppercase bg-gray-50/80 border-b border-gray-100 font-bold">
+                            <thead className="hidden md:table-header-group text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-100 font-bold">
                                 <tr>
                                     <th className="px-6 py-4">Nama Produk & Sumber</th>
                                     <th className="px-6 py-4">Kategori</th>
                                     <th className="px-6 py-4">Kemasan</th>
                                 </tr>
                             </thead>
-                            <tbody className="block md:table-row-group divide-y divide-transparent md:divide-gray-50 bg-gray-50/30 md:bg-white p-4 md:p-0">
+                            <tbody className="block md:table-row-group divide-y divide-transparent md:divide-gray-50 bg-gray-50 md:bg-white p-4 md:p-0">
                                 {products.length > 0 ? products.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((product) => (
-                                    <tr key={product.id} className="block md:table-row hover:bg-indigo-50/30 transition-colors mb-4 md:mb-0 bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none shadow-sm md:shadow-none p-4 md:p-0">
+                                    <tr key={product.id} className="block md:table-row hover:bg-indigo-50 transition-colors mb-4 md:mb-0 bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none shadow-sm md:shadow-none p-4 md:p-0">
                                         <td className="block md:table-cell px-0 md:px-6 py-2 md:py-4 border-b border-gray-50 md:border-none mb-2 md:mb-0">
                                             <div className="font-bold text-gray-900 text-base md:text-sm">{product.name}</div>
                                             <div className="flex items-center gap-2 mt-2 md:mt-1">

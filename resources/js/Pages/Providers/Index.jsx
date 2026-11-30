@@ -223,7 +223,7 @@ export default function Index({ providers, filters }) {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 mt-4">
                     <div 
                         onClick={() => setFilterType(filterType === 'Alat' ? 'All' : 'Alat')}
-                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'Alat' ? 'border-blue-500 ring-2 ring-blue-100 bg-blue-50/50' : 'border-gray-100 hover:border-blue-200 hover:shadow-md'}`}
+                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'Alat' ? 'border-blue-500 ring-2 ring-blue-100 bg-blue-50' : 'border-gray-100 hover:border-blue-200 hover:shadow-md'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
                             <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center">
@@ -236,7 +236,7 @@ export default function Index({ providers, filters }) {
 
                     <div 
                         onClick={() => setFilterType(filterType === 'BMHP' ? 'All' : 'BMHP')}
-                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'BMHP' ? 'border-teal-500 ring-2 ring-teal-100 bg-teal-50/50' : 'border-gray-100 hover:border-teal-200 hover:shadow-md'}`}
+                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'BMHP' ? 'border-teal-500 ring-2 ring-teal-100 bg-teal-50' : 'border-gray-100 hover:border-teal-200 hover:shadow-md'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
                             <div className="w-12 h-12 rounded-2xl bg-teal-100 flex items-center justify-center">
@@ -249,7 +249,7 @@ export default function Index({ providers, filters }) {
 
                     <div 
                         onClick={() => setFilterType(filterType === 'Distributor' ? 'All' : 'Distributor')}
-                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'Distributor' ? 'border-indigo-500 ring-2 ring-indigo-100 bg-indigo-50/50' : 'border-gray-100 hover:border-indigo-200 hover:shadow-md'}`}
+                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'Distributor' ? 'border-indigo-500 ring-2 ring-indigo-100 bg-indigo-50' : 'border-gray-100 hover:border-indigo-200 hover:shadow-md'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
                             <div className="w-12 h-12 rounded-2xl bg-indigo-100 flex items-center justify-center">
@@ -262,7 +262,7 @@ export default function Index({ providers, filters }) {
 
                     <div 
                         onClick={() => setFilterType(filterType === 'Non Distributor' ? 'All' : 'Non Distributor')}
-                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'Non Distributor' ? 'border-orange-500 ring-2 ring-orange-100 bg-orange-50/50' : 'border-gray-100 hover:border-orange-200 hover:shadow-md'}`}
+                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'Non Distributor' ? 'border-orange-500 ring-2 ring-orange-100 bg-orange-50' : 'border-gray-100 hover:border-orange-200 hover:shadow-md'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
                             <div className="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center">
@@ -296,7 +296,7 @@ export default function Index({ providers, filters }) {
                 </div>
 
                 <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
-                    <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50/50">
+                    <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                         <div className="relative w-full sm:w-96">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <Search className="h-5 w-5 text-gray-400" />
@@ -586,7 +586,7 @@ export default function Index({ providers, filters }) {
                                     </div>
                                 )}
 
-                                <div className="mt-4 flex justify-end gap-3 p-6 border-t border-gray-100 bg-gray-50/50 rounded-b-3xl">
+                                <div className="mt-4 flex justify-end gap-3 p-6 border-t border-gray-100 bg-gray-50 rounded-b-3xl">
                                     <SecondaryButton type="button" onClick={() => setIsModalOpen(false)} className="rounded-xl px-6 py-3">Batal</SecondaryButton>
                                     <PrimaryButton disabled={processing} >
                                         {processing ? 'Menyimpan...' : 'Simpan'}

@@ -495,7 +495,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                 <h3 className="text-lg font-medium text-gray-900">Lampiran Tambahan</h3>
                             </div>
                             <div className="mt-2 space-y-4">
-                                <div className="border-2 border-dashed border-gray-200 hover:border-indigo-400 rounded-2xl p-6 text-center transition-colors bg-gray-50/50">
+                                <div className="border-2 border-dashed border-gray-200 hover:border-indigo-400 rounded-2xl p-6 text-center transition-colors bg-gray-50">
                                     <input
                                         type="file"
                                         id="lampiran-upload-create"

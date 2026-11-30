@@ -214,7 +214,7 @@ export default function Index({ outlets, areas }) {
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
                     <div 
                         onClick={() => { setFilterType(''); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${(!filterType && !filterPareto) ? 'border-blue-500 ring-2 ring-blue-500/20' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${(!filterType && !filterPareto) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
                             <Store className="w-6 h-6" />
@@ -226,7 +226,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'RS' ? '' : 'RS'); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'RS' ? 'border-red-500 ring-2 ring-red-500/20' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'RS' ? 'border-red-500 ring-2 ring-red-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-red-50 text-red-600 rounded-2xl">
                             <Building className="w-6 h-6" />
@@ -238,7 +238,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'DINKES' ? '' : 'DINKES'); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'DINKES' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'DINKES' ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
                             <Store className="w-6 h-6" />
@@ -250,7 +250,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'KLINIK' ? '' : 'KLINIK'); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'KLINIK' ? 'border-indigo-500 ring-2 ring-indigo-500/20' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'KLINIK' ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
                             <Store className="w-6 h-6" />
@@ -262,7 +262,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterPareto(!filterPareto); setFilterType(''); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterPareto ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-gray-100'}`}
+                        className={`bg-white rounded-3xl p-5 border shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterPareto ? 'border-amber-500 ring-2 ring-amber-200' : 'border-gray-100'}`}
                     >
                         <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl">
                             <Store className="w-6 h-6" />
@@ -344,7 +344,7 @@ export default function Index({ outlets, areas }) {
 
                 <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 overflow-hidden">
                     {filteredOutlets.length > 0 && (
-                        <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50/50">
+                        <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                             <div className="text-sm font-medium text-gray-500 bg-white px-4 py-2 rounded-xl border border-gray-200 shadow-sm">
                                 Total Data: <span className="text-gray-900 font-bold">{filteredOutlets.length}</span>
                             </div>

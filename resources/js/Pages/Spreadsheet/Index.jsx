@@ -182,8 +182,8 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                     </button>
                 </div>
                 {logistikForm.data.sheets_config.map((sheet, index) => (
-                    <div key={index} className="p-4 sm:p-5 bg-gray-50/90 rounded-2xl border border-gray-200 space-y-4">
-                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-200/80">
+                    <div key={index} className="p-4 sm:p-5 bg-gray-50 rounded-2xl border border-gray-200 space-y-4">
+                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-200">
                             <span className="text-xs sm:text-sm font-bold text-gray-700">Konfigurasi Sheet #{index + 1}</span>
                             {logistikForm.data.sheets_config.length > 1 && (
                                 <button
@@ -262,8 +262,8 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                     </button>
                 </div>
                 {pesananForm.data.sheets_config.map((sheet, index) => (
-                    <div key={index} className="p-4 sm:p-5 bg-gray-50/90 rounded-2xl border border-gray-200 space-y-4">
-                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-200/80">
+                    <div key={index} className="p-4 sm:p-5 bg-gray-50 rounded-2xl border border-gray-200 space-y-4">
+                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-200">
                             <span className="text-xs sm:text-sm font-bold text-gray-700">Konfigurasi Sheet #{index + 1}</span>
                             {pesananForm.data.sheets_config.length > 1 && (
                                 <button
@@ -337,8 +337,8 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                     </button>
                 </div>
                 {piutangForm.data.sheets_config.map((sheet, index) => (
-                    <div key={index} className="p-4 sm:p-5 bg-gray-50/90 rounded-2xl border border-gray-200 space-y-4">
-                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-200/80">
+                    <div key={index} className="p-4 sm:p-5 bg-gray-50 rounded-2xl border border-gray-200 space-y-4">
+                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-200">
                             <span className="text-xs sm:text-sm font-bold text-gray-700">Konfigurasi Sheet #{index + 1}</span>
                             {piutangForm.data.sheets_config.length > 1 && (
                                 <button
@@ -407,8 +407,8 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                     </button>
                 </div>
                 {hutangForm.data.sheets_config.map((sheet, index) => (
-                    <div key={index} className="p-4 sm:p-5 bg-gray-50/90 rounded-2xl border border-gray-200 space-y-4">
-                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-200/80">
+                    <div key={index} className="p-4 sm:p-5 bg-gray-50 rounded-2xl border border-gray-200 space-y-4">
+                        <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-200">
                             <span className="text-xs sm:text-sm font-bold text-gray-700">Konfigurasi Sheet #{index + 1}</span>
                             {hutangForm.data.sheets_config.length > 1 && (
                                 <button
@@ -473,7 +473,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                                 Terakhir: {activeConfig?.last_synced_at ? new Date(activeConfig.last_synced_at).toLocaleString('id-ID') : '-'}
                             </p>
                         </div>
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/10 rounded-2xl flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-slate-800 border border-slate-700 rounded-2xl flex items-center justify-center shrink-0">
                             <Database className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
                         </div>
                     </div>
