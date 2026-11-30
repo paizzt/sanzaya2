@@ -11,25 +11,91 @@ use Inertia\Inertia;
 
 class VehicleUsageController extends Controller
 {
-    private function uploadToImgBB($file, $fallbackFolder = 'vehicle_usages')
+    private function storeUsagePhoto($file, $folder = 'vehicle_usages')
     {
-        try {
-            $response = Http::withoutVerifying()->timeout(15)->attach(
-                'image',
-                file_get_contents($file->getRealPath()),
-                $file->getClientOriginalName()
-            )->post('https://api.imgbb.com/1/upload', [
-                'key' => '5950b44b24860057ff810fe73f58868b'
-            ]);
+        return $file->store($folder, 'public');
+    }
 
-            if ($response->successful() && $response->json('data.url')) {
-                return $response->json('data.url');
+    public function photo($id, $type, $index = 0)
+    {
+        $usage = VehicleUsage::findOrFail($id);
+
+        $rawPath = '';
+        if ($type === 'usage') {
+            $rawPath = trim((string) ($usage->usage_photo ?? ''));
+        } elseif ($type === 'receipt') {
+            $receipts = $usage->receipt_photo;
+            if (is_array($receipts)) {
+                $list = array_values(array_filter($receipts));
+                $rawPath = trim((string) ($list[(int) $index] ?? ''));
+            } else {
+                $rawPath = trim((string) ($receipts ?? ''));
             }
-        } catch (\Throwable $e) {
-            // Fallback to local storage if ImgBB fails
         }
 
-        return $file->store($fallbackFolder, 'public');
+        if ($rawPath === '') {
+            abort(404, 'Foto tidak ditemukan.');
+        }
+
+        if (str_starts_with($rawPath, 'http://') || str_starts_with($rawPath, 'https://')) {
+            $cdnUrl = str_replace('://i.ibb.co/', '://i.ibb.co.com/', $rawPath);
+            $parsedPath = parse_url($cdnUrl, PHP_URL_PATH) ?: '';
+            $filename = basename($parsedPath) ?: ('usage-' . $usage->id . '.jpg');
+            $proxyCdn = 'https://wsrv.nl/?url=' . urlencode($cdnUrl);
+            $proxyRaw = 'https://wsrv.nl/?url=' . urlencode($rawPath);
+
+            foreach (array_unique([$cdnUrl, $proxyCdn, $proxyRaw]) as $targetUrl) {
+                try {
+                    $res = Http::withoutVerifying()
+                        ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                        ->timeout(15)
+                        ->get($targetUrl);
+
+                    $body = $res->body();
+                    $ct = strtolower((string) $res->header('Content-Type'));
+                    $prefix = strtolower(substr(ltrim($body), 0, 15));
+                    $isHtml = str_contains($ct, 'text/html')
+                        || str_starts_with($prefix, '<!doctype')
+                        || str_starts_with($prefix, '<html');
+
+                    if ($res->successful() && strlen($body) > 0 && !$isHtml) {
+                        $contentType = $res->header('Content-Type');
+                        if (!$contentType || str_contains(strtolower($contentType), 'text/html')) {
+                            $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+                            $contentType = match ($ext) {
+                                'png' => 'image/png',
+                                'webp' => 'image/webp',
+                                'gif' => 'image/gif',
+                                default => 'image/jpeg',
+                            };
+                        }
+
+                        return response($body, 200)
+                            ->header('Content-Type', $contentType)
+                            ->header('Cache-Control', 'private, max-age=86400');
+                    }
+                } catch (\Throwable $e) {
+                    continue;
+                }
+            }
+
+            return redirect($proxyCdn);
+        }
+
+        if (Storage::disk('public')->exists($rawPath)) {
+            return response()->file(Storage::disk('public')->path($rawPath), [
+                'Cache-Control' => 'private, max-age=86400',
+            ]);
+        }
+
+        $fallbackPath = public_path('storage/' . ltrim($rawPath, '/'));
+        if (file_exists($fallbackPath)) {
+            return response()->file($fallbackPath, [
+                'Cache-Control' => 'private, max-age=86400',
+            ]);
+        }
+
+        abort(404, 'File foto tidak ditemukan.');
     }
 
     public function index(Request $request)
@@ -64,7 +130,7 @@ class VehicleUsageController extends Controller
         $data['status'] = 'in_use';
 
         if ($request->hasFile('usage_photo')) {
-            $data['usage_photo'] = $this->uploadToImgBB($request->file('usage_photo'), 'vehicle_usages');
+            $data['usage_photo'] = $this->storeUsagePhoto($request->file('usage_photo'), 'vehicle_usages');
         }
 
         VehicleUsage::create($data);
@@ -94,7 +160,7 @@ class VehicleUsageController extends Controller
         if ($request->hasFile('receipt_photo')) {
             $receiptPhotos = is_array($usage->receipt_photo) ? $usage->receipt_photo : [];
             foreach ($request->file('receipt_photo') as $photo) {
-                $receiptPhotos[] = $this->uploadToImgBB($photo, 'vehicle_usages');
+                $receiptPhotos[] = $this->storeUsagePhoto($photo, 'vehicle_usages');
             }
             $data['receipt_photo'] = $receiptPhotos;
         }

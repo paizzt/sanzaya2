@@ -46,7 +46,21 @@ export default function Form({ vehicle }) {
         _method: isEdit ? 'PUT' : 'POST'
     });
 
-    const [photoPreview, setPhotoPreview] = useState(vehicle?.photo ? (vehicle.photo.startsWith('http') ? vehicle.photo : `/storage/${vehicle.photo}`) : null);
+    const resolveInitialPhoto = (v) => {
+        if (!v) return null;
+        if (v.photo_url) return v.photo_url;
+        if (!v.photo) return null;
+        if (v.photo.startsWith('http')) {
+            if (v.photo.includes('://i.ibb.co/') || v.photo.includes('://i.ibb.co.com/')) {
+                const cdnUrl = v.photo.replace('://i.ibb.co/', '://i.ibb.co.com/');
+                return `https://wsrv.nl/?url=${encodeURIComponent(cdnUrl)}`;
+            }
+            return v.photo;
+        }
+        return `/storage/${v.photo.replace(/^\/+/, '')}`;
+    };
+
+    const [photoPreview, setPhotoPreview] = useState(resolveInitialPhoto(vehicle));
     const photoInputRef = useRef(null);
 
     const handlePhotoChange = (e) => {
@@ -195,7 +209,7 @@ export default function Form({ vehicle }) {
                                 <div className="mt-1 flex items-center gap-4">
                                     {photoPreview ? (
                                         <div className="relative w-24 h-24 rounded-xl overflow-hidden border border-gray-200">
-                                            <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                                            <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" onError={() => setPhotoPreview(null)} />
                                             <button type="button" onClick={() => { setPhotoPreview(null); setData('photo', null); if(photoInputRef.current) photoInputRef.current.value = ''; }} className="absolute top-1 right-1 bg-white/80 p-1 rounded-full text-red-600 hover:bg-white transition-colors">
                                                 &times;
                                             </button>
@@ -207,7 +221,7 @@ export default function Form({ vehicle }) {
                                     )}
                                     <input type="file" className="hidden" ref={photoInputRef} onChange={handlePhotoChange} accept="image/*" />
                                     <div className="text-xs text-gray-500 flex-1">
-                                        Format JPG, PNG, atau JPEG. Ukuran maksimal 2MB.
+                                        Format JPG, PNG, JPEG, atau WEBP. Ukuran maksimal 5MB.
                                     </div>
                                 </div>
                                 <InputError message={errors.photo} className="mt-2" />

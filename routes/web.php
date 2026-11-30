@@ -344,7 +344,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('purchase-orders', \App\Http\Controllers\PurchaseOrderController::class)->only(['index', 'store', 'destroy']);
     });
 
-    // Vehicle Usages (Open to all authenticated users)
+    // Vehicle Photos & Usages (Open to all authenticated users)
+    Route::get('vehicles/{vehicle}/photo', [\App\Http\Controllers\VehicleController::class, 'photo'])->name('vehicles.photo');
+    Route::get('vehicle-usages/{id}/photo/{type}/{index?}', [\App\Http\Controllers\VehicleUsageController::class, 'photo'])->name('vehicle-usages.photo');
     Route::get('vehicle-usages', [\App\Http\Controllers\VehicleUsageController::class, 'index'])->name('vehicle-usages.index');
     Route::post('vehicle-usages', [\App\Http\Controllers\VehicleUsageController::class, 'store'])->name('vehicle-usages.store');
     Route::put('vehicle-usages/{id}', [\App\Http\Controllers\VehicleUsageController::class, 'update'])->name('vehicle-usages.update');

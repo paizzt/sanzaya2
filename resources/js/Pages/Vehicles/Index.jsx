@@ -11,6 +11,47 @@ import Pagination from '@/Components/Pagination';
 
 dayjs.locale('id');
 
+const resolveVehicleImageUrl = (rawUrl, preferredUrl = null) => {
+    if (preferredUrl) return preferredUrl;
+    if (!rawUrl || typeof rawUrl !== 'string') return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        if (trimmed.includes('://i.ibb.co/') || trimmed.includes('://i.ibb.co.com/')) {
+            const cdnUrl = trimmed.replace('://i.ibb.co/', '://i.ibb.co.com/');
+            return `https://wsrv.nl/?url=${encodeURIComponent(cdnUrl)}`;
+        }
+        return trimmed;
+    }
+    return `/storage/${trimmed.replace(/^\/+/, '')}`;
+};
+
+const VehiclePhoto = ({ src, alt, className, fallbackClassName, iconClassName = 'w-6 h-6', showLabel = false }) => {
+    const [failed, setFailed] = useState(false);
+
+    useEffect(() => {
+        setFailed(false);
+    }, [src]);
+
+    if (!src || failed) {
+        return (
+            <div className={fallbackClassName}>
+                <Truck className={iconClassName} />
+                {showLabel && <span className="text-sm font-medium mt-2">Tidak ada foto</span>}
+            </div>
+        );
+    }
+
+    return (
+        <img
+            src={src}
+            alt={alt}
+            className={className}
+            onError={() => setFailed(true)}
+        />
+    );
+};
+
 const isVehicleExpiringSoon = (date) => {
     if (!date) return false;
     const today = dayjs().startOf('day');
@@ -170,13 +211,13 @@ export default function Index({ vehicles }) {
                                     >
                                         <td className="px-4 sm:px-6 py-4">
                                             <div className="flex items-center gap-4">
-                                                {vehicle.photo ? (
-                                                    <img src={vehicle.photo.startsWith('http') ? vehicle.photo : `/storage/${vehicle.photo}`} alt={vehicle.license_plate} className="w-16 h-12 object-cover rounded-lg border border-gray-200" />
-                                                ) : (
-                                                    <div className="w-16 h-12 rounded-lg bg-gray-100 flex items-center justify-center border border-gray-200 text-gray-400">
-                                                        <Truck className="w-6 h-6" />
-                                                    </div>
-                                                )}
+                                                <VehiclePhoto
+                                                    src={resolveVehicleImageUrl(vehicle.photo, vehicle.photo_url)}
+                                                    alt={vehicle.license_plate}
+                                                    className="w-16 h-12 object-cover rounded-lg border border-gray-200"
+                                                    fallbackClassName="w-16 h-12 rounded-lg bg-gray-100 flex items-center justify-center border border-gray-200 text-gray-400"
+                                                    iconClassName="w-6 h-6"
+                                                />
                                                 <div>
                                                     <div className="font-bold text-gray-900 text-lg uppercase">{vehicle.license_plate}</div>
                                                     <div className="text-xs text-gray-500 flex items-center gap-1">
@@ -288,7 +329,7 @@ export default function Index({ vehicles }) {
 
             {/* Modal Detail Armada */}
             {isModalOpen && selectedVehicle && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/50 backdrop-blur-sm p-4">
+                <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/35 backdrop-blur-sm p-4">
                     <div className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                         
                         {/* Header Modal */}
@@ -312,14 +353,14 @@ export default function Index({ vehicles }) {
                                 {/* Kolom Kiri: Info Utama & Foto */}
                                 <div className="lg:col-span-1 space-y-6">
                                     <div className="bg-white rounded-2xl p-1 border border-gray-100 shadow-sm overflow-hidden">
-                                        {selectedVehicle.photo ? (
-                                            <img src={selectedVehicle.photo.startsWith('http') ? selectedVehicle.photo : `/storage/${selectedVehicle.photo}`} alt={selectedVehicle.license_plate} className="w-full h-48 object-cover rounded-xl" />
-                                        ) : (
-                                            <div className="w-full h-48 bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-400 border border-gray-200 border-dashed">
-                                                <Truck className="w-12 h-12 mb-2" />
-                                                <span className="text-sm font-medium">Tidak ada foto</span>
-                                            </div>
-                                        )}
+                                        <VehiclePhoto
+                                            src={resolveVehicleImageUrl(selectedVehicle.photo, selectedVehicle.photo_url)}
+                                            alt={selectedVehicle.license_plate}
+                                            className="w-full h-48 object-cover rounded-xl"
+                                            fallbackClassName="w-full h-48 bg-gray-100 rounded-xl flex flex-col items-center justify-center text-gray-400 border border-gray-200 border-dashed"
+                                            iconClassName="w-12 h-12"
+                                            showLabel={true}
+                                        />
                                     </div>
 
                                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
@@ -573,20 +614,26 @@ export default function Index({ vehicles }) {
                                                                     <p className="text-xs font-bold text-blue-600 mt-0.5">Jarak: {(usage.final_odometer - usage.last_odometer).toLocaleString('id-ID')} km</p>
                                                                 )}
                                                                 <div className="flex gap-2 mt-1 justify-end">
-                                                                    {usage.usage_photo && (
-                                                                        <a href={usage.usage_photo.startsWith('http') ? usage.usage_photo : `/storage/${usage.usage_photo}`} target="_blank" className="text-blue-500 hover:text-blue-700 tooltip" title="Foto Kendaraan">
+                                                                    {(usage.usage_photo_url || usage.usage_photo) && (
+                                                                        <a href={resolveVehicleImageUrl(usage.usage_photo, usage.usage_photo_url)} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:text-blue-700 tooltip" title="Foto Kendaraan">
                                                                             <ImageIcon className="w-4 h-4" />
                                                                         </a>
                                                                     )}
-                                                                    {usage.receipt_photo && (
+                                                                    {Array.isArray(usage.receipt_photo_urls) && usage.receipt_photo_urls.length > 0 ? (
+                                                                        usage.receipt_photo_urls.map((photoUrl, idx) => (
+                                                                            <a key={idx} href={photoUrl} target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:text-orange-700 tooltip" title={`Nota Bensin ${idx + 1}`}>
+                                                                                <FileText className="w-4 h-4" />
+                                                                            </a>
+                                                                        ))
+                                                                    ) : usage.receipt_photo && (
                                                                         Array.isArray(usage.receipt_photo) ? (
                                                                             usage.receipt_photo.map((photo, idx) => (
-                                                                                <a key={idx} href={photo.startsWith('http') ? photo : `/storage/${photo}`} target="_blank" className="text-orange-500 hover:text-orange-700 tooltip" title={`Nota Bensin ${idx + 1}`}>
+                                                                                <a key={idx} href={resolveVehicleImageUrl(photo)} target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:text-orange-700 tooltip" title={`Nota Bensin ${idx + 1}`}>
                                                                                     <FileText className="w-4 h-4" />
                                                                                 </a>
                                                                             ))
                                                                         ) : (
-                                                                            <a href={usage.receipt_photo.startsWith('http') ? usage.receipt_photo : `/storage/${usage.receipt_photo}`} target="_blank" className="text-orange-500 hover:text-orange-700 tooltip" title="Nota Bensin">
+                                                                            <a href={resolveVehicleImageUrl(usage.receipt_photo)} target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:text-orange-700 tooltip" title="Nota Bensin">
                                                                                 <FileText className="w-4 h-4" />
                                                                             </a>
                                                                         )
@@ -609,7 +656,7 @@ export default function Index({ vehicles }) {
             )}
 
             {isUsageFormOpen && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/50 backdrop-blur-sm p-4">
+                <div className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/35 backdrop-blur-sm p-4">
                     <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                         <form onSubmit={handleUsageSubmit}>
                             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">

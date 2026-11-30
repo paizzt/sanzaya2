@@ -27,15 +27,16 @@ export default function PWAInstallPrompt() {
         setIsIOS(isIosDevice);
         setIsAndroid(isAndroidDevice);
 
-        let timer;
-        // Hanya tampilkan otomatis jika perangkat adalah mobile (Android / iOS)
-        if (isIosDevice || isAndroidDevice) {
-            timer = setTimeout(() => {
-                setShowPrompt(true);
-                // Langsung simpan di localStorage agar tidak muncul lagi saat di-refresh/dibuka lagi
-                localStorage.setItem('pwa_prompt_dismissed', 'true');
-            }, 1500);
+        // Hanya jalankan prompt & listener pada perangkat mobile (Android / iOS)
+        if (!isIosDevice && !isAndroidDevice) {
+            return;
         }
+
+        const timer = setTimeout(() => {
+            setShowPrompt(true);
+            // Langsung simpan di localStorage agar tidak muncul lagi saat di-refresh/dibuka lagi
+            localStorage.setItem('pwa_prompt_dismissed', 'true');
+        }, 1500);
 
         const handleBeforeInstallPrompt = (e) => {
             e.preventDefault();

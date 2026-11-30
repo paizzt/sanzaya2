@@ -13,6 +13,8 @@ class Vehicle extends Model
 
     use HasFactory;
 
+    protected $appends = ['photo_url'];
+
     protected $fillable = [
         'license_plate',
         'chassis_number',
@@ -43,6 +45,35 @@ class Vehicle extends Model
         'battery_target_date',
         'tire_target_date',
     ];
+
+    public function getPhotoUrlAttribute(): ?string
+    {
+        $raw = trim((string) ($this->photo ?? ''));
+        if ($raw === '') {
+            return null;
+        }
+
+        if ($this->id) {
+            try {
+                return route('vehicles.photo', [
+                    'vehicle' => $this->id,
+                    'v' => $this->updated_at ? $this->updated_at->timestamp : 1,
+                ]);
+            } catch (\Throwable $e) {
+                // Fallback below
+            }
+        }
+
+        if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+            if (str_contains($raw, '://i.ibb.co/') || str_contains($raw, '://i.ibb.co.com/')) {
+                $cdnUrl = str_replace('://i.ibb.co/', '://i.ibb.co.com/', $raw);
+                return 'https://wsrv.nl/?url=' . urlencode($cdnUrl);
+            }
+            return $raw;
+        }
+
+        return asset('storage/' . ltrim($raw, '/'));
+    }
 
     public function vehicleUsages()
     {

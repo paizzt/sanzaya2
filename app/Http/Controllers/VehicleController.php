@@ -14,25 +14,77 @@ use Illuminate\Support\Facades\Storage;
 
 class VehicleController extends Controller
 {
-    private function uploadToImgBB($file, $fallbackFolder = 'vehicles')
+    private function storeVehiclePhoto($file, $folder = 'vehicles')
     {
-        try {
-            $response = Http::withoutVerifying()->timeout(15)->attach(
-                'image',
-                file_get_contents($file->getRealPath()),
-                $file->getClientOriginalName()
-            )->post('https://api.imgbb.com/1/upload', [
-                'key' => '5950b44b24860057ff810fe73f58868b'
-            ]);
+        return $file->store($folder, 'public');
+    }
 
-            if ($response->successful() && $response->json('data.url')) {
-                return $response->json('data.url');
-            }
-        } catch (\Throwable $e) {
-            // Fallback to local storage if ImgBB fails
+    public function photo(Vehicle $vehicle)
+    {
+        $rawPath = trim((string) ($vehicle->photo ?? ''));
+        if ($rawPath === '') {
+            abort(404, 'Foto kendaraan tidak ditemukan.');
         }
 
-        return $file->store($fallbackFolder, 'public');
+        if (str_starts_with($rawPath, 'http://') || str_starts_with($rawPath, 'https://')) {
+            $cdnUrl = str_replace('://i.ibb.co/', '://i.ibb.co.com/', $rawPath);
+            $parsedPath = parse_url($cdnUrl, PHP_URL_PATH) ?: '';
+            $filename = basename($parsedPath) ?: ('vehicle-' . $vehicle->id . '.jpg');
+            $proxyCdn = 'https://wsrv.nl/?url=' . urlencode($cdnUrl);
+            $proxyRaw = 'https://wsrv.nl/?url=' . urlencode($rawPath);
+
+            foreach (array_unique([$cdnUrl, $proxyCdn, $proxyRaw]) as $targetUrl) {
+                try {
+                    $res = Http::withoutVerifying()
+                        ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                        ->timeout(15)
+                        ->get($targetUrl);
+
+                    $body = $res->body();
+                    $ct = strtolower((string) $res->header('Content-Type'));
+                    $prefix = strtolower(substr(ltrim($body), 0, 15));
+                    $isHtml = str_contains($ct, 'text/html')
+                        || str_starts_with($prefix, '<!doctype')
+                        || str_starts_with($prefix, '<html');
+
+                    if ($res->successful() && strlen($body) > 0 && !$isHtml) {
+                        $contentType = $res->header('Content-Type');
+                        if (!$contentType || str_contains(strtolower($contentType), 'text/html')) {
+                            $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+                            $contentType = match ($ext) {
+                                'png' => 'image/png',
+                                'webp' => 'image/webp',
+                                'gif' => 'image/gif',
+                                default => 'image/jpeg',
+                            };
+                        }
+
+                        return response($body, 200)
+                            ->header('Content-Type', $contentType)
+                            ->header('Cache-Control', 'private, max-age=86400');
+                    }
+                } catch (\Throwable $e) {
+                    continue;
+                }
+            }
+
+            return redirect($proxyCdn);
+        }
+
+        if (Storage::disk('public')->exists($rawPath)) {
+            return response()->file(Storage::disk('public')->path($rawPath), [
+                'Cache-Control' => 'private, max-age=86400',
+            ]);
+        }
+
+        $fallbackPath = public_path('storage/' . ltrim($rawPath, '/'));
+        if (file_exists($fallbackPath)) {
+            return response()->file($fallbackPath, [
+                'Cache-Control' => 'private, max-age=86400',
+            ]);
+        }
+
+        abort(404, 'File foto kendaraan tidak ditemukan.');
     }
 
     /**
@@ -94,7 +146,7 @@ class VehicleController extends Controller
         ]);
 
         if ($request->hasFile('photo')) {
-            $validated['photo'] = $this->uploadToImgBB($request->file('photo'), 'vehicles');
+            $validated['photo'] = $this->storeVehiclePhoto($request->file('photo'), 'vehicles');
         }
 
         Vehicle::create($validated);
@@ -160,7 +212,7 @@ class VehicleController extends Controller
             if ($vehicle->photo && !str_starts_with($vehicle->photo, 'http')) {
                 Storage::disk('public')->delete($vehicle->photo);
             }
-            $validated['photo'] = $this->uploadToImgBB($request->file('photo'), 'vehicles');
+            $validated['photo'] = $this->storeVehiclePhoto($request->file('photo'), 'vehicles');
         } else {
             unset($validated['photo']);
         }
