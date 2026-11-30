@@ -311,7 +311,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                 ${item.is_satpam ? `
                 <div class="text-left">
                     <label class="block text-sm font-semibold text-gray-700 mb-1">Shift (Khusus Satpam)</label>
-                    <select id="swal-input-shift" class="w-full border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm">
+                    <select id="swal-input-shift" class="w-full bg-white border border-gray-300 rounded-xl py-2.5 px-3 shadow-sm focus:ring-2 focus:ring-blue-100 focus:border-blue-600 text-sm font-medium text-gray-900">
                         <option value="Shift Siang" ${item.shift === 'Shift Siang' ? 'selected' : ''}>Shift Siang</option>
                         <option value="Shift Malam" ${item.shift === 'Shift Malam' ? 'selected' : ''}>Shift Malam</option>
                     </select>

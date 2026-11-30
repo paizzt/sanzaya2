@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import CustomSelect from '@/Components/CustomSelect';
 
 export default function ClientPagination({ total, itemsPerPage, currentPage, onPageChange, onItemsPerPageChange, perPageOptions = [20, 50, 100], alwaysShow = false }) {
     if (total === 0) return null;
@@ -40,18 +41,20 @@ export default function ClientPagination({ total, itemsPerPage, currentPage, onP
                     Menampilkan <span className="font-medium text-gray-900">{start}</span> - <span className="font-medium text-gray-900">{end}</span> dari <span className="font-medium text-gray-900">{total}</span> data
                 </div>
                 {onItemsPerPageChange && (
-                    <select
+                    <CustomSelect
                         value={itemsPerPage}
-                        onChange={(e) => {
-                            onItemsPerPageChange(Number(e.target.value));
+                        onChange={(val) => {
+                            onItemsPerPageChange(Number(val));
                             onPageChange(1);
                         }}
-                        className="text-sm border-gray-300 rounded-md py-1 pr-8 pl-3 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 text-gray-700"
-                    >
-                        {perPageOptions.map(opt => (
-                            <option key={opt} value={opt}>{opt} / baris</option>
-                        ))}
-                    </select>
+                        options={perPageOptions.map((opt) => ({
+                            value: opt,
+                            label: `${opt} / baris`,
+                        }))}
+                        size="sm"
+                        searchable={false}
+                        className="w-[122px]"
+                    />
                 )}
             </div>
             

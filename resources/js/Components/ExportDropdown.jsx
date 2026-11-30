@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Download, FileText, Sheet, X, Settings2, ExternalLink, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { usePage } from '@inertiajs/react';
 import Modal from '@/Components/Modal';
+import CustomSelect from '@/Components/CustomSelect';
 
 const inferDefaultOrientation = (pdfRoute, availableColumns = [], isReportDashboard = false) => {
     if (isReportDashboard) return 'portrait';
@@ -406,17 +407,19 @@ export default function ExportDropdown({
 
                                         <div>
                                             <label className="block text-xs font-semibold text-gray-700 mb-1">Ukuran Kertas</label>
-                                            <select
+                                            <CustomSelect
                                                 value={paperSize}
-                                                onChange={(e) => setPaperSize(e.target.value)}
-                                                className="w-full bg-white border-gray-300 rounded-lg text-sm font-medium text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                            >
-                                                <option value="a4">A4 (Standar)</option>
-                                                <option value="f4">F4 (Folio)</option>
-                                                <option value="letter">Letter</option>
-                                                <option value="legal">Legal</option>
-                                                <option value="a3">A3</option>
-                                            </select>
+                                                onChange={(val) => setPaperSize(val)}
+                                                size="sm"
+                                                searchable={false}
+                                                options={[
+                                                    { value: 'a4', label: 'A4 (Standar)' },
+                                                    { value: 'f4', label: 'F4 (Folio)' },
+                                                    { value: 'letter', label: 'Letter' },
+                                                    { value: 'legal', label: 'Legal' },
+                                                    { value: 'a3', label: 'A3' },
+                                                ]}
+                                            />
                                         </div>
 
                                         <div>
@@ -449,32 +452,36 @@ export default function ExportDropdown({
 
                                         <div>
                                             <label className="block text-xs font-semibold text-gray-700 mb-1">Jenis Font</label>
-                                            <select
+                                            <CustomSelect
                                                 value={fontFamily}
-                                                onChange={(e) => setFontFamily(e.target.value)}
-                                                className="w-full bg-white border-gray-300 rounded-lg text-sm font-medium text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                            >
-                                                <option value="sans-serif">Sans Serif (Bersih)</option>
-                                                <option value="Arial, Helvetica, sans-serif">Arial / Helvetica</option>
-                                                <option value="serif">Serif (Formal)</option>
-                                                <option value="'Times New Roman', Times, serif">Times New Roman</option>
-                                                <option value="monospace">Monospace (Courier)</option>
-                                            </select>
+                                                onChange={(val) => setFontFamily(val)}
+                                                size="sm"
+                                                searchable={false}
+                                                options={[
+                                                    { value: 'sans-serif', label: 'Sans Serif (Bersih)' },
+                                                    { value: 'Arial, Helvetica, sans-serif', label: 'Arial / Helvetica' },
+                                                    { value: 'serif', label: 'Serif (Formal)' },
+                                                    { value: "'Times New Roman', Times, serif", label: 'Times New Roman' },
+                                                    { value: 'monospace', label: 'Monospace (Courier)' },
+                                                ]}
+                                            />
                                         </div>
 
                                         <div>
                                             <label className="block text-xs font-semibold text-gray-700 mb-1">Ukuran Teks</label>
-                                            <select
+                                            <CustomSelect
                                                 value={fontSize}
-                                                onChange={(e) => setFontSize(e.target.value)}
-                                                className="w-full bg-white border-gray-300 rounded-lg text-sm font-medium text-gray-800 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                            >
-                                                <option value="10">10px (Ringkas)</option>
-                                                <option value="11">11px (Rapi / Rekomendasi)</option>
-                                                <option value="12">12px (Normal)</option>
-                                                <option value="14">14px (Sedang)</option>
-                                                <option value="16">16px (Besar)</option>
-                                            </select>
+                                                onChange={(val) => setFontSize(val)}
+                                                size="sm"
+                                                searchable={false}
+                                                options={[
+                                                    { value: '10', label: '10px (Ringkas)' },
+                                                    { value: '11', label: '11px (Rapi / Rekomendasi)' },
+                                                    { value: '12', label: '12px (Normal)' },
+                                                    { value: '14', label: '14px (Sedang)' },
+                                                    { value: '16', label: '16px (Besar)' },
+                                                ]}
+                                            />
                                         </div>
                                     </div>
                                 </div>

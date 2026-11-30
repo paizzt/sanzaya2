@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 dayjs.locale('id');
 import Swal from 'sweetalert2';
+import CustomSelect from '@/Components/CustomSelect';
 
 const resolveUsagePhotoUrl = (rawUrl, preferredUrl = null) => {
     if (preferredUrl) return preferredUrl;
@@ -42,8 +43,8 @@ export default function Usages({ usages, vehicles, filters }) {
         });
     };
 
-    const handleFilterChange = (e) => {
-        router.get(route('vehicle-usages.index'), { vehicle_id: e.target.value }, { preserveState: true });
+    const handleFilterChange = (val) => {
+        router.get(route('vehicle-usages.index'), { vehicle_id: val }, { preserveState: true });
     };
 
     return (
@@ -71,18 +72,17 @@ export default function Usages({ usages, vehicles, filters }) {
                         </div>
                     </div>
                     <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                        <div className="relative">
-                            <Truck className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                            <select 
+                        <div className="w-full sm:w-64">
+                            <CustomSelect
                                 value={filters.vehicle_id || ''}
                                 onChange={handleFilterChange}
-                                className="pl-9 pr-10 py-2.5 bg-white border-gray-200 text-gray-700 font-medium rounded-xl shadow-sm text-sm focus:border-green-500 focus:ring-green-500 hover:border-gray-300 transition-colors appearance-none cursor-pointer"
-                            >
-                                <option value="">Semua Kendaraan</option>
-                                {vehicles.map(v => (
-                                    <option key={v.id} value={v.id}>{v.license_plate} - {v.brand_type}</option>
-                                ))}
-                            </select>
+                                icon={Truck}
+                                placeholder="Semua Kendaraan"
+                                options={[
+                                    { value: '', label: 'Semua Kendaraan' },
+                                    ...vehicles.map(v => ({ value: v.id, label: `${v.license_plate} - ${v.brand_type}` })),
+                                ]}
+                            />
                         </div>
                     </div>
                 </div>

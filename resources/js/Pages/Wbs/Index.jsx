@@ -2,6 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import Modal from '@/Components/Modal';
+import CustomSelect from '@/Components/CustomSelect';
 import dayjs from 'dayjs';
 import {
     MessageSquare,
@@ -23,14 +24,20 @@ import Swal from 'sweetalert2';
 
 dayjs.locale('id');
 
+const WBS_STATUS_OPTIONS = [
+    { value: 'belum proses', label: 'Belum Proses' },
+    { value: 'di proses', label: 'Di Proses' },
+    { value: 'selesai', label: 'Selesai' },
+];
+
 const getStatusSelectClass = (status) => {
     if (status === 'selesai') {
-        return 'bg-emerald-50/70 text-emerald-800 border-emerald-400 focus:border-emerald-500 focus:ring-emerald-200';
+        return 'bg-emerald-50 text-emerald-800 border-emerald-400 hover:border-emerald-500';
     }
     if (status === 'di proses') {
-        return 'bg-amber-50/70 text-amber-800 border-amber-400 focus:border-amber-500 focus:ring-amber-200';
+        return 'bg-amber-50 text-amber-800 border-amber-400 hover:border-amber-500';
     }
-    return 'bg-white text-gray-800 border-gray-300 focus:border-sky-500 focus:ring-sky-200';
+    return 'bg-white text-gray-800 border-gray-300 hover:border-gray-400';
 };
 
 export default function Index({ auth, reports }) {
@@ -235,25 +242,14 @@ export default function Index({ auth, reports }) {
                                                         : 'grid-cols-1'
                                                 }`}
                                             >
-                                                <select
-                                                    aria-label="Status laporan"
+                                                <CustomSelect
                                                     value={report.status || 'belum proses'}
                                                     disabled={isUpdating}
-                                                    onChange={(e) => updateStatus(report.id, e.target.value)}
-                                                    className={`min-h-[44px] w-full text-sm font-semibold rounded-xl border focus:outline-none focus:ring-2 px-3 py-2 cursor-pointer transition-colors disabled:opacity-60 ${getStatusSelectClass(
-                                                        report.status
-                                                    )}`}
-                                                >
-                                                    <option className="bg-white text-gray-900" value="belum proses">
-                                                        Belum Proses
-                                                    </option>
-                                                    <option className="bg-white text-gray-900" value="di proses">
-                                                        Di Proses
-                                                    </option>
-                                                    <option className="bg-white text-gray-900" value="selesai">
-                                                        Selesai
-                                                    </option>
-                                                </select>
+                                                    onChange={(val) => updateStatus(report.id, val)}
+                                                    searchable={false}
+                                                    options={WBS_STATUS_OPTIONS}
+                                                    buttonClassName={`min-h-[44px] ${getStatusSelectClass(report.status)}`}
+                                                />
 
                                                 {report.user_id && (
                                                     <button
@@ -374,25 +370,15 @@ export default function Index({ auth, reports }) {
                                                 </td>
                                                 <td className="px-5 py-4 align-top text-center">
                                                     <div className="flex flex-col gap-2 items-stretch">
-                                                        <select
-                                                            aria-label="Status laporan"
+                                                        <CustomSelect
                                                             value={report.status || 'belum proses'}
                                                             disabled={isUpdating}
-                                                            onChange={(e) => updateStatus(report.id, e.target.value)}
-                                                            className={`min-h-[38px] text-xs font-semibold rounded-xl border focus:outline-none focus:ring-2 px-3 py-2 w-full cursor-pointer transition-colors disabled:opacity-60 ${getStatusSelectClass(
-                                                                report.status
-                                                            )}`}
-                                                        >
-                                                            <option className="bg-white text-gray-900" value="belum proses">
-                                                                Belum Proses
-                                                            </option>
-                                                            <option className="bg-white text-gray-900" value="di proses">
-                                                                Di Proses
-                                                            </option>
-                                                            <option className="bg-white text-gray-900" value="selesai">
-                                                                Selesai
-                                                            </option>
-                                                        </select>
+                                                            onChange={(val) => updateStatus(report.id, val)}
+                                                            size="sm"
+                                                            searchable={false}
+                                                            options={WBS_STATUS_OPTIONS}
+                                                            buttonClassName={`min-h-[38px] ${getStatusSelectClass(report.status)}`}
+                                                        />
 
                                                         {report.user_id && (
                                                             <button

@@ -137,8 +137,6 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
     const [selectedMonth, setSelectedMonth] = useState(monthFilter || '');
     const [selectedPt, setSelectedPt] = useState(ptFilter ? ptFilter.split(',').map(s => s.trim()).filter(Boolean) : []);
     const [selectedKeterangan, setSelectedKeterangan] = useState(keteranganFilter || '');
-    const [isTabDropdownOpen, setIsTabDropdownOpen] = useState(false);
-    const tabDropdownRef = useRef(null);
 
     useEffect(() => {
         setSearchTerm(search || '');
@@ -163,25 +161,6 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
     useEffect(() => {
         setSelectedKeterangan(keteranganFilter || '');
     }, [keteranganFilter]);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (tabDropdownRef.current && !tabDropdownRef.current.contains(event.target)) {
-                setIsTabDropdownOpen(false);
-            }
-        };
-        const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                setIsTabDropdownOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleKeyDown);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleKeyDown);
-        };
-    }, []);
 
     const parseRpToNumber = (str) => {
         if (!str) return 0;
@@ -1402,42 +1381,19 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                         ? 'sm:col-span-1 lg:col-span-2 2xl:col-span-2'
                                         : 'sm:col-span-1 lg:col-span-3 2xl:col-span-3'
                                 }`}
-                                ref={tabDropdownRef}
                             >
-                                <button
-                                    type="button"
-                                    onClick={() => setIsTabDropdownOpen(!isTabDropdownOpen)}
-                                    aria-expanded={isTabDropdownOpen}
-                                    className="flex items-center justify-between w-full gap-2 bg-blue-50 text-blue-700 px-3.5 py-2.5 min-h-[44px] rounded-xl font-bold hover:bg-blue-100 transition-colors shadow-sm text-sm border border-blue-200/70"
-                                >
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        {tab === 'logistik' && <><Package className="w-4 h-4 shrink-0" /><span className="truncate">Logistik</span></>}
-                                        {tab === 'pesanan' && <><ShoppingCart className="w-4 h-4 shrink-0" /><span className="truncate">Surat Pesanan</span></>}
-                                        {tab === 'piutang' && <><CreditCard className="w-4 h-4 shrink-0" /><span className="truncate">Data Piutang</span></>}
-                                        {tab === 'hutang' && <><CreditCard className="w-4 h-4 shrink-0" /><span className="truncate">Data Hutang</span></>}
-                                        {!['logistik', 'pesanan', 'piutang', 'hutang'].includes(tab) && <><BarChart2 className="w-4 h-4 shrink-0" /><span className="truncate">Pilih Laporan</span></>}
-                                    </div>
-                                    <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isTabDropdownOpen ? 'rotate-180' : ''}`} />
-                                </button>
-
-                                {isTabDropdownOpen && (
-                                    <div className="absolute left-0 mt-2 w-full min-w-[180px] bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-50 overflow-hidden">
-                                        <button
-                                            type="button"
-                                            onClick={() => { handleTabChange('logistik'); setIsTabDropdownOpen(false); }}
-                                            className={`flex items-center gap-2 w-full text-left px-4 py-2.5 min-h-[42px] text-sm font-medium transition-colors border-b border-gray-50 ${tab === 'logistik' ? 'bg-blue-50 text-blue-700 font-bold' : 'text-gray-700 hover:bg-gray-50 hover:text-blue-600'}`}
-                                        >
-                                            <Package className="w-4 h-4 shrink-0" /> Logistik
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => { handleTabChange('pesanan'); setIsTabDropdownOpen(false); }}
-                                            className={`flex items-center gap-2 w-full text-left px-4 py-2.5 min-h-[42px] text-sm font-medium transition-colors ${tab === 'pesanan' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-gray-700 hover:bg-gray-50 hover:text-emerald-600'}`}
-                                        >
-                                            <ShoppingCart className="w-4 h-4 shrink-0" /> Surat Pesanan
-                                        </button>
-                                    </div>
-                                )}
+                                <CustomSelect
+                                    value={tab}
+                                    onChange={(value) => handleTabChange(value)}
+                                    icon={tab === 'pesanan' ? ShoppingCart : (tab === 'piutang' || tab === 'hutang' ? CreditCard : Package)}
+                                    placeholder={tab === 'piutang' ? 'Data Piutang' : tab === 'hutang' ? 'Data Hutang' : 'Pilih Laporan'}
+                                    searchable={false}
+                                    buttonClassName="bg-blue-50 border-blue-300 text-blue-800 hover:border-blue-400 font-bold"
+                                    options={[
+                                        { value: 'logistik', label: 'Logistik' },
+                                        { value: 'pesanan', label: 'Surat Pesanan' },
+                                    ]}
+                                />
                             </div>
 
                             {/* Filter Bulan */}

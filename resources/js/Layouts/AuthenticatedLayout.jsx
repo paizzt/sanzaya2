@@ -38,10 +38,14 @@ const SidebarItem = ({ item, sidebarCollapsed, setSidebarCollapsed }) => {
             <Link
                 href={item.href}
                 title={sidebarCollapsed ? item.name : ''}
-                className={`flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'gap-3 px-4'} py-3 rounded-xl transition-all duration-200 ${item.active ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+                className={`flex items-center ${sidebarCollapsed ? 'justify-center px-0' : 'gap-3 px-3.5'} py-2.5 rounded-xl transition-all duration-150 ${
+                    item.active
+                        ? 'bg-blue-600 text-white font-semibold shadow-sm'
+                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 font-medium'
+                }`}
             >
-                <item.icon className={`w-5 h-5 flex-shrink-0 ${item.active && sidebarCollapsed ? 'animate-bounce' : ''}`} />
-                {!sidebarCollapsed && <span className="whitespace-nowrap overflow-hidden text-sm">{item.name}</span>}
+                <item.icon className="w-5 h-5 flex-shrink-0" />
+                {!sidebarCollapsed && <span className="whitespace-nowrap overflow-hidden text-sm truncate">{item.name}</span>}
             </Link>
         );
     }
@@ -51,29 +55,41 @@ const SidebarItem = ({ item, sidebarCollapsed, setSidebarCollapsed }) => {
     return (
         <div className="flex flex-col">
             <button
+                type="button"
                 onClick={() => {
                     if (sidebarCollapsed) setSidebarCollapsed(false);
                     setIsOpen(!isOpen);
                 }}
+                aria-expanded={isOpen && !sidebarCollapsed}
                 title={sidebarCollapsed ? item.name : ''}
-                className={`flex justify-between items-center ${sidebarCollapsed ? 'justify-center px-0' : 'px-4'} py-3 rounded-xl transition-all duration-200 ${activeChild || item.active ? 'bg-blue-50/50 text-blue-600 font-semibold' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+                className={`flex justify-between items-center ${sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'} py-2.5 rounded-xl border transition-all duration-150 cursor-pointer ${
+                    activeChild || item.active
+                        ? 'bg-blue-50 text-blue-700 border-blue-200 font-semibold'
+                        : isOpen && !sidebarCollapsed
+                            ? 'bg-gray-100 text-gray-900 border-gray-200 font-semibold'
+                            : 'bg-transparent text-gray-600 border-transparent hover:bg-gray-100 hover:text-gray-900 font-medium'
+                }`}
             >
-                <div className={`flex items-center ${sidebarCollapsed ? 'justify-center w-full' : 'gap-3'}`}>
-                    <item.icon className={`w-5 h-5 flex-shrink-0 ${(activeChild || item.active) && sidebarCollapsed ? 'text-blue-600 animate-pulse' : ''}`} />
-                    {!sidebarCollapsed && <span className="whitespace-nowrap overflow-hidden text-sm">{item.name}</span>}
+                <div className={`flex items-center min-w-0 ${sidebarCollapsed ? 'justify-center w-full' : 'gap-3'}`}>
+                    <item.icon className={`w-5 h-5 flex-shrink-0 ${activeChild || item.active ? 'text-blue-600' : ''}`} />
+                    {!sidebarCollapsed && <span className="whitespace-nowrap overflow-hidden text-sm truncate">{item.name}</span>}
                 </div>
                 {!sidebarCollapsed && (
-                    <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-blue-600' : 'text-gray-400'}`} />
                 )}
             </button>
             
-            <div className={`overflow-hidden transition-all duration-300 ${isOpen && !sidebarCollapsed ? 'max-h-96 opacity-100 mt-1' : 'max-h-0 opacity-0'}`}>
-                <div className="flex flex-col gap-1 pl-11 pr-2 py-1">
+            <div className={`overflow-hidden transition-all duration-200 ${isOpen && !sidebarCollapsed ? 'max-h-[520px] opacity-100 mt-1.5' : 'max-h-0 opacity-0'}`}>
+                <div className="flex flex-col gap-1 ml-6 pl-3 pr-1 py-1 border-l-2 border-gray-200">
                     {item.children.filter(c => c.show !== false).map(child => (
                         <Link
                             key={child.name}
                             href={child.href}
-                            className={`px-3 py-2 text-sm rounded-lg transition-colors ${child.active ? 'bg-blue-100 text-blue-700 font-bold shadow-sm' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
+                            className={`px-3 py-2 text-sm rounded-lg transition-colors duration-150 ${
+                                child.active
+                                    ? 'bg-blue-600 text-white font-semibold shadow-sm'
+                                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 font-medium'
+                            }`}
                         >
                             {child.name}
                         </Link>
@@ -418,59 +434,68 @@ export default function Authenticated({ user, header, children }) {
                                 </Link>
 
                                 <Menu as="div" className="relative">
-                                    <Menu.Button className="relative p-1.5 sm:p-2 text-gray-400 hover:text-blue-600 transition-colors rounded-full hover:bg-blue-50 focus:outline-none">
-                                        <Bell className="w-5 h-5" />
-                                        {unreadCount > 0 && (
-                                            <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5 items-center justify-center rounded-full bg-red-500 border-2 border-white text-[10px] text-white font-bold">
-                                                
-                                            </span>
-                                        )}
-                                    </Menu.Button>
-                                    <Transition
-                                        as={Fragment}
-                                        enter="transition ease-out duration-200"
-                                        enterFrom="opacity-0 scale-95"
-                                        enterTo="opacity-100 scale-100"
-                                        leave="transition ease-in duration-75"
-                                        leaveFrom="opacity-100 scale-100"
-                                        leaveTo="opacity-0 scale-95"
-                                    >
-                                        <Menu.Items className="absolute -right-16 sm:right-0 z-50 mt-2 w-[280px] sm:w-80 origin-top-right rounded-2xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none overflow-hidden">
-                                            <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-                                                <h3 className="text-sm font-bold text-gray-800">Notifikasi ({unreadCount})</h3>
+                                    {({ open }) => (
+                                        <>
+                                            <Menu.Button
+                                                className={`relative p-1.5 sm:p-2 transition-colors rounded-xl focus:outline-none ${
+                                                    open
+                                                        ? 'bg-blue-50 text-blue-600'
+                                                        : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'
+                                                }`}
+                                            >
+                                                <Bell className="w-5 h-5" />
                                                 {unreadCount > 0 && (
-                                                    <button onClick={markAllAsRead} className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline">
-                                                        Tandai Semua Dibaca
-                                                    </button>
+                                                    <span className="absolute top-1.5 right-1.5 flex h-2.5 w-2.5 items-center justify-center rounded-full bg-red-500 border-2 border-white text-[10px] text-white font-bold">
+                                                    </span>
                                                 )}
-                                            </div>
-                                            <div className="max-h-96 overflow-y-auto">
-                                                {notifications.length === 0 ? (
-                                                    <div className="p-6 text-center text-sm text-gray-500">
-                                                        Tidak ada notifikasi baru.
+                                            </Menu.Button>
+                                            <Transition
+                                                as={Fragment}
+                                                enter="transition ease-out duration-150"
+                                                enterFrom="opacity-0 scale-95"
+                                                enterTo="opacity-100 scale-100"
+                                                leave="transition ease-in duration-100"
+                                                leaveFrom="opacity-100 scale-100"
+                                                leaveTo="opacity-0 scale-95"
+                                            >
+                                                <Menu.Items className="absolute -right-14 sm:right-0 z-[80] mt-2 w-[290px] sm:w-80 origin-top-right rounded-2xl bg-white shadow-xl border border-gray-200 focus:outline-none overflow-hidden">
+                                                    <div className="px-4 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+                                                        <h3 className="text-sm font-bold text-gray-900">Notifikasi ({unreadCount})</h3>
+                                                        {unreadCount > 0 && (
+                                                            <button onClick={markAllAsRead} className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline">
+                                                                Tandai Semua Dibaca
+                                                            </button>
+                                                        )}
                                                     </div>
-                                                ) : (
-                                                    notifications.map((notif) => (
-                                                        <Menu.Item key={notif.id}>
-                                                            {({ active }) => (
-                                                                <button
-                                                                    onClick={() => markAsRead(notif.id)}
-                                                                    className={`${active ? 'bg-gray-50' : ''} flex w-full flex-col gap-1 p-4 border-b border-gray-50 text-left transition-colors`}
-                                                                >
-                                                                    <div className="flex items-center gap-2">
-                                                                        <div className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div>
-                                                                        <span className="text-sm font-bold text-gray-800">{notif.data?.title || 'Pemberitahuan'}</span>
-                                                                    </div>
-                                                                    <p className="text-xs text-gray-600 ml-4">{notif.data?.message || ''}</p>
-                                                                    <span className="text-[10px] text-gray-400 ml-4 mt-1">Baru saja</span>
-                                                                </button>
-                                                            )}
-                                                        </Menu.Item>
-                                                    ))
-                                                )}
-                                            </div>
-                                        </Menu.Items>
-                                    </Transition>
+                                                    <div className="max-h-96 overflow-y-auto custom-scrollbar divide-y divide-gray-100">
+                                                        {notifications.length === 0 ? (
+                                                            <div className="p-6 text-center text-sm text-gray-500 bg-white">
+                                                                Tidak ada notifikasi baru.
+                                                            </div>
+                                                        ) : (
+                                                            notifications.map((notif) => (
+                                                                <Menu.Item key={notif.id}>
+                                                                    {({ active }) => (
+                                                                        <button
+                                                                            onClick={() => markAsRead(notif.id)}
+                                                                            className={`${active ? 'bg-blue-50' : 'bg-white'} flex w-full flex-col gap-1 px-4 py-3.5 text-left transition-colors`}
+                                                                        >
+                                                                            <div className="flex items-center gap-2">
+                                                                                <div className="w-2 h-2 rounded-full bg-blue-600 flex-shrink-0"></div>
+                                                                                <span className="text-sm font-bold text-gray-900">{notif.data?.title || 'Pemberitahuan'}</span>
+                                                                            </div>
+                                                                            <p className="text-xs text-gray-600 ml-4">{notif.data?.message || ''}</p>
+                                                                            <span className="text-[11px] text-gray-400 ml-4 mt-0.5">Baru saja</span>
+                                                                        </button>
+                                                                    )}
+                                                                </Menu.Item>
+                                                            ))
+                                                        )}
+                                                    </div>
+                                                </Menu.Items>
+                                            </Transition>
+                                        </>
+                                    )}
                                 </Menu>
                                 
                                 <div className="h-6 sm:h-8 w-px bg-gray-200 mx-1 sm:mx-2"></div>

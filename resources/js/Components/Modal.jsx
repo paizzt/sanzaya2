@@ -35,7 +35,7 @@ export default function Modal({
             <Dialog
                 as="div"
                 id="modal"
-                className="fixed inset-0 z-[90] flex transform items-center justify-center overflow-y-auto px-3 py-4 sm:px-4 sm:py-6 transition-all"
+                className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto px-3 py-4 sm:px-4 sm:py-6 transition-all"
                 onClose={close}
             >
                 <TransitionChild

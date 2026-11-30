@@ -7,6 +7,7 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import Modal from '@/Components/Modal';
+import CustomSelect from '@/Components/CustomSelect';
 
 dayjs.locale('id');
 
@@ -25,8 +26,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
     };
 
     // Apabila filter module dropdown berubah, otomatis trigger pencarian
-    const handleModuleChange = (e) => {
-        const val = e.target.value;
+    const handleModuleChange = (val) => {
         setModuleFilter(val);
         router.get(route('system.activity-logs'), { search, module: val }, {
             preserveState: true,
@@ -140,16 +140,16 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
 
                             <form onSubmit={handleSearch} className="flex flex-col sm:flex-row w-full md:w-auto gap-3">
                                 <div className="relative w-full md:w-auto">
-                                    <select
+                                    <CustomSelect
                                         value={moduleFilter}
                                         onChange={handleModuleChange}
-                                        className="w-full md:w-48 border-gray-200 text-sm focus:border-blue-500 focus:ring-blue-500 rounded-xl shadow-sm text-gray-700"
-                                    >
-                                        <option value="">Semua Menu (Modul)</option>
-                                        {modules.map(mod => (
-                                            <option key={mod} value={mod}>{mod}</option>
-                                        ))}
-                                    </select>
+                                        placeholder="Semua Menu (Modul)"
+                                        className="w-full md:w-52"
+                                        options={[
+                                            { value: '', label: 'Semua Menu (Modul)' },
+                                            ...modules.map(mod => ({ value: mod, label: mod })),
+                                        ]}
+                                    />
                                 </div>
                                 <div className="relative w-full md:w-auto flex">
                                     <div className="relative w-full">

@@ -10,6 +10,7 @@ import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
 import SearchableSelect from '@/Components/SearchableSelect';
+import CustomSelect from '@/Components/CustomSelect';
 import ClientPagination from '@/Components/ClientPagination';
 import MultiSelect from '@/Components/MultiSelect';
 import Swal from 'sweetalert2';
@@ -389,15 +390,18 @@ export default function Index({ auth, items = [], outlets, companies, filters, d
                                 </div>
                                 <div>
                                     <InputLabel value="Urutkan Nominal" />
-                                    <select
-                                        className="border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm w-full mt-1"
-                                        value={filterSort}
-                                        onChange={e => setFilterSort(e.target.value)}
-                                    >
-                                        <option value="">Terbaru (Default)</option>
-                                        <option value="terbesar">Terbesar</option>
-                                        <option value="terkecil">Terkecil</option>
-                                    </select>
+                                    <div className="mt-1">
+                                        <CustomSelect
+                                            value={filterSort}
+                                            onChange={(val) => setFilterSort(val)}
+                                            searchable={false}
+                                            options={[
+                                                { value: '', label: 'Terbaru (Default)' },
+                                                { value: 'terbesar', label: 'Terbesar' },
+                                                { value: 'terkecil', label: 'Terkecil' },
+                                            ]}
+                                        />
+                                    </div>
                                 </div>
                                 <div className="flex gap-2 w-full md:col-span-2 lg:col-span-3 xl:col-span-1 justify-start xl:justify-end mt-2 xl:mt-0">
                                     <PrimaryButton onClick={applyFilter} type="button">Filter</PrimaryButton>
@@ -600,17 +604,17 @@ export default function Index({ auth, items = [], outlets, companies, filters, d
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-96 overflow-y-auto pr-2">
                         <div className="md:col-span-2">
                             <InputLabel htmlFor="company_id" value="Nama PT (Perusahaan)" />
-                            <select
-                                id="company_id"
-                                className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                value={data.company_id}
-                                onChange={(e) => setData('company_id', e.target.value)}
-                            >
-                                <option value="">-- Pilih PT --</option>
-                                {companies && companies.map(c => (
-                                    <option key={c.id} value={c.id}>{c.name}</option>
-                                ))}
-                            </select>
+                            <div className="mt-1">
+                                <CustomSelect
+                                    value={data.company_id}
+                                    onChange={(val) => setData('company_id', val)}
+                                    placeholder="Pilih PT..."
+                                    options={[
+                                        { value: '', label: 'Pilih PT...' },
+                                        ...(companies || []).map((c) => ({ value: c.id, label: c.name })),
+                                    ]}
+                                />
+                            </div>
                             <InputError message={errors.company_id} className="mt-2" />
                         </div>
 
