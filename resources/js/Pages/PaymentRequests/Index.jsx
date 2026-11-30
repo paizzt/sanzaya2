@@ -106,6 +106,8 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                 setCompanyFilter(savedPt);
                 const routeName = isApprovalView ? 'payment-approvals.index' : 'payment-requests.index';
                 router.get(route(routeName), { ...filters, company: savedPt }, { preserveState: true, replace: true });
+            } else if (savedPt) {
+                localStorage.removeItem(storageKey);
             }
         } else {
             localStorage.setItem(storageKey, filters.company);

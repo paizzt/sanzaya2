@@ -82,6 +82,10 @@ class UcRequestController extends Controller
             abort(403, 'Anda tidak memiliki akses untuk mengunduh PDF pengajuan UC ini.');
         }
 
+        if (!$isOwner && !CompanyKopHelper::isEntityAllowed($uc->entity, $user->getAllowedCompanyIds())) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk mengunduh PDF pengajuan UC ini.');
+        }
+
         $qrCode = '';
         try {
             $qrUrl = \Illuminate\Support\Facades\Route::has('requests.uc.index')

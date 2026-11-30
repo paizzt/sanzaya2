@@ -12,14 +12,31 @@ import InputError from '@/Components/InputError';
 
 const escapeHtml = (val) => String(val ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
-export default function UcApproval({ requests = [], isAdmin = false, companies = [], savedPt = '' }) {
+export default function UcApproval({ requests = [], isAdmin = false, companies = [], savedPt = '', isCompanyRestricted = false }) {
     const user = usePage().props.auth.user;
     const storageKey = 'uc_approval_selected_pt_' + (user?.id || 'default');
 
+    const isPtAllowedInView = (ptValue) => {
+        if (!ptValue) return true;
+        if (!isCompanyRestricted) return true;
+        const target = String(ptValue).trim().toLowerCase();
+        const inRequests = (requests || []).some(r => r?.entity && r.entity.trim().toLowerCase() === target);
+        const inCompanies = (companies || []).some(c => c?.name && c.name.trim().toLowerCase() === target);
+        return inRequests || inCompanies;
+    };
+
     const getInitialPt = () => {
-        if (savedPt) return savedPt;
+        if (savedPt && isPtAllowedInView(savedPt)) return savedPt;
         try {
-            return localStorage.getItem(storageKey) || localStorage.getItem('uc_approval_selected_pt') || '';
+            const cached = localStorage.getItem(storageKey) || localStorage.getItem('uc_approval_selected_pt') || '';
+            if (cached && isPtAllowedInView(cached)) {
+                return cached;
+            }
+            if (cached) {
+                localStorage.removeItem(storageKey);
+                localStorage.removeItem('uc_approval_selected_pt');
+            }
+            return '';
         } catch (e) {
             return '';
         }
@@ -149,8 +166,8 @@ export default function UcApproval({ requests = [], isAdmin = false, companies =
         }));
 
         // Jika user memiliki preferensi PT yang sedang tersimpan tapi saat ini count-nya 0,
-        // tetap sertakan sebagai opsi agar label dropdown tidak hilang/kosong
-        if (selectedPt && !options.some(o => o.value.trim().toLowerCase() === selectedPt.trim().toLowerCase())) {
+        // tetap sertakan sebagai opsi selama PT tersebut masih diperbolehkan untuk akun ini
+        if (selectedPt && isPtAllowedInView(selectedPt) && !options.some(o => o.value.trim().toLowerCase() === selectedPt.trim().toLowerCase())) {
             options.unshift({
                 value: selectedPt,
                 label: `${selectedPt} (0)`,
@@ -159,7 +176,7 @@ export default function UcApproval({ requests = [], isAdmin = false, companies =
         }
 
         return options;
-    }, [requests, selectedPt]);
+    }, [requests, selectedPt, companies, isCompanyRestricted]);
 
     // Filter requests berdasarkan PT terpilih
     const filteredRequests = useMemo(() => {

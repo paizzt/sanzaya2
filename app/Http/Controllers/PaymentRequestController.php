@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Helpers\CompanyKopHelper;
 use App\Models\PaymentRequest;
 use App\Models\Provider;
 use App\Services\PaymentRequestService;
@@ -216,6 +217,27 @@ class PaymentRequestController extends Controller
             }
         }
 
+        // Filter berdasarkan saklar Akses Data Perusahaan (PT) di Data Pengguna
+        $allowedCompanyIds = $user ? $user->getAllowedCompanyIds() : null;
+        $allCompanies = \App\Models\Company::select('id', 'name', 'logo', 'address')->orderBy('name')->get();
+        $existingNames = PaymentRequest::whereNotNull('company_name')
+            ->where('company_name', '!=', '')
+            ->distinct()
+            ->pluck('company_name')
+            ->toArray();
+
+        $allowedExistingNames = $allowedCompanyIds !== null
+            ? CompanyKopHelper::filterAllowedEntityNames($existingNames, $allowedCompanyIds, $allCompanies)
+            : $existingNames;
+
+        if ($allowedCompanyIds !== null) {
+            if (empty($allowedExistingNames)) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->whereIn('company_name', $allowedExistingNames);
+            }
+        }
+
         // Persistent PT filter in session for Persetujuan Pembayaran
         if ($request->has('company')) {
             $companyFilter = $request->input('company');
@@ -231,8 +253,14 @@ class PaymentRequestController extends Controller
             $companyFilter = session('payment_approvals_company', null);
         }
 
+        if (!empty($companyFilter) && $allowedCompanyIds !== null && !CompanyKopHelper::isEntityAllowed($companyFilter, $allowedCompanyIds, $allCompanies)) {
+            session()->forget('payment_approvals_company');
+            $companyFilter = null;
+        }
+
         if (!empty($companyFilter)) {
-            $query->where('company_name', $companyFilter);
+            $matchedFilterNames = CompanyKopHelper::matchEntityFilterNames((string) $companyFilter, $allowedExistingNames, $allCompanies);
+            $query->whereIn('company_name', $matchedFilterNames);
         }
 
         // Clone query for summary calculation BEFORE applying status and deadline filters
@@ -264,9 +292,10 @@ class PaymentRequestController extends Controller
             }
         }
 
-        $companyNames = \App\Models\Company::orderBy('name')->pluck('name')->toArray();
-        $existingNames = PaymentRequest::whereNotNull('company_name')->where('company_name', '!=', '')->distinct()->pluck('company_name')->toArray();
-        $allCompanyNames = array_values(array_unique(array_filter(array_merge($companyNames, $existingNames))));
+        $companyNames = $allowedCompanyIds !== null
+            ? $allCompanies->filter(fn ($c) => in_array((int) $c->id, $allowedCompanyIds, true))->pluck('name')->toArray()
+            : $allCompanies->pluck('name')->toArray();
+        $allCompanyNames = array_values(array_unique(array_filter(array_merge($companyNames, $allowedExistingNames))));
         sort($allCompanyNames);
 
         $paymentRequests = $query->paginate(15)->withQueryString();
@@ -598,6 +627,10 @@ class PaymentRequestController extends Controller
             abort(403);
         }
 
+        if (!CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds())) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk melihat pengajuan pembayaran ini.');
+        }
+
         $completeness = $this->paymentService->checkCompleteness($paymentRequest);
 
         $canApprove = false;
@@ -662,8 +695,17 @@ class PaymentRequestController extends Controller
             abort(403, 'Anda tidak memiliki akses untuk mengedit pengajuan ini.');
         }
 
+        $allowedCompanyIds = $user->getAllowedCompanyIds();
+        if (!CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $allowedCompanyIds)) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk mengedit pengajuan pembayaran ini.');
+        }
+
         $vendors = Provider::select('id', 'name')->get();
-        $companies = \App\Models\Company::select('id', 'name')->get();
+        $companiesQuery = \App\Models\Company::select('id', 'name')->orderBy('name');
+        if ($allowedCompanyIds !== null) {
+            $companiesQuery->whereIn('id', $allowedCompanyIds);
+        }
+        $companies = $companiesQuery->get();
 
         return Inertia::render('PaymentRequests/Edit', [
             'paymentRequest' => $paymentRequest,
@@ -686,6 +728,10 @@ class PaymentRequestController extends Controller
 
         if (!$isSuperAdmin && !$isAdmin && !$canReview && !$isEditableByRequester) {
             abort(403, 'Anda tidak memiliki akses untuk mengedit pengajuan ini.');
+        }
+
+        if (!$isEditableByRequester && !CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds())) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk memperbarui pengajuan ini.');
         }
 
         $request->validate([
@@ -986,6 +1032,10 @@ class PaymentRequestController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk menyetujui tahap ini.');
         }
 
+        if (!CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds())) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk menyetujui pengajuan ini.');
+        }
+
         DB::transaction(function () use ($paymentRequest, $user, $request, $nextStatus, $approvedField) {
             \App\Models\PaymentRequestApproval::create([
                 'payment_request_id' => $paymentRequest->id,
@@ -1040,6 +1090,10 @@ class PaymentRequestController extends Controller
 
         if (!$canReject) {
             abort(403, 'Anda tidak memiliki hak akses untuk menolak tahap ini.');
+        }
+
+        if (!CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds())) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk menolak pengajuan ini.');
         }
 
         DB::transaction(function () use ($paymentRequest, $user, $notes) {
@@ -1097,6 +1151,10 @@ class PaymentRequestController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk meminta revisi tahap ini.');
         }
 
+        if (!CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds())) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk meminta revisi pengajuan ini.');
+        }
+
         DB::transaction(function () use ($paymentRequest, $user, $notes) {
             \App\Models\PaymentRequestApproval::create([
                 'payment_request_id' => $paymentRequest->id,
@@ -1150,6 +1208,10 @@ class PaymentRequestController extends Controller
 
         if (!$canView) {
             abort(403, 'Anda tidak memiliki hak akses untuk melihat pengajuan ini.');
+        }
+
+        if ((int) $paymentRequest->requester_id !== (int) $user->id && !CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds())) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk mengunduh PDF pengajuan ini.');
         }
 
         $paymentRequest->load(['requester', 'division', 'vendor', 'items', 'attachments', 'approvals.approver']);
@@ -1306,6 +1368,10 @@ class PaymentRequestController extends Controller
 
         if (!$canView) {
             abort(403, 'Anda tidak memiliki hak akses untuk mengunduh lampiran ini.');
+        }
+
+        if ($pr && (int) $pr->requester_id !== (int) $user->id && !CompanyKopHelper::isEntityAllowed($pr->company_name, $user->getAllowedCompanyIds())) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk mengunduh lampiran ini.');
         }
 
         if (str_starts_with($attachment->file_path, 'http')) {

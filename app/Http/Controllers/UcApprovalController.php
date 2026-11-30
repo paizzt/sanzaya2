@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 
 use App\Exports\GenericExport;
+use App\Helpers\CompanyKopHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\UcRequest;
@@ -16,9 +17,15 @@ class UcApprovalController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
+        $allowedCompanyIds = $user ? $user->getAllowedCompanyIds() : null;
+        $allCompanies = \App\Models\Company::select('id', 'name', 'logo', 'address')->orderBy('name')->get();
+
         $savedPt = '';
         if ($request->has('pt')) {
             $savedPt = (string)$request->query('pt');
+            if ($savedPt !== '' && $allowedCompanyIds !== null && !CompanyKopHelper::isEntityAllowed($savedPt, $allowedCompanyIds, $allCompanies)) {
+                $savedPt = '';
+            }
             session(['uc_approval_selected_pt' => $savedPt]);
             try {
                 $prefs = $user->preferences ?: [];
@@ -28,16 +35,33 @@ class UcApprovalController extends Controller
             } catch (\Throwable $e) {}
         } else {
             $savedPt = (string)(session('uc_approval_selected_pt') ?? ($user->preferences['uc_approval_selected_pt'] ?? ''));
+            if ($savedPt !== '' && $allowedCompanyIds !== null && !CompanyKopHelper::isEntityAllowed($savedPt, $allowedCompanyIds, $allCompanies)) {
+                $savedPt = '';
+                session()->forget('uc_approval_selected_pt');
+            }
         }
 
-        // Get all UC requests with user, creator, approver and items relationships
-        $requests = UcRequest::with(['user.division', 'creator.division', 'approver.division', 'items'])->orderBy('created_at', 'desc')->get();
-        $companies = \App\Models\Company::orderBy('name')->get();
+        // Get UC requests filtered by user's allowed companies (saklar Akses Data Perusahaan di Data Pengguna)
+        $requests = UcRequest::with(['user.division', 'creator.division', 'approver.division', 'items'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        if ($allowedCompanyIds !== null) {
+            $requests = $requests
+                ->filter(fn ($uc) => CompanyKopHelper::isEntityAllowed($uc->entity, $allowedCompanyIds, $allCompanies))
+                ->values();
+            $companies = $allCompanies
+                ->filter(fn ($c) => in_array((int) $c->id, $allowedCompanyIds, true))
+                ->values();
+        } else {
+            $companies = $allCompanies;
+        }
         
         return Inertia::render('Requests/UcApproval', [
             'requests' => $requests,
             'companies' => $companies,
             'savedPt' => $savedPt,
+            'isCompanyRestricted' => $allowedCompanyIds !== null,
             'isAdmin' => $user->isSuperAdminUser() || $user->isAdminUser()
         ]);
     }
@@ -45,9 +69,15 @@ class UcApprovalController extends Controller
     public function savePreference(Request $request)
     {
         $pt = (string)$request->input('pt', '');
+        $user = Auth::user();
+        if ($pt !== '' && $user) {
+            $allowedCompanyIds = $user->getAllowedCompanyIds();
+            if ($allowedCompanyIds !== null && !CompanyKopHelper::isEntityAllowed($pt, $allowedCompanyIds)) {
+                $pt = '';
+            }
+        }
         session(['uc_approval_selected_pt' => $pt]);
         try {
-            $user = Auth::user();
             if ($user) {
                 $prefs = $user->preferences ?: [];
                 $prefs['uc_approval_selected_pt'] = $pt;
@@ -162,6 +192,10 @@ class UcApprovalController extends Controller
         ]);
 
         $uc = UcRequest::with('items')->findOrFail($id);
+        $user = Auth::user();
+        if ($user && !CompanyKopHelper::isEntityAllowed($uc->entity, $user->getAllowedCompanyIds())) {
+            abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk memproses pengajuan UC ini.');
+        }
 
         $updateData = [
             'status' => $request->status,
@@ -203,13 +237,28 @@ class UcApprovalController extends Controller
 
     public function exportPdf()
     {
+        $user = Auth::user();
+        $allowedCompanyIds = $user ? $user->getAllowedCompanyIds() : null;
+        $allCompanies = \App\Models\Company::select('id', 'name', 'logo', 'address')->get();
+
         $query = \App\Models\UcRequest::with(['user', 'items'])->orderBy('id', 'desc');
-        if (request()->filled('pt')) {
-            $query->where('entity', request('pt'));
-        } elseif (request()->filled('entity')) {
-            $query->where('entity', request('entity'));
-        }
         $items = $query->get();
+
+        if ($allowedCompanyIds !== null) {
+            $items = $items
+                ->filter(fn ($item) => CompanyKopHelper::isEntityAllowed($item->entity, $allowedCompanyIds, $allCompanies))
+                ->values();
+        }
+
+        $ptFilter = request()->filled('pt') ? (string) request('pt') : (request()->filled('entity') ? (string) request('entity') : '');
+        if ($ptFilter !== '') {
+            $candidateNames = $items->pluck('entity')->filter()->unique()->values()->all();
+            $matchedNames = CompanyKopHelper::matchEntityFilterNames($ptFilter, $candidateNames, $allCompanies);
+            $matchedLower = array_map(fn ($n) => strtolower(trim($n)), $matchedNames);
+            $items = $items
+                ->filter(fn ($item) => in_array(strtolower(trim((string) $item->entity)), $matchedLower, true))
+                ->values();
+        }
         if ($items->isEmpty()) {
             $headings = [];
             $rows = collect([]);
@@ -251,13 +300,28 @@ class UcApprovalController extends Controller
 
     public function exportExcel()
     {
+        $user = Auth::user();
+        $allowedCompanyIds = $user ? $user->getAllowedCompanyIds() : null;
+        $allCompanies = \App\Models\Company::select('id', 'name', 'logo', 'address')->get();
+
         $query = \App\Models\UcRequest::with(['user', 'items'])->orderBy('id', 'desc');
-        if (request()->filled('pt')) {
-            $query->where('entity', request('pt'));
-        } elseif (request()->filled('entity')) {
-            $query->where('entity', request('entity'));
-        }
         $items = $query->get();
+
+        if ($allowedCompanyIds !== null) {
+            $items = $items
+                ->filter(fn ($item) => CompanyKopHelper::isEntityAllowed($item->entity, $allowedCompanyIds, $allCompanies))
+                ->values();
+        }
+
+        $ptFilter = request()->filled('pt') ? (string) request('pt') : (request()->filled('entity') ? (string) request('entity') : '');
+        if ($ptFilter !== '') {
+            $candidateNames = $items->pluck('entity')->filter()->unique()->values()->all();
+            $matchedNames = CompanyKopHelper::matchEntityFilterNames($ptFilter, $candidateNames, $allCompanies);
+            $matchedLower = array_map(fn ($n) => strtolower(trim($n)), $matchedNames);
+            $items = $items
+                ->filter(fn ($item) => in_array(strtolower(trim((string) $item->entity)), $matchedLower, true))
+                ->values();
+        }
         if ($items->isEmpty()) {
             $headings = [];
             $rows = collect([]);

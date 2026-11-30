@@ -343,4 +343,130 @@ class CompanyKopHelper
             ];
         })->values()->all();
     }
+
+    /**
+     * Check whether an entity / company_name string belongs to any of the allowed company IDs.
+     *
+     * @param  string|null            $entityName
+     * @param  int[]|null             $allowedCompanyIds  null = unrestricted access, [] = no company allowed
+     * @param  iterable<Company>|null $allCompanies
+     */
+    public static function isEntityAllowed(?string $entityName, ?array $allowedCompanyIds, $allCompanies = null): bool
+    {
+        if ($allowedCompanyIds === null) {
+            return true;
+        }
+        if (empty($allowedCompanyIds)) {
+            return false;
+        }
+
+        $entityTrim = trim((string) $entityName);
+        if ($entityTrim === '') {
+            return false;
+        }
+
+        $allowedIntIds = array_values(array_map('intval', $allowedCompanyIds));
+        if ($allCompanies instanceof Collection) {
+            $companiesList = $allCompanies;
+        } elseif ($allCompanies !== null) {
+            $companiesList = collect($allCompanies);
+        } else {
+            try {
+                $companiesList = Company::select('id', 'name', 'logo', 'address')->get();
+            } catch (\Throwable $e) {
+                $companiesList = collect();
+            }
+        }
+
+        $matched = self::findCompany($entityTrim, $companiesList);
+        if ($matched !== null) {
+            return in_array((int) $matched->id, $allowedIntIds, true);
+        }
+
+        $allowedCompanies = $companiesList->filter(
+            fn ($c) => in_array((int) $c->id, $allowedIntIds, true)
+        );
+
+        return self::findCompany($entityTrim, $allowedCompanies) !== null;
+    }
+
+    /**
+     * Filter raw company_name / entity strings from DB to only those allowed for the user.
+     *
+     * @param  string[]               $rawNames
+     * @param  int[]|null             $allowedCompanyIds
+     * @param  iterable<Company>|null $allCompanies
+     * @return string[]
+     */
+    public static function filterAllowedEntityNames(array $rawNames, ?array $allowedCompanyIds, $allCompanies = null): array
+    {
+        if ($allowedCompanyIds === null) {
+            return array_values(array_unique(array_filter($rawNames, fn ($n) => trim((string) $n) !== '')));
+        }
+        if (empty($allowedCompanyIds)) {
+            return [];
+        }
+
+        if ($allCompanies instanceof Collection) {
+            $companiesList = $allCompanies;
+        } elseif ($allCompanies !== null) {
+            $companiesList = collect($allCompanies);
+        } else {
+            try {
+                $companiesList = Company::select('id', 'name', 'logo', 'address')->get();
+            } catch (\Throwable $e) {
+                $companiesList = collect();
+            }
+        }
+
+        $allowedRaw = [];
+        foreach ($rawNames as $raw) {
+            if (self::isEntityAllowed((string) $raw, $allowedCompanyIds, $companiesList)) {
+                $allowedRaw[] = (string) $raw;
+            }
+        }
+
+        return array_values(array_unique($allowedRaw));
+    }
+
+    /**
+     * Resolve all raw DB company_name / entity values that correspond to a selected PT filter string.
+     *
+     * @param  string                 $selectedFilter
+     * @param  string[]               $candidateRawNames
+     * @param  iterable<Company>|null $allCompanies
+     * @return string[]
+     */
+    public static function matchEntityFilterNames(string $selectedFilter, array $candidateRawNames, $allCompanies = null): array
+    {
+        $selectedTrim = trim($selectedFilter);
+        if ($selectedTrim === '') {
+            return [];
+        }
+
+        $companiesList = $allCompanies instanceof Collection
+            ? $allCompanies
+            : ($allCompanies !== null ? collect($allCompanies) : Company::select('id', 'name', 'logo', 'address')->get());
+
+        $selectedCompany = self::findCompany($selectedTrim, $companiesList);
+        $selectedLower = strtolower($selectedTrim);
+        $selectedNorm = self::normalize($selectedTrim);
+
+        $matched = [$selectedTrim];
+        foreach ($candidateRawNames as $raw) {
+            $rawStr = (string) $raw;
+            if (strtolower(trim($rawStr)) === $selectedLower || ($selectedNorm !== '' && self::normalize($rawStr) === $selectedNorm)) {
+                $matched[] = $rawStr;
+                continue;
+            }
+            if ($selectedCompany !== null) {
+                $rawCompany = self::findCompany($rawStr, $companiesList);
+                if ($rawCompany !== null && (int) $rawCompany->id === (int) $selectedCompany->id) {
+                    $matched[] = $rawStr;
+                }
+            }
+        }
+
+        return array_values(array_unique($matched));
+    }
 }
