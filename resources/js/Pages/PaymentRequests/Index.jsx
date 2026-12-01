@@ -32,7 +32,7 @@ const getStatusBadge = (status, hasRevision = false) => {
         case 'paid':
             return { text: 'SELESAI', color: 'text-white font-bold', bg: 'bg-emerald-600 text-white' };
         case 'rejected':
-            return { text: 'DI TOLAK', color: 'text-white font-bold', bg: 'bg-rose-600 text-white' };
+            return { text: 'DI TOLAK', color: 'text-white font-bold', bg: 'bg-red-600 text-white' };
         case 'draft':
             return hasRevision
                 ? { text: 'PERLU REVISI', color: 'text-white font-bold', bg: 'bg-amber-600 text-white' }
@@ -63,7 +63,7 @@ const renderCategoryBadge = (category, purpose = '') => {
     }
     if (catLower.includes('entertain')) {
         return (
-            <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold tracking-wider bg-purple-600 text-white">
+            <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold tracking-wider bg-slate-700 text-white">
                 Entertaint
             </span>
         );
@@ -218,87 +218,87 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                         <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 mb-4 sm:mb-6">
                             <div 
                                 onClick={() => handleFilterCard('')} 
-                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === '' && deadline === '' ? 'ring-2 ring-blue-400 border-blue-500' : 'border-gray-200 hover:border-blue-400'
+                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-sm border cursor-pointer hover:bg-slate-50 transition active:scale-[0.98] ${
+                                    status === '' && deadline === '' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Total Pengajuan</p>
-                                <p className="text-xl sm:text-3xl font-black text-gray-800 mt-0.5">{summary?.total || 0}</p>
+                                <p className="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase truncate">Total Pengajuan</p>
+                                <p className="text-xl sm:text-3xl font-black text-slate-900 mt-0.5 tabular-nums">{summary?.total || 0}</p>
                             </div>
                             <div 
                                 onClick={() => handleFilterCard('pending')} 
-                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'pending' ? 'ring-2 ring-amber-400 border-amber-500' : 'border-gray-200 hover:border-amber-400'
+                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-sm border cursor-pointer hover:bg-slate-50 transition active:scale-[0.98] ${
+                                    status === 'pending' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Menunggu</p>
-                                <p className="text-xl sm:text-3xl font-black text-amber-600 mt-0.5">{summary?.waiting_approval || 0}</p>
+                                <p className="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase truncate">Menunggu</p>
+                                <p className="text-xl sm:text-3xl font-black text-amber-700 mt-0.5 tabular-nums">{summary?.waiting_approval || 0}</p>
                             </div>
                             <div 
                                 onClick={() => handleFilterCard('paid')} 
-                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'paid' ? 'ring-2 ring-emerald-400 border-emerald-500' : 'border-gray-200 hover:border-emerald-400'
+                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-sm border cursor-pointer hover:bg-slate-50 transition active:scale-[0.98] ${
+                                    status === 'paid' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Dibayar</p>
-                                <p className="text-xl sm:text-3xl font-black text-emerald-600 mt-0.5">{summary?.paid || 0}</p>
+                                <p className="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase truncate">Dibayar</p>
+                                <p className="text-xl sm:text-3xl font-black text-emerald-700 mt-0.5 tabular-nums">{summary?.paid || 0}</p>
                             </div>
                             <div 
                                 onClick={() => handleFilterCard('draft')} 
-                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'draft' ? 'ring-2 ring-gray-400 border-gray-500' : 'border-gray-200 hover:border-gray-400'
+                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-sm border cursor-pointer hover:bg-slate-50 transition active:scale-[0.98] ${
+                                    status === 'draft' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Revisi</p>
-                                <p className="text-xl sm:text-3xl font-black text-gray-700 mt-0.5">{summary?.draft || 0}</p>
+                                <p className="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase truncate">Revisi</p>
+                                <p className="text-xl sm:text-3xl font-black text-slate-700 mt-0.5 tabular-nums">{summary?.draft || 0}</p>
                             </div>
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-4 mb-4 sm:mb-6">
                             <div 
                                 onClick={() => handleFilterCard('')} 
-                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === '' && deadline === '' ? 'ring-2 ring-blue-400 border-blue-500' : 'border-gray-200 hover:border-blue-400'
+                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-sm border cursor-pointer hover:bg-slate-50 transition active:scale-[0.98] ${
+                                    status === '' && deadline === '' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Total Persetujuan</p>
-                                <p className="text-xl sm:text-3xl font-black text-gray-800 mt-0.5">{summary?.waiting_approval || 0}</p>
+                                <p className="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase truncate">Total Persetujuan</p>
+                                <p className="text-xl sm:text-3xl font-black text-slate-900 mt-0.5 tabular-nums">{summary?.waiting_approval || 0}</p>
                             </div>
                             <div 
                                 onClick={() => handleFilterCard('unprocessed')} 
-                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'unprocessed' ? 'ring-2 ring-amber-400 border-amber-500' : 'border-gray-200 hover:border-amber-400'
+                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-sm border cursor-pointer hover:bg-slate-50 transition active:scale-[0.98] ${
+                                    status === 'unprocessed' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Belum Diproses</p>
-                                <p className="text-xl sm:text-3xl font-black text-amber-600 mt-0.5">{summary?.unprocessed || 0}</p>
+                                <p className="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase truncate">Belum Diproses</p>
+                                <p className="text-xl sm:text-3xl font-black text-amber-700 mt-0.5 tabular-nums">{summary?.unprocessed || 0}</p>
                             </div>
                             <div 
                                 onClick={() => handleFilterCard('draft')} 
-                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'draft' ? 'ring-2 ring-gray-400 border-gray-500' : 'border-gray-200 hover:border-gray-400'
+                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-sm border cursor-pointer hover:bg-slate-50 transition active:scale-[0.98] ${
+                                    status === 'draft' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Revisi</p>
-                                <p className="text-xl sm:text-3xl font-black text-gray-700 mt-0.5">{summary?.draft || 0}</p>
+                                <p className="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase truncate">Revisi</p>
+                                <p className="text-xl sm:text-3xl font-black text-slate-700 mt-0.5 tabular-nums">{summary?.draft || 0}</p>
                             </div>
                             <div 
                                 onClick={() => handleFilterCard('', 'nearing')} 
-                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    deadline === 'nearing' ? 'ring-2 ring-orange-400 border-orange-500' : 'border-gray-200 hover:border-amber-400'
+                                className={`bg-white p-3 sm:p-4 rounded-2xl shadow-sm border cursor-pointer hover:bg-slate-50 transition active:scale-[0.98] ${
+                                    deadline === 'nearing' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Dekat Tempo</p>
-                                <p className="text-xl sm:text-3xl font-black text-orange-600 mt-0.5">{summary?.nearing_deadline || 0}</p>
+                                <p className="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase truncate">Dekat Tempo</p>
+                                <p className="text-xl sm:text-3xl font-black text-amber-700 mt-0.5 tabular-nums">{summary?.nearing_deadline || 0}</p>
                             </div>
                             <div 
                                 onClick={() => handleFilterCard('', 'overdue')} 
-                                className={`col-span-2 sm:col-span-1 bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    deadline === 'overdue' ? 'ring-2 ring-red-400 border-red-500' : 'border-gray-200 hover:border-red-400'
+                                className={`col-span-2 sm:col-span-1 bg-white p-3 sm:p-4 rounded-2xl shadow-sm border cursor-pointer hover:bg-slate-50 transition active:scale-[0.98] ${
+                                    deadline === 'overdue' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'
                                 }`}
                             >
-                                <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Lewat Tempo</p>
-                                <p className="text-xl sm:text-3xl font-black text-rose-600 mt-0.5">{summary?.overdue || 0}</p>
+                                <p className="text-[10px] sm:text-xs text-slate-500 font-semibold uppercase truncate">Lewat Tempo</p>
+                                <p className="text-xl sm:text-3xl font-black text-red-700 mt-0.5 tabular-nums">{summary?.overdue || 0}</p>
                             </div>
                         </div>
                     )}
@@ -666,7 +666,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                             <ExportDropdown 
                                                                 pdfRoute={route('payment-requests.pdf', pr.id)}
                                                                 trigger={
-                                                                    <button type="button" className="text-rose-600 hover:text-rose-900 inline-block cursor-pointer" title="Unduh PDF">
+                                                                    <button type="button" className="text-red-600 hover:text-red-900 inline-block cursor-pointer" title="Unduh PDF">
                                                                         <FileText size={18} />
                                                                     </button>
                                                                 }

@@ -597,33 +597,33 @@ export default function Index({
                     </div>
 
                     {/* Clean 5-Metric Summary Strip */}
-                    <div className="pt-4 border-t border-gray-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-gray-700">
-                            <p className="text-xs text-gray-500 font-medium truncate">Total Karyawan</p>
-                            <p className="mt-1 text-base sm:text-lg font-bold text-gray-900 tabular-nums">
+                    <div className="pt-4 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                            <p className="text-xs text-slate-600 font-medium truncate">Total Karyawan</p>
+                            <p className="mt-1 text-base sm:text-lg font-bold text-slate-900 tabular-nums">
                                 {summary.total_karyawan || 0}
                             </p>
                         </div>
-                        <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-blue-600">
-                            <p className="text-xs text-gray-500 font-medium truncate">Total Penerimaan</p>
-                            <p className="mt-1 text-sm sm:text-base font-bold text-gray-900 tabular-nums truncate">
+                        <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                            <p className="text-xs text-slate-600 font-medium truncate">Total Penerimaan</p>
+                            <p className="mt-1 text-sm sm:text-base font-bold text-slate-900 tabular-nums truncate">
                                 {formatRp(summary.total_penerimaan)}
                             </p>
                         </div>
-                        <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-rose-600">
-                            <p className="text-xs text-gray-500 font-medium truncate">Total Potongan</p>
-                            <p className="mt-1 text-sm sm:text-base font-bold text-rose-700 tabular-nums truncate">
+                        <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                            <p className="text-xs text-slate-600 font-medium truncate">Total Potongan</p>
+                            <p className="mt-1 text-sm sm:text-base font-bold text-red-700 tabular-nums truncate">
                                 {formatRp(summary.total_potongan)}
                             </p>
                         </div>
-                        <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-indigo-600">
-                            <p className="text-xs text-gray-500 font-medium truncate">BPJS Kantor</p>
-                            <p className="mt-1 text-sm sm:text-base font-bold text-indigo-700 tabular-nums truncate">
+                        <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                            <p className="text-xs text-slate-600 font-medium truncate">BPJS Kantor</p>
+                            <p className="mt-1 text-sm sm:text-base font-bold text-slate-900 tabular-nums truncate">
                                 {formatRp(summary.total_bpjs_perusahaan)}
                             </p>
                         </div>
-                        <div className="col-span-2 sm:col-span-1 bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-emerald-600">
-                            <p className="text-xs text-gray-500 font-medium truncate">Gaji Bersih (THP)</p>
+                        <div className="col-span-2 sm:col-span-1 bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                            <p className="text-xs text-slate-600 font-medium truncate">Gaji Bersih (THP)</p>
                             <p className="mt-1 text-sm sm:text-base font-bold text-emerald-700 tabular-nums truncate">
                                 {formatRp(summary.total_diterima)}
                             </p>
@@ -768,7 +768,7 @@ export default function Index({
                                                     <span className="text-gray-500 block">Operasional</span>
                                                     <span className="font-semibold text-gray-900 tabular-nums">{formatRp(p.operasional)}</span>
                                                     {p.potongan_absen > 0 && (
-                                                        <span className="text-[11px] text-rose-700 block tabular-nums">
+                                                        <span className="text-[11px] text-red-700 block tabular-nums">
                                                             Telat {jmlTerlambat}x (-{formatRp(p.potongan_absen)})
                                                         </span>
                                                     )}
@@ -779,7 +779,7 @@ export default function Index({
                                                 </div>
                                                 <div>
                                                     <span className="text-gray-500 block">Total Potongan</span>
-                                                    <span className="font-semibold text-rose-700 tabular-nums">{formatRp(p.total_potongan)}</span>
+                                                    <span className="font-semibold text-red-700 tabular-nums">{formatRp(p.total_potongan)}</span>
                                                     {p.tanpa_potongan_bpjs && (
                                                         <span className="text-[11px] text-blue-700 font-medium block">Tanpa BPJS</span>
                                                     )}
@@ -836,7 +836,7 @@ export default function Index({
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDelete(p)}
-                                                    className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors"
+                                                    className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-red-700 hover:bg-slate-100 rounded-lg transition-colors"
                                                     title="Hapus"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
@@ -890,13 +890,13 @@ export default function Index({
                                                     <div className="space-y-1 bg-white p-3 rounded-lg border border-gray-200">
                                                         <div className="font-bold text-gray-900 flex justify-between border-b border-gray-100 pb-1">
                                                             <span>Total Potongan</span>
-                                                            <span className="text-rose-700 tabular-nums">{formatRp(p.total_potongan)}</span>
+                                                            <span className="text-red-700 tabular-nums">{formatRp(p.total_potongan)}</span>
                                                         </div>
                                                         <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_kesehatan)}</strong></div>
                                                         <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_ketenagakerjaan)}</strong></div>
                                                         <div className="flex justify-between text-gray-600"><span>Pajak</span><strong className="text-gray-900 tabular-nums">{formatRp(p.pajak)}</strong></div>
                                                         <div className="flex justify-between text-gray-600"><span>Piutang</span><strong className="text-gray-900 tabular-nums">{formatRp(p.piutang)}</strong></div>
-                                                        <div className="flex justify-between text-rose-700">
+                                                        <div className="flex justify-between text-red-700">
                                                             <span>Terlambat ({p.jumlah_terlambat || 0}x)</span>
                                                             <strong className="tabular-nums">{formatRp(p.potongan_absen)}</strong>
                                                         </div>
@@ -909,7 +909,7 @@ export default function Index({
                                                     <div className="space-y-1 bg-white p-3 rounded-lg border border-gray-200">
                                                         <div className="font-bold text-gray-900 flex justify-between border-b border-gray-100 pb-1">
                                                             <span>BPJS Ditanggung Kantor</span>
-                                                            <span className="text-indigo-700 tabular-nums">{formatRp(p.total_bpjs_perusahaan)}</span>
+                                                            <span className="text-slate-700 tabular-nums">{formatRp(p.total_bpjs_perusahaan)}</span>
                                                         </div>
                                                         <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_perusahaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_kesehatan_perusahaan)}</strong></div>
                                                         <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_perusahaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_ketenagakerjaan_perusahaan)}</strong></div>
@@ -979,7 +979,7 @@ export default function Index({
                                                     <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums">
                                                         <div className="font-medium text-gray-900">{formatRp(p.operasional)}</div>
                                                         {p.potongan_absen > 0 && (
-                                                            <div className="text-[11px] text-rose-700">
+                                                            <div className="text-[11px] text-red-700">
                                                                 Telat {jmlTerlambat}x (-{formatRp(p.potongan_absen)})
                                                             </div>
                                                         )}
@@ -988,7 +988,7 @@ export default function Index({
                                                         {formatRp(p.lembur)}
                                                     </td>
                                                     <td className="px-4 py-3.5 text-right whitespace-nowrap tabular-nums">
-                                                        <div className="font-medium text-rose-700">{formatRp(p.total_potongan)}</div>
+                                                        <div className="font-medium text-red-700">{formatRp(p.total_potongan)}</div>
                                                         {p.tanpa_potongan_bpjs && (
                                                             <div className="text-[11px] text-blue-700 font-medium">Tanpa BPJS</div>
                                                         )}
@@ -1036,7 +1036,7 @@ export default function Index({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleDelete(p)}
-                                                                className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-rose-50 text-gray-600 hover:text-rose-700 border border-gray-200 rounded-lg transition-colors"
+                                                                className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-slate-100 text-gray-600 hover:text-red-700 border border-gray-200 rounded-lg transition-colors"
                                                                 title="Hapus"
                                                             >
                                                                 <Trash2 className="w-4 h-4" />
@@ -1102,13 +1102,13 @@ export default function Index({
                                                                     <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-1.5">
                                                                         <div className="font-bold text-gray-900 border-b border-gray-200 pb-1.5 flex justify-between">
                                                                             <span>Potongan</span>
-                                                                            <span className="text-rose-700 tabular-nums">{formatRp(p.total_potongan)}</span>
+                                                                            <span className="text-red-700 tabular-nums">{formatRp(p.total_potongan)}</span>
                                                                         </div>
                                                                         <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_kesehatan)}</strong></div>
                                                                         <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_ketenagakerjaan)}</strong></div>
                                                                         <div className="flex justify-between text-gray-600"><span>Pajak</span><strong className="text-gray-900 tabular-nums">{formatRp(p.pajak)}</strong></div>
                                                                         <div className="flex justify-between text-gray-600"><span>Piutang</span><strong className="text-gray-900 tabular-nums">{formatRp(p.piutang)}</strong></div>
-                                                                        <div className="flex justify-between text-rose-700">
+                                                                        <div className="flex justify-between text-red-700">
                                                                             <span>Terlambat ({p.jumlah_terlambat || 0}x)</span>
                                                                             <strong className="tabular-nums">{formatRp(p.potongan_absen)}</strong>
                                                                         </div>
@@ -1122,7 +1122,7 @@ export default function Index({
                                                                         <div className="space-y-1.5">
                                                                             <div className="font-bold text-gray-900 border-b border-gray-200 pb-1.5 flex justify-between">
                                                                                 <span>BPJS Kantor</span>
-                                                                                <span className="text-indigo-700 tabular-nums">{formatRp(p.total_bpjs_perusahaan)}</span>
+                                                                                <span className="text-slate-700 tabular-nums">{formatRp(p.total_bpjs_perusahaan)}</span>
                                                                             </div>
                                                                             <div className="flex justify-between text-gray-600"><span>BPJS Kes ({p.bpjs_kesehatan_perusahaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_kesehatan_perusahaan)}</strong></div>
                                                                             <div className="flex justify-between text-gray-600"><span>BPJS TK ({p.bpjs_ketenagakerjaan_perusahaan_persen}%)</span><strong className="text-gray-900 tabular-nums">{formatRp(p.bpjs_ketenagakerjaan_perusahaan)}</strong></div>
@@ -1356,7 +1356,7 @@ export default function Index({
                                 <div className="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5">
                                     <div className="flex justify-between text-xs font-bold text-gray-900">
                                         <span>Keterlambatan (Potong Operasional)</span>
-                                        <span className="text-rose-700 tabular-nums">-{formatRp(data.potongan_absen)}</span>
+                                        <span className="text-red-700 tabular-nums">-{formatRp(data.potongan_absen)}</span>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
                                         <div>
@@ -1532,7 +1532,7 @@ export default function Index({
                                         </span>
                                     </button>
                                 </div>
-                                <span className="text-xs font-bold text-rose-700 tabular-nums">{formatRp(computedTotals.totalPotongan)}</span>
+                                <span className="text-xs font-bold text-red-700 tabular-nums">{formatRp(computedTotals.totalPotongan)}</span>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1648,7 +1648,7 @@ export default function Index({
                         <div className="bg-white p-4 rounded-xl border border-gray-200">
                             <div className="flex items-center justify-between mb-3 border-b border-gray-200 pb-2">
                                 <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">3. BPJS Perusahaan</h4>
-                                <span className="text-xs font-bold text-indigo-700 tabular-nums">{formatRp(computedTotals.totalBpjsPerusahaan)}</span>
+                                <span className="text-xs font-bold text-slate-700 tabular-nums">{formatRp(computedTotals.totalBpjsPerusahaan)}</span>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1802,7 +1802,7 @@ export default function Index({
                                     <div className="flex justify-between text-gray-600"><span>Piutang</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.piutang)}</strong></div>
                                     <div className="flex justify-between text-gray-600"><span>Terlambat ({previewPayroll.jumlah_terlambat || 0}x)</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.potongan_absen)}</strong></div>
                                     <div className="flex justify-between text-gray-600"><span>Lainnya</span><strong className="text-gray-900 tabular-nums">{formatRp(previewPayroll.potongan_lainnya)}</strong></div>
-                                    <div className="flex justify-between border-t border-gray-200 pt-1.5 font-bold text-rose-700">
+                                    <div className="flex justify-between border-t border-gray-200 pt-1.5 font-bold text-red-700">
                                         <span>Total</span><span className="tabular-nums">{formatRp(previewPayroll.total_potongan)}</span>
                                     </div>
                                 </div>

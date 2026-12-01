@@ -217,40 +217,40 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                 {/* Daily Summary Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                     <div 
-                        className="bg-white rounded-2xl sm:rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex items-center justify-between gap-3 cursor-pointer hover:border-indigo-300 transition-colors"
+                        className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between gap-3 cursor-pointer hover:border-blue-600 transition-colors"
                         onClick={() => setSummaryModalType('reported')}
                     >
                         <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-medium text-gray-600 mb-0.5 truncate">Total Laporan Hari Ini</p>
-                            <h4 className="text-2xl font-bold text-gray-900 tabular-nums">{summary?.reports_today_count || 0}</h4>
+                            <p className="text-xs sm:text-sm font-medium text-slate-600 mb-0.5 truncate">Total Laporan Hari Ini</p>
+                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{summary?.reports_today_count || 0}</h4>
                         </div>
-                        <div className="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0">
                             <CheckCircle className="w-5 h-5" />
                         </div>
                     </div>
 
                     <div 
-                        className="bg-white rounded-2xl sm:rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex items-center justify-between gap-3 cursor-pointer hover:border-blue-300 transition-colors"
+                        className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between gap-3 cursor-pointer hover:border-blue-600 transition-colors"
                         onClick={() => setSummaryModalType('period_reported')}
                     >
                         <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-medium text-gray-600 mb-0.5 truncate">Total Laporan</p>
-                            <h4 className="text-2xl font-bold text-gray-900 tabular-nums">{summary?.total_reports_period_count || 0}</h4>
+                            <p className="text-xs sm:text-sm font-medium text-slate-600 mb-0.5 truncate">Total Laporan</p>
+                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{summary?.total_reports_period_count || 0}</h4>
                         </div>
-                        <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0">
                             <ClipboardList className="w-5 h-5" />
                         </div>
                     </div>
                     
                     <div 
-                        className="bg-white rounded-2xl sm:rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex items-center justify-between gap-3 cursor-pointer hover:border-orange-300 transition-colors"
+                        className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center justify-between gap-3 cursor-pointer hover:border-blue-600 transition-colors"
                         onClick={() => setSummaryModalType('unreported')}
                     >
                         <div className="min-w-0">
-                            <p className="text-xs sm:text-sm font-medium text-gray-600 mb-0.5 truncate">Jumlah Yang Belum Melapor</p>
-                            <h4 className="text-2xl font-bold text-gray-900 tabular-nums">{summary?.not_reported_users?.length || 0}</h4>
+                            <p className="text-xs sm:text-sm font-medium text-slate-600 mb-0.5 truncate">Jumlah Yang Belum Melapor</p>
+                            <h4 className="text-2xl font-bold text-amber-700 tabular-nums">{summary?.not_reported_users?.length || 0}</h4>
                         </div>
-                        <div className="w-11 h-11 rounded-2xl bg-orange-600 text-white flex items-center justify-center shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0">
                             <Clock className="w-5 h-5" />
                         </div>
                     </div>
@@ -372,7 +372,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden animate-panel-enter">
                             <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-gray-200 flex items-center justify-between gap-2">
                                 <h3 className="font-bold text-base sm:text-lg text-gray-800 flex items-center gap-2 min-w-0">
-                                    <ClipboardList className="text-indigo-600 w-5 h-5 shrink-0" />
+                                    <ClipboardList className="text-blue-600 w-5 h-5 shrink-0" />
                                     <span className="truncate">Rekap Laporan Harian</span>
                                 </h3>
                                 {exportButton}
@@ -393,7 +393,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                                                     {new Date(r.visit_date).toLocaleDateString('id-ID')} &bull; {r.visit_time}
                                                 </div>
                                             </div>
-                                            <span className="bg-indigo-600 text-white px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0">
+                                            <span className="bg-blue-600 text-white px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0">
                                                 {r.activity_type}
                                             </span>
                                         </div>
@@ -412,7 +412,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                                         {(r.visit_result || (r.issue_type && r.issue_type !== 'Tidak Ada Kendala')) && (
                                             <div className="pt-2 border-t border-gray-100 space-y-1 min-w-0">
                                                 {r.issue_type && r.issue_type !== 'Tidak Ada Kendala' && (
-                                                    <div className="text-[11px] text-orange-700 font-semibold">
+                                                    <div className="text-[11px] text-amber-700 font-semibold">
                                                         Kendala: {r.issue_type}
                                                     </div>
                                                 )}
@@ -469,7 +469,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                                                     <div className="text-xs text-gray-600">{r.visit_time}</div>
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap">
-                                                    <span className="bg-indigo-600 text-white px-2.5 py-1 rounded-md text-xs font-semibold">{r.activity_type}</span>
+                                                    <span className="bg-blue-600 text-white px-2.5 py-1 rounded-md text-xs font-semibold">{r.activity_type}</span>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     {r.activity_type?.includes('Non-Kunjungan') ? '-' : (
@@ -480,7 +480,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <div className="text-xs text-orange-700 font-semibold">{r.issue_type && r.issue_type !== 'Tidak Ada Kendala' ? `Kendala: ${r.issue_type}` : ''}</div>
+                                                    <div className="text-xs text-amber-700 font-semibold">{r.issue_type && r.issue_type !== 'Tidak Ada Kendala' ? `Kendala: ${r.issue_type}` : ''}</div>
                                                     <div className="text-gray-700 line-clamp-2 text-sm mt-0.5" title={r.visit_result}>{r.visit_result}</div>
                                                 </td>
                                             </tr>
@@ -501,7 +501,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden animate-panel-enter">
                             <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-gray-200 flex items-center justify-between gap-2">
                                 <h3 className="font-bold text-base sm:text-lg text-gray-800 flex items-center gap-2 min-w-0">
-                                    <CalendarDays className="text-teal-600 w-5 h-5 shrink-0" />
+                                    <CalendarDays className="text-blue-600 w-5 h-5 shrink-0" />
                                     <span className="truncate">Rekap Target Bulanan</span>
                                 </h3>
                                 {exportButton}
@@ -822,7 +822,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                                 {summary.reported_users.map(u => (
                                     <li key={u.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100">
                                         <div className="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center">
-                                            <CheckCircle className="w-4 h-4 text-indigo-600" />
+                                            <CheckCircle className="w-4 h-4 text-blue-600" />
                                         </div>
                                         <div className="flex-1 flex justify-between items-center">
                                             <span className="font-semibold text-gray-700">{u.name}</span>

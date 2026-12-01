@@ -154,23 +154,7 @@ const SUPERADMIN_ROLE_NAMES = [
 const isSuperAdminRole = (user) =>
     Boolean(user?.roles?.some((r) => SUPERADMIN_ROLE_NAMES.includes(r.name)));
 
-const AVATAR_PALETTE = [
-    'bg-blue-600',
-    'bg-emerald-600',
-    'bg-violet-600',
-    'bg-amber-600',
-    'bg-cyan-700',
-    'bg-slate-700',
-];
-
-const getAvatarColor = (name = '', isSuper = false) => {
-    if (isSuper) return 'bg-slate-900';
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
-};
+const getAvatarColor = (_name = '', isSuper = false) => (isSuper ? 'bg-slate-900' : 'bg-slate-700');
 
 const getInitials = (name = '') => {
     const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -658,7 +642,7 @@ export default function Index({
         }
         if (Array.isArray(user.allowed_companies)) {
             if (user.allowed_companies.length === 0) {
-                return { label: 'Tidak ada PT aktif', dot: 'bg-rose-600', text: 'text-rose-700' };
+                return { label: 'Tidak ada PT aktif', dot: 'bg-red-600', text: 'text-red-700' };
             }
             if (companies.length > 0 && user.allowed_companies.length >= companies.length) {
                 return { label: `Semua PT (${user.allowed_companies.length})`, dot: 'bg-blue-600', text: 'text-gray-600' };
@@ -751,7 +735,7 @@ export default function Index({
                 <div className="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-800">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                            <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 flex items-center justify-center shrink-0">
                                 <Users className="w-6 h-6" />
                             </div>
                             <div className="min-w-0">
@@ -774,7 +758,7 @@ export default function Index({
                                             type="button"
                                             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-sm w-full sm:w-auto whitespace-nowrap cursor-pointer"
                                         >
-                                            <Download className="w-4 h-4 text-emerald-400 shrink-0" />
+                                            <Download className="w-4 h-4 text-slate-300 shrink-0" />
                                             Unduh
                                         </button>
                                     }
@@ -792,10 +776,10 @@ export default function Index({
                     </div>
                 </div>
 
-                {/* Solid KPI Summary Strip */}
+                {/* Clean Monochrome KPI Summary Strip */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-blue-600 p-4 shadow-sm flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                             <Users className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -807,8 +791,8 @@ export default function Index({
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-emerald-600 p-4 shadow-sm flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                             <Building className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -820,8 +804,8 @@ export default function Index({
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-amber-600 p-4 shadow-sm flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                             <ShieldCheck className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -833,8 +817,8 @@ export default function Index({
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-slate-800 p-4 shadow-sm flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0">
+                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                             <CreditCard className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
@@ -1024,7 +1008,7 @@ export default function Index({
                                                 <button
                                                     type="button"
                                                     onClick={() => handleDelete(user.id)}
-                                                    className="inline-flex items-center justify-center px-3 py-2 min-h-[38px] bg-white hover:bg-rose-600 hover:text-white hover:border-rose-600 text-rose-600 border border-rose-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                                                    className="inline-flex items-center justify-center px-3 py-2 min-h-[38px] bg-white hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
                                                     title="Hapus"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5 shrink-0" />
@@ -1046,7 +1030,7 @@ export default function Index({
                     {/* Desktop Table (>= lg) */}
                     <div className="hidden lg:block overflow-x-auto">
                         <table className="w-full text-sm text-left text-slate-700 border-collapse">
-                            <thead className="text-xs text-white uppercase tracking-wider bg-slate-800">
+                            <thead className="text-xs text-slate-600 uppercase tracking-wider bg-slate-100 border-b border-slate-200">
                                 <tr>
                                     <th className="px-5 py-3.5 font-semibold">Pengguna</th>
                                     <th className="px-4 py-3.5 font-semibold">Perusahaan &amp; Akses PT</th>
@@ -1166,7 +1150,7 @@ export default function Index({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDelete(user.id)}
-                                                            className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-300 hover:border-rose-600 rounded-xl transition-colors cursor-pointer"
+                                                            className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-300 hover:border-red-600 rounded-xl transition-colors cursor-pointer"
                                                             title="Hapus Pengguna"
                                                         >
                                                             <Trash2 className="w-4 h-4" />
@@ -1264,7 +1248,7 @@ export default function Index({
                                                 <span className="truncate">{tab.label}</span>
                                                 {hasErr && (
                                                     <span
-                                                        className="w-2 h-2 rounded-full bg-rose-500 shrink-0"
+                                                        className="w-2 h-2 rounded-full bg-red-500 shrink-0"
                                                         title="Ada kolom yang perlu diperbaiki"
                                                     />
                                                 )}
@@ -2120,8 +2104,8 @@ export default function Index({
                                                     if (Array.isArray(previewUser.allowed_companies)) {
                                                         if (previewUser.allowed_companies.length === 0) {
                                                             return (
-                                                                <span className="inline-flex items-center gap-1.5 text-rose-700 font-semibold">
-                                                                    <span className="w-2 h-2 rounded-full bg-rose-600 shrink-0" />
+                                                                <span className="inline-flex items-center gap-1.5 text-red-700 font-semibold">
+                                                                    <span className="w-2 h-2 rounded-full bg-red-600 shrink-0" />
                                                                     Tidak ada PT aktif (Semua saklar nonaktif)
                                                                 </span>
                                                             );
@@ -2182,12 +2166,12 @@ export default function Index({
                                                 className={`inline-flex items-center gap-2 text-sm font-semibold ${
                                                     isUserPdfEnabled(previewUser.id)
                                                         ? 'text-emerald-700'
-                                                        : 'text-rose-700'
+                                                        : 'text-red-700'
                                                 }`}
                                             >
                                                 <span
                                                     className={`w-2 h-2 rounded-full shrink-0 ${
-                                                        isUserPdfEnabled(previewUser.id) ? 'bg-emerald-600' : 'bg-rose-600'
+                                                        isUserPdfEnabled(previewUser.id) ? 'bg-emerald-600' : 'bg-red-600'
                                                     }`}
                                                 />
                                                 {isUserPdfEnabled(previewUser.id)

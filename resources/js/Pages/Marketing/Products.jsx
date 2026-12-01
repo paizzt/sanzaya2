@@ -36,7 +36,7 @@ export default function Products({ auth, products, filters }) {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-1.5">
                     <div>
                         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight flex items-center gap-2">
-                            <Package className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-600" />
+                            <Package className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
                             Pencarian Produk
                         </h2>
                         <p className="mt-0.5 text-xs sm:text-sm text-gray-500">
@@ -55,7 +55,7 @@ export default function Products({ auth, products, filters }) {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Cari nama produk..."
-                                className="w-full pl-12 pr-4 py-3 border-gray-200 rounded-2xl text-sm focus:ring-indigo-500 focus:border-indigo-500 shadow-sm min-h-[44px]"
+                                className="w-full pl-12 pr-4 py-3 border-gray-200 rounded-2xl text-sm focus:ring-blue-500 focus:border-blue-500 shadow-sm min-h-[44px]"
                             />
                         </div>
                     </form>
@@ -104,11 +104,11 @@ export default function Products({ auth, products, filters }) {
                             </thead>
                             <tbody className="block md:table-row-group divide-y divide-transparent md:divide-gray-50 bg-gray-50 md:bg-white p-4 md:p-0">
                                 {products.length > 0 ? products.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((product) => (
-                                    <tr key={product.id} className="block md:table-row hover:bg-indigo-50 transition-colors mb-4 md:mb-0 bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none shadow-sm md:shadow-none p-4 md:p-0">
+                                    <tr key={product.id} className="block md:table-row hover:bg-blue-50 transition-colors mb-4 md:mb-0 bg-white md:bg-transparent border border-gray-100 md:border-0 rounded-2xl md:rounded-none shadow-sm md:shadow-none p-4 md:p-0">
                                         <td className="block md:table-cell px-0 md:px-6 py-2 md:py-4 border-b border-gray-50 md:border-none mb-2 md:mb-0">
                                             <div className="font-bold text-gray-900 text-base md:text-sm">{product.name}</div>
                                             <div className="flex items-center gap-2 mt-2 md:mt-1">
-                                                <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${product.source_type === 'Internal' ? 'bg-indigo-600 text-white' : 'bg-amber-600 text-white'}`}>
+                                                <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${product.source_type === 'Internal' ? 'bg-blue-600 text-white' : 'bg-amber-600 text-white'}`}>
                                                     {product.source_type}
                                                 </span>
                                             </div>

@@ -138,7 +138,7 @@ export default function MySlip({ auth, slips = [], year, user }) {
                         </div>
                         <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-200 border-t-2 border-t-rose-600">
                             <p className="text-xs text-gray-500 font-medium">Total Potongan</p>
-                            <p className="mt-1 text-sm sm:text-base font-bold text-rose-700 tabular-nums truncate">
+                            <p className="mt-1 text-sm sm:text-base font-bold text-red-700 tabular-nums truncate">
                                 {formatRp(totalsYear.potongan)}
                             </p>
                         </div>
@@ -200,7 +200,7 @@ export default function MySlip({ auth, slips = [], year, user }) {
                                                 </div>
                                                 <div>
                                                     <span className="text-gray-500 block">Total Potongan</span>
-                                                    <span className="font-semibold text-rose-700 tabular-nums">{formatRp(slip.total_potongan)}</span>
+                                                    <span className="font-semibold text-red-700 tabular-nums">{formatRp(slip.total_potongan)}</span>
                                                 </div>
                                                 <div>
                                                     <span className="text-gray-500 block">Gaji Bersih (THP)</span>
@@ -287,7 +287,7 @@ export default function MySlip({ auth, slips = [], year, user }) {
                                                 <td className="px-4 py-3.5 text-right font-medium text-blue-700 whitespace-nowrap tabular-nums">
                                                     {formatRp(slip.total_penerimaan)}
                                                 </td>
-                                                <td className="px-4 py-3.5 text-right font-medium text-rose-700 whitespace-nowrap tabular-nums">
+                                                <td className="px-4 py-3.5 text-right font-medium text-red-700 whitespace-nowrap tabular-nums">
                                                     {formatRp(slip.total_potongan)}
                                                 </td>
                                                 <td className="px-4 py-3.5 text-right font-bold text-emerald-700 whitespace-nowrap tabular-nums">
@@ -424,13 +424,13 @@ export default function MySlip({ auth, slips = [], year, user }) {
                                         Potongan
                                     </h5>
                                     <div className="space-y-1.5 text-xs text-gray-600">
-                                        <div className="flex justify-between gap-2"><span>BPJS Kes ({previewSlip.bpjs_kesehatan_persen}%)</span><strong className="text-rose-700 tabular-nums">{formatRp(previewSlip.bpjs_kesehatan)}</strong></div>
-                                        <div className="flex justify-between gap-2"><span>BPJS TK ({previewSlip.bpjs_ketenagakerjaan_persen}%)</span><strong className="text-rose-700 tabular-nums">{formatRp(previewSlip.bpjs_ketenagakerjaan)}</strong></div>
-                                        <div className="flex justify-between gap-2"><span>Pajak (PPh 21)</span><strong className="text-rose-700 tabular-nums">{formatRp(previewSlip.pajak)}</strong></div>
-                                        <div className="flex justify-between gap-2"><span>Piutang / Pinjaman</span><strong className="text-rose-700 tabular-nums">{formatRp(previewSlip.piutang)}</strong></div>
-                                        <div className="flex justify-between gap-2"><span>Terlambat ({previewSlip.jumlah_terlambat || 0}x)</span><strong className="text-rose-700 tabular-nums">{formatRp(previewSlip.potongan_absen)}</strong></div>
-                                        <div className="flex justify-between gap-2"><span>Lainnya</span><strong className="text-rose-700 tabular-nums">{formatRp(previewSlip.potongan_lainnya)}</strong></div>
-                                        <div className="flex justify-between gap-2 border-t border-gray-200 pt-2 font-bold text-rose-700">
+                                        <div className="flex justify-between gap-2"><span>BPJS Kes ({previewSlip.bpjs_kesehatan_persen}%)</span><strong className="text-red-700 tabular-nums">{formatRp(previewSlip.bpjs_kesehatan)}</strong></div>
+                                        <div className="flex justify-between gap-2"><span>BPJS TK ({previewSlip.bpjs_ketenagakerjaan_persen}%)</span><strong className="text-red-700 tabular-nums">{formatRp(previewSlip.bpjs_ketenagakerjaan)}</strong></div>
+                                        <div className="flex justify-between gap-2"><span>Pajak (PPh 21)</span><strong className="text-red-700 tabular-nums">{formatRp(previewSlip.pajak)}</strong></div>
+                                        <div className="flex justify-between gap-2"><span>Piutang / Pinjaman</span><strong className="text-red-700 tabular-nums">{formatRp(previewSlip.piutang)}</strong></div>
+                                        <div className="flex justify-between gap-2"><span>Terlambat ({previewSlip.jumlah_terlambat || 0}x)</span><strong className="text-red-700 tabular-nums">{formatRp(previewSlip.potongan_absen)}</strong></div>
+                                        <div className="flex justify-between gap-2"><span>Lainnya</span><strong className="text-red-700 tabular-nums">{formatRp(previewSlip.potongan_lainnya)}</strong></div>
+                                        <div className="flex justify-between gap-2 border-t border-gray-200 pt-2 font-bold text-red-700">
                                             <span>Total Potongan</span>
                                             <span className="tabular-nums">{formatRp(previewSlip.total_potongan)}</span>
                                         </div>

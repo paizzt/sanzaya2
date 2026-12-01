@@ -251,8 +251,8 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
 
     const getStatusIcon = (status) => {
         switch(status) {
-            case 'Menunggu': return <Clock className="w-4 h-4 text-orange-500" />;
-            case 'Disetujui': return <CheckCircle2 className="w-4 h-4 text-green-500" />;
+            case 'Menunggu': return <Clock className="w-4 h-4 text-amber-500" />;
+            case 'Disetujui': return <CheckCircle2 className="w-4 h-4 text-emerald-500" />;
             case 'Ditolak': return <XCircle className="w-4 h-4 text-red-500" />;
             default: return null;
         }
@@ -491,8 +491,8 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex flex-wrap items-center gap-2 mb-1.5">
                                                             <span className={`px-2.5 py-0.5 text-xs font-bold rounded-lg ${
-                                                                req.type === 'Sakit' ? 'bg-rose-600 text-white' : 
-                                                                req.type === 'Cuti' ? 'bg-purple-600 text-white' : 
+                                                                req.type === 'Sakit' ? 'bg-red-600 text-white' : 
+                                                                req.type === 'Cuti' ? 'bg-slate-700 text-white' : 
                                                                 'bg-blue-600 text-white'
                                                             }`}>
                                                                 {req.type}
@@ -541,8 +541,8 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                                         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-50 border border-gray-100">
                                                             {getStatusIcon(req.status)}
                                                             <span className={`text-xs font-bold ${
-                                                                req.status === 'Menunggu' ? 'text-orange-600' : 
-                                                                req.status === 'Disetujui' ? 'text-green-600' : 'text-red-600'
+                                                                req.status === 'Menunggu' ? 'text-amber-600' : 
+                                                                req.status === 'Disetujui' ? 'text-emerald-600' : 'text-red-600'
                                                             }`}>
                                                                 {req.status}
                                                             </span>
@@ -552,7 +552,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                                             <div className="flex gap-1.5 mt-1">
                                                                 <button 
                                                                     onClick={() => handleUpdateStatus(req.id, 'Disetujui')}
-                                                                    className="text-xs px-2.5 py-1 bg-green-500 text-white font-semibold rounded-lg hover:bg-green-600 shadow-sm transition-colors"
+                                                                    className="text-xs px-2.5 py-1 bg-emerald-500 text-white font-semibold rounded-lg hover:bg-emerald-600 shadow-sm transition-colors"
                                                                 >
                                                                     Setujui
                                                                 </button>
@@ -726,15 +726,15 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                             <div className="flex items-center justify-between">
                                 <span className="font-semibold text-gray-700">Jenis:</span>
                                 <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold text-white ${
-                                    editModal.request.type === 'Sakit' ? 'bg-rose-600' :
-                                    editModal.request.type === 'Cuti' ? 'bg-purple-600' : 'bg-blue-600'
+                                    editModal.request.type === 'Sakit' ? 'bg-red-600' :
+                                    editModal.request.type === 'Cuti' ? 'bg-slate-700' : 'bg-blue-600'
                                 }`}>{editModal.request.type}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="font-semibold text-gray-700">Status:</span>
                                 <span className={`font-bold ${
-                                    editModal.request.status === 'Disetujui' ? 'text-green-600' :
-                                    editModal.request.status === 'Ditolak' ? 'text-red-600' : 'text-orange-600'
+                                    editModal.request.status === 'Disetujui' ? 'text-emerald-600' :
+                                    editModal.request.status === 'Ditolak' ? 'text-red-600' : 'text-amber-600'
                                 }`}>{editModal.request.status}</span>
                             </div>
                             {editModal.request.reason && (

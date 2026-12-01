@@ -169,7 +169,7 @@ export default function Create() {
 
                                 <Link
                                     href={route('wbs-reports.my-reports')}
-                                    className="self-start sm:self-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 active:bg-gray-100 text-sm font-semibold transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                    className="self-start sm:self-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 active:bg-gray-100 text-sm font-semibold transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                 >
                                     <ArrowLeft className="w-4 h-4 shrink-0" />
                                     <span>Riwayat Saya</span>
@@ -205,11 +205,11 @@ export default function Create() {
                                                 aria-checked={data.is_anonymous}
                                                 aria-label="Aktifkan mode laporan anonim"
                                                 onClick={() => setData('is_anonymous', !data.is_anonymous)}
-                                                className="min-w-[44px] min-h-[44px] -my-2 flex items-center justify-end shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-lg"
+                                                className="min-w-[44px] min-h-[44px] -my-2 flex items-center justify-end shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg"
                                             >
                                                 <span
                                                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                                                        data.is_anonymous ? 'bg-sky-600' : 'bg-gray-300'
+                                                        data.is_anonymous ? 'bg-blue-600' : 'bg-gray-300'
                                                     }`}
                                                 >
                                                     <span
@@ -237,7 +237,7 @@ export default function Create() {
                                     />
                                     <textarea
                                         id="description"
-                                        className="w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white focus:border-sky-600 focus:ring-4 focus:ring-sky-100 transition-all text-base sm:text-sm p-3.5 sm:p-4 min-h-[150px] sm:min-h-[170px]"
+                                        className="w-full rounded-xl border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all text-base sm:text-sm p-3.5 sm:p-4 min-h-[150px] sm:min-h-[170px]"
                                         placeholder="Jelaskan secara rinci kronologi kejadian, tempat, waktu, dan siapa saja yang terlibat..."
                                         value={data.description}
                                         onChange={(e) => setData('description', e.target.value)}
@@ -276,7 +276,7 @@ export default function Create() {
                                                 <button
                                                     type="button"
                                                     onClick={() => fileInputRef.current?.click()}
-                                                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-white text-sky-700 hover:bg-sky-50 active:bg-sky-100 border border-sky-200 rounded-xl font-semibold text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-white text-blue-700 hover:bg-blue-50 active:bg-blue-100 border border-blue-200 rounded-xl font-semibold text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                                 >
                                                     <Upload className="w-4 h-4 shrink-0" />
                                                     <span>Ganti Foto</span>
@@ -284,7 +284,7 @@ export default function Create() {
                                                 <button
                                                     type="button"
                                                     onClick={clearPhoto}
-                                                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-white text-rose-700 hover:bg-rose-50 active:bg-rose-100 border border-rose-200 rounded-xl font-semibold text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                                                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-white text-red-700 hover:bg-red-50 active:bg-red-100 border border-red-200 rounded-xl font-semibold text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                                                 >
                                                     <Trash2 className="w-4 h-4 shrink-0" />
                                                     <span>Hapus Foto</span>
@@ -294,7 +294,7 @@ export default function Create() {
                                     ) : (
                                         <label
                                             htmlFor="file"
-                                            className="flex flex-col items-center justify-center w-full min-h-[156px] sm:min-h-[170px] border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100 hover:border-sky-400 rounded-2xl cursor-pointer transition-colors p-5 text-center"
+                                            className="flex flex-col items-center justify-center w-full min-h-[156px] sm:min-h-[170px] border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100 hover:border-blue-400 rounded-2xl cursor-pointer transition-colors p-5 text-center"
                                         >
                                             <div className="w-12 h-12 bg-slate-900 text-white rounded-xl flex items-center justify-center mb-3">
                                                 <ImageIcon className="w-6 h-6" />
@@ -313,7 +313,7 @@ export default function Create() {
                                 {/* Submit */}
                                 <div className="pt-5 sm:pt-6 border-t border-gray-100 flex justify-end">
                                     <PrimaryButton
-                                        className="w-full sm:w-auto justify-center min-h-[48px] bg-sky-700 hover:bg-sky-800 focus:bg-sky-800 active:bg-sky-900 px-6 sm:px-8 py-3 rounded-xl shadow-sm transition-colors flex items-center gap-2"
+                                        className="w-full sm:w-auto justify-center min-h-[48px] bg-blue-700 hover:bg-blue-800 focus:bg-blue-800 active:bg-blue-900 px-6 sm:px-8 py-3 rounded-xl shadow-sm transition-colors flex items-center gap-2"
                                         disabled={processing}
                                     >
                                         {processing && <Loader2 className="w-5 h-5 animate-spin" />}

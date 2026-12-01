@@ -56,7 +56,7 @@ export default function BHP({ requests, today }) {
                         <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                             <div className="mb-6 border-b border-gray-50 pb-4">
                                 <h3 className="font-bold text-xl text-gray-800 flex items-center gap-2">
-                                    <ShoppingCart className="text-orange-500" /> Form Pengajuan BHP
+                                    <ShoppingCart className="text-amber-600" /> Form Pengajuan BHP
                                 </h3>
                                 <p className="text-gray-500 text-sm mt-1">Ajukan kebutuhan Barang Habis Pakai harian untuk divisi Anda.</p>
                             </div>
@@ -84,7 +84,7 @@ export default function BHP({ requests, today }) {
                                 </div>
 
                                 <div>
-                                    <InputLabel value="Target Tanggal Barang Dibutuhkan *" className="flex items-center gap-2"><Calendar className="w-4 h-4 text-orange-500"/> Tanggal Dibutuhkan</InputLabel>
+                                    <InputLabel value="Target Tanggal Barang Dibutuhkan *" className="flex items-center gap-2"><Calendar className="w-4 h-4 text-amber-600"/> Tanggal Dibutuhkan</InputLabel>
                                     <div className="md:w-1/2 mt-1">
                                         <CustomDatePicker 
                                             value={data.target_date}
@@ -96,7 +96,7 @@ export default function BHP({ requests, today }) {
 
                                 <div className="space-y-6">
                                     <div>
-                                        <InputLabel value="Nama Produk / Barang *" className="flex items-center gap-2"><PackageOpen className="w-4 h-4 text-orange-500"/> Nama Barang</InputLabel>
+                                        <InputLabel value="Nama Produk / Barang *" className="flex items-center gap-2"><PackageOpen className="w-4 h-4 text-amber-600"/> Nama Barang</InputLabel>
                                         <TextInput 
                                             className="mt-1 block w-full" 
                                             value={data.product_name}
@@ -107,7 +107,7 @@ export default function BHP({ requests, today }) {
                                     <div>
                                         <InputLabel value="Spesifikasi Detail & Jumlah *" />
                                         <textarea 
-                                            className="mt-1 block w-full rounded-xl border-gray-200 focus:border-orange-500 focus:ring-orange-500"
+                                            className="mt-1 block w-full rounded-xl border-gray-200 focus:border-amber-600 focus:ring-amber-600"
                                             rows="3"
                                             value={data.specifications}
                                             onChange={(e) => setData('specifications', e.target.value)}
@@ -149,7 +149,7 @@ export default function BHP({ requests, today }) {
                                             <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
                                                 <p className="text-xs font-semibold text-gray-500"><span className="font-normal text-gray-500">Dibutuhkan: </span>{req.target_date}</p>
                                                 <div className="flex gap-2">
-                                                    <span className={`text-xs font-bold ${req.status === 'Disetujui' ? 'text-emerald-700' : req.status === 'Ditolak' ? 'text-rose-600' : 'text-amber-600'}`}>
+                                                    <span className={`text-xs font-bold ${req.status === 'Disetujui' ? 'text-emerald-700' : req.status === 'Ditolak' ? 'text-red-600' : 'text-amber-600'}`}>
                                                         {req.status}
                                                     </span>
                                                     {/* Simulate approval logic for demo purposes */}

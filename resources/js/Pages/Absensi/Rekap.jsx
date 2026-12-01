@@ -294,7 +294,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                     <p><strong class="text-gray-700">Tanggal:</strong> <span class="text-gray-900">${escapeHtml(item.date)}</span></p>
                     <div class="flex items-center gap-4 pt-1 font-medium text-gray-700">
                         <span>Jam Masuk: <b class="text-blue-600">${escapeHtml(item.check_in && item.check_in !== '-' ? item.check_in : '-')}</b></span>
-                        <span>Jam Keluar: <b class="text-green-600">${escapeHtml(item.check_out && item.check_out !== '-' ? item.check_out : '-')}</b></span>
+                        <span>Jam Keluar: <b class="text-emerald-600">${escapeHtml(item.check_out && item.check_out !== '-' ? item.check_out : '-')}</b></span>
                     </div>
                 </div>
                 <div class="text-left mb-3">
@@ -628,113 +628,113 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Hadir' ? 'all' : 'Hadir')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Hadir' ? 'ring-2 ring-indigo-500 border-indigo-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Hadir' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Hadir' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Hadir Satpam</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{summary.satpam_hadir ?? satpamTotals.hadir}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Hadir Satpam</p>
+                                <h4 className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">{summary.satpam_hadir ?? satpamTotals.hadir}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Shift Siang' ? 'all' : 'Shift Siang')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Shift Siang' ? 'ring-2 ring-amber-500 border-amber-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Shift Siang' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Shift Siang' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-amber-600 font-semibold truncate">Shift Siang</p>
-                                <h4 className="text-lg sm:text-xl font-black text-amber-700">{summary.shift_siang ?? satpamTotals.shift_siang}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Shift Siang</p>
+                                <h4 className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">{summary.shift_siang ?? satpamTotals.shift_siang}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Shift Malam' ? 'all' : 'Shift Malam')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Shift Malam' ? 'ring-2 ring-indigo-600 border-indigo-600' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Shift Malam' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-700 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Shift Malam' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-indigo-600 font-semibold truncate">Shift Malam</p>
-                                <h4 className="text-lg sm:text-xl font-black text-indigo-800">{summary.shift_malam ?? satpamTotals.shift_malam}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Shift Malam</p>
+                                <h4 className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">{summary.shift_malam ?? satpamTotals.shift_malam}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Sakit' ? 'all' : 'Sakit')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Sakit' ? 'ring-2 ring-orange-500 border-orange-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Sakit' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Sakit' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Sakit</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{satpamTotals.sakit}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Sakit</p>
+                                <h4 className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">{satpamTotals.sakit}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Izin' ? 'all' : 'Izin')}
-                            className={`col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Izin' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-gray-100'}`}
+                            className={`col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Izin' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Izin' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <ClipboardCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Izin</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{satpamTotals.izin}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Izin</p>
+                                <h4 className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">{satpamTotals.izin}</h4>
                             </div>
                         </div>
                     </div>
                 ) : roleTab === 'lembur' ? (
                     <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
                         <div 
-                            onClick={() => setStatusFilter(statusFilter === 'all' ? 'all' : 'all')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'all' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-gray-100'}`}
+                            onClick={() => setStatusFilter('all')}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'all' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Total Lembur</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{lemburTotals.total}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Total Lembur</p>
+                                <h4 className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">{lemburTotals.total}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Disetujui' ? 'all' : 'Disetujui')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Disetujui' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Disetujui' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Disetujui' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-emerald-600 font-semibold truncate">Lembur Ter-ACC</p>
-                                <h4 className="text-lg sm:text-xl font-black text-emerald-700">{lemburTotals.terAcc}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Lembur Ter-ACC</p>
+                                <h4 className="text-lg sm:text-xl font-black text-emerald-700 tabular-nums">{lemburTotals.terAcc}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Menunggu' ? 'all' : 'Menunggu')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Menunggu' ? 'ring-2 ring-amber-500 border-amber-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Menunggu' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Menunggu' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-amber-600 font-semibold truncate">Menunggu ACC</p>
-                                <h4 className="text-lg sm:text-xl font-black text-amber-700">{lemburTotals.menunggu}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Menunggu ACC</p>
+                                <h4 className="text-lg sm:text-xl font-black text-amber-700 tabular-nums">{lemburTotals.menunggu}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Ditolak' ? 'all' : 'Ditolak')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Ditolak' ? 'ring-2 ring-rose-500 border-rose-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Ditolak' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Ditolak' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Ditolak</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{lemburTotals.ditolak}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Ditolak</p>
+                                <h4 className="text-lg sm:text-xl font-black text-red-700 tabular-nums">{lemburTotals.ditolak}</h4>
                             </div>
                         </div>
                     </div>
@@ -742,63 +742,63 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Hadir' ? 'all' : 'Hadir')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Hadir' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Hadir' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Hadir' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Total Hadir</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{summary.hadir}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Total Hadir</p>
+                                <h4 className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">{summary.hadir}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Sakit' ? 'all' : 'Sakit')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Sakit' ? 'ring-2 ring-orange-500 border-orange-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Sakit' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Sakit' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Sakit</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{summary.sakit}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Sakit</p>
+                                <h4 className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">{summary.sakit}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Izin' ? 'all' : 'Izin')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Izin' ? 'ring-2 ring-emerald-500 border-emerald-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Izin' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Izin' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <ClipboardCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Izin</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{summary.izin}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Izin</p>
+                                <h4 className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">{summary.izin}</h4>
                             </div>
                         </div>
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Alpa' ? 'all' : 'Alpa')}
-                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Alpa' ? 'ring-2 ring-red-500 border-red-500' : 'border-gray-100'}`}
+                            className={`bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Alpa' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Alpa' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Alpa</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{summary.alpa}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Alpa</p>
+                                <h4 className="text-lg sm:text-xl font-black text-red-700 tabular-nums">{summary.alpa}</h4>
                             </div>
                         </div>
 
                         <div 
                             onClick={() => setStatusFilter(statusFilter === 'Terlambat' ? 'all' : 'Terlambat')}
-                            className={`col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all hover:shadow-md ${statusFilter === 'Terlambat' ? 'ring-2 ring-blue-500 border-blue-500' : 'border-gray-100'}`}
+                            className={`col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border flex items-center gap-3 cursor-pointer transition-all ${statusFilter === 'Terlambat' ? 'ring-1 ring-blue-600 border-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                         >
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                            <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${statusFilter === 'Terlambat' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
                                 <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
-                                <p className="text-xs text-gray-500 font-medium truncate">Terlambat</p>
-                                <h4 className="text-lg sm:text-xl font-black text-gray-800">{summary.terlambat || 0}</h4>
+                                <p className="text-xs text-slate-500 font-medium truncate">Terlambat</p>
+                                <h4 className="text-lg sm:text-xl font-black text-amber-700 tabular-nums">{summary.terlambat || 0}</h4>
                             </div>
                         </div>
                     </div>
@@ -864,88 +864,88 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                 >
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                                            <div className="w-9 h-9 rounded-xl bg-slate-800 text-white font-bold text-sm flex items-center justify-center shrink-0">
                                                 {(u.name || '?').charAt(0).toUpperCase()}
                                             </div>
                                             <div className="min-w-0 flex-1">
-                                                <span className="font-bold text-gray-900 text-sm block truncate">{u.name}</span>
-                                                <span className="text-[11px] text-blue-600 font-semibold inline-flex items-center gap-1">
+                                                <span className="font-bold text-slate-900 text-sm block truncate">{u.name}</span>
+                                                <span className="text-[11px] text-blue-700 font-semibold inline-flex items-center gap-1">
                                                     <CalendarDays className="w-3 h-3 shrink-0" /> Lihat Kalender
                                                 </span>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-1.5 shrink-0">
-                                            <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-600 text-white tabular-nums">
+                                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 border border-slate-200 tabular-nums">
                                                 {roleTab === 'lembur' ? `Lembur: ${u.lembur || 0}` : `Hadir: ${u.hadir}`}
                                             </span>
-                                            <ChevronRight className="w-4 h-4 text-gray-400" />
+                                            <ChevronRight className="w-4 h-4 text-slate-400" />
                                         </div>
                                     </div>
                                     {roleTab === 'satpam' ? (
-                                        <div className="grid grid-cols-2 gap-2 text-center">
-                                            <div className="bg-amber-500 text-white rounded-xl py-2 px-2.5 flex items-center justify-between shadow-sm">
-                                                <span className="text-xs text-amber-50 font-semibold">Shift Siang</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.shift_siang || 0}</span>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-2.5 flex items-center justify-between">
+                                                <span className="text-xs text-slate-600 font-medium">Shift Siang</span>
+                                                <span className="text-sm font-bold text-slate-900 tabular-nums">{u.shift_siang || 0}</span>
                                             </div>
-                                            <div className="bg-indigo-600 text-white rounded-xl py-2 px-2.5 flex items-center justify-between shadow-sm">
-                                                <span className="text-xs text-indigo-100 font-semibold">Shift Malam</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.shift_malam || 0}</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-2.5 flex items-center justify-between">
+                                                <span className="text-xs text-slate-600 font-medium">Shift Malam</span>
+                                                <span className="text-sm font-bold text-slate-900 tabular-nums">{u.shift_malam || 0}</span>
                                             </div>
-                                            <div className="bg-orange-500 text-white rounded-xl py-2 px-2.5 flex items-center justify-between shadow-sm">
-                                                <span className="text-xs text-orange-50 font-semibold">Sakit</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.sakit || 0}</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-2.5 flex items-center justify-between">
+                                                <span className="text-xs text-slate-600 font-medium">Sakit</span>
+                                                <span className="text-sm font-bold text-amber-700 tabular-nums">{u.sakit || 0}</span>
                                             </div>
-                                            <div className="bg-emerald-600 text-white rounded-xl py-2 px-2.5 flex items-center justify-between shadow-sm">
-                                                <span className="text-xs text-emerald-100 font-semibold">Izin</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.izin || 0}</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-2.5 flex items-center justify-between">
+                                                <span className="text-xs text-slate-600 font-medium">Izin</span>
+                                                <span className="text-sm font-bold text-slate-900 tabular-nums">{u.izin || 0}</span>
                                             </div>
                                         </div>
                                     ) : roleTab === 'lembur' ? (
                                         <div className="grid grid-cols-2 gap-2">
-                                            <div className="bg-blue-600 text-white rounded-xl p-2.5 shadow-sm">
-                                                <span className="text-[11px] text-blue-100 font-semibold block">Total Lembur</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.lembur || 0} Kali</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Total Lembur</span>
+                                                <span className="text-sm font-bold text-slate-900 tabular-nums">{u.lembur || 0} Kali</span>
                                             </div>
-                                            <div className="bg-indigo-600 text-white rounded-xl p-2.5 shadow-sm">
-                                                <span className="text-[11px] text-indigo-100 font-semibold block">Weekday (Jam 20)</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.lembur_weekday_pertama || 0}x</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Weekday (Jam 20)</span>
+                                                <span className="text-sm font-bold text-slate-900 tabular-nums">{u.lembur_weekday_pertama || 0}x</span>
                                             </div>
-                                            <div className="bg-purple-600 text-white rounded-xl p-2.5 shadow-sm">
-                                                <span className="text-[11px] text-purple-100 font-semibold block">Lembur Weekend</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.lembur_sabtu || 0} Jam</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Lembur Weekend</span>
+                                                <span className="text-sm font-bold text-slate-900 tabular-nums">{u.lembur_sabtu || 0} Jam</span>
                                             </div>
-                                            <div className="bg-emerald-600 text-white rounded-xl p-2.5 shadow-sm">
-                                                <span className="text-[11px] text-emerald-100 font-semibold block">Estimasi Nominal</span>
-                                                <span className="text-xs font-black text-white tabular-nums break-words">
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Estimasi Nominal</span>
+                                                <span className="text-xs font-bold text-emerald-700 tabular-nums break-words">
                                                     {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(u.nominal_lembur || 0)}
                                                 </span>
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
-                                            <div className="bg-blue-600 text-white rounded-xl py-2 px-1.5 shadow-sm">
-                                                <span className="text-[11px] text-blue-100 font-semibold block">Hadir</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.hadir}</span>
+                                        <div className="grid grid-cols-3 gap-2 text-center">
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Hadir</span>
+                                                <span className="text-sm font-bold text-emerald-700 tabular-nums">{u.hadir}</span>
                                             </div>
-                                            <div className="bg-orange-500 text-white rounded-xl py-2 px-1.5 shadow-sm">
-                                                <span className="text-[11px] text-orange-50 font-semibold block">Sakit</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.sakit}</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Sakit</span>
+                                                <span className="text-sm font-bold text-slate-900 tabular-nums">{u.sakit}</span>
                                             </div>
-                                            <div className="bg-emerald-600 text-white rounded-xl py-2 px-1.5 shadow-sm">
-                                                <span className="text-[11px] text-emerald-100 font-semibold block">Izin</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.izin}</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Izin</span>
+                                                <span className="text-sm font-bold text-slate-900 tabular-nums">{u.izin}</span>
                                             </div>
-                                            <div className="bg-rose-600 text-white rounded-xl py-2 px-1.5 shadow-sm">
-                                                <span className="text-[11px] text-rose-100 font-semibold block">Alpa</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.alpa}</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Alpa</span>
+                                                <span className="text-sm font-bold text-red-700 tabular-nums">{u.alpa}</span>
                                             </div>
-                                            <div className="bg-amber-500 text-white rounded-xl py-2 px-1.5 shadow-sm">
-                                                <span className="text-[11px] text-amber-50 font-semibold block">Telat</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.terlambat || 0}</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Telat</span>
+                                                <span className="text-sm font-bold text-amber-700 tabular-nums">{u.terlambat || 0}</span>
                                             </div>
-                                            <div className="bg-indigo-600 text-white rounded-xl py-2 px-1.5 shadow-sm">
-                                                <span className="text-[11px] text-indigo-100 font-semibold block">Lembur</span>
-                                                <span className="text-sm font-black text-white tabular-nums">{u.lembur || 0}</span>
+                                            <div className="bg-slate-50 border border-slate-200 rounded-xl py-2 px-1.5">
+                                                <span className="text-[11px] text-slate-500 font-medium block">Lembur</span>
+                                                <span className="text-sm font-bold text-blue-700 tabular-nums">{u.lembur || 0}</span>
                                             </div>
                                         </div>
                                     )}
@@ -967,34 +967,34 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 {roleTab === 'satpam' ? (
-                                    <tr className="bg-gray-100 text-gray-700 text-xs uppercase tracking-wider border-b border-gray-200">
+                                    <tr className="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
                                         <th className="py-3.5 px-5 font-semibold">Nama Satpam</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-blue-600">Total Hadir</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-amber-600">Shift Siang</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-indigo-600">Shift Malam</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-orange-600">Sakit</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-emerald-600">Izin</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Total Hadir</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Shift Siang</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Shift Malam</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Sakit</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Izin</th>
                                         <th className="py-3.5 px-5 font-semibold text-right">Kalender</th>
                                     </tr>
                                 ) : roleTab === 'lembur' ? (
-                                    <tr className="bg-gray-100 text-gray-700 text-xs uppercase tracking-wider border-b border-gray-200">
+                                    <tr className="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
                                         <th className="py-3.5 px-5 font-semibold">Nama Karyawan</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-blue-600">Total Lembur</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-indigo-600">Weekday (Jam Pertama)</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-amber-600">Weekday (Berikutnya)</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-purple-600">Lembur Weekend</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-emerald-600">Estimasi Nominal</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Total Lembur</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Weekday (Jam Pertama)</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Weekday (Berikutnya)</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Lembur Weekend</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Estimasi Nominal</th>
                                         <th className="py-3.5 px-5 font-semibold text-right">Kalender</th>
                                     </tr>
                                 ) : (
-                                    <tr className="bg-gray-100 text-gray-700 text-xs uppercase tracking-wider border-b border-gray-200">
+                                    <tr className="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
                                         <th className="py-3.5 px-5 font-semibold">Nama Karyawan</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-blue-600">Hadir</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-orange-600">Sakit</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-emerald-600">Izin</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-red-600">Alpa</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-rose-600">Terlambat</th>
-                                        <th className="py-3.5 px-4 font-semibold text-center text-blue-600">Lembur</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Hadir</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Sakit</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Izin</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Alpa</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Terlambat</th>
+                                        <th className="py-3.5 px-4 font-semibold text-center">Lembur</th>
                                         <th className="py-3.5 px-5 font-semibold text-right">Kalender</th>
                                     </tr>
                                 )}
@@ -1018,7 +1018,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                         >
                                             <td className="py-3.5 px-5 font-semibold text-gray-900 group-hover:text-blue-700 transition-colors">
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className="w-8 h-8 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-blue-700 transition-colors">
+                                                    <div className="w-8 h-8 rounded-xl bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">
                                                         {(u.name || '?').charAt(0).toUpperCase()}
                                                     </div>
                                                     <span>{u.name}</span>
@@ -1027,28 +1027,28 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
 
                                             {roleTab === 'satpam' ? (
                                                 <>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-blue-600 tabular-nums">{u.hadir}</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-amber-600 tabular-nums">{u.shift_siang || 0}</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-indigo-600 tabular-nums">{u.shift_malam || 0}</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-orange-600 tabular-nums">{u.sakit}</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-emerald-600 tabular-nums">{u.izin}</td>
+                                                    <td className="py-3.5 px-4 text-center font-bold text-emerald-700 tabular-nums">{u.hadir}</td>
+                                                    <td className="py-3.5 px-4 text-center font-semibold text-slate-900 tabular-nums">{u.shift_siang || 0}</td>
+                                                    <td className="py-3.5 px-4 text-center font-semibold text-slate-900 tabular-nums">{u.shift_malam || 0}</td>
+                                                    <td className="py-3.5 px-4 text-center font-semibold text-amber-700 tabular-nums">{u.sakit}</td>
+                                                    <td className="py-3.5 px-4 text-center font-semibold text-slate-700 tabular-nums">{u.izin}</td>
                                                 </>
                                             ) : roleTab === 'lembur' ? (
                                                 <>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-blue-600 tabular-nums">{u.lembur || 0} Kali</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-indigo-600 tabular-nums">{u.lembur_weekday_pertama || 0}x</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-amber-600 tabular-nums">{u.lembur_weekday_berikutnya || 0} Jam</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-purple-600 tabular-nums">{u.lembur_sabtu || 0} Jam</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-emerald-600 tabular-nums whitespace-nowrap">{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(u.nominal_lembur || 0)}</td>
+                                                    <td className="py-3.5 px-4 text-center font-bold text-blue-700 tabular-nums">{u.lembur || 0} Kali</td>
+                                                    <td className="py-3.5 px-4 text-center font-semibold text-slate-900 tabular-nums">{u.lembur_weekday_pertama || 0}x</td>
+                                                    <td className="py-3.5 px-4 text-center font-semibold text-slate-900 tabular-nums">{u.lembur_weekday_berikutnya || 0} Jam</td>
+                                                    <td className="py-3.5 px-4 text-center font-semibold text-slate-900 tabular-nums">{u.lembur_sabtu || 0} Jam</td>
+                                                    <td className="py-3.5 px-4 text-center font-bold text-emerald-700 tabular-nums whitespace-nowrap">{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(u.nominal_lembur || 0)}</td>
                                                 </>
                                             ) : (
                                                 <>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-blue-600 tabular-nums">{u.hadir}</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-orange-600 tabular-nums">{u.sakit}</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-emerald-600 tabular-nums">{u.izin}</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-red-600 tabular-nums">{u.alpa}</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-rose-600 tabular-nums">{u.terlambat || 0}</td>
-                                                    <td className="py-3.5 px-4 text-center font-bold text-blue-600 tabular-nums">{u.lembur || 0}</td>
+                                                    <td className="py-3.5 px-4 text-center font-bold text-emerald-700 tabular-nums">{u.hadir}</td>
+                                                    <td className="py-3.5 px-4 text-center font-semibold text-slate-700 tabular-nums">{u.sakit}</td>
+                                                    <td className="py-3.5 px-4 text-center font-semibold text-slate-700 tabular-nums">{u.izin}</td>
+                                                    <td className="py-3.5 px-4 text-center font-bold text-red-700 tabular-nums">{u.alpa}</td>
+                                                    <td className="py-3.5 px-4 text-center font-bold text-amber-700 tabular-nums">{u.terlambat || 0}</td>
+                                                    <td className="py-3.5 px-4 text-center font-bold text-blue-700 tabular-nums">{u.lembur || 0}</td>
                                                 </>
                                             )}
 
@@ -1132,8 +1132,8 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                         <div className="flex items-center gap-1.5 shrink-0">
                                             <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                                                 item.type === 'Hadir' ? 'bg-blue-600 text-white' :
-                                                item.type === 'Sakit' ? 'bg-orange-500 text-white' :
-                                                item.type === 'Lembur' ? 'bg-indigo-600 text-white' :
+                                                item.type === 'Sakit' ? 'bg-amber-600 text-white' :
+                                                item.type === 'Lembur' ? 'bg-blue-600 text-white' :
                                                 item.type === 'Alpa' ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'
                                             }`}>
                                                 {item.type}
@@ -1143,7 +1143,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
 
                                     {/* Shift Tag if available */}
                                     {item.shift && (
-                                        <div className="inline-flex items-center gap-1 text-xs bg-indigo-600 text-white px-2.5 py-0.5 rounded-full font-bold">
+                                        <div className="inline-flex items-center gap-1 text-xs bg-blue-600 text-white px-2.5 py-0.5 rounded-full font-bold">
                                             Shift: {item.shift}
                                         </div>
                                     )}
@@ -1159,7 +1159,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                 {item.check_in || '-'}
                                             </div>
                                             {!item.is_satpam && item.is_late && !item.is_off_day && (
-                                                <span className="inline-block text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-md font-bold">
+                                                <span className="inline-block text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-md font-bold">
                                                     Terlambat
                                                 </span>
                                             )}
@@ -1188,7 +1188,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                         item.overtime_status === 'Disetujui'
                                                             ? 'bg-emerald-600 text-white'
                                                             : item.overtime_status === 'Ditolak'
-                                                                ? 'bg-rose-600 text-white line-through'
+                                                                ? 'bg-red-600 text-white line-through'
                                                                 : 'bg-amber-500 text-white'
                                                     }`}>
                                                         Lembur
@@ -1212,7 +1212,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                                 item.status === 'Selesai' || item.status === 'Disetujui' ? 'bg-emerald-600 text-white' :
-                                                item.status === 'Menunggu' ? 'bg-amber-500 text-white' : 'bg-rose-600 text-white'
+                                                item.status === 'Menunggu' ? 'bg-amber-500 text-white' : 'bg-red-600 text-white'
                                             }`}>
                                                 Status: {item.status}
                                             </span>
@@ -1248,7 +1248,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                         item.overtime_status === 'Disetujui'
                                                             ? 'bg-emerald-600 text-white'
                                                             : item.overtime_status === 'Ditolak'
-                                                                ? 'bg-rose-600 text-white'
+                                                                ? 'bg-red-600 text-white'
                                                                 : 'bg-amber-500 text-white'
                                                     }`}>
                                                         {item.overtime_status === 'Disetujui' ? 'ACC' : item.overtime_status === 'Ditolak' ? 'Ditolak' : 'Menunggu ACC'}
@@ -1280,7 +1280,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                             className={`flex-1 py-2 min-h-[38px] rounded-xl text-xs font-bold transition-colors text-center ${
                                                                 item.overtime_status === 'Ditolak'
                                                                     ? 'bg-gray-300 text-gray-700 cursor-default'
-                                                                    : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'
+                                                                    : 'bg-red-600 hover:bg-red-700 text-white shadow-sm'
                                                             }`}
                                                         >
                                                             Tolak
@@ -1332,7 +1332,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleUpdateStatus(item.id, 'Ditolak')}
-                                                                className="px-3.5 py-1.5 min-h-[38px] bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors"
+                                                                className="px-3.5 py-1.5 min-h-[38px] bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl shadow-sm transition-colors"
                                                             >
                                                                 Tolak
                                                             </button>
@@ -1344,7 +1344,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                     <button
                                                         type="button"
                                                         onClick={() => handleDeleteAbsensi(item.id)}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition-colors"
+                                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-semibold transition-colors"
                                                         title="Hapus Data"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
@@ -1422,9 +1422,9 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                             <td className="py-4 px-6">
                                                 <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                                                     item.type === 'Hadir' ? 'bg-blue-600 text-white' :
-                                                    item.type === 'Sakit' ? 'bg-orange-500 text-white' : 
-                                                    item.type === 'Lembur' ? 'bg-indigo-600 text-white' : 
-                                                    item.type === 'Alpa' ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
+                                                    item.type === 'Sakit' ? 'bg-amber-600 text-white' : 
+                                                    item.type === 'Lembur' ? 'bg-blue-600 text-white' : 
+                                                    item.type === 'Alpa' ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'
                                                 }`}>
                                                     {item.type}
                                                 </span>
@@ -1442,7 +1442,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                 <div className="flex flex-col items-center gap-1">
                                                     <span>{item.check_in || '-'}</span>
                                                     {!item.is_satpam && item.is_late && !item.is_off_day && (
-                                                        <span className="text-[10px] bg-rose-600 text-white px-1.5 py-0.5 rounded font-bold whitespace-nowrap">Terlambat</span>
+                                                        <span className="text-[10px] bg-red-600 text-white px-1.5 py-0.5 rounded font-bold whitespace-nowrap">Terlambat</span>
                                                     )}
                                                     {item.check_in_photo && (
                                                         <button onClick={() => handleShowPhoto(item.check_in_photo, 'Masuk')} className="text-xs text-blue-500 hover:underline flex items-center gap-1 mt-1">
@@ -1459,7 +1459,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                             item.overtime_status === 'Disetujui'
                                                                 ? 'bg-emerald-600 text-white'
                                                                 : item.overtime_status === 'Ditolak'
-                                                                ? 'bg-rose-600 text-white line-through'
+                                                                ? 'bg-red-600 text-white line-through'
                                                                 : 'bg-amber-500 text-white'
                                                         }`}>
                                                             Lembur
@@ -1476,7 +1476,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                 <div className="flex flex-col gap-1.5 items-start">
                                                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                                         item.status === 'Selesai' || item.status === 'Disetujui' ? 'bg-emerald-600 text-white' :
-                                                        item.status === 'Menunggu' ? 'bg-amber-500 text-white' : 'bg-rose-600 text-white'
+                                                        item.status === 'Menunggu' ? 'bg-amber-500 text-white' : 'bg-red-600 text-white'
                                                     }`}>
                                                         {item.status}
                                                     </span>
@@ -1510,7 +1510,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                                     item.overtime_status === 'Disetujui'
                                                                         ? 'bg-emerald-600 text-white'
                                                                         : item.overtime_status === 'Ditolak'
-                                                                        ? 'bg-rose-600 text-white'
+                                                                        ? 'bg-red-600 text-white'
                                                                         : 'bg-amber-500 text-white'
                                                                 }`}>
                                                                     {item.overtime_status === 'Disetujui' ? 'ACC' : item.overtime_status === 'Ditolak' ? 'Ditolak' : 'Menunggu ACC'}
@@ -1542,7 +1542,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                                         className={`px-2.5 py-1 rounded text-[10px] font-bold transition-colors ${
                                                                             item.overtime_status === 'Ditolak'
                                                                                 ? 'bg-gray-300 text-gray-700 cursor-default'
-                                                                                : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'
+                                                                                : 'bg-red-600 hover:bg-red-700 text-white shadow-sm'
                                                                         }`}
                                                                     >
                                                                         Tolak
@@ -1587,7 +1587,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                             </button>
                                                             <button 
                                                                 onClick={() => handleUpdateStatus(item.id, 'Ditolak')}
-                                                                className="px-2.5 py-1 bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold rounded-lg shadow-sm transition-colors"
+                                                                className="px-2.5 py-1 bg-red-500 hover:bg-red-600 text-white text-[10px] font-bold rounded-lg shadow-sm transition-colors"
                                                             >
                                                                 Tolak
                                                             </button>
@@ -1608,7 +1608,7 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
                                                         {!item.id.startsWith('alpa_') && (
                                                             <button 
                                                                 onClick={() => handleDeleteAbsensi(item.id)}
-                                                                className="p-1.5 text-gray-500 hover:text-white hover:bg-rose-600 rounded-lg transition-colors"
+                                                                className="p-1.5 text-gray-500 hover:text-white hover:bg-red-600 rounded-lg transition-colors"
                                                                 title="Hapus Data"
                                                             >
                                                                 <Trash2 className="w-4 h-4" />

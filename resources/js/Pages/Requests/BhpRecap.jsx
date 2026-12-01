@@ -96,7 +96,7 @@ export default function BhpRecap({ requests }) {
             case 'disetujui':
                 return <span className="text-xs font-bold text-emerald-700 flex items-center gap-1 w-max"><CheckCircle className="w-3.5 h-3.5"/> Disetujui</span>;
             case 'ditolak':
-                return <span className="text-xs font-bold text-rose-600 flex items-center gap-1 w-max">Ditolak</span>;
+                return <span className="text-xs font-bold text-red-600 flex items-center gap-1 w-max">Ditolak</span>;
             case 'menunggu':
             default:
                 return <span className="text-xs font-bold text-amber-600 flex items-center gap-1 w-max"><Clock className="w-3.5 h-3.5"/> Menunggu</span>;
@@ -127,7 +127,7 @@ export default function BhpRecap({ requests }) {
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                     <div>
                         <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                            <ShoppingCart className="w-6 h-6 text-teal-600" />
+                            <ShoppingCart className="w-6 h-6 text-blue-600" />
                             Riwayat & Rekapitulasi Pengajuan BHP
                         </h3>
                         <p className="text-sm text-gray-500 mt-1">Daftar seluruh pengajuan Bahan Medis Habis Pakai (BMHP) dari semua divisi.</p>
@@ -143,7 +143,7 @@ export default function BhpRecap({ requests }) {
                                 </div>
                                 <input
                                     type="text"
-                                    className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 sm:text-sm transition-all shadow-sm"
+                                    className="block w-full pl-10 pr-3 py-2.5 border border-gray-200 rounded-xl leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-all shadow-sm"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
@@ -211,7 +211,7 @@ export default function BhpRecap({ requests }) {
                                     <tr 
                                         key={req.id} 
                                         onClick={() => openModal(req)}
-                                        className="bg-white border-b border-gray-50 hover:bg-teal-50 transition-colors cursor-pointer"
+                                        className="bg-white border-b border-gray-50 hover:bg-blue-50 transition-colors cursor-pointer"
                                     >
                                         <td className="px-6 py-4">
                                             <div className="flex flex-col gap-1">
@@ -294,7 +294,7 @@ export default function BhpRecap({ requests }) {
                                 </div>
                                 <div className="space-y-1">
                                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Tanggal Target</p>
-                                    <p className="font-medium text-teal-600">{formatDate(selectedRequest.target_date)}</p>
+                                    <p className="font-medium text-blue-600">{formatDate(selectedRequest.target_date)}</p>
                                 </div>
                                 <div className="space-y-1 md:col-span-2">
                                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Nama Barang</p>
@@ -330,7 +330,7 @@ export default function BhpRecap({ requests }) {
                                     </button>
                                     <button
                                         onClick={() => handleUpdateStatus(selectedRequest.id, 'Disetujui')}
-                                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 bg-teal-600 text-white hover:bg-teal-700 rounded-xl transition-colors font-medium shadow-sm"
+                                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-xl transition-colors font-medium shadow-sm"
                                     >
                                         <Check className="w-4 h-4" /> Setujui
                                     </button>

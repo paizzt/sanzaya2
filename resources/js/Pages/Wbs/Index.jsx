@@ -255,12 +255,12 @@ export default function Index({ auth, reports }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => openChat(report)}
-                                                        className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-sky-700 text-white hover:bg-sky-800 active:bg-sky-900 font-semibold rounded-xl transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+                                                        className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-blue-700 text-white hover:bg-blue-800 active:bg-blue-900 font-semibold rounded-xl transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                                                     >
                                                         <MessageSquare className="w-4 h-4 shrink-0" />
                                                         <span>Live Chat</span>
                                                         {messageCount > 0 && (
-                                                            <span className="bg-white text-sky-800 font-bold px-1.5 py-0.5 rounded-full text-xs leading-none">
+                                                            <span className="bg-white text-blue-800 font-bold px-1.5 py-0.5 rounded-full text-xs leading-none">
                                                                 {messageCount}
                                                             </span>
                                                         )}
@@ -314,7 +314,7 @@ export default function Index({ auth, reports }) {
                                         return (
                                             <tr
                                                 key={report.id}
-                                                className="bg-white hover:bg-sky-50 transition-colors"
+                                                className="bg-white hover:bg-blue-50 transition-colors"
                                             >
                                                 <td className="px-5 py-4 align-top whitespace-nowrap">
                                                     <div className="flex flex-col">
@@ -356,7 +356,7 @@ export default function Index({ auth, reports }) {
                                                         <button
                                                             type="button"
                                                             onClick={() => openPhoto(report.id)}
-                                                            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-2 bg-white text-gray-800 hover:bg-gray-100 font-semibold text-xs rounded-xl transition-colors border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                                            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-2 bg-white text-gray-800 hover:bg-gray-100 font-semibold text-xs rounded-xl transition-colors border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                                         >
                                                             <Download className="w-3.5 h-3.5 shrink-0" />
                                                             <span>Lihat Foto</span>
@@ -384,12 +384,12 @@ export default function Index({ auth, reports }) {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openChat(report)}
-                                                                className="min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-sky-700 text-white hover:bg-sky-800 font-semibold rounded-xl transition-colors text-xs w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1"
+                                                                className="min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-blue-700 text-white hover:bg-blue-800 font-semibold rounded-xl transition-colors text-xs w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                                                             >
                                                                 <MessageSquare className="w-3.5 h-3.5 shrink-0" />
                                                                 <span>Live Chat</span>
                                                                 {messageCount > 0 && (
-                                                                    <span className="bg-white text-sky-800 font-bold px-1.5 py-0.5 rounded-full text-[11px] leading-none">
+                                                                    <span className="bg-white text-blue-800 font-bold px-1.5 py-0.5 rounded-full text-[11px] leading-none">
                                                                         {messageCount}
                                                                     </span>
                                                                 )}
@@ -446,9 +446,9 @@ export default function Index({ auth, reports }) {
                                             href={link.url}
                                             aria-label={navTitle}
                                             title={navTitle}
-                                            className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] px-3 py-1.5 text-sm border rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                                            className={`inline-flex items-center justify-center min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] px-3 py-1.5 text-sm border rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                                                 link.active
-                                                    ? 'bg-sky-700 text-white border-sky-700 font-bold'
+                                                    ? 'bg-blue-700 text-white border-blue-700 font-bold'
                                                     : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
                                             }`}
                                         >
@@ -565,7 +565,7 @@ export default function Index({ auth, reports }) {
                                         <div
                                             className={`rounded-2xl p-3.5 sm:p-4 max-w-[88%] sm:max-w-[80%] shadow-sm ${
                                                 msg.is_admin
-                                                    ? 'bg-sky-700 text-white rounded-tr-sm'
+                                                    ? 'bg-blue-700 text-white rounded-tr-sm'
                                                     : 'bg-white border border-gray-200 text-gray-800 rounded-tl-sm'
                                             }`}
                                         >
@@ -574,7 +574,7 @@ export default function Index({ auth, reports }) {
                                             </p>
                                             <span
                                                 className={`text-[11px] mt-2 block ${
-                                                    msg.is_admin ? 'text-sky-100 text-right' : 'text-gray-500'
+                                                    msg.is_admin ? 'text-blue-100 text-right' : 'text-gray-500'
                                                 }`}
                                             >
                                                 {dayjs(msg.created_at).format('HH:mm')}
@@ -593,7 +593,7 @@ export default function Index({ auth, reports }) {
                                     value={chatData.message}
                                     onChange={(e) => setChatData('message', e.target.value)}
                                     placeholder="Ketik pesan balasan untuk pelapor..."
-                                    className="flex-1 min-w-0 min-h-[44px] rounded-xl border-gray-300 bg-gray-50 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-base sm:text-sm px-3.5"
+                                    className="flex-1 min-w-0 min-h-[44px] rounded-xl border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-600 focus:ring-blue-600 text-base sm:text-sm px-3.5"
                                     required
                                     disabled={chatProcessing}
                                 />
@@ -601,7 +601,7 @@ export default function Index({ auth, reports }) {
                                     type="submit"
                                     aria-label="Kirim pesan"
                                     disabled={chatProcessing || !chatData.message.trim()}
-                                    className="min-w-[48px] min-h-[44px] px-4 bg-sky-700 text-white font-semibold rounded-xl hover:bg-sky-800 active:bg-sky-900 disabled:opacity-50 transition-colors flex items-center justify-center shrink-0"
+                                    className="min-w-[48px] min-h-[44px] px-4 bg-blue-700 text-white font-semibold rounded-xl hover:bg-blue-800 active:bg-blue-900 disabled:opacity-50 transition-colors flex items-center justify-center shrink-0"
                                 >
                                     {chatProcessing ? (
                                         <Loader2 className="w-5 h-5 animate-spin" />

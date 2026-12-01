@@ -64,7 +64,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                             value={data.current_password}
                             onChange={(e) => setData('current_password', e.target.value)}
                             type="password"
-                            className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-sky-400 focus:ring-sky-400 transition-all"
+                            className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-blue-400 focus:ring-blue-400 transition-all"
                             autoComplete="current-password"
                         />
                     </div>
@@ -84,7 +84,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                                 value={data.password}
                                 onChange={(e) => setData('password', e.target.value)}
                                 type="password"
-                                className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-sky-400 focus:ring-sky-400 transition-all"
+                                className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-blue-400 focus:ring-blue-400 transition-all"
                                 autoComplete="new-password"
                             />
                         </div>
@@ -102,7 +102,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                                 value={data.password_confirmation}
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
                                 type="password"
-                                className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-sky-400 focus:ring-sky-400 transition-all"
+                                className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-blue-400 focus:ring-blue-400 transition-all"
                                 autoComplete="new-password"
                             />
                         </div>
@@ -114,7 +114,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex items-center justify-center px-5 py-2.5 bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white rounded-xl text-sm font-semibold shadow-sm transition-all disabled:opacity-50"
+                        className="inline-flex items-center justify-center px-5 py-2.5 bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow-sm transition-all disabled:opacity-50"
                     >
                         Simpan
                     </button>

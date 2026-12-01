@@ -27,7 +27,7 @@ const CALENDAR_STYLES = {
         dot: 'bg-white',
     },
     sakit: {
-        cell: 'bg-orange-700 text-white border-orange-700 hover:bg-orange-800',
+        cell: 'bg-amber-700 text-white border-amber-700 hover:bg-amber-800',
         dot: 'bg-white',
     },
     tidak_hadir: {
@@ -35,11 +35,11 @@ const CALENDAR_STYLES = {
         dot: 'bg-white',
     },
     izin: {
-        cell: 'bg-amber-400 text-gray-950 border-amber-500 hover:bg-amber-500',
-        dot: 'bg-gray-950',
+        cell: 'bg-amber-500 text-slate-950 border-amber-600 hover:bg-amber-600',
+        dot: 'bg-slate-950',
     },
     cuti: {
-        cell: 'bg-purple-600 text-white border-purple-600 hover:bg-purple-700',
+        cell: 'bg-slate-700 text-white border-slate-700 hover:bg-slate-800',
         dot: 'bg-white',
     },
     belum_absen: {
@@ -570,7 +570,7 @@ export default function EmployeeAttendanceCalendarModal({
                             </span>
                         )}
                         {!isSatpam && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-600 text-white tabular-nums">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-600 text-white tabular-nums">
                                 Telat: {calendarData.stats.terlambat}
                             </span>
                         )}
@@ -579,19 +579,19 @@ export default function EmployeeAttendanceCalendarModal({
                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500 text-white tabular-nums">
                                     Shift Siang: {calendarData.stats.shift_siang}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 text-white tabular-nums">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-600 text-white tabular-nums">
                                     Shift Malam: {calendarData.stats.shift_malam}
                                 </span>
                             </>
                         )}
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-700 text-white tabular-nums">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-700 text-white tabular-nums">
                             Sakit: {calendarData.stats.sakit}
                         </span>
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-gray-950 tabular-nums">
                             Izin: {calendarData.stats.izin}
                         </span>
                         {calendarData.stats.cuti > 0 && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-600 text-white tabular-nums">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-700 text-white tabular-nums">
                                 Cuti: {calendarData.stats.cuti}
                             </span>
                         )}
@@ -609,7 +609,7 @@ export default function EmployeeAttendanceCalendarModal({
                                 {CALENDAR_DAY_HEADERS.map((dayName, idx) => (
                                     <div
                                         key={dayName}
-                                        className={`text-center text-[11px] sm:text-xs font-bold py-1 ${idx === 6 ? 'text-rose-600' : 'text-gray-500'}`}
+                                        className={`text-center text-[11px] sm:text-xs font-bold py-1 ${idx === 6 ? 'text-red-600' : 'text-gray-500'}`}
                                     >
                                         {dayName}
                                     </div>
@@ -647,7 +647,7 @@ export default function EmployeeAttendanceCalendarModal({
                                         >
                                             {day.isLateDay && (
                                                 <span
-                                                    className="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-400 ring-1 ring-white"
+                                                    className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-400 ring-1 ring-white"
                                                     title="Terlambat"
                                                     aria-hidden="true"
                                                 />
@@ -694,16 +694,16 @@ export default function EmployeeAttendanceCalendarModal({
                                             <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                                 selectedDayInfo.category === 'hadir' ? 'bg-emerald-700 text-white' :
                                                 selectedDayInfo.category === 'lembur' ? 'bg-blue-600 text-white' :
-                                                selectedDayInfo.category === 'sakit' ? 'bg-orange-700 text-white' :
+                                                selectedDayInfo.category === 'sakit' ? 'bg-amber-700 text-white' :
                                                 selectedDayInfo.category === 'izin' ? 'bg-amber-400 text-gray-950' :
-                                                selectedDayInfo.category === 'cuti' ? 'bg-purple-600 text-white' :
+                                                selectedDayInfo.category === 'cuti' ? 'bg-slate-700 text-white' :
                                                 selectedDayInfo.category === 'tidak_hadir' ? 'bg-red-600 text-white' :
                                                 'bg-gray-200 text-gray-700'
                                             }`}>
                                                 {selectedDayInfo.fullLabel}
                                             </span>
                                             {selectedDayInfo.isLateDay && (
-                                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white">
+                                                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-600 text-white">
                                                     Terlambat
                                                 </span>
                                             )}
@@ -772,7 +772,7 @@ export default function EmployeeAttendanceCalendarModal({
                                                                 selectedDayInfo.record.overtime_status === 'Disetujui'
                                                                     ? 'bg-emerald-600 text-white'
                                                                     : selectedDayInfo.record.overtime_status === 'Ditolak'
-                                                                        ? 'bg-rose-600 text-white'
+                                                                        ? 'bg-red-600 text-white'
                                                                         : 'bg-amber-500 text-white'
                                                             }`}>
                                                                 {selectedDayInfo.record.overtime_status === 'Disetujui' ? 'ACC' : selectedDayInfo.record.overtime_status === 'Ditolak' ? 'Ditolak' : 'Menunggu ACC'}
@@ -804,7 +804,7 @@ export default function EmployeeAttendanceCalendarModal({
                                                                     className={`flex-1 py-2 min-h-[38px] rounded-xl text-xs font-bold transition-colors ${
                                                                         selectedDayInfo.record.overtime_status === 'Ditolak'
                                                                             ? 'bg-gray-300 text-gray-700 cursor-default'
-                                                                            : 'bg-rose-600 hover:bg-rose-700 text-white'
+                                                                            : 'bg-red-600 hover:bg-red-700 text-white'
                                                                     }`}
                                                                 >
                                                                     Tolak Lembur
@@ -858,7 +858,7 @@ export default function EmployeeAttendanceCalendarModal({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => onUpdateRequestStatus?.(selectedDayInfo.record.id, 'Ditolak')}
-                                                                className="inline-flex items-center justify-center px-3.5 py-2 min-h-[38px] bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors"
+                                                                className="inline-flex items-center justify-center px-3.5 py-2 min-h-[38px] bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold transition-colors"
                                                             >
                                                                 Tolak Pengajuan
                                                             </button>
@@ -910,9 +910,9 @@ export default function EmployeeAttendanceCalendarModal({
                                             <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
                                                 day.category === 'hadir' ? 'bg-emerald-700 text-white' :
                                                 day.category === 'lembur' ? 'bg-blue-600 text-white' :
-                                                day.category === 'sakit' ? 'bg-orange-700 text-white' :
+                                                day.category === 'sakit' ? 'bg-amber-700 text-white' :
                                                 day.category === 'izin' ? 'bg-amber-400 text-gray-950' :
-                                                day.category === 'cuti' ? 'bg-purple-600 text-white' :
+                                                day.category === 'cuti' ? 'bg-slate-700 text-white' :
                                                 'bg-red-600 text-white'
                                             }`}>
                                                 {day.fullLabel}

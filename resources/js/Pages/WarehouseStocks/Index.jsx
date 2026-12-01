@@ -296,7 +296,7 @@ export default function Index({ items, isShared, providers = [] }) {
                                     onClick={copyToClipboard}
                                     className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl text-sm font-medium text-gray-700 transition-colors w-full sm:w-auto justify-center"
                                 >
-                                    {copied ? <CheckCircle className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                                    {copied ? <CheckCircle className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
                                     {copied ? 'Tersalin!' : 'Salin Link'}
                                 </button>
                             )}
@@ -603,7 +603,7 @@ export default function Index({ items, isShared, providers = [] }) {
                             <form onSubmit={handleSubmit}>
                                 <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-white rounded-t-2xl">
                                     <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                                        <Info className="w-6 h-6 text-green-600"/>
+                                        <Info className="w-6 h-6 text-emerald-600"/>
                                         Detail & Update Info Tambahan
                                     </h3>
                                     <button type="button" onClick={() => setIsDetailModalOpen(false)} className="text-gray-500 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
@@ -638,7 +638,7 @@ export default function Index({ items, isShared, providers = [] }) {
                                             </div>
                                             <div>
                                                 <span className="block text-gray-500">Total Nilai</span>
-                                                <span className="font-bold text-green-700">
+                                                <span className="font-bold text-emerald-700">
                                                     {editingItem?.price && editingItem?.quantity ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(editingItem.price * editingItem.quantity) : '-'}
                                                 </span>
                                             </div>
@@ -703,7 +703,7 @@ export default function Index({ items, isShared, providers = [] }) {
 
                                 <div className="mt-4 flex justify-end gap-3 p-6 border-t border-gray-100 bg-gray-50 rounded-b-3xl">
                                     <SecondaryButton type="button" onClick={() => setIsDetailModalOpen(false)} className="rounded-xl px-6 py-3">Tutup</SecondaryButton>
-                                    <PrimaryButton disabled={processing} className="bg-green-600 hover:bg-green-700 focus:bg-green-700 active:bg-green-900">
+                                    <PrimaryButton disabled={processing} className="bg-emerald-600 hover:bg-emerald-700 focus:bg-emerald-700 active:bg-emerald-900">
                                         {processing ? 'Menyimpan...' : 'Update Detail'}
                                     </PrimaryButton>
                                 </div>

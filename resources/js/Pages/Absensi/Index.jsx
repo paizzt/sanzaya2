@@ -50,7 +50,7 @@ const CALENDAR_STYLES = {
         dot: 'bg-white',
     },
     sakit: {
-        cell: 'bg-orange-700 text-white border-orange-700 hover:bg-orange-800',
+        cell: 'bg-amber-700 text-white border-amber-700 hover:bg-amber-800',
         dot: 'bg-white',
     },
     tidak_hadir: {
@@ -58,11 +58,11 @@ const CALENDAR_STYLES = {
         dot: 'bg-white',
     },
     izin: {
-        cell: 'bg-amber-400 text-gray-950 border-amber-500 hover:bg-amber-500',
-        dot: 'bg-gray-950',
+        cell: 'bg-amber-500 text-slate-950 border-amber-600 hover:bg-amber-600',
+        dot: 'bg-slate-950',
     },
     cuti: {
-        cell: 'bg-purple-600 text-white border-purple-600 hover:bg-purple-700',
+        cell: 'bg-slate-700 text-white border-slate-700 hover:bg-slate-800',
         dot: 'bg-white',
     },
     belum_absen: {
@@ -567,15 +567,15 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                         <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200">
                             {approvedLeave ? (
                                 <div className={`p-6 sm:p-8 rounded-2xl border-2 bg-white flex flex-col sm:flex-row items-center sm:items-start gap-5 transition-all ${approvedLeave.type === 'Sakit'
-                                    ? 'border-orange-700 text-gray-900'
+                                    ? 'border-amber-700 text-gray-900'
                                     : approvedLeave.type === 'Cuti'
-                                        ? 'border-purple-600 text-gray-900'
+                                        ? 'border-slate-700 text-gray-900'
                                         : 'border-amber-500 text-gray-900'
                                     }`}>
                                     <div className={`w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 ${approvedLeave.type === 'Sakit'
-                                        ? 'bg-orange-700 text-white'
+                                        ? 'bg-amber-700 text-white'
                                         : approvedLeave.type === 'Cuti'
-                                            ? 'bg-purple-600 text-white'
+                                            ? 'bg-slate-700 text-white'
                                             : 'bg-amber-400 text-gray-950'
                                         }`}>
                                         {approvedLeave.type === 'Sakit' ? (
@@ -814,7 +814,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                         Hadir ({calendarData.stats.hadir})
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-orange-700 shrink-0" />
+                                        <span className="w-2.5 h-2.5 rounded-full bg-amber-700 shrink-0" />
                                         Sakit ({calendarData.stats.sakit})
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
@@ -833,7 +833,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                     )}
                                     {calendarData.stats.cuti > 0 && (
                                         <span className="inline-flex items-center gap-1.5">
-                                            <span className="w-2.5 h-2.5 rounded-full bg-purple-600 shrink-0" />
+                                            <span className="w-2.5 h-2.5 rounded-full bg-slate-700 shrink-0" />
                                             Cuti ({calendarData.stats.cuti})
                                         </span>
                                     )}
@@ -845,7 +845,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                 {CALENDAR_DAY_HEADERS.map((dayName, idx) => (
                                     <div
                                         key={dayName}
-                                        className={`text-center text-[11px] sm:text-xs font-semibold py-1.5 ${idx === 6 ? 'text-rose-600' : 'text-gray-500'
+                                        className={`text-center text-[11px] sm:text-xs font-semibold py-1.5 ${idx === 6 ? 'text-red-600' : 'text-gray-500'
                                             }`}
                                     >
                                         {dayName}
@@ -988,8 +988,8 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                                 item.status === 'Hadir' ? 'bg-emerald-700 text-white' :
                                                     item.status === 'Izin' ? 'bg-amber-400 text-gray-950' :
                                                         item.status === 'Izin Khusus' ? 'bg-amber-400 text-gray-950' :
-                                                            item.status === 'Sakit' ? 'bg-orange-700 text-white' :
-                                                                item.status === 'Cuti' ? 'bg-purple-600 text-white' :
+                                                            item.status === 'Sakit' ? 'bg-amber-700 text-white' :
+                                                                item.status === 'Cuti' ? 'bg-slate-700 text-white' :
                                                                     item.status === 'Terlambat' ? (isLateExempt ? 'bg-emerald-700 text-white' : 'bg-red-600 text-white') :
                                                                         'bg-gray-700 text-white';
 
@@ -1005,7 +1005,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                                         </p>
                                                         {isSatpam && (
                                                             <span className={`mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${itemShift === 'Shift Malam'
-                                                                ? 'bg-indigo-700 text-white'
+                                                                ? 'bg-blue-700 text-white'
                                                                 : 'bg-amber-400 text-gray-950'
                                                                 }`}>
                                                                 {itemShift === 'Shift Malam' ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
@@ -1090,7 +1090,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                                         {isSatpam && (
                                                             <td className="px-4 py-3">
                                                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${itemShift === 'Shift Malam'
-                                                                    ? 'bg-indigo-700 text-white'
+                                                                    ? 'bg-blue-700 text-white'
                                                                     : 'bg-amber-400 text-gray-950'
                                                                     }`}>
                                                                     {itemShift === 'Shift Malam' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
@@ -1116,8 +1116,8 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                                                     item.status === 'Hadir' ? 'bg-emerald-700 text-white' :
                                                                         item.status === 'Izin' ? 'bg-amber-400 text-gray-950' :
                                                                             item.status === 'Izin Khusus' ? 'bg-amber-400 text-gray-950' :
-                                                                                item.status === 'Sakit' ? 'bg-orange-700 text-white' :
-                                                                                    item.status === 'Cuti' ? 'bg-purple-600 text-white' :
+                                                                                item.status === 'Sakit' ? 'bg-amber-700 text-white' :
+                                                                                    item.status === 'Cuti' ? 'bg-slate-700 text-white' :
                                                                                         item.status === 'Terlambat' ? (isLateExempt ? 'bg-emerald-700 text-white' : 'bg-red-600 text-white') :
                                                                                             'bg-gray-700 text-white'
                                                                     }`}>

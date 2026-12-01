@@ -168,7 +168,7 @@ export default function UcEdit({ ucRequest, users, vehicles, companies = [], isA
 
                         <div className="space-y-4">
                             <div>
-                                <InputLabel value="Kota Tujuan *" className="flex items-center gap-2"><MapPin className="w-4 h-4 text-orange-500"/> Tujuan</InputLabel>
+                                <InputLabel value="Kota Tujuan *" className="flex items-center gap-2"><MapPin className="w-4 h-4 text-amber-600"/> Tujuan</InputLabel>
                                 <TextInput 
                                     className="mt-1 block w-full" 
                                     value={data.destination_city}

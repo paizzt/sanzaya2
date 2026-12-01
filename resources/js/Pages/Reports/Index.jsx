@@ -90,7 +90,7 @@ const DesktopDetailView = ({ isDesktop, detailModal, onClose, renderDetailConten
                         <button
                             type="button"
                             onClick={onClose}
-                            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 bg-white text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl shadow-sm transition-all border border-gray-200 shrink-0"
+                            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 bg-white text-gray-600 hover:text-blue-700 hover:bg-slate-100 rounded-xl shadow-sm transition-all border border-gray-200 shrink-0"
                             title="Kembali"
                             aria-label="Tutup detail"
                         >
@@ -506,7 +506,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                     <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 w-full min-w-0">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-gray-100 gap-2.5">
                             <h4 className="font-bold text-sm sm:text-base text-gray-800 flex items-center gap-2 min-w-0">
-                                <TrendingUp className="w-5 h-5 text-indigo-600 shrink-0" />
+                                <TrendingUp className="w-5 h-5 text-blue-600 shrink-0" />
                                 <span className="truncate">Penjualan Per Bulan</span>
                             </h4>
 
@@ -878,7 +878,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
         return (
             <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 mb-6 min-w-0">
                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5 text-indigo-600 shrink-0" />
+                    <TrendingUp className="w-5 h-5 text-blue-600 shrink-0" />
                     <span className="truncate">Top 10 Total Piutang Outlet</span>
                 </h4>
                 <div className="w-full overflow-x-auto custom-scrollbar pb-1">
@@ -953,7 +953,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
         return (
             <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 mb-6 min-w-0">
                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-orange-600 shrink-0" />
+                    <Activity className="w-5 h-5 text-amber-700 shrink-0" />
                     <span className="truncate">Top 10 Hutang Penyedia</span>
                 </h4>
                 <div className="h-72 sm:h-80 w-full">
@@ -1227,22 +1227,22 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-xs xl:text-sm text-left text-gray-600">
-                    <thead className="text-xs text-white uppercase bg-slate-900 border-b border-slate-800">
+                    <thead className="text-xs text-slate-700 uppercase bg-slate-100 border-b border-slate-200">
                         <tr>
-                            <th className="px-4 xl:px-5 py-3.5" rowSpan="2">Outlet</th>
-                            <th className="px-4 py-2.5 text-center border-b border-slate-700 bg-slate-800" colSpan="4">Sanzaya</th>
-                            <th className="px-4 py-2.5 text-center border-b border-slate-700 bg-slate-800" colSpan="4">Ruma</th>
+                            <th className="px-4 xl:px-5 py-3.5 border-r border-slate-200" rowSpan="2">Outlet</th>
+                            <th className="px-4 py-2.5 text-center border-b border-r border-slate-200 bg-slate-100" colSpan="4">Sanzaya</th>
+                            <th className="px-4 py-2.5 text-center border-b border-r border-slate-200 bg-slate-100" colSpan="4">Ruma</th>
                             <th className="px-4 xl:px-5 py-3.5 text-right font-bold whitespace-nowrap" rowSpan="2">Total Gabungan</th>
                         </tr>
                         <tr>
-                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Tahun 1</th>
-                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Tahun 2</th>
-                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Tahun 3</th>
-                            <th className="px-3 py-2 text-right bg-slate-950 font-bold whitespace-nowrap">Total</th>
-                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Ruma 1</th>
-                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Ruma 2</th>
-                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Ruma 3</th>
-                            <th className="px-3 py-2 text-right bg-slate-950 font-bold whitespace-nowrap">Total Ruma</th>
+                            <th className="px-3 py-2 bg-slate-50 whitespace-nowrap">Tahun 1</th>
+                            <th className="px-3 py-2 bg-slate-50 whitespace-nowrap">Tahun 2</th>
+                            <th className="px-3 py-2 bg-slate-50 whitespace-nowrap">Tahun 3</th>
+                            <th className="px-3 py-2 text-right bg-slate-100 border-r border-slate-200 font-bold whitespace-nowrap">Total</th>
+                            <th className="px-3 py-2 bg-slate-50 whitespace-nowrap">Ruma 1</th>
+                            <th className="px-3 py-2 bg-slate-50 whitespace-nowrap">Ruma 2</th>
+                            <th className="px-3 py-2 bg-slate-50 whitespace-nowrap">Ruma 3</th>
+                            <th className="px-3 py-2 text-right bg-slate-100 border-r border-slate-200 font-bold whitespace-nowrap">Total Ruma</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1285,7 +1285,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                             </span>
                             <span className="text-xs font-semibold text-gray-900 break-words leading-snug">{row.nama_penyedia || '-'}</span>
                         </div>
-                        <span className="text-xs font-bold text-orange-600 text-right tabular-nums shrink-0">{row.nominal || '-'}</span>
+                        <span className="text-xs font-bold text-amber-700 text-right tabular-nums shrink-0">{row.nominal || '-'}</span>
                     </div>
                 ))}
                 {reportRows.length === 0 && (
@@ -1310,7 +1310,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                             <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50 transition-colors">
                                 <td className="px-4 xl:px-6 py-3.5 text-center font-medium text-gray-900 tabular-nums">{row.no}</td>
                                 <td className="px-4 xl:px-6 py-3.5 font-semibold text-gray-900 break-words">{row.nama_penyedia}</td>
-                                <td className="px-4 xl:px-6 py-3.5 text-right font-bold text-orange-600 whitespace-nowrap tabular-nums">{row.nominal}</td>
+                                <td className="px-4 xl:px-6 py-3.5 text-right font-bold text-amber-700 whitespace-nowrap tabular-nums">{row.nominal}</td>
                             </tr>
                         ))}
                         {reportRows.length === 0 && (
@@ -1851,7 +1851,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 <button
                                     type="button"
                                     onClick={() => setDetailModal({ ...detailModal, isOpen: false })}
-                                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 bg-white text-gray-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl shadow-sm transition-all border border-gray-200 shrink-0"
+                                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] p-2.5 bg-white text-gray-600 hover:text-blue-700 hover:bg-slate-100 rounded-xl shadow-sm transition-all border border-gray-200 shrink-0"
                                     title="Kembali"
                                     aria-label="Tutup detail"
                                 >

@@ -40,22 +40,7 @@ const escapeHtml = (val) =>
         "'": '&#39;',
     }[ch]));
 
-const AVATAR_PALETTE = [
-    'bg-blue-600',
-    'bg-emerald-600',
-    'bg-violet-600',
-    'bg-amber-600',
-    'bg-cyan-700',
-    'bg-slate-700',
-];
-
-const getAvatarColor = (name = '') => {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
-};
+const getAvatarColor = () => 'bg-slate-800';
 
 const getInitials = (name = '') => {
     const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -538,7 +523,7 @@ export default function UcApproval({
         const s = typeof req === 'string' ? req : req.status || 'Menunggu';
 
         if (s === 'Ditolak' || s === 'Tolak') {
-            return { label: 'Ditolak', color: 'text-rose-700 font-bold', dot: 'bg-rose-600' };
+            return { label: 'Ditolak', color: 'text-red-700 font-bold', dot: 'bg-red-600' };
         }
         if (s === 'Dibatalkan' || s === 'Batal') {
             return { label: 'Dibatalkan', color: 'text-slate-500 font-bold', dot: 'bg-slate-400' };
@@ -730,7 +715,7 @@ export default function UcApproval({
                 <div className="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-800">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                            <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 flex items-center justify-center shrink-0">
                                 <FileCheck className="w-6 h-6" />
                             </div>
                             <div className="min-w-0">
@@ -765,7 +750,7 @@ export default function UcApproval({
                                         type="button"
                                         className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-sm w-full sm:w-auto whitespace-nowrap cursor-pointer"
                                     >
-                                        <Download className="w-4 h-4 text-emerald-400 shrink-0" />
+                                        <Download className="w-4 h-4 text-slate-300 shrink-0" />
                                         Unduh
                                     </button>
                                 }
@@ -774,22 +759,28 @@ export default function UcApproval({
                     </div>
                 </div>
 
-                {/* 3 Kartu Navigasi Bagian (Penuh, Tidak Berimpitan) */}
+                {/* 3 Kartu Navigasi Bagian (Tenang, Tanpa Warna Pelangi) */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                     <button
                         type="button"
                         onClick={() => setActiveSection('uc')}
-                        className={`text-left rounded-2xl p-4 border transition-all cursor-pointer flex items-center gap-3.5 shadow-sm ${
+                        className={`text-left rounded-2xl p-4 border transition-all duration-150 ease-snappy cursor-pointer flex items-center gap-3.5 shadow-sm ${
                             activeSection === 'uc'
-                                ? 'bg-white border-blue-600 ring-2 ring-blue-100 border-t-4 border-t-blue-600'
-                                : 'bg-white border-slate-200 border-t-4 border-t-blue-600 hover:border-slate-300'
+                                ? 'bg-white border-blue-600 ring-1 ring-blue-600'
+                                : 'bg-white border-slate-200 hover:border-slate-300'
                         }`}
                     >
-                        <div className="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            activeSection === 'uc'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-slate-100 text-slate-700'
+                        }`}>
                             <PlaneTakeoff className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">
+                            <p className={`text-[11px] font-bold uppercase tracking-wide truncate ${
+                                activeSection === 'uc' ? 'text-blue-700' : 'text-slate-500'
+                            }`}>
                                 Daftar Pengajuan UC
                             </p>
                             <p className="text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
@@ -802,17 +793,23 @@ export default function UcApproval({
                     <button
                         type="button"
                         onClick={() => setActiveSection('result')}
-                        className={`text-left rounded-2xl p-4 border transition-all cursor-pointer flex items-center gap-3.5 shadow-sm ${
+                        className={`text-left rounded-2xl p-4 border transition-all duration-150 ease-snappy cursor-pointer flex items-center gap-3.5 shadow-sm ${
                             activeSection === 'result'
-                                ? 'bg-white border-amber-600 ring-2 ring-amber-100 border-t-4 border-t-amber-600'
-                                : 'bg-white border-slate-200 border-t-4 border-t-amber-600 hover:border-slate-300'
+                                ? 'bg-white border-blue-600 ring-1 ring-blue-600'
+                                : 'bg-white border-slate-200 hover:border-slate-300'
                         }`}
                     >
-                        <div className="w-11 h-11 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            activeSection === 'result'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-slate-100 text-slate-700'
+                        }`}>
                             <FileText className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">
+                            <p className={`text-[11px] font-bold uppercase tracking-wide truncate ${
+                                activeSection === 'result' ? 'text-blue-700' : 'text-slate-500'
+                            }`}>
                                 Daftar Pengajuan Result
                             </p>
                             <p className="text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
@@ -827,17 +824,23 @@ export default function UcApproval({
                     <button
                         type="button"
                         onClick={() => setActiveSection('completed')}
-                        className={`text-left rounded-2xl p-4 border transition-all cursor-pointer flex items-center gap-3.5 shadow-sm ${
+                        className={`text-left rounded-2xl p-4 border transition-all duration-150 ease-snappy cursor-pointer flex items-center gap-3.5 shadow-sm ${
                             activeSection === 'completed'
-                                ? 'bg-white border-emerald-600 ring-2 ring-emerald-100 border-t-4 border-t-emerald-600'
-                                : 'bg-white border-slate-200 border-t-4 border-t-emerald-600 hover:border-slate-300'
+                                ? 'bg-white border-blue-600 ring-1 ring-blue-600'
+                                : 'bg-white border-slate-200 hover:border-slate-300'
                         }`}
                     >
-                        <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            activeSection === 'completed'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-slate-100 text-slate-700'
+                        }`}>
                             <CheckCircle2 className="w-5 h-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">
+                            <p className={`text-[11px] font-bold uppercase tracking-wide truncate ${
+                                activeSection === 'completed' ? 'text-blue-700' : 'text-slate-500'
+                            }`}>
                                 Selesai &amp; Ditolak
                             </p>
                             <p className="text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
@@ -851,7 +854,7 @@ export default function UcApproval({
                 {/* Kontainer Utama Lebar Penuh (Pas Layar, Tanpa Terpotong) */}
                 <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     {/* Bar Tab & Pencarian */}
-                    <div className="px-4 sm:px-6 py-4 bg-slate-100 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div className="px-4 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-2">
                             <button
                                 type="button"
@@ -859,7 +862,7 @@ export default function UcApproval({
                                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                                     activeSection === 'uc'
                                         ? 'bg-blue-600 text-white shadow-sm'
-                                        : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-200'
+                                        : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
                                 }`}
                             >
                                 Pengajuan UC ({ucAll.length})
@@ -869,8 +872,8 @@ export default function UcApproval({
                                 onClick={() => setActiveSection('result')}
                                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                                     activeSection === 'result'
-                                        ? 'bg-amber-600 text-white shadow-sm'
-                                        : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-200'
+                                        ? 'bg-blue-600 text-white shadow-sm'
+                                        : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
                                 }`}
                             >
                                 Pengajuan Result ({resultAll.length})
@@ -880,8 +883,8 @@ export default function UcApproval({
                                 onClick={() => setActiveSection('completed')}
                                 className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                                     activeSection === 'completed'
-                                        ? 'bg-emerald-600 text-white shadow-sm'
-                                        : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-200'
+                                        ? 'bg-blue-600 text-white shadow-sm'
+                                        : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
                                 }`}
                             >
                                 Selesai &amp; Ditolak ({completedAll.length})
@@ -1075,7 +1078,7 @@ export default function UcApproval({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleRowAction(req, 'Ditolak', 'uc')}
-                                                            className="flex-1 py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl cursor-pointer"
+                                                            className="flex-1 py-2 px-3 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl cursor-pointer"
                                                         >
                                                             Tolak
                                                         </button>
@@ -1102,7 +1105,7 @@ export default function UcApproval({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleRowAction(req, 'Ditolak', 'result')}
-                                                                className="flex-1 py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl cursor-pointer"
+                                                                className="flex-1 py-2 px-3 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl cursor-pointer"
                                                             >
                                                                 Tolak
                                                             </button>
@@ -1126,7 +1129,7 @@ export default function UcApproval({
                                                                     type="button"
                                                                     className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
                                                                 >
-                                                                    <FileText className="w-3.5 h-3.5 text-rose-600" /> PDF UC
+                                                                    <FileText className="w-3.5 h-3.5 text-red-600" /> PDF UC
                                                                 </button>
                                                             }
                                                         />
@@ -1155,7 +1158,7 @@ export default function UcApproval({
                             <div className="hidden lg:block overflow-x-auto">
                                 {activeSection === 'uc' && (
                                     <table className="w-full text-sm text-left text-slate-700 border-collapse">
-                                        <thead className="text-xs text-white uppercase tracking-wider bg-slate-800">
+                                        <thead className="text-xs text-slate-600 uppercase tracking-wider bg-slate-100 border-b border-slate-200">
                                             <tr>
                                                 <th className="px-5 py-3.5 font-semibold w-[26%]">Pengaju &amp; Perusahaan</th>
                                                 <th className="px-4 py-3.5 font-semibold w-[22%]">Tujuan &amp; Jadwal</th>
@@ -1240,7 +1243,7 @@ export default function UcApproval({
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleRowAction(req, 'Ditolak', 'uc')}
-                                                                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                                                                    className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
                                                                 >
                                                                     Tolak
                                                                 </button>
@@ -1255,7 +1258,7 @@ export default function UcApproval({
 
                                 {activeSection === 'result' && (
                                     <table className="w-full text-sm text-left text-slate-700 border-collapse">
-                                        <thead className="text-xs text-white uppercase tracking-wider bg-slate-800">
+                                        <thead className="text-xs text-slate-600 uppercase tracking-wider bg-slate-100 border-b border-slate-200">
                                             <tr>
                                                 <th className="px-5 py-3.5 font-semibold w-[22%]">Pengaju &amp; Perusahaan</th>
                                                 <th className="px-4 py-3.5 font-semibold w-[16%]">Tujuan</th>
@@ -1390,7 +1393,7 @@ export default function UcApproval({
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleRowAction(req, 'Ditolak', 'result')}
-                                                                        className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                                                                        className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
                                                                     >
                                                                         Tolak
                                                                     </button>
@@ -1414,7 +1417,7 @@ export default function UcApproval({
 
                                 {activeSection === 'completed' && (
                                     <table className="w-full text-sm text-left text-slate-700 border-collapse">
-                                        <thead className="text-xs text-white uppercase tracking-wider bg-slate-800">
+                                        <thead className="text-xs text-slate-600 uppercase tracking-wider bg-slate-100 border-b border-slate-200">
                                             <tr>
                                                 <th className="px-5 py-3.5 font-semibold w-[22%]">Pengaju &amp; Perusahaan</th>
                                                 <th className="px-4 py-3.5 font-semibold w-[15%]">Tujuan</th>
@@ -1516,7 +1519,7 @@ export default function UcApproval({
                                                                             className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs rounded-xl transition-colors inline-flex items-center gap-1 cursor-pointer"
                                                                             title="Pratinjau & Unduh PDF formulir UC saja"
                                                                         >
-                                                                            <FileText className="w-3.5 h-3.5 text-rose-600" /> UC
+                                                                            <FileText className="w-3.5 h-3.5 text-red-600" /> UC
                                                                         </button>
                                                                     }
                                                                 />
@@ -1663,7 +1666,7 @@ export default function UcApproval({
                                                 </span>
                                                 <div className="rounded-xl border border-slate-200 overflow-hidden">
                                                     <table className="min-w-full text-xs text-left">
-                                                        <thead className="bg-slate-800 text-white font-semibold">
+                                                        <thead className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                                                             <tr>
                                                                 <th className="px-3 py-2">Item</th>
                                                                 <th className="px-3 py-2 text-center">QTY</th>
@@ -1826,8 +1829,8 @@ export default function UcApproval({
                                                 <div className="flex items-center gap-2 text-sm font-bold">
                                                     {selectedRequest?.status === 'Ditolak' || selectedRequest?.status === 'Tolak' ? (
                                                         <>
-                                                            <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
-                                                            <span className="text-rose-700">Pengajuan UC ini telah Ditolak</span>
+                                                            <XCircle className="w-5 h-5 text-red-600 shrink-0" />
+                                                            <span className="text-red-700">Pengajuan UC ini telah Ditolak</span>
                                                         </>
                                                     ) : (
                                                         <>
@@ -1844,7 +1847,7 @@ export default function UcApproval({
                                                                 type="button"
                                                                 className="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
                                                             >
-                                                                <FileText className="w-3.5 h-3.5 text-rose-600" /> Unduh PDF UC
+                                                                <FileText className="w-3.5 h-3.5 text-red-600" /> Unduh PDF UC
                                                             </button>
                                                         }
                                                     />
@@ -1878,7 +1881,7 @@ export default function UcApproval({
                                                             type="button"
                                                             className="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs rounded-xl inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
                                                         >
-                                                            <FileText className="w-3.5 h-3.5 text-rose-600" /> Unduh PDF UC
+                                                            <FileText className="w-3.5 h-3.5 text-red-600" /> Unduh PDF UC
                                                         </button>
                                                     }
                                                 />
@@ -1915,7 +1918,7 @@ export default function UcApproval({
                                                         onClick={() => setData('status', 'Ditolak')}
                                                         className={`py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 border cursor-pointer ${
                                                             data.status === 'Ditolak' || data.status === 'Tolak'
-                                                                ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                                                                ? 'bg-red-600 text-white border-red-600 shadow-sm'
                                                                 : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                                                         }`}
                                                     >
@@ -1954,7 +1957,7 @@ export default function UcApproval({
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => removeItem(index)}
-                                                                    className="absolute -top-2 -right-2 w-6 h-6 bg-rose-600 text-white rounded-full flex items-center justify-center hover:bg-rose-700 transition-colors font-bold z-10 text-xs cursor-pointer"
+                                                                    className="absolute -top-2 -right-2 w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center hover:bg-red-700 transition-colors font-bold z-10 text-xs cursor-pointer"
                                                                     title="Hapus Item"
                                                                 >
                                                                     &times;
@@ -2051,7 +2054,7 @@ export default function UcApproval({
                                                     type="button"
                                                     disabled={processing}
                                                     onClick={() => submitApproval('Ditolak')}
-                                                    className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-sm transition-colors shadow-sm inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                                                    className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm transition-colors shadow-sm inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                                                 >
                                                     {processing && (data.status === 'Ditolak' || data.status === 'Tolak') ? (
                                                         <Loader2 className="w-4 h-4 animate-spin" />

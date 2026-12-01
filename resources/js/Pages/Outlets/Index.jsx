@@ -213,65 +213,65 @@ export default function Index({ outlets, areas }) {
             <div className="pb-6 pt-0 space-y-6">
                 
                 {/* Cards Statistik */}
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 mb-6">
                     <div 
                         onClick={() => { setFilterType(''); setFilterPareto(false); }}
-                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${(!filterType && !filterPareto) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${(!filterType && !filterPareto) ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                     >
-                        <div className="p-3 bg-blue-600 text-white rounded-xl">
-                            <Store className="w-6 h-6" />
+                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${(!filterType && !filterPareto) ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                            <Store className="w-5 h-5" />
                         </div>
-                        <div>
-                            <p className="text-sm text-gray-500 font-medium">Total Outlet</p>
-                            <h4 className="text-2xl font-bold text-gray-900">{totalOutlet}</h4>
+                        <div className="min-w-0">
+                            <p className="text-xs text-slate-500 font-semibold truncate">Total Outlet</p>
+                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalOutlet}</h4>
                         </div>
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'RS' ? '' : 'RS'); setFilterPareto(false); }}
-                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'RS' ? 'border-red-500 ring-2 ring-red-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${filterType === 'RS' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                     >
-                        <div className="p-3 bg-red-600 text-white rounded-xl">
-                            <Building className="w-6 h-6" />
+                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${filterType === 'RS' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                            <Building className="w-5 h-5" />
                         </div>
-                        <div>
-                            <p className="text-sm text-gray-500 font-medium">Rumah Sakit (RS)</p>
-                            <h4 className="text-2xl font-bold text-gray-900">{totalRS}</h4>
+                        <div className="min-w-0">
+                            <p className="text-xs text-slate-500 font-semibold truncate">Rumah Sakit (RS)</p>
+                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalRS}</h4>
                         </div>
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'DINKES' ? '' : 'DINKES'); setFilterPareto(false); }}
-                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'DINKES' ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${filterType === 'DINKES' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                     >
-                        <div className="p-3 bg-emerald-600 text-white rounded-xl">
-                            <Store className="w-6 h-6" />
+                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${filterType === 'DINKES' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                            <Store className="w-5 h-5" />
                         </div>
-                        <div>
-                            <p className="text-sm text-gray-500 font-medium">Dinas Kesehatan</p>
-                            <h4 className="text-2xl font-bold text-gray-900">{totalDinkes}</h4>
+                        <div className="min-w-0">
+                            <p className="text-xs text-slate-500 font-semibold truncate">Dinas Kesehatan</p>
+                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalDinkes}</h4>
                         </div>
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'KLINIK' ? '' : 'KLINIK'); setFilterPareto(false); }}
-                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'KLINIK' ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${filterType === 'KLINIK' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                     >
-                        <div className="p-3 bg-slate-900 text-white rounded-xl">
-                            <Store className="w-6 h-6" />
+                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${filterType === 'KLINIK' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                            <Store className="w-5 h-5" />
                         </div>
-                        <div>
-                            <p className="text-sm text-gray-500 font-medium">Klinik</p>
-                            <h4 className="text-2xl font-bold text-gray-900">{totalKlinik}</h4>
+                        <div className="min-w-0">
+                            <p className="text-xs text-slate-500 font-semibold truncate">Klinik</p>
+                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalKlinik}</h4>
                         </div>
                     </div>
                     <div 
                         onClick={() => { setFilterPareto(!filterPareto); setFilterType(''); }}
-                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterPareto ? 'border-amber-500 ring-2 ring-amber-200' : 'border-gray-100'}`}
+                        className={`col-span-2 md:col-span-1 bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${filterPareto ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                     >
-                        <div className="p-3 bg-amber-600 text-white rounded-xl">
-                            <Store className="w-6 h-6" />
+                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${filterPareto ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                            <Store className="w-5 h-5" />
                         </div>
-                        <div>
-                            <p className="text-sm text-gray-500 font-medium">Pareto</p>
-                            <h4 className="text-2xl font-bold text-gray-900">{totalPareto}</h4>
+                        <div className="min-w-0">
+                            <p className="text-xs text-slate-500 font-semibold truncate">Pareto</p>
+                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalPareto}</h4>
                         </div>
                     </div>
                 </div>
@@ -291,7 +291,7 @@ export default function Index({ outlets, areas }) {
                             <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
                                 type="text"
-                                className="w-full pl-9 pr-4 py-2 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl shadow-sm text-sm"
+                                className="w-full pl-9 pr-4 py-2 border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-xl shadow-sm text-sm"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -321,7 +321,7 @@ export default function Index({ outlets, areas }) {
                                 <ExportDropdown pdfRoute={route('outlets.export.pdf')} excelRoute={route('outlets.export.excel')} />
                                 <button 
                                 onClick={() => router.get(route('outlet-mappings.index'))}
-                                className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-colors shadow-sm whitespace-nowrap text-sm"
+                                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-colors shadow-sm whitespace-nowrap text-sm"
                             >
                                 <Store className="w-4 h-4" /> Pemetaan
                             </button>
@@ -382,7 +382,7 @@ export default function Index({ outlets, areas }) {
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <span className="bg-indigo-600 text-white text-xs font-bold px-2.5 py-0.5 rounded">
+                                            <span className="bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded">
                                                 {outlet.type}
                                             </span>
                                         </td>
@@ -529,11 +529,11 @@ export default function Index({ outlets, areas }) {
                                             <input 
                                                 type="checkbox" 
                                                 id="is_pareto"
-                                                className="rounded border-gray-300 text-yellow-600 focus:ring-yellow-500 w-5 h-5 cursor-pointer"
+                                                className="rounded border-gray-300 text-amber-600 focus:ring-amber-500 w-5 h-5 cursor-pointer"
                                                 checked={data.is_pareto}
                                                 onChange={(e) => setData('is_pareto', e.target.checked)}
                                             />
-                                            <label htmlFor="is_pareto" className="text-sm font-bold text-yellow-800 cursor-pointer select-none">
+                                            <label htmlFor="is_pareto" className="text-sm font-bold text-amber-800 cursor-pointer select-none">
                                                 Tandai sebagai Outlet Pareto
                                             </label>
                                         </div>
@@ -551,7 +551,7 @@ export default function Index({ outlets, areas }) {
                                             {editingOutlet.mappings.map(m => (
                                                 <span key={m.id} className="inline-flex items-center gap-1 bg-emerald-600 text-white border border-emerald-700 pl-3 pr-1 py-1 rounded-lg text-sm font-medium">
                                                     {m.raw_name}
-                                                    <button type="button" onClick={() => handleDeleteMapping(m.id, m.raw_name)} className="p-0.5 hover:bg-green-200 rounded text-green-600 hover:text-green-800 transition-colors">
+                                                    <button type="button" onClick={() => handleDeleteMapping(m.id, m.raw_name)} className="p-0.5 hover:bg-emerald-200 rounded text-emerald-600 hover:text-emerald-800 transition-colors">
                                                         <X className="w-3 h-3" />
                                                     </button>
                                                 </span>

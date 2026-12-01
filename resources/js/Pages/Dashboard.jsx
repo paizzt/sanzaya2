@@ -4,19 +4,7 @@ import { Users, CreditCard, Building, FileText, ClipboardList, Package, Archive,
 import { useState, useEffect } from 'react';
 import Modal from '@/Components/Modal';
 
-const STAT_ICON_TONES = {
-    blue: 'bg-blue-600 text-white',
-    emerald: 'bg-emerald-600 text-white',
-    orange: 'bg-amber-600 text-white',
-    amber: 'bg-amber-600 text-white',
-    red: 'bg-red-600 text-white',
-    rose: 'bg-red-600 text-white',
-    slate: 'bg-slate-800 text-white',
-    gray: 'bg-slate-800 text-white',
-};
-
-const StatCard = ({ title, value, icon: Icon, color, onClick }) => {
-    const toneClass = STAT_ICON_TONES[color] || 'bg-slate-900 text-white';
+const StatCard = ({ title, value, icon: Icon, onClick }) => {
     return (
         <div
             role={onClick ? 'button' : undefined}
@@ -28,9 +16,9 @@ const StatCard = ({ title, value, icon: Icon, color, onClick }) => {
                     onClick();
                 }
             } : undefined}
-            className={`bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex items-center gap-4 transition-colors ${onClick ? 'cursor-pointer hover:border-blue-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600' : ''}`}
+            className={`group bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex items-center gap-4 transition-colors ${onClick ? 'cursor-pointer hover:border-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600' : ''}`}
         >
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${toneClass} shrink-0`}>
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-slate-100 text-slate-700 border border-slate-200 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-colors shrink-0">
                 <Icon className="w-6 h-6" />
             </div>
 

@@ -138,7 +138,7 @@ export default function Show({ auth, division }) {
                 <div className="mb-6">
                     <Link 
                         href={route('sops.index')} 
-                        className="p-2.5 bg-white text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl shadow-sm transition-all border border-gray-100 flex items-center justify-center w-fit"
+                        className="p-2.5 bg-white text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl shadow-sm transition-all border border-gray-100 flex items-center justify-center w-fit"
                         title="Kembali ke Devisi"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-left w-5 h-5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
@@ -287,7 +287,7 @@ export default function Show({ auth, division }) {
                                         </button>
                                         <button
                                             onClick={submitEdit}
-                                            className="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold tracking-wide text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 shrink-0"
+                                            className="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold tracking-wide text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 active:bg-gray-900 shrink-0"
                                             disabled={processingEdit}
                                         >
                                             <Check className="w-4 h-4" />
@@ -347,7 +347,7 @@ export default function Show({ auth, division }) {
                                                                 </span>
                                                             </label>
                                                             {editData.existing_step_images[index] && !editData.step_images[index] && (
-                                                                <span className="text-xs text-green-600 font-medium whitespace-nowrap">✓ Ada Gambar</span>
+                                                                <span className="text-xs text-emerald-600 font-medium whitespace-nowrap">✓ Ada Gambar</span>
                                                             )}
                                                         </div>
                                                     </div>

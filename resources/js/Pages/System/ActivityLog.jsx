@@ -329,7 +329,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                         {selectedLog?.action === 'Updated' ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
-                                    <div className="font-semibold text-rose-600 mb-3 flex items-center gap-2">
+                                    <div className="font-semibold text-red-600 mb-3 flex items-center gap-2">
                                         Data Lama
                                     </div>
                                     <div className="bg-gray-50 p-4 rounded-xl border border-red-300 text-sm overflow-x-auto">
@@ -347,7 +347,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                             </div>
                         ) : (
                             <div>
-                                <div className={`font-semibold mb-3 flex items-center justify-between ${selectedLog?.action === 'Deleted' ? 'text-rose-600' : 'text-emerald-600'}`}>
+                                <div className={`font-semibold mb-3 flex items-center justify-between ${selectedLog?.action === 'Deleted' ? 'text-red-600' : 'text-emerald-600'}`}>
                                     <span>{selectedLog?.action === 'Deleted' ? 'Data Dihapus' : 'Data Ditambahkan'}</span>
                                     {selectedLog?.action === 'Deleted' && (
                                         <button

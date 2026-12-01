@@ -68,7 +68,7 @@ export default function Notifications({ setting }) {
                     <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
                         <div>
                             <h3 className="font-bold text-lg text-gray-800 mb-2 flex items-center gap-2">
-                                <Key className="text-orange-500 w-5 h-5" /> VAPID Keys Status
+                                <Key className="text-amber-600 w-5 h-5" /> VAPID Keys Status
                             </h3>
                             <p className="text-gray-500 text-sm mb-4">Web Push membutuhkan VAPID Keys agar browser mengizinkan notifikasi.</p>
                             
@@ -95,7 +95,7 @@ export default function Notifications({ setting }) {
                     {/* Subscription Note */}
                     <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-center">
                         <h3 className="font-bold text-lg text-gray-800 mb-2 flex items-center gap-2">
-                            <BellRing className="text-indigo-600 w-5 h-5" /> Notifikasi Karyawan
+                            <BellRing className="text-blue-600 w-5 h-5" /> Notifikasi Karyawan
                         </h3>
                         <p className="text-gray-500 text-sm leading-relaxed mb-4">
                             Saat pengguna login, browser akan secara otomatis meminta izin untuk mengirimkan notifikasi. 

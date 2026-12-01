@@ -14,19 +14,20 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 2
 - **RHYTHM 2 (Balanced)**: Kombinasi header/banner ringkas, kartu KPI terstruktur, panel filter solid, dan tabel data lebar penuh.
 - **MOTION 2 (Balanced & Purposeful)**: Transisi halus berbasis `cubic-bezier(0.22, 1, 0.36, 1)` (160-220ms, GPU `transform` & `opacity`) untuk umpan balik taktil tombol (`active:scale-[0.98]`), buka-tutup dropdown (`.animate-dropdown-enter`), modal/drawer (`.animate-backdrop-enter` + `.animate-modal-enter`), akordeon sidebar (`grid-rows`), perpindahan tab/halaman (`.animate-panel-enter` / `.animate-page-enter`), dan batang progres. Selalu mematuhi `prefers-reduced-motion: reduce`, dan tetap melarang animasi loop tanpa pemicu (`animate-bounce`, `animate-pulse` dekoratif).
 
-## Color Palette (Solid, WCAG AA Verified)
+## Color Palette (Strict 2-Core + 1-Accent, WCAG AA Verified, R-29)
 - **Canvas**: `#F8FAFC` (`bg-slate-50`) / `#F3F4F6` (`bg-gray-100`).
-- **Surface / Card**: `#FFFFFF` (`bg-white`) dengan border solid `#E5E7EB` (`border-gray-200`).
-- **Header / Banner Gelap**: `#0F172A` (`bg-slate-900`) atau `#1E293B` (`bg-slate-800`) dengan teks putih `#FFFFFF` dan subteks `#CBD5E1` (`text-slate-300`, kontras >= 11:1).
-- **Primary Text (di latar terang)**: `#111827` (`text-gray-900`) / `#1E293B` (`text-slate-800`).
-- **Secondary Text (di latar terang)**: `#4B5563` (`text-gray-600`) atau minimal `#6B7280` (`text-gray-500`, kontras >= 4.6:1). Hindari `text-gray-400`/`text-slate-400` untuk teks informatif di latar terang (hanya 2.54:1, gagal AA).
-- **Primary Brand Accent**: `#2563EB` (`blue-600`, hover `#1D4ED8` `blue-700`) - digunakan terukur pada CTA utama, tab aktif, dan indikator fokus.
-- **Semantic Status (Solid / Tegas, Tanpa Pastel Transparan)**:
-  - Sukses / Disetujui: `#059669` (`bg-emerald-600 text-white`) atau teks polos `text-emerald-700 font-bold` di atas permukaan putih/abu netral.
-  - Peringatan / Menunggu: `#D97706` (`bg-amber-600 text-white`) atau teks polos `text-amber-700 font-bold`.
-  - Bahaya / Ditolak: `#DC2626` (`bg-red-600 text-white`) atau teks polos `text-red-700 font-bold`.
-- **Aturan Transparansi & Pastel**: Tidak ada warna transparan (`/50`, `/80`, glassmorphism, ikon watermark `opacity-[0.08]`/`opacity-20`) dan tidak ada kotak berwarna pastel pudar (`bg-red-50`, `bg-blue-50`, `bg-amber-50`, `bg-emerald-50`, `bg-pink-50`, `bg-indigo-50`, dll.) pada kartu, banner, badge, header tabel, atau tombol. Gunakan hanya permukaan solid tegas (`bg-blue-600`, `bg-slate-900`, `bg-emerald-600`, `bg-red-600`, `bg-amber-600`) atau netral bersih (`bg-white`, `bg-gray-50`, `bg-gray-100`) dengan border `border-gray-200`/`border-gray-300`. Transparansi hanya diizinkan pada backdrop modal/drawer, overlay loader penuh, dan scrim hover foto.
-- **Tanpa Hiasan Generik AI**: Dilarang memakai ikon generik AI (`Sparkles`, `Wand`, `Zap`), garis warna dekoratif sisi kiri (`border-l-4` berwarna), kartu terlalu membulat (`rounded-3xl`), dan animasi hover melayang (`hover:-translate-y-*`, `hover:scale-*`, `animate-bounce`, `animate-pulse` statis).
+- **Surface / Card**: `#FFFFFF` (`bg-white`) dengan border solid `#E2E8F0` (`border-slate-200`). Header tabel memakai permukaan terang bersih (`bg-slate-100 text-slate-600 border-b border-slate-200`) agar tidak menumpuk blok gelap ganda di bawah banner.
+- **Header / Banner Gelap (maksimal 1 per halaman)**: `#0F172A` (`bg-slate-900`) dengan teks putih `#FFFFFF`, ikon wadah netral (`bg-slate-800 border border-slate-700`), dan subteks `#CBD5E1` (`text-slate-300`, kontras >= 11:1).
+- **Primary Text (di latar terang)**: `#0F172A` (`text-slate-900`) / `#111827` (`text-gray-900`).
+- **Secondary Text (di latar terang)**: `#475569` (`text-slate-600`) atau minimal `#64748B` (`text-slate-500`, kontras >= 4.6:1). Hindari `text-gray-400`/`text-slate-400` untuk teks informatif di latar terang.
+- **Single Brand Accent (Medical Blue)**: `#2563EB` (`blue-600`, hover `#1D4ED8` `blue-700`) - SATU-SATUNYA warna aksen merek untuk sidebar aktif, tab aktif, kartu filter aktif, fokus input (`focus:ring-blue-600`), dan CTA utama. Dilarang memakai `indigo`, `purple`, `violet`, `pink`, `fuchsia`, `cyan`, `teal`, `sky`, `orange`, `yellow`, `rose`, atau `green` sebagai aksen tambahan.
+- **Semantic Status ONLY (Hanya 3 Warna, Terbatas pada Makna Status)**:
+  - Sukses / Disetujui / Hadir: `#047857` / `#059669` (`text-emerald-700`, `bg-emerald-600`).
+  - Peringatan / Menunggu / Revisi / Terlambat: `#B45309` / `#D97706` (`text-amber-700`, `bg-amber-600`).
+  - Bahaya / Ditolak / Alpha / Hapus: `#DC2626` / `#B91C1C` (`text-red-700`, `bg-red-600`).
+  - **Aturan Disiplin Warna (R-29)**: Dilarang mewarnai kartu KPI dengan warna pelangi (kotak ikon biru/oranye/hijau atau garis atas `border-t-4` berwarna), dilarang memakai warna tab aktif berbeda-beda antar tab, dan dilarang memakai avatar berwarna acak (gunakan monokrom `bg-slate-800 text-white` / `bg-slate-700 text-white`). Kartu KPI selalu duduk bersih di latar putih dengan ikon netral `bg-slate-100 text-slate-700` (berubah ke `bg-blue-600 text-white` hanya jika sedang aktif dipilih).
+- **Aturan Transparansi & Pastel**: Tidak ada warna transparan (`/50`, `/80`, glassmorphism, ikon watermark `opacity-[0.08]`/`opacity-20`) dan tidak ada kotak berwarna pastel pudar (`bg-red-50`, `bg-blue-50`, `bg-amber-50`, `bg-emerald-50`, dll.) pada kartu, banner, badge, header tabel, atau tombol. Transparansi hanya diizinkan pada backdrop modal/drawer, overlay loader penuh, dan scrim hover foto.
+- **Tanpa Hiasan Generik AI**: Dilarang memakai ikon generik AI (`Sparkles`, `Wand`, `Zap`), garis warna dekoratif (`border-l-4`, `border-t-4` berwarna), kartu terlalu membulat (`rounded-3xl`), dan animasi hover melayang (`hover:-translate-y-*`, `hover:scale-*`, `animate-bounce`, `animate-pulse` statis).
 
 ## Typography
 - **Font**: `Figtree` / system sans-serif.

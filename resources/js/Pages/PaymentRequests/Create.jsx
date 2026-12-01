@@ -266,7 +266,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                             <textarea
                                                 value={data.notes}
                                                 onChange={e => setData('notes', e.target.value)}
-                                                className="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
+                                                className="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm text-sm"
                                                 rows="3"
                                                 placeholder="Contoh: Pemesanan kamar hotel diharapkan dekat dengan lokasi acara..."
                                             />
@@ -325,7 +325,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                             <textarea
                                                 value={data.notes}
                                                 onChange={e => setData('notes', e.target.value)}
-                                                className="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
+                                                className="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm text-sm"
                                                 rows="3"
                                                 placeholder="Contoh: Pembayaran Cash / Transfer..."
                                             />
@@ -356,7 +356,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                             <textarea
                                                 value={data.notes}
                                                 onChange={e => setData('notes', e.target.value)}
-                                                className="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
+                                                className="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm text-sm"
                                                 rows="3"
                                                 placeholder="Masukkan keterangan atau catatan tambahan jika ada..."
                                             />
@@ -442,7 +442,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                     )}
                                     <div className="flex justify-between items-center text-lg font-bold border-t pt-3">
                                         <span>Grand Total</span>
-                                        <span className="text-indigo-600">Rp {grandTotal.toLocaleString('id-ID')}</span>
+                                        <span className="text-blue-600">Rp {grandTotal.toLocaleString('id-ID')}</span>
                                     </div>
                                 </div>
                             </div>
@@ -495,7 +495,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                 <h3 className="text-lg font-medium text-gray-900">Lampiran Tambahan</h3>
                             </div>
                             <div className="mt-2 space-y-4">
-                                <div className="border-2 border-dashed border-gray-200 hover:border-indigo-400 rounded-2xl p-6 text-center transition-colors bg-gray-50">
+                                <div className="border-2 border-dashed border-gray-200 hover:border-blue-400 rounded-2xl p-6 text-center transition-colors bg-gray-50">
                                     <input
                                         type="file"
                                         id="lampiran-upload-create"
@@ -525,7 +525,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                             <p className="text-xs font-bold text-gray-600 uppercase tracking-wider">
                                                 File Terpilih ({data.lampiran_foto.length}):
                                             </p>
-                                            <label htmlFor="lampiran-upload-create" className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                                            <label htmlFor="lampiran-upload-create" className="text-xs font-semibold text-blue-600 hover:text-blue-800 cursor-pointer">
                                                 + Tambah File / Foto Lain
                                             </label>
                                         </div>
@@ -544,7 +544,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                                                 <FileImagePreview file={file} />
                                                             ) : (
                                                                 <div className="flex flex-col items-center justify-center p-2 text-center">
-                                                                    <FileText className={`w-8 h-8 mb-1 ${isPdf ? 'text-red-500' : (isSheet ? 'text-emerald-600' : (isDoc ? 'text-blue-600' : 'text-indigo-500'))}`} />
+                                                                    <FileText className={`w-8 h-8 mb-1 ${isPdf ? 'text-red-500' : (isSheet ? 'text-emerald-600' : (isDoc ? 'text-blue-600' : 'text-blue-500'))}`} />
                                                                     <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded text-white ${isPdf ? 'bg-red-600' : (isSheet ? 'bg-emerald-600' : (isDoc ? 'bg-blue-600' : 'bg-gray-600'))}`}>
                                                                         {ext || 'FILE'}
                                                                     </span>

@@ -182,11 +182,11 @@ export default function Index({ providers, filters }) {
 
     const getProviderIcon = (type) => {
         switch (type?.toLowerCase()) {
-            case 'bengkel': return <Wrench className="w-5 h-5 text-orange-600" />;
+            case 'bengkel': return <Wrench className="w-5 h-5 text-amber-600" />;
             case 'toko sparepart': return <Store className="w-5 h-5 text-blue-600" />;
-            case 'bmhp': return <FileText className="w-5 h-5 text-teal-600" />;
-            case 'alat': return <Wrench className="w-5 h-5 text-indigo-600" />;
-            case 'asuransi': return <ShieldCheck className="w-5 h-5 text-green-600" />;
+            case 'bmhp': return <FileText className="w-5 h-5 text-slate-700" />;
+            case 'alat': return <Wrench className="w-5 h-5 text-blue-600" />;
+            case 'asuransi': return <ShieldCheck className="w-5 h-5 text-emerald-600" />;
             default: return <Building className="w-5 h-5 text-gray-600" />;
         }
     };
@@ -225,11 +225,11 @@ export default function Index({ providers, filters }) {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 mt-4">
                     <div 
                         onClick={() => setFilterType(filterType === 'Alat' ? 'All' : 'Alat')}
-                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'Alat' ? 'border-blue-600 ring-2 ring-blue-600' : 'border-gray-200 hover:border-blue-400'}`}
+                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'Alat' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
                             <div className="w-12 h-12 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center">
-                                <Wrench className="w-6 h-6 text-blue-600" />
+                                <Wrench className="w-6 h-6 text-slate-700" />
                             </div>
                         </div>
                         <p className="text-sm font-medium text-gray-500 mb-1">Penyedia Alat</p>
@@ -238,11 +238,11 @@ export default function Index({ providers, filters }) {
 
                     <div 
                         onClick={() => setFilterType(filterType === 'BMHP' ? 'All' : 'BMHP')}
-                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'BMHP' ? 'border-emerald-600 ring-2 ring-emerald-600' : 'border-gray-200 hover:border-emerald-400'}`}
+                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'BMHP' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
                             <div className="w-12 h-12 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center">
-                                <FileText className="w-6 h-6 text-teal-600" />
+                                <FileText className="w-6 h-6 text-slate-700" />
                             </div>
                         </div>
                         <p className="text-sm font-medium text-gray-500 mb-1">Penyedia BMHP</p>
@@ -251,11 +251,11 @@ export default function Index({ providers, filters }) {
 
                     <div 
                         onClick={() => setFilterType(filterType === 'Distributor' ? 'All' : 'Distributor')}
-                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'Distributor' ? 'border-slate-900 ring-2 ring-slate-900' : 'border-gray-200 hover:border-slate-400'}`}
+                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'Distributor' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
                             <div className="w-12 h-12 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center">
-                                <Building className="w-6 h-6 text-indigo-600" />
+                                <Building className="w-6 h-6 text-slate-700" />
                             </div>
                         </div>
                         <p className="text-sm font-medium text-gray-500 mb-1">Total Distributor</p>
@@ -264,11 +264,11 @@ export default function Index({ providers, filters }) {
 
                     <div 
                         onClick={() => setFilterType(filterType === 'Non Distributor' ? 'All' : 'Non Distributor')}
-                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'Non Distributor' ? 'border-amber-600 ring-2 ring-amber-600' : 'border-gray-200 hover:border-amber-400'}`}
+                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'Non Distributor' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
                             <div className="w-12 h-12 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center">
-                                <ShieldCheck className="w-6 h-6 text-orange-600" />
+                                <ShieldCheck className="w-6 h-6 text-slate-700" />
                             </div>
                         </div>
                         <p className="text-sm font-medium text-gray-500 mb-1">Total Non Distributor</p>
@@ -341,7 +341,7 @@ export default function Index({ providers, filters }) {
                                                 </div>
                                                 <div>
                                                     <p className="font-bold text-gray-900 text-base">{provider.name}</p>
-                                                    <span className="inline-block bg-indigo-600 text-white text-xs font-bold px-2 py-0.5 rounded mt-1">
+                                                    <span className="inline-block bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded mt-1">
                                                         {provider.type || 'Lainnya'}
                                                     </span>
                                                     {provider.business_type && (
@@ -383,7 +383,7 @@ export default function Index({ providers, filters }) {
                                                         e.stopPropagation();
                                                         router.get(route('providers.show', provider.id));
                                                     }} 
-                                                    className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" 
+                                                    className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" 
                                                     title="Detail"
                                                 >
                                                     <Eye className="w-4 h-4" />
@@ -574,7 +574,7 @@ export default function Index({ providers, filters }) {
                                             {editingProvider.mappings.map(m => (
                                                 <span key={m.id} className="inline-flex items-center gap-1 bg-emerald-600 text-white border border-emerald-700 pl-3 pr-1 py-1 rounded-lg text-sm font-medium">
                                                     {m.raw_name}
-                                                    <button type="button" onClick={() => handleDeleteMapping(m.id, m.raw_name)} className="p-0.5 hover:bg-green-200 rounded text-green-600 hover:text-green-800 transition-colors">
+                                                    <button type="button" onClick={() => handleDeleteMapping(m.id, m.raw_name)} className="p-0.5 hover:bg-emerald-200 rounded text-emerald-600 hover:text-emerald-800 transition-colors">
                                                         <X className="w-3 h-3" />
                                                     </button>
                                                 </span>

@@ -80,7 +80,7 @@ const HeaderBlock = ({ title, showSignature = false, className = "mb-4", current
     const hasLogo = Boolean(currentCompany?.logo);
     return (
         <div className={`flex flex-col ${className}`}>
-            <div className="flex flex-col md:flex-row items-center justify-between border-b-2 border-indigo-900 pb-2 mb-4">
+            <div className="flex flex-col md:flex-row items-center justify-between border-b-2 border-slate-900 pb-2 mb-4">
                 {hasLogo && (
                     <div className="mb-2 md:mb-0 w-1/3 flex items-center justify-start">
                         <CompanyLogo
@@ -91,7 +91,7 @@ const HeaderBlock = ({ title, showSignature = false, className = "mb-4", current
                     </div>
                 )}
                 <div className={`text-center ${hasLogo ? 'w-2/3' : 'w-full'}`}>
-                    <h2 className="text-sm lg:text-base font-bold text-indigo-900 font-serif tracking-wide mb-1 uppercase">
+                    <h2 className="text-sm lg:text-base font-bold text-slate-900 font-serif tracking-wide mb-1 uppercase">
                         {currentCompany.name}
                     </h2>
                     {addressText && (

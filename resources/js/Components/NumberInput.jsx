@@ -41,7 +41,7 @@ export default function NumberInput({ value, onChange, className = '', ...props 
             {...props}
             type="text"
             className={
-                'block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm ' +
+                'block w-full border-gray-300 focus:border-blue-600 focus:ring-blue-600 rounded-md shadow-sm ' +
                 className
             }
             value={formatValue(value)}

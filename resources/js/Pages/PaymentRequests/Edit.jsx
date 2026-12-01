@@ -349,7 +349,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                             <textarea
                                                 value={data.notes}
                                                 onChange={e => setData('notes', e.target.value)}
-                                                className="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
+                                                className="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm text-sm"
                                                 rows="3"
                                                 placeholder="Contoh: Pemesanan kamar hotel diharapkan dekat dengan lokasi acara..."
                                             />
@@ -408,7 +408,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                             <textarea
                                                 value={data.notes}
                                                 onChange={e => setData('notes', e.target.value)}
-                                                className="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
+                                                className="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm text-sm"
                                                 rows="3"
                                                 placeholder="Contoh: Pembayaran Cash / Transfer..."
                                             />
@@ -439,7 +439,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                             <textarea
                                                 value={data.notes}
                                                 onChange={e => setData('notes', e.target.value)}
-                                                className="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm"
+                                                className="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm text-sm"
                                                 rows="3"
                                                 placeholder="Masukkan keterangan atau catatan tambahan jika ada..."
                                             />
@@ -525,7 +525,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                     )}
                                     <div className="flex justify-between items-center text-lg font-bold border-t pt-3">
                                         <span>Grand Total</span>
-                                        <span className="text-indigo-600">Rp {grandTotal.toLocaleString('id-ID')}</span>
+                                        <span className="text-blue-600">Rp {grandTotal.toLocaleString('id-ID')}</span>
                                     </div>
                                 </div>
                             </div>
@@ -618,7 +618,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                                                     />
                                                                 ) : (
                                                                     <div className="flex flex-col items-center justify-center p-2 text-center">
-                                                                        <FileText className={`w-8 h-8 mb-1 ${isPdf ? 'text-red-500' : (isSheet ? 'text-emerald-600' : (isDoc ? 'text-blue-600' : 'text-indigo-500'))}`} />
+                                                                        <FileText className={`w-8 h-8 mb-1 ${isPdf ? 'text-red-500' : (isSheet ? 'text-emerald-600' : (isDoc ? 'text-blue-600' : 'text-blue-500'))}`} />
                                                                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded text-white ${isPdf ? 'bg-red-600' : (isSheet ? 'bg-emerald-600' : (isDoc ? 'bg-blue-600' : 'bg-gray-600'))}`}>
                                                                             {ext || 'FILE'}
                                                                         </span>
@@ -633,7 +633,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                                                     href={isImg ? imgUrl : (att.id ? route('payment-requests.attachments.download', att.id) : rawUrl)} 
                                                                     target="_blank" 
                                                                     rel="noopener noreferrer" 
-                                                                    className="text-[11px] text-indigo-600 hover:underline font-semibold"
+                                                                    className="text-[11px] text-blue-600 hover:underline font-semibold"
                                                                 >
                                                                     {isImg ? 'Lihat Foto' : 'Buka File'}
                                                                 </a>
@@ -641,7 +641,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleRestoreExisting(att.id)}
-                                                                        className="inline-flex items-center gap-1 text-[11px] text-gray-600 hover:text-green-600 font-semibold"
+                                                                        className="inline-flex items-center gap-1 text-[11px] text-gray-600 hover:text-emerald-600 font-semibold"
                                                                         title="Batal hapus"
                                                                     >
                                                                         <RotateCcw className="w-3 h-3" /> Batal
@@ -673,7 +673,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                 {/* Upload Berkas / Foto Baru */}
                                 <div className="space-y-3">
                                     <InputLabel value="Tambah File Dokumen / Foto Baru" />
-                                    <div className="border-2 border-dashed border-gray-200 hover:border-indigo-400 rounded-2xl p-6 text-center transition-colors bg-gray-50">
+                                    <div className="border-2 border-dashed border-gray-200 hover:border-blue-400 rounded-2xl p-6 text-center transition-colors bg-gray-50">
                                         <input
                                             type="file"
                                             id="lampiran-upload-edit"
@@ -703,7 +703,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                                 <p className="text-xs font-bold text-gray-600 uppercase tracking-wider">
                                                     File Baru yang Akan Ditambahkan ({data.lampiran_foto.length}):
                                                 </p>
-                                                <label htmlFor="lampiran-upload-edit" className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                                                <label htmlFor="lampiran-upload-edit" className="text-xs font-semibold text-blue-600 hover:text-blue-800 cursor-pointer">
                                                     + Tambah File / Foto Lain
                                                 </label>
                                             </div>
@@ -722,7 +722,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                                                     <FileImagePreview file={file} />
                                                                 ) : (
                                                                     <div className="flex flex-col items-center justify-center p-2 text-center">
-                                                                        <FileText className={`w-8 h-8 mb-1 ${isPdf ? 'text-red-500' : (isSheet ? 'text-emerald-600' : (isDoc ? 'text-blue-600' : 'text-indigo-500'))}`} />
+                                                                        <FileText className={`w-8 h-8 mb-1 ${isPdf ? 'text-red-500' : (isSheet ? 'text-emerald-600' : (isDoc ? 'text-blue-600' : 'text-blue-500'))}`} />
                                                                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded text-white ${isPdf ? 'bg-red-600' : (isSheet ? 'bg-emerald-600' : (isDoc ? 'bg-blue-600' : 'bg-gray-600'))}`}>
                                                                             {ext || 'FILE'}
                                                                         </span>

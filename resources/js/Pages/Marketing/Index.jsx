@@ -911,7 +911,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                                         <div className="flex flex-col sm:flex-row sm:justify-between md:block items-start gap-1 sm:gap-3">
                                                             <span className="md:hidden font-semibold text-gray-500 text-xs shrink-0">Kendala / Hasil</span>
                                                             <div className="text-left sm:text-right md:text-left min-w-0 flex-1 break-words w-full">
-                                                                <div className="text-xs text-orange-600 font-medium break-words">{r.issue_type && r.issue_type !== 'Tidak Ada Kendala' ? `Kendala: ${r.issue_type}` : ''}</div>
+                                                                <div className="text-xs text-amber-600 font-medium break-words">{r.issue_type && r.issue_type !== 'Tidak Ada Kendala' ? `Kendala: ${r.issue_type}` : ''}</div>
                                                                 <div className="text-gray-600 line-clamp-2 text-xs sm:text-sm mt-0.5 break-words" title={r.visit_result}>{r.visit_result || '-'}</div>
                                                             </div>
                                                         </div>
@@ -1018,7 +1018,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                 <div className="space-y-3 sm:space-y-4">
                                     {reports.map(rep => (
                                         <div key={rep.id} className="p-3.5 sm:p-4 rounded-2xl border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden min-w-0">
-                                            <div className={`absolute left-0 top-0 bottom-0 w-1 ${rep.visit_result === 'Closing / Deal' ? 'bg-green-500' : 'bg-blue-500'}`}></div>
+                                            <div className={`absolute left-0 top-0 bottom-0 w-1 ${rep.visit_result === 'Closing / Deal' ? 'bg-emerald-500' : 'bg-blue-500'}`}></div>
                                             <div className="pl-2.5 sm:pl-3 min-w-0">
                                                 <div className="flex justify-between items-start gap-2 mb-1.5 min-w-0">
                                                     <h4 className="font-bold text-gray-800 text-sm break-words min-w-0 flex-1 leading-snug">{rep.outlet ? rep.outlet.name : 'Outlet Umum'}</h4>

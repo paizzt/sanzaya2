@@ -250,7 +250,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                                     <div>
                                         <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                                            <Database className="w-5 h-5 text-indigo-600" />
+                                            <Database className="w-5 h-5 text-blue-600" />
                                             Outlet Belum Terpetakan ({unmappedOutlets.length})
                                         </h3>
                                         <p className="text-sm text-gray-500 mt-1">Nama outlet dari berbagai sumber data yang tidak cocok dengan master data.</p>
@@ -259,7 +259,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                         <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                                         <input
                                             type="text"
-                                            className="w-full pl-9 pr-4 py-2 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl shadow-sm text-sm"
+                                            className="w-full pl-9 pr-4 py-2 border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-xl shadow-sm text-sm"
                                             placeholder="Cari..."
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -347,7 +347,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
 
                             <div className="bg-white overflow-hidden shadow-sm sm:rounded-2xl p-6 border border-gray-100">
                                 <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                                    <Check className="w-5 h-5 text-green-600" />
+                                    <Check className="w-5 h-5 text-emerald-600" />
                                     Outlet Sudah Terpetakan ({outletMappings.length})
                                 </h3>
 
@@ -370,7 +370,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                                         {mapping.is_ignored ? (
                                                             <span className="text-gray-600 italic text-xs bg-gray-100 px-2 py-1 rounded">Diabaikan</span>
                                                         ) : (
-                                                            <span className="text-green-600">{mapping.outlet?.name || '-'}</span>
+                                                            <span className="text-emerald-600">{mapping.outlet?.name || '-'}</span>
                                                         )}
                                                     </td>
                                                     <td className="px-6 py-4 text-right">
@@ -403,7 +403,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                                     <div>
                                         <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                                            <Database className="w-5 h-5 text-indigo-600" />
+                                            <Database className="w-5 h-5 text-blue-600" />
                                             Penyedia Belum Terpetakan ({unmappedProviders.length})
                                         </h3>
                                         <p className="text-sm text-gray-500 mt-1">Nama penyedia dari berbagai sumber data yang tidak cocok dengan master data.</p>
@@ -412,7 +412,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                         <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                                         <input
                                             type="text"
-                                            className="w-full pl-9 pr-4 py-2 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-xl shadow-sm text-sm"
+                                            className="w-full pl-9 pr-4 py-2 border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-xl shadow-sm text-sm"
                                             placeholder="Cari..."
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -491,7 +491,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
 
                             <div className="bg-white overflow-hidden shadow-sm sm:rounded-2xl p-6 border border-gray-100">
                                 <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                                    <Check className="w-5 h-5 text-green-600" />
+                                    <Check className="w-5 h-5 text-emerald-600" />
                                     Penyedia Sudah Terpetakan ({providerMappings.length})
                                 </h3>
 
@@ -514,7 +514,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                                         {mapping.is_ignored ? (
                                                             <span className="text-gray-600 italic text-xs bg-gray-100 px-2 py-1 rounded">Diabaikan</span>
                                                         ) : (
-                                                            <span className="text-green-600">{mapping.provider?.name || '-'}</span>
+                                                            <span className="text-emerald-600">{mapping.provider?.name || '-'}</span>
                                                         )}
                                                     </td>
                                                     <td className="px-6 py-4 text-right">

@@ -147,7 +147,7 @@ export default function Show({ provider, products, filters }) {
                     <div className="flex items-center gap-4">
                         <Link 
                             href={route('providers.index')}
-                            className="p-2.5 bg-white text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl shadow-sm transition-all border border-gray-100 flex items-center justify-center w-fit"
+                            className="p-2.5 bg-white text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl shadow-sm transition-all border border-gray-100 flex items-center justify-center w-fit"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-arrow-left w-5 h-5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
                         </Link>
@@ -169,12 +169,12 @@ export default function Show({ provider, products, filters }) {
                                 <div className="flex-1">
                                     <div className="flex items-start gap-4 mb-6">
                                         <div className="w-16 h-16 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center flex-shrink-0">
-                                            <Store className="w-8 h-8 text-indigo-600"/>
+                                            <Store className="w-8 h-8 text-blue-600"/>
                                         </div>
                                         <div>
                                             <h3 className="text-2xl font-bold text-gray-900">{provider.name}</h3>
                                             {provider.type && (
-                                                <span className="inline-block bg-indigo-600 text-white text-xs font-bold px-2.5 py-0.5 rounded mt-2">
+                                                <span className="inline-block bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded mt-2">
                                                     {provider.type}
                                                 </span>
                                             )}
@@ -266,7 +266,7 @@ export default function Show({ provider, products, filters }) {
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                         onKeyDown={handleKeyDown}
-                                        className="pl-10 w-full md:w-64 rounded-xl border-gray-200 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm"
+                                        className="pl-10 w-full md:w-64 rounded-xl border-gray-200 focus:border-blue-500 focus:ring-blue-500 shadow-sm"
                                     />
                                 </div>
                                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
@@ -279,7 +279,7 @@ export default function Show({ provider, products, filters }) {
                                 </div>
                                 <button
                                     onClick={openAddModal}
-                                    className="inline-flex justify-center items-center rounded-xl border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold tracking-wide text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 active:bg-gray-900 w-full sm:w-auto h-[42px] whitespace-nowrap"
+                                    className="inline-flex justify-center items-center rounded-xl border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold tracking-wide text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 active:bg-gray-900 w-full sm:w-auto h-[42px] whitespace-nowrap"
                                 >
                                     <Plus className="w-4 h-4 mr-2" />
                                     Tambah
@@ -338,7 +338,7 @@ export default function Show({ provider, products, filters }) {
                                                         ? 'bg-emerald-600 text-white border-emerald-600' 
                                                         : 'bg-red-600 text-white border-red-600'
                                                 }`}>
-                                                    <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${product.is_active ? 'bg-green-500' : 'bg-red-500'}`}></span>
+                                                    <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${product.is_active ? 'bg-emerald-500' : 'bg-red-500'}`}></span>
                                                     {product.is_active ? 'Aktif' : 'Non-Aktif'}
                                                 </span>
                                             </td>

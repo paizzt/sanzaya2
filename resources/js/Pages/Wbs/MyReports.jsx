@@ -120,7 +120,7 @@ export default function MyReports({ reports = [] }) {
 
                         <Link
                             href={route('wbs.create')}
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-sky-700 text-white rounded-xl hover:bg-sky-800 active:bg-sky-900 transition-colors font-semibold shadow-sm text-sm shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-blue-700 text-white rounded-xl hover:bg-blue-800 active:bg-blue-900 transition-colors font-semibold shadow-sm text-sm shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                         >
                             <Plus className="w-4 h-4 shrink-0" />
                             <span>Buat Laporan Baru</span>
@@ -179,7 +179,7 @@ export default function MyReports({ reports = [] }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => openPhoto(report)}
-                                                        className="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-white text-gray-800 hover:bg-gray-100 active:bg-gray-200 font-semibold rounded-xl transition-colors text-sm border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                                        className="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-white text-gray-800 hover:bg-gray-100 active:bg-gray-200 font-semibold rounded-xl transition-colors text-sm border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                                     >
                                                         <Download className="w-4 h-4 shrink-0" />
                                                         <span>Lihat Lampiran</span>
@@ -189,12 +189,12 @@ export default function MyReports({ reports = [] }) {
                                                 <button
                                                     type="button"
                                                     onClick={() => openChat(report)}
-                                                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-sky-700 text-white hover:bg-sky-800 active:bg-sky-900 font-semibold rounded-xl transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+                                                    className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-blue-700 text-white hover:bg-blue-800 active:bg-blue-900 font-semibold rounded-xl transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                                                 >
                                                     <MessageSquare className="w-4 h-4 shrink-0" />
                                                     <span>Live Chat</span>
                                                     {messageCount > 0 && (
-                                                        <span className="bg-white text-sky-800 font-bold px-1.5 py-0.5 rounded-full text-xs leading-none">
+                                                        <span className="bg-white text-blue-800 font-bold px-1.5 py-0.5 rounded-full text-xs leading-none">
                                                             {messageCount}
                                                         </span>
                                                     )}
@@ -213,7 +213,7 @@ export default function MyReports({ reports = [] }) {
                                     </p>
                                     <Link
                                         href={route('wbs.create')}
-                                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-sky-700 text-white hover:bg-sky-800 rounded-xl font-semibold text-sm transition-colors"
+                                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-blue-700 text-white hover:bg-blue-800 rounded-xl font-semibold text-sm transition-colors"
                                     >
                                         <Plus className="w-4 h-4" />
                                         <span>Buat Laporan Pertama</span>
@@ -251,7 +251,7 @@ export default function MyReports({ reports = [] }) {
                                         return (
                                             <tr
                                                 key={report.id}
-                                                className="bg-white hover:bg-sky-50 transition-colors"
+                                                className="bg-white hover:bg-blue-50 transition-colors"
                                             >
                                                 <td className="px-6 py-4 align-top whitespace-nowrap">
                                                     <div className="flex flex-col">
@@ -273,7 +273,7 @@ export default function MyReports({ reports = [] }) {
                                                         <button
                                                             type="button"
                                                             onClick={() => openPhoto(report)}
-                                                            className="inline-flex items-center gap-1.5 mt-3 min-h-[34px] px-3 py-1.5 bg-white text-gray-800 hover:bg-gray-100 font-semibold rounded-lg transition-colors text-xs border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                                            className="inline-flex items-center gap-1.5 mt-3 min-h-[34px] px-3 py-1.5 bg-white text-gray-800 hover:bg-gray-100 font-semibold rounded-lg transition-colors text-xs border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                                         >
                                                             <Download className="w-3.5 h-3.5 shrink-0" />
                                                             <span>Lihat Lampiran</span>
@@ -291,12 +291,12 @@ export default function MyReports({ reports = [] }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => openChat(report)}
-                                                        className="min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-sky-700 text-white hover:bg-sky-800 font-semibold rounded-xl transition-colors shadow-sm text-xs w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1"
+                                                        className="min-h-[38px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-700 text-white hover:bg-blue-800 font-semibold rounded-xl transition-colors shadow-sm text-xs w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
                                                     >
                                                         <MessageSquare className="w-4 h-4 shrink-0" />
                                                         <span>Live Chat</span>
                                                         {messageCount > 0 && (
-                                                            <span className="bg-white text-sky-800 font-bold px-1.5 py-0.5 rounded-full text-[11px] leading-none">
+                                                            <span className="bg-white text-blue-800 font-bold px-1.5 py-0.5 rounded-full text-[11px] leading-none">
                                                                 {messageCount}
                                                             </span>
                                                         )}
@@ -356,11 +356,11 @@ export default function MyReports({ reports = [] }) {
                         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
                             {/* Original Report */}
                             <div className="flex justify-end">
-                                <div className="bg-sky-700 text-white rounded-2xl rounded-tr-sm p-3.5 sm:p-4 max-w-[88%] sm:max-w-[80%] shadow-sm">
+                                <div className="bg-blue-700 text-white rounded-2xl rounded-tr-sm p-3.5 sm:p-4 max-w-[88%] sm:max-w-[80%] shadow-sm">
                                     <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
                                         {selectedReport.description}
                                     </p>
-                                    <span className="text-[11px] text-sky-100 mt-2 block text-right">
+                                    <span className="text-[11px] text-blue-100 mt-2 block text-right">
                                         {dayjs(selectedReport.created_at).format('HH:mm')} - Laporan Awal
                                     </span>
                                 </div>
@@ -377,7 +377,7 @@ export default function MyReports({ reports = [] }) {
                                             className={`rounded-2xl p-3.5 sm:p-4 max-w-[88%] sm:max-w-[80%] shadow-sm ${
                                                 msg.is_admin
                                                     ? 'bg-white border border-gray-200 text-gray-800 rounded-tl-sm'
-                                                    : 'bg-sky-700 text-white rounded-tr-sm'
+                                                    : 'bg-blue-700 text-white rounded-tr-sm'
                                             }`}
                                         >
                                             <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
@@ -385,7 +385,7 @@ export default function MyReports({ reports = [] }) {
                                             </p>
                                             <span
                                                 className={`text-[11px] mt-2 block ${
-                                                    msg.is_admin ? 'text-gray-500' : 'text-sky-100 text-right'
+                                                    msg.is_admin ? 'text-gray-500' : 'text-blue-100 text-right'
                                                 }`}
                                             >
                                                 {dayjs(msg.created_at).format('HH:mm')}{' '}
@@ -405,7 +405,7 @@ export default function MyReports({ reports = [] }) {
                                     value={data.message}
                                     onChange={(e) => setData('message', e.target.value)}
                                     placeholder="Ketik balasan Anda di sini..."
-                                    className="flex-1 min-w-0 min-h-[44px] rounded-xl border-gray-300 bg-gray-50 focus:bg-white focus:border-sky-600 focus:ring-sky-600 text-base sm:text-sm px-3.5"
+                                    className="flex-1 min-w-0 min-h-[44px] rounded-xl border-gray-300 bg-gray-50 focus:bg-white focus:border-blue-600 focus:ring-blue-600 text-base sm:text-sm px-3.5"
                                     required
                                     disabled={processing}
                                 />
@@ -413,7 +413,7 @@ export default function MyReports({ reports = [] }) {
                                     type="submit"
                                     aria-label="Kirim balasan"
                                     disabled={processing || !data.message.trim()}
-                                    className="min-w-[48px] min-h-[44px] px-4 bg-sky-700 text-white font-semibold rounded-xl hover:bg-sky-800 active:bg-sky-900 disabled:opacity-50 transition-colors flex items-center justify-center shrink-0"
+                                    className="min-w-[48px] min-h-[44px] px-4 bg-blue-700 text-white font-semibold rounded-xl hover:bg-blue-800 active:bg-blue-900 disabled:opacity-50 transition-colors flex items-center justify-center shrink-0"
                                 >
                                     {processing ? (
                                         <Loader2 className="w-5 h-5 animate-spin" />

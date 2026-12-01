@@ -348,20 +348,20 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
                     <div className="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div 
                             onClick={() => applyFilter('jenis_barang', '')}
-                            className={`bg-white rounded-xl shadow-sm border p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-200 ${filterData.jenis_barang === '' ? 'border-blue-600 ring-2 ring-blue-600' : 'border-gray-200 hover:bg-gray-50'}`}
+                            className={`bg-white rounded-xl shadow-sm border p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-200 ${filterData.jenis_barang === '' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:bg-slate-50'}`}
                         >
                             <div className="p-3 bg-gray-100 border border-gray-200 rounded-full mb-3">
-                                <Package className="w-6 h-6 text-blue-600" />
+                                <Package className="w-6 h-6 text-slate-700" />
                             </div>
                             <h4 className="text-gray-500 text-sm font-medium">Total Transaksi</h4>
                             <p className="text-2xl font-bold text-gray-900">{summary?.total_transaksi || 0}</p>
                         </div>
                         <div 
                             onClick={() => applyFilter('jenis_barang', '')}
-                            className={`bg-white rounded-xl shadow-sm border p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-200 ${filterData.jenis_barang === '' ? 'border-emerald-600 ring-2 ring-emerald-600' : 'border-gray-200 hover:bg-gray-50'}`}
+                            className={`bg-white rounded-xl shadow-sm border p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-200 ${filterData.jenis_barang === '' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:bg-slate-50'}`}
                         >
                             <div className="p-3 bg-gray-100 border border-gray-200 rounded-full mb-3 flex items-center justify-center w-12 h-12">
-                                <span className="font-bold text-green-600 text-lg">Rp</span>
+                                <span className="font-bold text-slate-700 text-lg">Rp</span>
                             </div>
                             <h4 className="text-gray-500 text-sm font-medium">Total Pendapatan</h4>
                             <p className="text-xl font-bold text-gray-900">
@@ -370,10 +370,10 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
                         </div>
                         <div 
                             onClick={() => applyFilter('jenis_barang', 'BMHP')}
-                            className={`bg-white rounded-xl shadow-sm border p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-200 ${filterData.jenis_barang === 'BMHP' ? 'border-slate-900 ring-2 ring-slate-900' : 'border-gray-200 hover:bg-gray-50'}`}
+                            className={`bg-white rounded-xl shadow-sm border p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-200 ${filterData.jenis_barang === 'BMHP' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:bg-slate-50'}`}
                         >
                             <div className="p-3 bg-gray-100 border border-gray-200 rounded-full mb-3">
-                                <Stethoscope className="w-6 h-6 text-indigo-600" />
+                                <Stethoscope className="w-6 h-6 text-slate-700" />
                             </div>
                             <h4 className="text-gray-500 text-sm font-medium">Pendapatan BMHP</h4>
                             <p className="text-xl font-bold text-gray-900">
@@ -382,10 +382,10 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
                         </div>
                         <div 
                             onClick={() => applyFilter('jenis_barang', 'ALAT')}
-                            className={`bg-white rounded-xl shadow-sm border p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-200 ${filterData.jenis_barang === 'ALAT' ? 'border-amber-600 ring-2 ring-amber-600' : 'border-gray-200 hover:bg-gray-50'}`}
+                            className={`bg-white rounded-xl shadow-sm border p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-200 ${filterData.jenis_barang === 'ALAT' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:bg-slate-50'}`}
                         >
                             <div className="p-3 bg-gray-100 border border-gray-200 rounded-full mb-3">
-                                <Package className="w-6 h-6 text-orange-600" />
+                                <Package className="w-6 h-6 text-slate-700" />
                             </div>
                             <h4 className="text-gray-500 text-sm font-medium">Pendapatan ALAT</h4>
                             <p className="text-xl font-bold text-gray-900">
@@ -397,7 +397,7 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
                     {/* Chart */}
                     <div className="bg-white rounded-lg shadow p-6 mb-6">
                         <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
-                            <span className="font-bold text-green-500 text-lg px-1">Rp</span> Grafik Pendapatan
+                            <span className="font-bold text-emerald-600 text-lg px-1">Rp</span> Grafik Pendapatan
                         </h3>
                         <div className="h-72 w-full">
                             <Bar 
@@ -406,7 +406,7 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
                                     datasets: [{
                                         label: 'Total Pendapatan',
                                         data: (chartData || []).map(d => d.total),
-                                        backgroundColor: '#4f46e5',
+                                        backgroundColor: '#2563eb',
                                         borderRadius: 4
                                     }]
                                 }} 
@@ -730,7 +730,7 @@ export default function Index({ auth, items, sales, outlets, companies, filters,
                                     type="text"
                                     inputMode="decimal"
                                     placeholder="0"
-                                    className="block w-full pl-10 pr-4 py-2.5 rounded-xl border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 shadow-sm"
+                                    className="block w-full pl-10 pr-4 py-2.5 rounded-xl border-gray-300 focus:border-blue-600 focus:ring-blue-600 shadow-sm"
                                     value={data.hna}
                                     onChange={e => setData('hna', sanitizeNumericText(e.target.value))}
                                 />

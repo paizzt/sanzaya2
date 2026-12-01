@@ -181,7 +181,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                         case 'paid':
                                             return { text: 'SELESAI', color: 'bg-emerald-600 text-white' };
                                         case 'rejected':
-                                            return { text: 'DI TOLAK', color: 'bg-rose-600 text-white' };
+                                            return { text: 'DI TOLAK', color: 'bg-red-600 text-white' };
                                         case 'draft':
                                             return latestRevision
                                                 ? { text: 'PERLU REVISI', color: 'bg-amber-600 text-white' }
@@ -282,7 +282,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                     )}
                     {completeness?.is_complete && paymentRequest.workflow_status === 'draft' && (
                         <div className="bg-white border border-emerald-300 p-4 rounded-xl shadow-sm">
-                            <h3 className="text-green-800 font-bold">LENGKAP - DAPAT DIAJUKAN</h3>
+                            <h3 className="text-emerald-800 font-bold">LENGKAP - DAPAT DIAJUKAN</h3>
                         </div>
                     )}
 
@@ -360,7 +360,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                             </div>
                                             <div>
                                                 <span className="text-gray-500 block text-xs">Nomor Rekening / QRIS</span>
-                                                <span className="font-bold text-indigo-600 text-base">{paymentRequest.account_number || '-'}</span>
+                                                <span className="font-bold text-blue-600 text-base">{paymentRequest.account_number || '-'}</span>
                                             </div>
                                             <div className="sm:col-span-2">
                                                 <span className="text-gray-500 block text-xs">Atas Nama Rekening</span>
@@ -409,7 +409,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                         </div>
                                         <div className="flex justify-between text-lg font-bold border-t pt-2 mt-2">
                                             <span>Grand Total</span>
-                                            <span className="text-indigo-600">{formatCurrency(paymentRequest.grand_total)}</span>
+                                            <span className="text-blue-600">{formatCurrency(paymentRequest.grand_total)}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -448,7 +448,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                     <button 
                                                         onClick={handleApprove}
                                                         disabled={processing}
-                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-green-500 focus:bg-green-500 active:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
+                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-emerald-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-emerald-500 focus:bg-emerald-500 active:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
                                                     >
                                                         Setujui
                                                     </button>
@@ -511,7 +511,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                 actionText = 'Disetujui';
                                             } else if (app.action === 'rejected') {
                                                 badgeColor = 'bg-red-600 text-white';
-                                                dotColor = 'bg-rose-500';
+                                                dotColor = 'bg-red-500';
                                                 actionText = 'Ditolak';
                                             } else if (app.action === 'resubmitted') {
                                                 badgeColor = 'bg-blue-600 text-white';
@@ -671,7 +671,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
 
                                                 // Document File Card
                                                 return (
-                                                    <div key={att.id || idx} className="border rounded-xl overflow-hidden bg-white hover:border-indigo-300 flex flex-col justify-between hover:shadow-md transition p-4">
+                                                    <div key={att.id || idx} className="border rounded-xl overflow-hidden bg-white hover:border-blue-300 flex flex-col justify-between hover:shadow-md transition p-4">
                                                         <div className="flex items-start gap-3">
                                                             <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 text-white ${isPdf ? 'bg-red-600' : (isSheet ? 'bg-emerald-600' : (isDoc ? 'bg-blue-600' : 'bg-slate-800'))}`}>
                                                                 <FileText className="w-6 h-6" />

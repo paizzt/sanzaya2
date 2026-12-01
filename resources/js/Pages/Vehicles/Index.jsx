@@ -69,7 +69,7 @@ const isVehicleExpired = (date) => {
 const StatusBadge = ({ date, label }) => {
     if (!date) return null;
     if (isVehicleExpired(date)) {
-        return <span className="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded font-bold w-max flex items-center gap-1 shadow-xs"><AlertTriangle className="w-3 h-3" /> {label} Exp</span>;
+        return <span className="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded font-bold w-max flex items-center gap-1 shadow-xs"><AlertTriangle className="w-3 h-3" /> {label} Exp</span>;
     }
     if (isVehicleExpiringSoon(date)) {
         return <span className="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded font-bold w-max flex items-center gap-1 shadow-xs"><AlertTriangle className="w-3 h-3" /> {label} H-30</span>;
@@ -82,7 +82,7 @@ const OdoServiceBadge = ({ initialOdo, currentOdo }) => {
     const diff = currentOdo - initialOdo;
 
     if (diff >= 10000) {
-        return <span className="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded font-bold w-max flex items-center gap-1 shadow-xs"><AlertTriangle className="w-3 h-3" /> Service Segera</span>;
+        return <span className="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded font-bold w-max flex items-center gap-1 shadow-xs"><AlertTriangle className="w-3 h-3" /> Service Segera</span>;
     }
     if (diff >= 8000) {
         return <span className="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded font-bold w-max flex items-center gap-1 shadow-xs"><AlertTriangle className="w-3 h-3" /> Mendekati Service</span>;
@@ -281,7 +281,7 @@ export default function Index({ vehicles }) {
                                                                 if (isInUse) setCurrentUsageId(latestUsage.id);
                                                                 setIsUsageFormOpen(true); 
                                                             }}
-                                                            className={`p-2 rounded-lg transition-colors tooltip flex items-center justify-center gap-1.5 font-semibold text-xs whitespace-nowrap ${isInUse ? 'text-orange-500 hover:bg-orange-50' : 'text-gray-500 hover:text-green-600 hover:bg-green-50'}`}
+                                                            className={`p-2 rounded-lg transition-colors tooltip flex items-center justify-center gap-1.5 font-semibold text-xs whitespace-nowrap ${isInUse ? 'text-amber-500 hover:bg-amber-50' : 'text-gray-500 hover:text-emerald-600 hover:bg-emerald-50'}`}
                                                             title={isInUse ? "Catat Pulang" : "Catat Pergi"}
                                                         >
                                                             <ClipboardEdit className="w-4 h-4" />
@@ -293,7 +293,7 @@ export default function Index({ vehicles }) {
                                                     <>
                                                         <button 
                                                             onClick={() => { setSelectedVehicle(vehicle); setIsModalOpen(true); }}
-                                                            className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors tooltip"
+                                                            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors tooltip"
                                                             title="Lihat Detail"
                                                         >
                                                             <Eye className="w-4 h-4" />
@@ -405,7 +405,7 @@ export default function Index({ vehicles }) {
                                     {/* Legalitas */}
                                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                                         <h4 className="text-base font-bold text-gray-800 flex items-center gap-2 mb-4 border-b pb-3">
-                                            <ShieldCheck className="w-5 h-5 text-indigo-600" />
+                                            <ShieldCheck className="w-5 h-5 text-blue-600" />
                                             Administrasi & Legalitas
                                         </h4>
                                         <div className="grid grid-cols-2 gap-y-4 gap-x-6">
@@ -453,7 +453,7 @@ export default function Index({ vehicles }) {
                                     {/* Perawatan */}
                                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                                         <h4 className="text-base font-bold text-gray-800 flex items-center gap-2 mb-4 border-b pb-3">
-                                            <Wrench className="w-5 h-5 text-orange-600" />
+                                            <Wrench className="w-5 h-5 text-amber-600" />
                                             Perawatan & Operasional
                                         </h4>
                                         <div className="grid grid-cols-2 gap-y-4 gap-x-6">
@@ -496,7 +496,7 @@ export default function Index({ vehicles }) {
                                     {/* Target Suku Cadang */}
                                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                                         <h4 className="text-base font-bold text-gray-800 flex items-center gap-2 mb-4 border-b pb-3">
-                                            <Wrench className="w-5 h-5 text-indigo-600" />
+                                            <Wrench className="w-5 h-5 text-blue-600" />
                                             Target Penggantian Suku Cadang
                                         </h4>
                                         
@@ -574,7 +574,7 @@ export default function Index({ vehicles }) {
                                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm mt-6">
                                         <div className="flex justify-between items-center mb-4 border-b pb-3">
                                             <h4 className="text-base font-bold text-gray-800 flex items-center gap-2">
-                                                <ClipboardEdit className="w-5 h-5 text-green-600" />
+                                                <ClipboardEdit className="w-5 h-5 text-emerald-600" />
                                                 Riwayat Penggunaan
                                             </h4>
                                             {(() => {
@@ -629,19 +629,19 @@ export default function Index({ vehicles }) {
                                                                     )}
                                                                     {Array.isArray(usage.receipt_photo_urls) && usage.receipt_photo_urls.length > 0 ? (
                                                                         usage.receipt_photo_urls.map((photoUrl, idx) => (
-                                                                            <a key={idx} href={photoUrl} target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:text-orange-700 tooltip" title={`Nota Bensin ${idx + 1}`}>
+                                                                            <a key={idx} href={photoUrl} target="_blank" rel="noopener noreferrer" className="text-amber-500 hover:text-amber-700 tooltip" title={`Nota Bensin ${idx + 1}`}>
                                                                                 <FileText className="w-4 h-4" />
                                                                             </a>
                                                                         ))
                                                                     ) : usage.receipt_photo && (
                                                                         Array.isArray(usage.receipt_photo) ? (
                                                                             usage.receipt_photo.map((photo, idx) => (
-                                                                                <a key={idx} href={resolveVehicleImageUrl(photo)} target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:text-orange-700 tooltip" title={`Nota Bensin ${idx + 1}`}>
+                                                                                <a key={idx} href={resolveVehicleImageUrl(photo)} target="_blank" rel="noopener noreferrer" className="text-amber-500 hover:text-amber-700 tooltip" title={`Nota Bensin ${idx + 1}`}>
                                                                                     <FileText className="w-4 h-4" />
                                                                                 </a>
                                                                             ))
                                                                         ) : (
-                                                                            <a href={resolveVehicleImageUrl(usage.receipt_photo)} target="_blank" rel="noopener noreferrer" className="text-orange-500 hover:text-orange-700 tooltip" title="Nota Bensin">
+                                                                            <a href={resolveVehicleImageUrl(usage.receipt_photo)} target="_blank" rel="noopener noreferrer" className="text-amber-500 hover:text-amber-700 tooltip" title="Nota Bensin">
                                                                                 <FileText className="w-4 h-4" />
                                                                             </a>
                                                                         )
@@ -669,7 +669,7 @@ export default function Index({ vehicles }) {
                         <form onSubmit={handleUsageSubmit}>
                             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
                                 <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                                    <ClipboardEdit className={`w-6 h-6 ${usageType === 'pergi' ? 'text-green-600' : 'text-orange-600'}`} />
+                                    <ClipboardEdit className={`w-6 h-6 ${usageType === 'pergi' ? 'text-emerald-600' : 'text-amber-600'}`} />
                                     Catat {usageType === 'pergi' ? 'Keberangkatan' : 'Kepulangan'} Armada
                                 </h3>
                                 <button 
@@ -693,7 +693,7 @@ export default function Index({ vehicles }) {
                                                 type="number" 
                                                 value={data.last_odometer}
                                                 onChange={e => setData('last_odometer', e.target.value)}
-                                                className="w-full border-gray-300 focus:border-green-500 focus:ring-green-500 rounded-xl shadow-sm"
+                                                className="w-full border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 rounded-xl shadow-sm"
                                                 required
                                             />
                                             {errors.last_odometer && <p className="text-red-500 text-xs mt-1">{errors.last_odometer}</p>}
@@ -704,7 +704,7 @@ export default function Index({ vehicles }) {
                                                 type="text" 
                                                 value={data.destination}
                                                 onChange={e => setData('destination', e.target.value)}
-                                                className="w-full border-gray-300 focus:border-green-500 focus:ring-green-500 rounded-xl shadow-sm"
+                                                className="w-full border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 rounded-xl shadow-sm"
                                             />
                                             {errors.destination && <p className="text-red-500 text-xs mt-1">{errors.destination}</p>}
                                         </div>
@@ -714,7 +714,7 @@ export default function Index({ vehicles }) {
                                                 type="file" 
                                                 accept="image/*"
                                                 onChange={e => setData('usage_photo', e.target.files[0])}
-                                                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100"
+                                                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
                                             />
                                             {errors.usage_photo && <p className="text-red-500 text-xs mt-1">{errors.usage_photo}</p>}
                                         </div>
@@ -729,7 +729,7 @@ export default function Index({ vehicles }) {
                                                 type="number" 
                                                 value={data.final_odometer}
                                                 onChange={e => setData('final_odometer', e.target.value)}
-                                                className="w-full border-gray-300 focus:border-orange-500 focus:ring-orange-500 rounded-xl shadow-sm"
+                                                className="w-full border-gray-300 focus:border-amber-500 focus:ring-amber-500 rounded-xl shadow-sm"
                                                 required
                                             />
                                             {errors.final_odometer && <p className="text-red-500 text-xs mt-1">{errors.final_odometer}</p>}
@@ -742,7 +742,7 @@ export default function Index({ vehicles }) {
                                                 thousandSeparator="."
                                                 decimalSeparator=","
                                                 prefix="Rp "
-                                                className="w-full border-gray-300 focus:border-orange-500 focus:ring-orange-500 rounded-xl shadow-sm"
+                                                className="w-full border-gray-300 focus:border-amber-500 focus:ring-amber-500 rounded-xl shadow-sm"
                                             />
                                             {errors.gas_expense && <p className="text-red-500 text-xs mt-1">{errors.gas_expense}</p>}
                                         </div>
@@ -753,7 +753,7 @@ export default function Index({ vehicles }) {
                                                 multiple
                                                 accept="image/*"
                                                 onChange={e => setData('receipt_photo', Array.from(e.target.files))}
-                                                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100"
+                                                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100"
                                             />
                                             {errors.receipt_photo && <p className="text-red-500 text-xs mt-1">{errors.receipt_photo}</p>}
                                         </div>
@@ -775,7 +775,7 @@ export default function Index({ vehicles }) {
                                 <button 
                                     type="submit" 
                                     disabled={processing}
-                                    className={`px-4 py-2 text-white rounded-xl font-medium transition-colors disabled:opacity-50 ${usageType === 'pergi' ? 'bg-green-600 hover:bg-green-700' : 'bg-orange-600 hover:bg-orange-700'}`}
+                                    className={`px-4 py-2 text-white rounded-xl font-medium transition-colors disabled:opacity-50 ${usageType === 'pergi' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700'}`}
                                 >
                                     {processing ? 'Menyimpan...' : 'Simpan'}
                                 </button>

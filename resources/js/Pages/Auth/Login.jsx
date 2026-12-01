@@ -221,7 +221,7 @@ export default function Login({ status, canResetPassword }) {
                         <InputLabel htmlFor="description" value="Deskripsi Laporan" />
                         <textarea
                             id="description"
-                            className="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                            className="mt-1 block w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm"
                             value={wbsForm.data.description}
                             onChange={e => wbsForm.setData('description', e.target.value)}
                             placeholder="Jelaskan secara detail indikasi pelanggaran..."
@@ -235,7 +235,7 @@ export default function Login({ status, canResetPassword }) {
                         <InputLabel value="Bukti Pendukung (Opsional)" />
                         <input 
                             type="file" 
-                            className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" 
+                            className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" 
                             accept="image/*"
                             onChange={e => wbsForm.setData('file', e.target.files[0])}
                         />
