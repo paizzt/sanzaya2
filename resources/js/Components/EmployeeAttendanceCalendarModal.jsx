@@ -447,7 +447,7 @@ export default function EmployeeAttendanceCalendarModal({
 
     const modalContent = (
         <div
-            className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
+            className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4 animate-backdrop-enter"
             onClick={(e) => {
                 if (e.target === e.currentTarget) onClose?.();
             }}
@@ -456,7 +456,7 @@ export default function EmployeeAttendanceCalendarModal({
             aria-label={`Kalender Kehadiran ${employee.name}`}
         >
             <div
-                className="bg-white w-full sm:max-w-4xl lg:max-w-5xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-gray-200 max-h-[92dvh] flex flex-col overflow-hidden"
+                className="bg-white w-full sm:max-w-4xl lg:max-w-5xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-gray-200 max-h-[92dvh] flex flex-col overflow-hidden animate-modal-enter"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Modal Header */}

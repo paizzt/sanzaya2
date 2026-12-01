@@ -235,7 +235,7 @@ export default function CustomSelect({
                     <div
                         ref={menuRef}
                         style={menuStyle}
-                        className="z-[120] rounded-xl bg-white border border-gray-200 shadow-xl overflow-hidden"
+                        className="z-[120] rounded-xl bg-white border border-gray-200 shadow-xl overflow-hidden animate-dropdown-enter"
                     >
                         {showSearch && (
                             <div className="p-2 border-b border-gray-100 bg-gray-50">

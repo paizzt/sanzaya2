@@ -8,11 +8,11 @@
 - **Karakter visual**: Korporat medis-operasional yang tegas, padat informasi namun mudah dipindai, bersih tanpa hiasan generik.
 
 ## Liveliness Dials
-Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
+Dial: ENERGY 1 / RHYTHM 2 / MOTION 2
 
 - **ENERGY 1 (Calm)**: Permukaan solid dan tenang; angka, tabel, dan status transaksi menjadi pusat perhatian.
 - **RHYTHM 2 (Balanced)**: Kombinasi header/banner ringkas, kartu KPI terstruktur, panel filter solid, dan tabel data lebar penuh.
-- **MOTION 1 (Hover & Focus Only)**: Transisi warna/border cepat saat hover/focus. Tidak ada animasi berulang tanpa pemicu (`animate-bounce`, `animate-pulse` dekoratif).
+- **MOTION 2 (Balanced & Purposeful)**: Transisi halus berbasis `cubic-bezier(0.22, 1, 0.36, 1)` (160-220ms, GPU `transform` & `opacity`) untuk umpan balik taktil tombol (`active:scale-[0.98]`), buka-tutup dropdown (`.animate-dropdown-enter`), modal/drawer (`.animate-backdrop-enter` + `.animate-modal-enter`), akordeon sidebar (`grid-rows`), perpindahan tab/halaman (`.animate-panel-enter` / `.animate-page-enter`), dan batang progres. Selalu mematuhi `prefers-reduced-motion: reduce`, dan tetap melarang animasi loop tanpa pemicu (`animate-bounce`, `animate-pulse` dekoratif).
 
 ## Color Palette (Solid, WCAG AA Verified)
 - **Canvas**: `#F8FAFC` (`bg-slate-50`) / `#F3F4F6` (`bg-gray-100`).

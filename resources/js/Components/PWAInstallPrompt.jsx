@@ -75,13 +75,7 @@ export default function PWAInstallPrompt() {
     if (!showPrompt) return null;
 
     return (
-        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-8 md:w-[400px] bg-white rounded-2xl shadow-2xl p-5 border border-gray-100 z-[100] transition-all duration-500 ease-out" style={{ animation: 'slideUp 0.5s ease-out' }}>
-            <style>{`
-                @keyframes slideUp {
-                    from { transform: translateY(100%); opacity: 0; }
-                    to { transform: translateY(0); opacity: 1; }
-                }
-            `}</style>
+        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:right-8 md:w-[400px] bg-white rounded-2xl shadow-2xl p-5 border border-gray-100 z-[100] animate-modal-enter">
             
             <button 
                 onClick={handleDismiss}

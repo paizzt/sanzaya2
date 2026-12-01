@@ -369,7 +369,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                 <div className="grid grid-cols-1 gap-4 sm:gap-6">
                     {/* Rekap Laporan Harian */}
                     {activeTab === 'laporan' && (
-                        <div className="bg-white rounded-2xl sm:rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden animate-panel-enter">
                             <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-gray-200 flex items-center justify-between gap-2">
                                 <h3 className="font-bold text-base sm:text-lg text-gray-800 flex items-center gap-2 min-w-0">
                                     <ClipboardList className="text-indigo-600 w-5 h-5 shrink-0" />
@@ -498,7 +498,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
 
                     {/* Rekap Target Bulanan */}
                     {activeTab === 'target' && (
-                        <div className="bg-white rounded-2xl sm:rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden animate-panel-enter">
                             <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-gray-200 flex items-center justify-between gap-2">
                                 <h3 className="font-bold text-base sm:text-lg text-gray-800 flex items-center gap-2 min-w-0">
                                     <CalendarDays className="text-teal-600 w-5 h-5 shrink-0" />
@@ -536,7 +536,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                                                     </span>
                                                 </div>
                                                 <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                                                    <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${pct}%` }}></div>
+                                                    <div className="bg-blue-600 h-2 rounded-full transition-[width] duration-500 ease-snappy" style={{ width: `${pct}%` }}></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -587,7 +587,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                                                         <div className="flex flex-col items-center">
                                                             <span className="font-bold text-gray-800">{t.realized_visits || 0} <span className="text-gray-500 font-normal text-xs">/ {t.target_visits}</span></span>
                                                             <div className="w-20 bg-gray-200 rounded-full h-1.5 mt-1 overflow-hidden">
-                                                                <div className="bg-blue-600 h-1.5 rounded-full" style={{ width: `${pct}%` }}></div>
+                                                                <div className="bg-blue-600 h-1.5 rounded-full transition-[width] duration-500 ease-snappy" style={{ width: `${pct}%` }}></div>
                                                             </div>
                                                             <span className="text-[11px] font-semibold text-blue-700 mt-0.5">
                                                                 {pct}%
@@ -610,7 +610,7 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
 
                     {/* Kesimpulan & Kendala */}
                     {activeTab === 'kendala' && (
-                        <div className="bg-white rounded-2xl sm:rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden animate-panel-enter">
                             <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-gray-200 flex items-center justify-between gap-2">
                                 <h3 className="font-bold text-base sm:text-lg text-gray-800 flex items-center gap-2 min-w-0">
                                     <AlertCircle className="text-red-600 w-5 h-5 shrink-0" />

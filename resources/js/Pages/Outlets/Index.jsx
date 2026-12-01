@@ -443,8 +443,8 @@ export default function Index({ outlets, areas }) {
 
                 {/* MODAL FORM */}
                 {isModalOpen && (
-                    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm">
-                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl transform transition-all">
+                    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-backdrop-enter">
+                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl animate-modal-enter">
                             <div className="flex justify-between items-center p-6 border-b border-gray-100">
                                 <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                                     {isEditMode ? <Edit className="w-5 h-5 text-blue-600"/> : <Plus className="w-5 h-5 text-blue-600 mr-2"/>}

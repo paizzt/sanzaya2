@@ -1672,13 +1672,13 @@ export default function Rekap({ auth, recapList, summary, userSummaries, filters
 
                 {showSettingsModal && typeof document !== 'undefined' && createPortal(
                     <div
-                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
+                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4 animate-backdrop-enter"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setShowSettingsModal(false);
                         }}
                     >
                         <div
-                            className="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col shadow-2xl border border-gray-100 overflow-hidden"
+                            className="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[90dvh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden animate-modal-enter"
                             onClick={(e) => e.stopPropagation()}
                         >
                             <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-100 shrink-0">

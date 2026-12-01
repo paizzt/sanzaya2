@@ -333,7 +333,7 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                             </div>
                         ) : (
                             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-visible">
-                                <div className="p-4 bg-gray-50 border-b border-gray-100 rounded-t-3xl flex items-center justify-between">
+                                <div className="p-4 bg-gray-50 border-b border-gray-100 rounded-t-2xl flex items-center justify-between">
                                     <div className="flex items-center gap-4">
                                         <button 
                                             onClick={() => {

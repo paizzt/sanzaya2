@@ -84,7 +84,7 @@ const DesktopDetailView = ({ isDesktop, detailModal, onClose, renderDetailConten
 
     if (isDesktop && detailModal.isOpen) {
         return (
-            <div ref={detailRef} className="scroll-mt-24 space-y-6">
+            <div ref={detailRef} className="scroll-mt-24 space-y-6 animate-panel-enter">
                 <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 mb-6">
                     <div className="flex items-center gap-3 sm:gap-4 mb-5 border-b border-gray-100 pb-4">
                         <button
@@ -1547,7 +1547,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                             </div>
                                         </div>
                                         <div className="mt-3 w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                                            <div className={`h-full ${m.barColor}`} style={{ width: `${m.fillPerc}%` }} />
+                                            <div className={`h-full transition-[width] duration-500 ease-snappy ${m.barColor}`} style={{ width: `${m.fillPerc}%` }} />
                                         </div>
                                     </div>
                                 );
@@ -1581,7 +1581,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                             </div>
                                         </div>
                                         <div className="mt-3 w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                                            <div className={`h-full ${y.barColor}`} style={{ width: `${y.fillPerc}%` }} />
+                                            <div className={`h-full transition-[width] duration-500 ease-snappy ${y.barColor}`} style={{ width: `${y.fillPerc}%` }} />
                                         </div>
                                     </div>
                                 );

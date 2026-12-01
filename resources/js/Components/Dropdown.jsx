@@ -83,12 +83,12 @@ const Content = ({
     return (
         <Transition
             show={open}
-            enter="transition ease-out duration-150"
-            enterFrom="opacity-0 scale-95"
-            enterTo="opacity-100 scale-100"
+            enter="transition ease-snappy duration-150"
+            enterFrom="opacity-0 -translate-y-1 scale-[0.98]"
+            enterTo="opacity-100 translate-y-0 scale-100"
             leave="transition ease-in duration-100"
-            leaveFrom="opacity-100 scale-100"
-            leaveTo="opacity-0 scale-95"
+            leaveFrom="opacity-100 translate-y-0 scale-100"
+            leaveTo="opacity-0 -translate-y-1 scale-[0.98]"
         >
             <div
                 className={`absolute z-[80] mt-2 rounded-xl shadow-xl ${alignmentClasses} ${widthClasses}`}

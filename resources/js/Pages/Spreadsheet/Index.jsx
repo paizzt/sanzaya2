@@ -520,7 +520,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
                     {/* Form Konfigurasi */}
                     <div className="xl:col-span-8 min-w-0">
-                        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+                        <div key={activeTab} className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-200 animate-panel-enter">
                             {activeTab === 'logistik' && renderLogistikForm()}
                             {activeTab === 'pesanan' && renderPesananForm()}
                             {activeTab === 'piutang' && renderPiutangForm()}

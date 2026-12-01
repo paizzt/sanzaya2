@@ -283,7 +283,7 @@ export default function MultiSelect({
                     <div
                         ref={menuRef}
                         style={menuStyle}
-                        className="z-[120] bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden"
+                        className="z-[120] bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden animate-dropdown-enter"
                     >
                         <div
                             ref={listRef}

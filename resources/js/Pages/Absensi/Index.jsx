@@ -1160,7 +1160,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
 
             {/* Webcam Modal */}
             {showWebcamModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 animate-backdrop-enter">
                     <input
                         type="file"
                         accept="image/*"
@@ -1169,7 +1169,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                         onChange={handleFileInput}
                         className="hidden"
                     />
-                    <div className="bg-white rounded-2xl overflow-hidden w-full max-w-md shadow-2xl flex flex-col">
+                    <div className="bg-white rounded-2xl overflow-hidden w-full max-w-md shadow-2xl flex flex-col animate-modal-enter">
                         <div className="p-4 bg-gray-50 border-b border-gray-100 flex justify-between items-start gap-3">
                             <div>
                                 <h3 className="font-bold text-gray-800 flex items-center gap-2">

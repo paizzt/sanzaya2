@@ -910,6 +910,8 @@ export default function UcApproval({
                         </div>
                     </div>
 
+                    {/* Active Section Content */}
+                    <div key={activeSection} className="animate-panel-enter">
                     {/* Empty State */}
                     {activeList.length === 0 ? (
                         <div className="px-6 py-14 text-center bg-white">
@@ -1555,6 +1557,7 @@ export default function UcApproval({
                             </div>
                         </>
                     )}
+                    </div>
                 </div>
             </div>
 

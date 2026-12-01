@@ -294,10 +294,10 @@ export default function Index({ products }) {
 
                 {/* MODAL FORM (Tambah/Edit) */}
                 {isModalOpen && (
-                    <div className="fixed inset-0 z-50 overflow-y-auto flex justify-center items-start pt-10 pb-10 px-4 bg-gray-900/50 backdrop-blur-sm custom-scrollbar">
-                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl transform transition-all my-auto">
+                    <div className="fixed inset-0 z-50 overflow-y-auto flex justify-center items-start pt-10 pb-10 px-4 bg-gray-900/50 backdrop-blur-sm custom-scrollbar animate-backdrop-enter">
+                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl my-auto animate-modal-enter">
                             <form onSubmit={handleSubmit}>
-                                <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-white rounded-t-3xl">
+                                <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-white rounded-t-2xl">
                                     <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                                         <Box className="w-6 h-6 text-blue-600"/>
                                         {isEditMode ? 'Edit Data Produk' : 'Tambah Produk Baru'}

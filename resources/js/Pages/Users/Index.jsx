@@ -1205,7 +1205,7 @@ export default function Index({
                 {/* MODAL FORM (TABBED, RESPONSIVE, SOLID) */}
                 {isModalOpen && typeof document !== 'undefined' && createPortal(
                     <div
-                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
+                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4 animate-backdrop-enter"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setIsModalOpen(false);
                         }}
@@ -1214,7 +1214,7 @@ export default function Index({
                         aria-label={isEditMode ? 'Edit Pengguna' : 'Tambah Pengguna Baru'}
                     >
                         <div
-                            className="bg-white rounded-t-3xl sm:rounded-2xl max-w-5xl w-full max-h-[94dvh] sm:max-h-[90dvh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden"
+                            className="bg-white rounded-t-2xl sm:rounded-2xl max-w-5xl w-full max-h-[94dvh] sm:max-h-[90dvh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden animate-modal-enter"
                             onClick={(e) => e.stopPropagation()}
                         >
                             {/* Sticky Modal Header */}
@@ -2047,7 +2047,7 @@ export default function Index({
                 {/* MODAL PREVIEW DETAIL KARYAWAN (SOLID, RESPONSIVE) */}
                 {isPreviewModalOpen && previewUser && typeof document !== 'undefined' && createPortal(
                     <div
-                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
+                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4 animate-backdrop-enter"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setIsPreviewModalOpen(false);
                         }}
@@ -2056,7 +2056,7 @@ export default function Index({
                         aria-label={`Detail Karyawan ${previewUser.name}`}
                     >
                         <div
-                            className="bg-white rounded-t-3xl sm:rounded-2xl max-w-4xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden"
+                            className="bg-white rounded-t-2xl sm:rounded-2xl max-w-4xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden animate-modal-enter"
                             onClick={(e) => e.stopPropagation()}
                         >
                             <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-slate-900 text-white shrink-0">
@@ -2356,7 +2356,7 @@ export default function Index({
                 {/* MODAL BARCODE (SOLID, RESPONSIVE) */}
                 {barcodeModalOpen && barcodeUser && typeof document !== 'undefined' && createPortal(
                     <div
-                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4"
+                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/35 backdrop-blur-sm p-0 sm:p-4 animate-backdrop-enter"
                         onClick={(e) => {
                             if (e.target === e.currentTarget) setBarcodeModalOpen(false);
                         }}
@@ -2365,7 +2365,7 @@ export default function Index({
                         aria-label={`Unduh Barcode ${barcodeUser.name}`}
                     >
                         <div
-                            className="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-gray-200 w-full sm:max-w-sm overflow-hidden flex flex-col max-h-[90dvh]"
+                            className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl border border-gray-200 w-full sm:max-w-sm overflow-hidden flex flex-col max-h-[90dvh] animate-modal-enter"
                             onClick={(e) => e.stopPropagation()}
                         >
                             <div className="px-5 py-4 bg-slate-900 text-white flex justify-between items-center shrink-0">

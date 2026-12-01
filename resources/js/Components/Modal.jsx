@@ -39,10 +39,10 @@ export default function Modal({
                 onClose={close}
             >
                 <TransitionChild
-                    enter="ease-out duration-250"
+                    enter="ease-snappy duration-200"
                     enterFrom="opacity-0"
                     enterTo="opacity-100"
-                    leave="ease-in duration-200"
+                    leave="ease-in duration-150"
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
@@ -50,12 +50,12 @@ export default function Modal({
                 </TransitionChild>
 
                 <TransitionChild
-                    enter="ease-out duration-250"
-                    enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                    enter="ease-snappy duration-200"
+                    enterFrom="opacity-0 translate-y-3 sm:scale-[0.98]"
                     enterTo="opacity-100 translate-y-0 sm:scale-100"
-                    leave="ease-in duration-200"
+                    leave="ease-in duration-150"
                     leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                    leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                    leaveTo="opacity-0 translate-y-2 sm:scale-[0.98]"
                 >
                     <DialogPanel
                         className={`relative z-10 transform overflow-y-auto max-h-[92vh] rounded-2xl bg-white shadow-2xl border border-gray-200 transition-all w-full sm:mx-auto ${maxWidthClass}`}

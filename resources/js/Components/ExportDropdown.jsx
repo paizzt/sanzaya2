@@ -308,7 +308,7 @@ export default function ExportDropdown({
                                 >
                                     <SlidersHorizontal className="w-3.5 h-3.5" />
                                     Pengaturan
-                                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${mobileSettingsOpen ? 'rotate-180' : ''}`} />
+                                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ease-snappy ${mobileSettingsOpen ? 'rotate-180' : ''}`} />
                                 </button>
                             )}
                         </div>
@@ -316,7 +316,7 @@ export default function ExportDropdown({
                         <div className="flex flex-col md:flex-row gap-4 sm:gap-5">
                             {/* Settings Sidebar (Only for PDF) */}
                             {currentTab === 'pdf' && effectivePdfRoute && (
-                                <div className={`${mobileSettingsOpen ? 'block' : 'hidden'} md:block w-full md:w-72 flex-shrink-0 bg-gray-50 rounded-xl p-4 border border-gray-200 overflow-y-auto max-h-[45vh] md:max-h-[68vh]`}>
+                                <div className={`${mobileSettingsOpen ? 'block animate-panel-enter' : 'hidden'} md:block w-full md:w-72 flex-shrink-0 bg-gray-50 rounded-xl p-4 border border-gray-200 overflow-y-auto max-h-[45vh] md:max-h-[68vh]`}>
                                     <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2 mb-3.5 border-b border-gray-200 pb-2">
                                         <Settings2 className="w-4 h-4 text-blue-600" />
                                         Pengaturan Halaman PDF

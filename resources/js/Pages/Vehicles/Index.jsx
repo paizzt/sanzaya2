@@ -337,8 +337,8 @@ export default function Index({ vehicles }) {
 
             {/* Modal Detail Armada */}
             {isModalOpen && selectedVehicle && (
-                <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/35 backdrop-blur-sm p-4">
-                    <div className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+                <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/35 backdrop-blur-sm p-4 animate-backdrop-enter">
+                    <div className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-modal-enter">
                         
                         {/* Header Modal */}
                         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
@@ -664,8 +664,8 @@ export default function Index({ vehicles }) {
             )}
 
             {isUsageFormOpen && (
-                <div className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/35 backdrop-blur-sm p-4">
-                    <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+                <div className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/35 backdrop-blur-sm p-4 animate-backdrop-enter">
+                    <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-modal-enter">
                         <form onSubmit={handleUsageSubmit}>
                             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
                                 <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">

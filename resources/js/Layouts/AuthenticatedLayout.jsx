@@ -75,25 +75,27 @@ const SidebarItem = ({ item, sidebarCollapsed, setSidebarCollapsed }) => {
                     {!sidebarCollapsed && <span className="whitespace-nowrap overflow-hidden text-sm truncate">{item.name}</span>}
                 </div>
                 {!sidebarCollapsed && (
-                    <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-blue-600' : 'text-gray-400'}`} />
+                    <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-200 ease-snappy ${isOpen ? 'rotate-180 text-blue-600' : 'text-gray-400'}`} />
                 )}
             </button>
             
-            <div className={`overflow-hidden transition-all duration-200 ${isOpen && !sidebarCollapsed ? 'max-h-[520px] opacity-100 mt-1.5' : 'max-h-0 opacity-0'}`}>
-                <div className="flex flex-col gap-1 ml-6 pl-3 pr-1 py-1 border-l-2 border-gray-200">
-                    {item.children.filter(c => c.show !== false).map(child => (
-                        <Link
-                            key={child.name}
-                            href={child.href}
-                            className={`px-3 py-2 text-sm rounded-lg transition-colors duration-150 ${
-                                child.active
-                                    ? 'bg-blue-600 text-white font-semibold shadow-sm'
-                                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 font-medium'
-                            }`}
-                        >
-                            {child.name}
-                        </Link>
-                    ))}
+            <div className={`grid transition-[grid-template-rows,opacity] duration-200 ease-snappy ${isOpen && !sidebarCollapsed ? 'grid-rows-[1fr] opacity-100 mt-1.5' : 'grid-rows-[0fr] opacity-0'}`}>
+                <div className="overflow-hidden">
+                    <div className="flex flex-col gap-1 ml-6 pl-3 pr-1 py-1 border-l-2 border-gray-200">
+                        {item.children.filter(c => c.show !== false).map(child => (
+                            <Link
+                                key={child.name}
+                                href={child.href}
+                                className={`px-3 py-2 text-sm rounded-lg transition-colors duration-150 ${
+                                    child.active
+                                        ? 'bg-blue-600 text-white font-semibold shadow-sm'
+                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 font-medium'
+                                }`}
+                            >
+                                {child.name}
+                            </Link>
+                        ))}
+                    </div>
                 </div>
             </div>
         </div>
@@ -357,7 +359,7 @@ export default function Authenticated({ user, header, children }) {
     return (
         <div className="min-h-screen bg-gray-50 flex overflow-x-hidden w-full max-w-full">
             {/* Sidebar Desktop */}
-            <aside className={`hidden lg:flex flex-col bg-white border-r border-gray-200 shadow-sm fixed h-full z-20 transition-all duration-300 ${sidebarCollapsed ? 'w-20' : 'w-64'}`}>
+            <aside className={`hidden lg:flex flex-col bg-white border-r border-gray-200 shadow-sm fixed h-full z-20 transition-[width] duration-300 ease-snappy ${sidebarCollapsed ? 'w-20' : 'w-64'}`}>
                 <div className="p-6 flex items-center justify-center h-28 border-b border-gray-100 mb-2">
                     <Link href={route('dashboard')} className={`relative flex items-center justify-center bg-white rounded-2xl shadow-sm border border-gray-200 hover:border-blue-300 transition-colors duration-200 group overflow-hidden ${sidebarCollapsed ? 'w-12 h-12 p-2' : 'w-full h-16 p-2'}`}>
                         {auth.user?.company?.logo ? (
@@ -392,7 +394,7 @@ export default function Authenticated({ user, header, children }) {
             </aside>
 
             {/* Main Content Area */}
-            <div className={`flex-1 min-w-0 max-w-full overflow-x-hidden flex flex-col min-h-screen transition-all duration-300 ${sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'}`}>
+            <div className={`flex-1 min-w-0 max-w-full overflow-x-hidden flex flex-col min-h-screen transition-[padding-left] duration-300 ease-snappy ${sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'}`}>
                 {/* Topbar */}
                 <header className="bg-white sticky top-0 z-50 border-b border-gray-200 shadow-sm transition-all duration-300">
                     <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
@@ -461,12 +463,12 @@ export default function Authenticated({ user, header, children }) {
                                             </Menu.Button>
                                             <Transition
                                                 as={Fragment}
-                                                enter="transition ease-out duration-150"
-                                                enterFrom="opacity-0 scale-95"
-                                                enterTo="opacity-100 scale-100"
+                                                enter="transition ease-snappy duration-150"
+                                                enterFrom="opacity-0 -translate-y-1 scale-[0.98]"
+                                                enterTo="opacity-100 translate-y-0 scale-100"
                                                 leave="transition ease-in duration-100"
-                                                leaveFrom="opacity-100 scale-100"
-                                                leaveTo="opacity-0 scale-95"
+                                                leaveFrom="opacity-100 translate-y-0 scale-100"
+                                                leaveTo="opacity-0 -translate-y-1 scale-[0.98]"
                                             >
                                                 <Menu.Items className="absolute -right-14 sm:right-0 z-[80] mt-2 w-[290px] sm:w-80 origin-top-right rounded-2xl bg-white shadow-xl border border-gray-200 focus:outline-none overflow-hidden">
                                                     <div className="px-4 py-3 border-b border-gray-200 flex justify-between items-center bg-gray-50">
@@ -541,9 +543,21 @@ export default function Authenticated({ user, header, children }) {
                 </header>
 
                 {/* Mobile Menu */}
-                <div className={`lg:hidden fixed inset-0 z-[60] transform transition-transform duration-300 ${showingNavigationDropdown ? 'translate-x-0' : '-translate-x-full'}`}>
-                    <div className="absolute inset-0 bg-gray-900/50 backdrop-blur-sm" onClick={() => setShowingNavigationDropdown(false)}></div>
-                    <aside className="absolute left-0 top-0 bottom-0 w-64 bg-white shadow-xl flex flex-col">
+                <div
+                    aria-hidden={!showingNavigationDropdown}
+                    className={`lg:hidden fixed inset-0 z-[60] transition-opacity duration-200 ease-snappy ${
+                        showingNavigationDropdown ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                    }`}
+                >
+                    <div
+                        className="absolute inset-0 bg-gray-900/50 backdrop-blur-sm"
+                        onClick={() => setShowingNavigationDropdown(false)}
+                    />
+                    <aside
+                        className={`absolute left-0 top-0 bottom-0 w-64 bg-white shadow-xl flex flex-col transform transition-transform duration-300 ease-snappy ${
+                            showingNavigationDropdown ? 'translate-x-0' : '-translate-x-full'
+                        }`}
+                    >
                         <div className="p-6 flex items-center border-b border-gray-200 relative h-24">
                             <div className="flex-1 flex justify-center w-full px-2">
                                 <Link href={route("dashboard")} className="relative flex items-center justify-center bg-white rounded-2xl shadow-sm border border-gray-200 p-2 h-16 w-full max-w-[200px]">
@@ -583,8 +597,8 @@ export default function Authenticated({ user, header, children }) {
                     </div>
                 )}
 
-                <main className="flex-1 min-w-0 max-w-full overflow-x-hidden px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 lg:pt-4 pb-24 lg:pb-8 transition-all duration-300">
-                    <div className="max-w-7xl mx-auto">
+                <main className="flex-1 min-w-0 max-w-full overflow-x-hidden px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 lg:pt-4 pb-24 lg:pb-8">
+                    <div key={url.split('?')[0]} className="max-w-7xl mx-auto animate-page-enter">
                         {children}
                     </div>
                 </main>

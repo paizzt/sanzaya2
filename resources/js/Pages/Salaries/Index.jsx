@@ -846,7 +846,7 @@ export default function Index({
 
                                         {/* Expanded Mobile Detail */}
                                         {isExpanded && (
-                                            <div className="pt-2 space-y-2.5">
+                                            <div className="pt-2 space-y-2.5 animate-panel-enter">
                                                 <div className="bg-gray-50 p-3.5 rounded-xl border border-gray-200 space-y-2.5 text-xs">
                                                     <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200">
                                                         <span className="font-bold text-gray-900">Rincian Lengkap</span>
@@ -1048,7 +1048,7 @@ export default function Index({
                                                 {isExpanded && (
                                                     <tr key={`${p.id}-detail`} className="bg-gray-50">
                                                         <td colSpan="9" className="p-4">
-                                                            <div className="bg-white p-4 rounded-xl border border-gray-200 space-y-3">
+                                                            <div className="bg-white p-4 rounded-xl border border-gray-200 space-y-3 animate-panel-enter">
                                                                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-gray-200">
                                                                     <div className="text-xs font-bold text-gray-900">
                                                                         {p.user?.name} &bull; {MONTHS.find((m) => m.value === p.period_month)?.label} {p.period_year}

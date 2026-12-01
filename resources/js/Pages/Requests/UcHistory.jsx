@@ -720,7 +720,7 @@ export default function UcHistory({ requests = [], activeUcs = [], companies = [
                                                         </span>
                                                     </div>
                                                     <ChevronDown
-                                                        className={`w-5 h-5 text-gray-400 shrink-0 transition-transform duration-200 ${
+                                                        className={`w-5 h-5 text-gray-400 shrink-0 transition-transform duration-200 ease-snappy ${
                                                             isExpanded ? 'rotate-180 text-blue-600' : ''
                                                         }`}
                                                     />
@@ -729,7 +729,7 @@ export default function UcHistory({ requests = [], activeUcs = [], companies = [
 
                                             {/* Rincian Lengkap */}
                                             {isExpanded && (
-                                                <div className="px-4 sm:px-6 py-5 border-t border-gray-200 bg-white space-y-5">
+                                                <div className="px-4 sm:px-6 py-5 border-t border-gray-200 bg-white space-y-5 animate-panel-enter">
                                                     {/* Informasi Utama Grid */}
                                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                                                         <div className="bg-gray-50 border border-gray-200 rounded-xl p-3">

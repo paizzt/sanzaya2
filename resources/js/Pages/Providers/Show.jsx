@@ -394,8 +394,8 @@ export default function Show({ provider, products, filters }) {
 
                 {/* MODAL FOR ADD/EDIT PRODUCT */}
                 {isModalOpen && (
-                    <div className="fixed inset-0 z-50 overflow-y-auto flex justify-center items-center p-4 bg-gray-900/50 backdrop-blur-sm">
-                        <div className="bg-white rounded-2xl max-w-3xl w-full shadow-2xl transform transition-all flex flex-col max-h-[90vh]">
+                    <div className="fixed inset-0 z-50 overflow-y-auto flex justify-center items-center p-4 bg-gray-900/50 backdrop-blur-sm animate-backdrop-enter">
+                        <div className="bg-white rounded-2xl max-w-3xl w-full shadow-2xl flex flex-col max-h-[90vh] animate-modal-enter">
                             <div className="flex justify-between items-center p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
                                 <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                                     <div className={`p-2 rounded-xl text-white ${isEditMode ? 'bg-blue-600' : 'bg-slate-900'}`}>
