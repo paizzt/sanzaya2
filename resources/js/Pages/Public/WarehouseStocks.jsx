@@ -105,8 +105,8 @@ export default function WarehouseStocksPublic({ items = [], filters }) {
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <span className={`px-2.5 py-0.5 rounded-full font-medium ${
                                                         item.minimum_stock !== null && item.minimum_stock !== undefined && Number(item.quantity) <= Number(item.minimum_stock) 
-                                                            ? 'bg-red-50 text-red-700' 
-                                                            : 'bg-green-50 text-green-700'
+                                                            ? 'bg-red-600 text-white' 
+                                                            : 'bg-emerald-600 text-white'
                                                     }`}>
                                                         {item.quantity}
                                                     </span>

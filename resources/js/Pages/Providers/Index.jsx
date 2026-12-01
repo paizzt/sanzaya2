@@ -225,10 +225,10 @@ export default function Index({ providers, filters }) {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 mt-4">
                     <div 
                         onClick={() => setFilterType(filterType === 'Alat' ? 'All' : 'Alat')}
-                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'Alat' ? 'border-blue-500 ring-2 ring-blue-100 bg-blue-50' : 'border-gray-100 hover:border-blue-200 hover:shadow-md'}`}
+                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'Alat' ? 'border-blue-600 ring-2 ring-blue-600' : 'border-gray-200 hover:border-blue-400'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
-                            <div className="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center">
                                 <Wrench className="w-6 h-6 text-blue-600" />
                             </div>
                         </div>
@@ -238,10 +238,10 @@ export default function Index({ providers, filters }) {
 
                     <div 
                         onClick={() => setFilterType(filterType === 'BMHP' ? 'All' : 'BMHP')}
-                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'BMHP' ? 'border-teal-500 ring-2 ring-teal-100 bg-teal-50' : 'border-gray-100 hover:border-teal-200 hover:shadow-md'}`}
+                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'BMHP' ? 'border-emerald-600 ring-2 ring-emerald-600' : 'border-gray-200 hover:border-emerald-400'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
-                            <div className="w-12 h-12 rounded-2xl bg-teal-100 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center">
                                 <FileText className="w-6 h-6 text-teal-600" />
                             </div>
                         </div>
@@ -251,10 +251,10 @@ export default function Index({ providers, filters }) {
 
                     <div 
                         onClick={() => setFilterType(filterType === 'Distributor' ? 'All' : 'Distributor')}
-                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'Distributor' ? 'border-indigo-500 ring-2 ring-indigo-100 bg-indigo-50' : 'border-gray-100 hover:border-indigo-200 hover:shadow-md'}`}
+                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'Distributor' ? 'border-slate-900 ring-2 ring-slate-900' : 'border-gray-200 hover:border-slate-400'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
-                            <div className="w-12 h-12 rounded-2xl bg-indigo-100 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center">
                                 <Building className="w-6 h-6 text-indigo-600" />
                             </div>
                         </div>
@@ -264,10 +264,10 @@ export default function Index({ providers, filters }) {
 
                     <div 
                         onClick={() => setFilterType(filterType === 'Non Distributor' ? 'All' : 'Non Distributor')}
-                        className={`bg-white rounded-3xl p-6 shadow-sm border cursor-pointer transition-all ${filterType === 'Non Distributor' ? 'border-orange-500 ring-2 ring-orange-100 bg-orange-50' : 'border-gray-100 hover:border-orange-200 hover:shadow-md'}`}
+                        className={`bg-white rounded-2xl p-6 shadow-sm border cursor-pointer transition-colors ${filterType === 'Non Distributor' ? 'border-amber-600 ring-2 ring-amber-600' : 'border-gray-200 hover:border-amber-400'}`}
                     >
                         <div className="flex items-center justify-between mb-4">
-                            <div className="w-12 h-12 rounded-2xl bg-orange-100 flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center">
                                 <ShieldCheck className="w-6 h-6 text-orange-600" />
                             </div>
                         </div>
@@ -297,7 +297,7 @@ export default function Index({ providers, filters }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                         <div className="relative w-full sm:w-96">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -438,7 +438,7 @@ export default function Index({ providers, filters }) {
                 {/* MODAL FORM (Tambah/Edit) */}
                 {isModalOpen && (
                     <div className="fixed inset-0 z-50 overflow-y-auto flex justify-center items-start pt-10 pb-10 px-4 bg-gray-900/50 backdrop-blur-sm custom-scrollbar">
-                        <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl transform transition-all my-auto">
+                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl transform transition-all my-auto">
                             <form onSubmit={handleSubmit}>
                                 <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-white rounded-t-3xl">
                                     <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
@@ -572,7 +572,7 @@ export default function Index({ providers, filters }) {
                                         </h4>
                                         <div className="flex flex-wrap gap-2">
                                             {editingProvider.mappings.map(m => (
-                                                <span key={m.id} className="inline-flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 pl-3 pr-1 py-1 rounded-lg text-sm font-medium">
+                                                <span key={m.id} className="inline-flex items-center gap-1 bg-emerald-600 text-white border border-emerald-700 pl-3 pr-1 py-1 rounded-lg text-sm font-medium">
                                                     {m.raw_name}
                                                     <button type="button" onClick={() => handleDeleteMapping(m.id, m.raw_name)} className="p-0.5 hover:bg-green-200 rounded text-green-600 hover:text-green-800 transition-colors">
                                                         <X className="w-3 h-3" />

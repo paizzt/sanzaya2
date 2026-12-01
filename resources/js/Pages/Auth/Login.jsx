@@ -82,7 +82,7 @@ export default function Login({ status, canResetPassword }) {
                 <Head title="Masuk" />
 
             {status && (
-                <div className="mb-6 text-sm font-medium text-green-600 bg-green-50 p-4 rounded-xl border border-green-100">
+                <div className="mb-6 text-sm font-medium text-emerald-800 bg-gray-50 p-4 rounded-xl border border-emerald-400">
                     {status}
                 </div>
             )}
@@ -188,7 +188,7 @@ export default function Login({ status, canResetPassword }) {
             <div className="fixed bottom-6 right-6 z-50">
                 <button
                     onClick={() => setIsWbsModalOpen(true)}
-                    className="flex items-center justify-center w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 hover:scale-105 active:scale-95 transition-all duration-200 group relative"
+                    className="flex items-center justify-center w-14 h-14 bg-blue-600 text-white rounded-full shadow-md hover:bg-blue-700 transition-colors group relative"
                     title="Lapor WBS (Whistleblowing System)"
                 >
                     <MessageCircle className="w-6 h-6" />

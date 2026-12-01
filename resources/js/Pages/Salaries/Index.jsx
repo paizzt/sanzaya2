@@ -17,7 +17,6 @@ import axios from 'axios';
 import {
     Download,
     Plus,
-    Sparkles,
     Search,
     Edit,
     Trash2,
@@ -583,7 +582,7 @@ export default function Index({
                                 onClick={handleBatchGenerate}
                                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-gray-900 hover:bg-gray-800 rounded-xl font-semibold text-xs text-white transition-colors"
                             >
-                                <Sparkles className="w-4 h-4" />
+                                <RefreshCw className="w-4 h-4" />
                                 Generate
                             </button>
                             <button
@@ -958,7 +957,7 @@ export default function Index({
                                                 <tr
                                                     onClick={() => setExpandedId(isExpanded ? null : p.id)}
                                                     className={`transition-colors cursor-pointer ${
-                                                        isExpanded ? 'bg-blue-50' : 'bg-white hover:bg-gray-50'
+                                                        isExpanded ? 'bg-gray-100' : 'bg-white hover:bg-gray-50'
                                                     }`}
                                                 >
                                                     <td className="px-5 py-3.5">
@@ -1718,7 +1717,7 @@ export default function Index({
                         </div>
 
                         {/* THP & Status */}
-                        <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
                                 <span className="text-xs font-bold text-emerald-900 uppercase block tracking-wide">Gaji Bersih (THP)</span>
                                 <span className="text-xl font-extrabold text-emerald-800 tabular-nums">{formatRp(computedTotals.totalDiterima)}</span>
@@ -1809,7 +1808,7 @@ export default function Index({
                                 </div>
                             </div>
 
-                            <div className="bg-emerald-50 border border-emerald-300 p-3.5 rounded-xl flex justify-between items-center">
+                            <div className="bg-gray-50 border border-gray-300 p-3.5 rounded-xl flex justify-between items-center">
                                 <span className="font-bold text-emerald-900 uppercase tracking-wide">Gaji Bersih (THP)</span>
                                 <span className="text-base font-extrabold text-emerald-800 tabular-nums">{formatRp(previewPayroll.total_diterima)}</span>
                             </div>

@@ -199,7 +199,7 @@ export default function Index({ vehicles }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left text-gray-500">
                             <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-100">
@@ -338,7 +338,7 @@ export default function Index({ vehicles }) {
             {/* Modal Detail Armada */}
             {isModalOpen && selectedVehicle && (
                 <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/35 backdrop-blur-sm p-4">
-                    <div className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                    <div className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
                         
                         {/* Header Modal */}
                         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
@@ -598,7 +598,7 @@ export default function Index({ vehicles }) {
                                                             if (isInUse) setCurrentUsageId(latestUsage.id);
                                                             setIsUsageFormOpen(true);
                                                         }}
-                                                        className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1 ${isInUse ? 'bg-orange-50 hover:bg-orange-100 text-orange-600' : 'bg-green-50 hover:bg-green-100 text-green-600'}`}
+                                                        className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-1 text-white ${isInUse ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
                                                     >
                                                         <Plus className="w-4 h-4 mr-2" /> Catat {isInUse ? "Pulang" : "Pergi"}
                                                     </button>
@@ -665,7 +665,7 @@ export default function Index({ vehicles }) {
 
             {isUsageFormOpen && (
                 <div className="fixed inset-0 z-[95] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-gray-900/35 backdrop-blur-sm p-4">
-                    <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                    <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
                         <form onSubmit={handleUsageSubmit}>
                             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white sticky top-0 z-10">
                                 <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">

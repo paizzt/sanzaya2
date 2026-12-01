@@ -36,9 +36,9 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
 
     const getActionColor = (action) => {
         switch (action) {
-            case 'Created': return 'text-emerald-700 bg-emerald-50 border-emerald-200';
-            case 'Updated': return 'text-blue-700 bg-blue-50 border-blue-200';
-            case 'Deleted': return 'text-rose-700 bg-rose-50 border-rose-200';
+            case 'Created': return 'text-white bg-emerald-600 border-emerald-600';
+            case 'Updated': return 'text-white bg-blue-600 border-blue-600';
+            case 'Deleted': return 'text-white bg-red-600 border-red-600';
             default: return 'text-gray-700 bg-gray-50 border-gray-200';
         }
     };
@@ -129,7 +129,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                         {/* Header & Filter */}
                         <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                                <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white">
                                     <History className="w-5 h-5" />
                                 </div>
                                 <div>
@@ -268,7 +268,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                 <div className="p-6">
                     <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
                         <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                            <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white">
                                 <History className="w-5 h-5" />
                             </div>
                             <div>
@@ -312,7 +312,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                     <div className="font-semibold text-rose-600 mb-3 flex items-center gap-2">
                                         Data Lama
                                     </div>
-                                    <div className="bg-rose-50 p-4 rounded-xl border border-rose-100 text-sm overflow-x-auto">
+                                    <div className="bg-gray-50 p-4 rounded-xl border border-red-300 text-sm overflow-x-auto">
                                         {renderJsonData(selectedLog?.old_values)}
                                     </div>
                                 </div>
@@ -320,7 +320,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                     <div className="font-semibold text-emerald-600 mb-3 flex items-center gap-2">
                                         Data Baru
                                     </div>
-                                    <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100 text-sm overflow-x-auto">
+                                    <div className="bg-gray-50 p-4 rounded-xl border border-emerald-300 text-sm overflow-x-auto">
                                         {renderJsonData(selectedLog?.new_values)}
                                     </div>
                                 </div>
@@ -349,7 +349,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                         </button>
                                     )}
                                 </div>
-                                <div className={`p-4 rounded-xl border text-sm overflow-x-auto ${selectedLog?.action === 'Deleted' ? 'bg-rose-50 border-rose-100' : 'bg-emerald-50 border-emerald-100'}`}>
+                                <div className={`p-4 rounded-xl border text-sm overflow-x-auto bg-gray-50 ${selectedLog?.action === 'Deleted' ? 'border-red-300' : 'border-emerald-300'}`}>
                                     {renderJsonData(selectedLog?.action === 'Deleted' ? selectedLog?.old_values : selectedLog?.new_values)}
                                 </div>
                             </div>

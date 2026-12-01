@@ -111,7 +111,7 @@ export default function SignaturePad({ onEnd }) {
             <button
                 type="button"
                 onClick={clearCanvas}
-                className="inline-flex items-center justify-center min-h-[40px] text-xs sm:text-sm text-red-700 hover:text-red-800 font-semibold px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 transition-colors"
+                className="inline-flex items-center justify-center min-h-[40px] text-xs sm:text-sm text-red-700 hover:text-white font-semibold px-3.5 py-2 rounded-xl bg-white hover:bg-red-600 border border-red-300 transition-colors"
             >
                 Hapus Tanda Tangan
             </button>

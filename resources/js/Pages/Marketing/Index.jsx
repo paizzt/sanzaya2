@@ -348,7 +348,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                         </div>
 
                         {/* Card ke-2: Total Penjualan Perbulan */}
-                        <Link href={route('reports.index')} className="bg-emerald-50 rounded-2xl p-4 sm:p-6 shadow-sm border border-emerald-200 hover:border-emerald-300 transition-colors block min-w-0">
+                        <Link href={route('reports.index')} className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-200 hover:border-emerald-500 transition-colors block min-w-0">
                             <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4 min-w-0">
                                 <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center bg-emerald-600 text-white shadow-sm font-bold text-xs sm:text-sm shrink-0 tabular-nums">
                                     {spreadsheet?.monthly_target > 0
@@ -376,7 +376,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                         : 0}%
                                 </span>
                             </div>
-                            <div className="w-full bg-emerald-100 rounded-full h-2 sm:h-2.5 overflow-hidden">
+                            <div className="w-full bg-gray-200 rounded-full h-2 sm:h-2.5 overflow-hidden">
                                 <div
                                     className="bg-emerald-500 h-full rounded-full transition-all duration-1000"
                                     style={{
@@ -409,7 +409,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                     {/* Form Laporan Harian */}
                     {activeTab === 'laporan' && (
                         <div className="lg:col-span-2 min-w-0">
-                            <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 min-w-0">
+                            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 min-w-0">
                                 <h3 className="font-bold text-base sm:text-lg text-gray-800 mb-3 sm:mb-5 border-b border-gray-100 pb-3 sm:pb-4">
                                     Form Laporan Harian
                                 </h3>
@@ -622,7 +622,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                     {/* Form Target Bulanan */}
                     {activeTab === 'target' && (
                         <div className="lg:col-span-2 min-w-0">
-                            <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 min-w-0">
+                            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 min-w-0">
                                 <h3 className="font-bold text-base sm:text-lg text-gray-800 mb-1.5">
                                     Target Bulanan Sales
                                 </h3>
@@ -655,7 +655,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                                     type="button"
                                                     onClick={copyLastTarget}
                                                     disabled={isCopyingLastTarget}
-                                                    className="inline-flex items-center text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-2 min-h-[36px] rounded-xl transition-colors border border-blue-200 disabled:opacity-50 shrink-0"
+                                                    className="inline-flex items-center text-xs font-semibold text-gray-800 bg-white hover:bg-gray-100 px-3 py-2 min-h-[36px] rounded-xl transition-colors border border-gray-300 disabled:opacity-50 shrink-0"
                                                 >
                                                     <svg className="w-3.5 h-3.5 mr-1.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path></svg>
                                                     {isCopyingLastTarget ? 'Menyalin...' : 'Salin Outlet Bulan Lalu'}
@@ -750,7 +750,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                         </div>
 
                                         {targetData.target_outlets.filter(item => typeof item === 'string').length > 0 && (
-                                            <div className="mb-4 bg-blue-50 p-3.5 sm:p-4 rounded-xl border border-blue-100 min-w-0">
+                                            <div className="mb-4 bg-gray-50 p-3.5 sm:p-4 rounded-xl border border-gray-200 min-w-0">
                                                 <h4 className="font-bold text-gray-700 mb-2 text-xs sm:text-sm">Outlet Tambahan Manual:</h4>
                                                 <div className="flex flex-wrap gap-2">
                                                     {targetData.target_outlets.filter(item => typeof item === 'string').map((outletName, idx) => (
@@ -805,7 +805,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => setExpandedTypes([...expandedTypes, type])}
-                                                                    className="w-full sm:w-auto text-blue-600 hover:text-blue-700 text-xs sm:text-sm font-semibold transition-colors bg-blue-50 hover:bg-blue-100 px-4 py-2.5 min-h-[40px] rounded-xl"
+                                                                    className="w-full sm:w-auto text-gray-800 hover:bg-gray-100 text-xs sm:text-sm font-semibold transition-colors bg-white border border-gray-300 px-4 py-2.5 min-h-[40px] rounded-xl"
                                                                 >
                                                                     Tampilkan {typeOutlets.length - 5} lainnya...
                                                                 </button>
@@ -842,7 +842,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                     {/* Rekap Laporan Harian */}
                     {activeTab === 'rekap_laporan' && (
                         <div className="lg:col-span-2 min-w-0">
-                            <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 min-w-0">
+                            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 min-w-0">
                                 <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3 sm:pb-4">
                                     <h3 className="font-bold text-base sm:text-lg text-gray-800">
                                         Rekap Laporan Harian
@@ -933,7 +933,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                     {/* Rekap Target Bulanan */}
                     {activeTab === 'rekap_target' && (
                         <div className="lg:col-span-2 min-w-0">
-                            <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 min-w-0">
+                            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 min-w-0">
                                 <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-3 sm:pb-4">
                                     <h3 className="font-bold text-base sm:text-lg text-gray-800">
                                         Rekap Target Bulanan
@@ -996,14 +996,14 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
 
                     {/* Riwayat Kunjungan */}
                     <div className="lg:col-span-1 min-w-0">
-                        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 h-full min-w-0">
+                        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 h-full min-w-0">
                             <h3 className="font-bold text-base sm:text-lg text-gray-800 mb-4 sm:mb-6 border-b border-gray-100 pb-3 sm:pb-4">
                                 Riwayat Kunjungan
                             </h3>
 
                             {reports.length === 0 ? (
                                 <div className="text-center py-8 sm:py-10 text-gray-500 text-sm">
-                                    <MapPin className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 opacity-20" />
+                                    <MapPin className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-3 text-gray-300" />
                                     <p>Belum ada riwayat hari ini</p>
                                 </div>
                             ) : (

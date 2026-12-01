@@ -117,7 +117,7 @@ export default function Form({ vehicle }) {
                 <form onSubmit={submit} className="space-y-6">
                     
                     {/* Data Kendaraan */}
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                         <h4 className="text-lg font-bold text-gray-800 flex items-center gap-2 mb-6 border-b pb-4">
                             <Truck className="w-5 h-5 text-blue-600" />
                             Informasi Kendaraan
@@ -230,7 +230,7 @@ export default function Form({ vehicle }) {
                     </div>
 
                     {/* Administrasi & Legalitas */}
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                         <h4 className="text-lg font-bold text-gray-800 flex items-center gap-2 mb-6 border-b pb-4">
                             <FileText className="w-5 h-5 text-indigo-600" />
                             Administrasi & Legalitas
@@ -308,7 +308,7 @@ export default function Form({ vehicle }) {
                     </div>
 
                     {/* Perawatan & Operasional */}
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                         <h4 className="text-lg font-bold text-gray-800 flex items-center gap-2 mb-6 border-b pb-4">
                             <Wrench className="w-5 h-5 text-orange-600" />
                             Perawatan & Operasional
@@ -381,7 +381,7 @@ export default function Form({ vehicle }) {
                     </div>
 
                     {/* Target Penggantian Sparepart */}
-                    <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                         <h4 className="text-lg font-bold text-gray-800 flex items-center gap-2 mb-6 border-b pb-4">
                             <Wrench className="w-5 h-5 text-indigo-600" />
                             Target Penggantian Suku Cadang (Sparepart)

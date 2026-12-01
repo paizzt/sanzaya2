@@ -21,7 +21,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                 text: 'Informasi profil berhasil diperbarui.',
                 icon: 'success',
                 confirmButtonColor: '#0ea5e9',
-                customClass: { popup: 'rounded-3xl' },
+                customClass: { popup: 'rounded-2xl' },
                 timer: 2000,
                 showConfirmButton: false
             });
@@ -75,7 +75,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                 </div>
 
                 {mustVerifyEmail && user.email_verified_at === null && (
-                    <div className="bg-sky-50 rounded-xl p-4 border border-sky-100">
+                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
                         <p className="text-sm text-sky-800 flex items-center gap-2">
                             Alamat email Anda belum diverifikasi.
                             <Link

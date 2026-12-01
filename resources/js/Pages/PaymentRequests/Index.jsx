@@ -219,7 +219,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                             <div 
                                 onClick={() => handleFilterCard('')} 
                                 className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === '' && deadline === '' ? 'ring-2 ring-blue-400 border-blue-500' : 'border-gray-100 border-l-4 border-l-blue-500'
+                                    status === '' && deadline === '' ? 'ring-2 ring-blue-400 border-blue-500' : 'border-gray-200 hover:border-blue-400'
                                 }`}
                             >
                                 <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Total Pengajuan</p>
@@ -228,7 +228,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                             <div 
                                 onClick={() => handleFilterCard('pending')} 
                                 className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'pending' ? 'ring-2 ring-amber-400 border-amber-500' : 'border-gray-100 border-l-4 border-l-amber-500'
+                                    status === 'pending' ? 'ring-2 ring-amber-400 border-amber-500' : 'border-gray-200 hover:border-amber-400'
                                 }`}
                             >
                                 <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Menunggu</p>
@@ -237,7 +237,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                             <div 
                                 onClick={() => handleFilterCard('paid')} 
                                 className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'paid' ? 'ring-2 ring-emerald-400 border-emerald-500' : 'border-gray-100 border-l-4 border-l-emerald-500'
+                                    status === 'paid' ? 'ring-2 ring-emerald-400 border-emerald-500' : 'border-gray-200 hover:border-emerald-400'
                                 }`}
                             >
                                 <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Dibayar</p>
@@ -246,7 +246,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                             <div 
                                 onClick={() => handleFilterCard('draft')} 
                                 className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'draft' ? 'ring-2 ring-gray-400 border-gray-500' : 'border-gray-100 border-l-4 border-l-gray-400'
+                                    status === 'draft' ? 'ring-2 ring-gray-400 border-gray-500' : 'border-gray-200 hover:border-gray-400'
                                 }`}
                             >
                                 <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Revisi</p>
@@ -258,7 +258,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                             <div 
                                 onClick={() => handleFilterCard('')} 
                                 className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === '' && deadline === '' ? 'ring-2 ring-blue-400 border-blue-500' : 'border-gray-100 border-l-4 border-l-blue-500'
+                                    status === '' && deadline === '' ? 'ring-2 ring-blue-400 border-blue-500' : 'border-gray-200 hover:border-blue-400'
                                 }`}
                             >
                                 <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Total Persetujuan</p>
@@ -267,7 +267,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                             <div 
                                 onClick={() => handleFilterCard('unprocessed')} 
                                 className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'unprocessed' ? 'ring-2 ring-amber-400 border-amber-500' : 'border-gray-100 border-l-4 border-l-amber-500'
+                                    status === 'unprocessed' ? 'ring-2 ring-amber-400 border-amber-500' : 'border-gray-200 hover:border-amber-400'
                                 }`}
                             >
                                 <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Belum Diproses</p>
@@ -276,7 +276,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                             <div 
                                 onClick={() => handleFilterCard('draft')} 
                                 className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    status === 'draft' ? 'ring-2 ring-gray-400 border-gray-500' : 'border-gray-100 border-l-4 border-l-gray-400'
+                                    status === 'draft' ? 'ring-2 ring-gray-400 border-gray-500' : 'border-gray-200 hover:border-gray-400'
                                 }`}
                             >
                                 <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Revisi</p>
@@ -285,7 +285,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                             <div 
                                 onClick={() => handleFilterCard('', 'nearing')} 
                                 className={`bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    deadline === 'nearing' ? 'ring-2 ring-orange-400 border-orange-500' : 'border-gray-100 border-l-4 border-l-orange-500'
+                                    deadline === 'nearing' ? 'ring-2 ring-orange-400 border-orange-500' : 'border-gray-200 hover:border-amber-400'
                                 }`}
                             >
                                 <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Dekat Tempo</p>
@@ -294,7 +294,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                             <div 
                                 onClick={() => handleFilterCard('', 'overdue')} 
                                 className={`col-span-2 sm:col-span-1 bg-white p-3 sm:p-4 rounded-2xl shadow-xs border cursor-pointer hover:bg-gray-50 transition active:scale-[0.98] ${
-                                    deadline === 'overdue' ? 'ring-2 ring-red-400 border-red-500' : 'border-gray-100 border-l-4 border-l-red-500'
+                                    deadline === 'overdue' ? 'ring-2 ring-red-400 border-red-500' : 'border-gray-200 hover:border-red-400'
                                 }`}
                             >
                                 <p className="text-[10px] sm:text-xs text-gray-500 font-semibold uppercase truncate">Lewat Tempo</p>
@@ -349,7 +349,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                         onClick={() => setShowMobileFilter(!showMobileFilter)}
                                         className={`lg:hidden px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all shrink-0 ${
                                             activeFilterCount > 0 || showMobileFilter
-                                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                                ? 'bg-blue-600 text-white border-blue-600'
                                                 : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'
                                         }`}
                                     >
@@ -504,7 +504,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                             </div>
 
                                             {revData && (
-                                                <div className="text-xs bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-900">
+                                                <div className="text-xs bg-gray-50 border border-amber-400 rounded-xl p-2.5 text-amber-900">
                                                     <div className="flex items-center gap-1 font-bold text-amber-800 mb-1">
                                                         <AlertCircle size={14} className="text-amber-600 shrink-0" />
                                                         <span>Catatan Revisi ({revData.approver?.name || 'Finance'}):</span>
@@ -516,7 +516,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                             )}
 
                                             {!isApprovalView && !revData && pr.notes && (
-                                                <div className="text-xs text-gray-600 bg-blue-50 border border-blue-100 rounded-xl px-2.5 py-1.5 line-clamp-2">
+                                                <div className="text-xs text-gray-700 bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 line-clamp-2">
                                                     <span className="font-bold text-blue-900">Catatan:</span> {pr.notes}
                                                 </div>
                                             )}
@@ -532,7 +532,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                 <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                                                     <Link
                                                         href={route(isApprovalView ? 'payment-approvals.show' : 'payment-requests.show', pr.id)}
-                                                        className="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-xl flex items-center gap-1 transition"
+                                                        className="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg flex items-center gap-1 transition-colors"
                                                         title="Lihat Detail"
                                                     >
                                                         <Eye size={14} /> Detail
@@ -543,7 +543,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                             trigger={
                                                                 <button
                                                                     type="button"
-                                                                    className="p-2 text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 rounded-xl transition cursor-pointer"
+                                                                    className="p-2 text-red-700 hover:text-white bg-white hover:bg-red-600 border border-gray-200 rounded-lg transition-colors cursor-pointer"
                                                                     title="Unduh PDF"
                                                                 >
                                                                     <FileText size={15} />
@@ -554,7 +554,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                     {((!isApprovalView && pr.workflow_status === 'draft') || isSuperAdmin) && (
                                                         <Link
                                                             href={route(isApprovalView ? 'payment-approvals.edit' : 'payment-requests.edit', pr.id)}
-                                                            className="p-2 text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 rounded-xl transition"
+                                                            className="p-2 text-blue-700 hover:text-white bg-white hover:bg-blue-600 border border-gray-200 rounded-lg transition-colors"
                                                             title={pr.workflow_status === 'draft' ? "Perbaiki / Edit Pengajuan" : "Edit"}
                                                         >
                                                             <Edit size={15} />
@@ -564,7 +564,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDelete(pr.id)}
-                                                            className="p-2 text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 rounded-xl transition cursor-pointer"
+                                                            className="p-2 text-red-700 hover:text-white bg-white hover:bg-red-600 border border-gray-200 rounded-lg transition-colors cursor-pointer"
                                                             title="Hapus"
                                                         >
                                                             <Trash2 size={15} />
@@ -619,7 +619,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                         <div className="font-medium text-gray-800">{pr.purpose || '-'}</div>
                                                         {renderCategoryBadge(pr.category, pr.purpose)}
                                                         {isApprovalView && revData && (
-                                                            <div className="mt-1 text-[11px] text-amber-900 bg-amber-50 p-1.5 rounded-lg border border-amber-200 whitespace-normal">
+                                                            <div className="mt-1 text-[11px] text-amber-900 bg-gray-50 p-1.5 rounded-lg border border-amber-400 whitespace-normal">
                                                                 <span className="font-bold text-amber-800">Catatan Revisi: </span>{revData.notes}
                                                             </div>
                                                         )}
@@ -639,7 +639,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                     {!isApprovalView && (
                                                         <td className="px-4 py-3 whitespace-normal min-w-[180px] max-w-[260px] break-words text-xs">
                                                             {revData ? (
-                                                                <div className="bg-amber-50 border border-amber-200 rounded-lg p-2 text-amber-900">
+                                                                <div className="bg-gray-50 border border-amber-400 rounded-lg p-2 text-amber-900">
                                                                     <div className="flex items-center gap-1 font-bold text-[11px] text-amber-800 mb-0.5">
                                                                         <AlertCircle size={13} className="text-amber-600 shrink-0" />
                                                                         <span>Revisi ({revData.approver?.name || 'Finance'}):</span>

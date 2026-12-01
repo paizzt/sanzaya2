@@ -184,7 +184,7 @@ export default function Index({ products }) {
                     </button>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                         <div className="relative w-full sm:w-96">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -295,7 +295,7 @@ export default function Index({ products }) {
                 {/* MODAL FORM (Tambah/Edit) */}
                 {isModalOpen && (
                     <div className="fixed inset-0 z-50 overflow-y-auto flex justify-center items-start pt-10 pb-10 px-4 bg-gray-900/50 backdrop-blur-sm custom-scrollbar">
-                        <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl transform transition-all my-auto">
+                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl transform transition-all my-auto">
                             <form onSubmit={handleSubmit}>
                                 <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-white rounded-t-3xl">
                                     <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">

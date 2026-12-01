@@ -176,7 +176,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                     <button
                         type="button"
                         onClick={() => addSheet(logistikForm, {sheet_name:'', col_nama_pt:'', col_pelanggan:'', col_jenis_pelanggan:'', col_tanggal:'', col_nama_sales:'', col_no_faktur:'', col_id_paket:'', col_brand:'', col_nama_produk:'', col_qty:'', col_satuan:'', col_hna:'', col_subtotal:'', col_ppn:'', col_total:'', col_grand_total:'', col_jenis_barang:''})}
-                        className="inline-flex items-center justify-center gap-1.5 text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-100 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0 shadow-sm"
                     >
                         <Plus className="w-4 h-4 shrink-0" /> Tambah Sheet
                     </button>
@@ -256,7 +256,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                     <button
                         type="button"
                         onClick={() => addSheet(pesananForm, {sheet_name:'', col_tanggal:'', col_nomor_klikkan:'', col_nama_outlet:'', col_nama_produk:'', col_jumlah:'', col_satuan:'', col_harga_faktur:'', col_total_faktur:'', col_terkirim:'', col_belum_terkirim:'', col_nominal_sdh_kirim:'', col_nominal_blm_kirim:'', col_persen_terpenuhi:'', col_persen_belum_terpenuhi:'', col_keterangan:''})}
-                        className="inline-flex items-center justify-center gap-1.5 text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0 shadow-sm"
                     >
                         <Plus className="w-4 h-4 shrink-0" /> Tambah Sheet
                     </button>
@@ -331,7 +331,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                     <button
                         type="button"
                         onClick={() => addSheet(piutangForm, {sheet_name:'', col_nama_outlet:'', col_tahun_1:'', col_tahun_2:'', col_tahun_3:'', col_total_sanzaya:'', col_ruma_1:'', col_ruma_2:'', col_ruma_3:'', col_total_ruma:'', col_total_gabungan:''})}
-                        className="inline-flex items-center justify-center gap-1.5 text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 text-white bg-slate-900 hover:bg-slate-800 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0 shadow-sm"
                     >
                         <Plus className="w-4 h-4 shrink-0" /> Tambah Sheet
                     </button>
@@ -401,7 +401,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                     <button
                         type="button"
                         onClick={() => addSheet(hutangForm, {sheet_name:'', col_no:'', col_nama_penyedia:'', col_nominal:''})}
-                        className="inline-flex items-center justify-center gap-1.5 text-orange-700 hover:text-orange-800 bg-orange-50 hover:bg-orange-100 border border-orange-100 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 text-white bg-amber-600 hover:bg-amber-700 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition-colors shrink-0 shadow-sm"
                     >
                         <Plus className="w-4 h-4 shrink-0" /> Tambah Sheet
                     </button>
@@ -478,7 +478,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col justify-center min-w-0">
+                    <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col justify-center min-w-0">
                         <p className="text-gray-600 text-xs sm:text-sm font-medium mb-3">
                             Tarik seluruh baris data <span className="font-bold text-gray-800">{activeTab}</span> terbaru sekarang:
                         </p>
@@ -486,7 +486,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                             type="button"
                             onClick={handleSync}
                             disabled={syncProcessing}
-                            className="w-full py-3 px-4 min-h-[44px] bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-100 font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                            className="w-full py-3 px-4 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-50"
                         >
                             <RefreshCw className={`w-4 h-4 sm:w-5 sm:h-5 shrink-0 ${syncProcessing ? 'animate-spin' : ''}`} />
                             <span className="truncate">Mulai Sinkronisasi Manual ({activeTab})</span>
@@ -520,7 +520,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
                     {/* Form Konfigurasi */}
                     <div className="xl:col-span-8 min-w-0">
-                        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100">
+                        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
                             {activeTab === 'logistik' && renderLogistikForm()}
                             {activeTab === 'pesanan' && renderPesananForm()}
                             {activeTab === 'piutang' && renderPiutangForm()}
@@ -530,14 +530,14 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
 
                     {/* Petunjuk Penggunaan */}
                     <div className="xl:col-span-4 min-w-0 xl:sticky xl:top-6">
-                        <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 h-fit">
+                        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 h-fit">
                             <h3 className="font-bold text-base sm:text-lg text-gray-800 mb-4 sm:mb-5 border-b border-gray-100 pb-3 flex items-center gap-2">
                                 <Key className="text-gray-500 w-5 h-5 shrink-0" />
                                 <span>Petunjuk Setup API</span>
                             </h3>
                             <div className="space-y-4 text-xs sm:text-sm text-gray-600">
                                 <div className="flex gap-3 items-start">
-                                    <span className="w-6 h-6 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold shrink-0 mt-0.5 text-xs">1</span>
+                                    <span className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold shrink-0 mt-0.5 text-xs">1</span>
                                     <div className="flex flex-col gap-2 flex-1 min-w-0">
                                         <span className="leading-relaxed">Bagikan file Spreadsheet sebagai &quot;Pelihat&quot; ke email Service Account berikut:</span>
                                         <div className="flex items-center gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 w-full min-w-0">
@@ -557,7 +557,7 @@ export default function Index({ config_logistik, config_pesanan, config_piutang,
                                     </div>
                                 </div>
                                 <div className="flex gap-3 items-start">
-                                    <span className="w-6 h-6 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center font-bold shrink-0 mt-0.5 text-xs">2</span>
+                                    <span className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold shrink-0 mt-0.5 text-xs">2</span>
                                     <span className="flex-1 min-w-0 leading-relaxed">
                                         Setiap tipe laporan (Logistik, Pesanan, Piutang, Hutang) ditarik dan disimpan ke dalam tabel databasenya masing-masing secara terpisah.
                                     </span>

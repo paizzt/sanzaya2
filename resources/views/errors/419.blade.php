@@ -13,7 +13,7 @@
 <body class="antialiased bg-gray-50 flex items-center justify-center min-h-screen">
     <div class="max-w-lg w-full px-6">
         <div class="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-10 text-center border border-gray-100">
-            <div class="w-24 h-24 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <div class="w-24 h-24 bg-gray-100 border border-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
                 <svg class="w-12 h-12 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>

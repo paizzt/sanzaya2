@@ -216,9 +216,9 @@ export default function Index({ outlets, areas }) {
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
                     <div 
                         onClick={() => { setFilterType(''); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${(!filterType && !filterPareto) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${(!filterType && !filterPareto) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100'}`}
                     >
-                        <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl">
+                        <div className="p-3 bg-blue-600 text-white rounded-xl">
                             <Store className="w-6 h-6" />
                         </div>
                         <div>
@@ -228,9 +228,9 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'RS' ? '' : 'RS'); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'RS' ? 'border-red-500 ring-2 ring-red-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'RS' ? 'border-red-500 ring-2 ring-red-200' : 'border-gray-100'}`}
                     >
-                        <div className="p-3 bg-red-50 text-red-600 rounded-2xl">
+                        <div className="p-3 bg-red-600 text-white rounded-xl">
                             <Building className="w-6 h-6" />
                         </div>
                         <div>
@@ -240,9 +240,9 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'DINKES' ? '' : 'DINKES'); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'DINKES' ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'DINKES' ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-gray-100'}`}
                     >
-                        <div className="p-3 bg-emerald-50 text-emerald-600 rounded-2xl">
+                        <div className="p-3 bg-emerald-600 text-white rounded-xl">
                             <Store className="w-6 h-6" />
                         </div>
                         <div>
@@ -252,9 +252,9 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterType(filterType === 'KLINIK' ? '' : 'KLINIK'); setFilterPareto(false); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'KLINIK' ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterType === 'KLINIK' ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-gray-100'}`}
                     >
-                        <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
+                        <div className="p-3 bg-slate-900 text-white rounded-xl">
                             <Store className="w-6 h-6" />
                         </div>
                         <div>
@@ -264,9 +264,9 @@ export default function Index({ outlets, areas }) {
                     </div>
                     <div 
                         onClick={() => { setFilterPareto(!filterPareto); setFilterType(''); }}
-                        className={`bg-white rounded-3xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterPareto ? 'border-amber-500 ring-2 ring-amber-200' : 'border-gray-100'}`}
+                        className={`bg-white rounded-2xl p-5 border shadow-sm flex items-center gap-4 cursor-pointer hover:shadow-md transition-all ${filterPareto ? 'border-amber-500 ring-2 ring-amber-200' : 'border-gray-100'}`}
                     >
-                        <div className="p-3 bg-amber-50 text-amber-600 rounded-2xl">
+                        <div className="p-3 bg-amber-600 text-white rounded-xl">
                             <Store className="w-6 h-6" />
                         </div>
                         <div>
@@ -344,7 +344,7 @@ export default function Index({ outlets, areas }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     {filteredOutlets.length > 0 && (
                         <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                             <div className="text-sm font-medium text-gray-500 bg-white px-4 py-2 rounded-xl border border-gray-200 shadow-sm">
@@ -444,7 +444,7 @@ export default function Index({ outlets, areas }) {
                 {/* MODAL FORM */}
                 {isModalOpen && (
                     <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm">
-                        <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl transform transition-all">
+                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl transform transition-all">
                             <div className="flex justify-between items-center p-6 border-b border-gray-100">
                                 <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                                     {isEditMode ? <Edit className="w-5 h-5 text-blue-600"/> : <Plus className="w-5 h-5 text-blue-600 mr-2"/>}
@@ -525,7 +525,7 @@ export default function Index({ outlets, areas }) {
 
                                     {/* Pareto Checkbox */}
                                     <div className="space-y-4">
-                                        <div className="flex items-center gap-2 p-4 bg-yellow-50 rounded-xl border border-yellow-100">
+                                        <div className="flex items-center gap-2 p-4 bg-gray-50 rounded-xl border border-amber-400">
                                             <input 
                                                 type="checkbox" 
                                                 id="is_pareto"
@@ -549,7 +549,7 @@ export default function Index({ outlets, areas }) {
                                         </h4>
                                         <div className="flex flex-wrap gap-2">
                                             {editingOutlet.mappings.map(m => (
-                                                <span key={m.id} className="inline-flex items-center gap-1 bg-green-50 text-green-700 border border-green-200 pl-3 pr-1 py-1 rounded-lg text-sm font-medium">
+                                                <span key={m.id} className="inline-flex items-center gap-1 bg-emerald-600 text-white border border-emerald-700 pl-3 pr-1 py-1 rounded-lg text-sm font-medium">
                                                     {m.raw_name}
                                                     <button type="button" onClick={() => handleDeleteMapping(m.id, m.raw_name)} className="p-0.5 hover:bg-green-200 rounded text-green-600 hover:text-green-800 transition-colors">
                                                         <X className="w-3 h-3" />

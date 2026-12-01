@@ -551,7 +551,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Status Section */}
                     <div className="lg:col-span-3 space-y-6">
-                        <div className="rounded-3xl p-5 sm:p-8 text-white shadow-sm text-center bg-blue-700">
+                        <div className="rounded-2xl p-5 sm:p-8 text-white shadow-sm text-center bg-blue-700">
                             <p className="text-blue-100 text-base sm:text-lg font-medium">{today}</p>
                             <h2 className="text-4xl sm:text-6xl font-black mt-2 tracking-tighter tabular-nums">{liveTime}</h2>
                             <p className="text-blue-100 mt-3 sm:mt-4 max-w-xl mx-auto text-xs sm:text-sm">
@@ -564,7 +564,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                         </div>
 
                         {/* Card Absensi Masuk & Keluar (Sederhana untuk Semua Role Termasuk Satpam) */}
-                        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-200">
+                        <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200">
                             {approvedLeave ? (
                                 <div className={`p-6 sm:p-8 rounded-2xl border-2 bg-white flex flex-col sm:flex-row items-center sm:items-start gap-5 transition-all ${approvedLeave.type === 'Sakit'
                                     ? 'border-orange-700 text-gray-900'
@@ -758,7 +758,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                 </div>
 
                 {/* Riwayat Absensi 1 Bulan */}
-                <div className="mt-8 bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-200">
+                <div className="mt-8 bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-200">
                     <div className="flex items-center gap-3 mb-6">
                         <button
                             type="button"

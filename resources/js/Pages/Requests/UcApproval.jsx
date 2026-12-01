@@ -1800,7 +1800,7 @@ export default function UcApproval({
                                                                         <img
                                                                             src={photoUrl}
                                                                             alt={`Nota ${i + 1}`}
-                                                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                                                                            className="w-full h-full object-cover"
                                                                             loading="lazy"
                                                                         />
                                                                     </div>

@@ -53,7 +53,7 @@ export default function BHP({ requests, today }) {
                     {/* Left Column: Form & History */}
                     <div className="lg:col-span-7 space-y-8">
                         {/* Form Pengajuan BHP */}
-                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                             <div className="mb-6 border-b border-gray-50 pb-4">
                                 <h3 className="font-bold text-xl text-gray-800 flex items-center gap-2">
                                     <ShoppingCart className="text-orange-500" /> Form Pengajuan BHP
@@ -125,14 +125,14 @@ export default function BHP({ requests, today }) {
                         </div>
 
                         {/* Daftar BHP */}
-                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                             <h3 className="font-bold text-xl text-gray-800 mb-6 flex items-center gap-2 border-b border-gray-50 pb-4">
                                 <Box className="text-blue-500" /> Riwayat Pengajuan BHP
                             </h3>
 
                             {requests.length === 0 ? (
                                 <div className="text-center py-10 text-gray-500">
-                                    <ShoppingCart className="w-12 h-12 mx-auto mb-3 opacity-20" />
+                                    <ShoppingCart className="w-12 h-12 mx-auto mb-3 text-gray-300" />
                                     <p>Belum ada riwayat pengajuan BHP</p>
                                 </div>
                             ) : (

@@ -205,8 +205,8 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                 {/* Stats Cards */}
                 {selectedOutlet && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-                        <div className="p-4 bg-indigo-50 text-indigo-600 rounded-2xl">
+                    <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
+                        <div className="p-3.5 bg-slate-900 text-white rounded-xl">
                             <ShoppingCart className="w-6 h-6" />
                         </div>
                         <div>
@@ -214,8 +214,8 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                             <h4 className="text-2xl font-bold text-gray-900">{totalBarang}</h4>
                         </div>
                     </div>
-                    <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-                        <div className="p-4 bg-emerald-50 text-emerald-600 rounded-2xl">
+                    <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
+                        <div className="p-3.5 bg-emerald-600 text-white rounded-xl">
                             <Truck className="w-6 h-6" />
                         </div>
                         <div>
@@ -223,8 +223,8 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                             <h4 className="text-2xl font-bold text-gray-900">{totalTerkirim}</h4>
                         </div>
                     </div>
-                    <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-                        <div className="p-4 bg-red-50 text-red-600 rounded-2xl">
+                    <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
+                        <div className="p-3.5 bg-red-600 text-white rounded-xl">
                             <AlertCircle className="w-6 h-6" />
                         </div>
                         <div>
@@ -232,8 +232,8 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                             <h4 className="text-2xl font-bold text-gray-900">{totalBelumKirim}</h4>
                         </div>
                     </div>
-                    <div className="bg-white rounded-3xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
-                        <div className="p-4 bg-blue-50 text-blue-600 rounded-2xl">
+                    <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center gap-4">
+                        <div className="p-3.5 bg-blue-600 text-white rounded-xl">
                             <DollarSign className="w-6 h-6" />
                         </div>
                         <div>
@@ -244,7 +244,7 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                     </div>
                 )}
 
-                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white p-4 rounded-3xl shadow-sm border border-gray-100">
+                <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
                     <div>
                         <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
                             <Package className="w-6 h-6 text-blue-600" />
@@ -270,8 +270,8 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                                     onClick={() => handleToggleShare(selectedOutlet, activeShares[selectedOutlet] || false)}
                                     className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition-colors shadow-sm text-sm whitespace-nowrap ${
                                         activeShares[selectedOutlet] 
-                                            ? 'bg-rose-100 text-rose-700 hover:bg-rose-200'
-                                            : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+                                            ? 'bg-red-600 text-white hover:bg-red-700'
+                                            : 'bg-emerald-600 text-white hover:bg-emerald-700'
                                     }`}
                                 >
                                     {activeShares[selectedOutlet] ? 'Matikan Link' : 'Nyalakan Link'}
@@ -304,7 +304,7 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
 
                 <div className="space-y-4">
                     {Object.keys(groupedItems).length === 0 ? (
-                        <div className="bg-white rounded-3xl p-8 text-center text-gray-500 border border-gray-100">
+                        <div className="bg-white rounded-2xl p-8 text-center text-gray-500 border border-gray-100">
                             Tidak ada data kebutuhan barang ditemukan.
                         </div>
                     ) : (
@@ -314,10 +314,10 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                                     <button 
                                         key={outlet}
                                         onClick={() => setSelectedOutlet(outlet)}
-                                        className="flex flex-col p-6 bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all text-left group"
+                                        className="flex flex-col p-6 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all text-left group"
                                     >
                                         <div className="flex items-center gap-3 mb-3">
-                                            <div className="p-3 bg-blue-50 text-blue-600 rounded-xl group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                            <div className="p-3 bg-gray-100 border border-gray-200 text-blue-600 rounded-xl group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 transition-colors">
                                                 <Store className="w-6 h-6" />
                                             </div>
                                             <h4 className="font-bold text-lg text-gray-800 line-clamp-2">{outlet}</h4>
@@ -332,7 +332,7 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                                 ))}
                             </div>
                         ) : (
-                            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-visible">
+                            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-visible">
                                 <div className="p-4 bg-gray-50 border-b border-gray-100 rounded-t-3xl flex items-center justify-between">
                                     <div className="flex items-center gap-4">
                                         <button 
@@ -347,7 +347,7 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                                         </button>
                                         <h4 className="font-bold text-lg text-gray-800 hidden md:block">{selectedOutlet}</h4>
                                     </div>
-                                    <span className="bg-blue-100 text-blue-800 text-sm font-bold px-3 py-1 rounded-full">
+                                    <span className="bg-slate-900 text-white text-sm font-bold px-3 py-1 rounded-md">
                                         {filteredOutletItems.length} Barang
                                     </span>
                                 </div>
@@ -450,14 +450,14 @@ export default function Index({ auth, groupedItems, outlets, companies = [], fil
                                                     <td className="px-3 py-2">
                                                         <div className="flex items-center justify-center gap-1">
                                                             {item.link && (
-                                                                <a href={item.link} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-lg" title="Buka Tautan">
+                                                                <a href={item.link} target="_blank" rel="noreferrer" className="text-blue-700 hover:text-white bg-white hover:bg-blue-600 border border-gray-200 p-1.5 rounded-lg transition-colors" title="Buka Tautan">
                                                                     <LinkIcon className="w-4 h-4" />
                                                                 </a>
                                                             )}
-                                                            <button onClick={() => openModal(item)} className="text-amber-500 hover:text-amber-700 bg-amber-50 p-1.5 rounded-lg" title="Edit">
+                                                            <button onClick={() => openModal(item)} className="text-amber-700 hover:text-white bg-white hover:bg-amber-600 border border-gray-200 p-1.5 rounded-lg transition-colors" title="Edit">
                                                                 <Edit className="w-4 h-4" />
                                                             </button>
-                                                            <button onClick={() => handleDelete(item.id)} className="text-red-500 hover:text-red-700 bg-red-50 p-1.5 rounded-lg" title="Hapus">
+                                                            <button onClick={() => handleDelete(item.id)} className="text-red-700 hover:text-white bg-white hover:bg-red-600 border border-gray-200 p-1.5 rounded-lg transition-colors" title="Hapus">
                                                                 <Trash2 className="w-4 h-4" />
                                                             </button>
                                                         </div>

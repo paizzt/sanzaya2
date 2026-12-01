@@ -94,8 +94,8 @@ export default function Index({ auth, divisions }) {
                 </div>
 
                 {divisions.length === 0 ? (
-                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-12 text-center">
-                        <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
+                        <div className="w-20 h-20 bg-gray-100 border border-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
                             <FolderOpen className="w-10 h-10 text-blue-400" />
                         </div>
                         <h3 className="text-xl font-bold text-gray-900 mb-2">Belum ada Devisi</h3>
@@ -105,7 +105,7 @@ export default function Index({ auth, divisions }) {
                         {auth.user?.roles?.some(r => r.name === 'SUPERADMIN') && (
                         <button
                             onClick={() => setShowModal(true)}
-                            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-50 text-blue-600 rounded-xl font-semibold hover:bg-blue-100 transition-colors"
+                            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors"
                         >
                             <Plus className="w-5 h-5 mr-2" />
                             Tambah Devisi Pertama
@@ -118,7 +118,7 @@ export default function Index({ auth, divisions }) {
                             <div key={division.id} className="bg-white rounded-2xl shadow-sm hover:shadow-xl border border-gray-100 transition-all duration-300 overflow-hidden group">
                                 <div className="p-6">
                                     <div className="flex justify-between items-start mb-4">
-                                        <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform duration-300">
+                                        <div className="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center text-white">
                                             <FolderOpen className="w-6 h-6" />
                                         </div>
                                         {auth.user?.roles?.some(r => r.name === 'SUPERADMIN') && (

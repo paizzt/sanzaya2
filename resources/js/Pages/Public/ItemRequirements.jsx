@@ -70,14 +70,14 @@ export default function ItemRequirementsPublic({ groupedItems = {}, outletName, 
                                                 <td className="px-3 py-2">{item.company_name}</td>
                                                 <td className="px-3 py-2">{item.unit}</td>
                                                 <td className="px-3 py-2 text-center">
-                                                    <span className="bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full font-medium">
+                                                    <span className="bg-slate-900 text-white px-2.5 py-0.5 rounded-md font-semibold">
                                                         {item.quantity}
                                                     </span>
                                                 </td>
                                                 <td className="px-3 py-2">
                                                     <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                                        item.description === 'BHMP' ? 'bg-blue-50 text-blue-700' : 
-                                                        item.description === 'ALAT' ? 'bg-orange-50 text-orange-700' : 
+                                                        item.description === 'BHMP' ? 'bg-blue-600 text-white' : 
+                                                        item.description === 'ALAT' ? 'bg-amber-600 text-white' : 
                                                         'bg-gray-50 text-gray-700'
                                                     }`}>
                                                         {item.description}
@@ -98,7 +98,7 @@ export default function ItemRequirementsPublic({ groupedItems = {}, outletName, 
                                                 <td className="px-3 py-2">
                                                     <div className="flex justify-center">
                                                         {item.link && (
-                                                            <a href={item.link} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-700 bg-blue-50 p-1.5 rounded-lg" title="Buka Tautan">
+                                                            <a href={item.link} target="_blank" rel="noreferrer" className="text-blue-700 hover:text-white bg-white hover:bg-blue-600 border border-gray-200 p-1.5 rounded-lg transition-colors" title="Buka Tautan">
                                                                 <LinkIcon className="w-4 h-4" />
                                                             </a>
                                                         )}
@@ -147,7 +147,7 @@ export default function ItemRequirementsPublic({ groupedItems = {}, outletName, 
                                 >
                                     <div className="p-6">
                                         <div className="flex items-center justify-between mb-4">
-                                            <div className="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center group-hover:bg-indigo-100 transition-colors">
+                                            <div className="w-12 h-12 bg-gray-100 border border-gray-200 rounded-xl flex items-center justify-center group-hover:bg-gray-200 transition-colors">
                                                 <Store className="w-6 h-6 text-indigo-600" />
                                             </div>
                                             <ChevronRight className="w-5 h-5 text-gray-300 group-hover:text-indigo-500 group-hover:translate-x-1 transition-all" />

@@ -314,7 +314,7 @@ export default function Index({ auth, items = [], outlets, companies, filters, d
 
                             {/* Summary Cards */}
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-                                <div className="bg-amber-50 border border-amber-100 p-4 rounded-2xl shadow-sm flex flex-col justify-center items-center">
+                                <div className="bg-white border border-gray-200 p-4 rounded-2xl shadow-sm flex flex-col justify-center items-center">
                                     <h4 className="text-sm font-semibold text-amber-800 mb-2">Total Semua Piutang</h4>
                                     <span className="text-lg xl:text-xl font-extrabold text-amber-600 break-words text-center">Rp {formatRupiah(totalPiutangKeseluruhan)}</span>
                                     <span className="text-xs text-amber-700 mt-2 text-center">
@@ -322,7 +322,7 @@ export default function Index({ auth, items = [], outlets, companies, filters, d
                                     </span>
                                 </div>
 
-                                <div className="bg-blue-50 border border-blue-100 p-4 rounded-2xl shadow-sm">
+                                <div className="bg-white border border-gray-200 p-4 rounded-2xl shadow-sm">
                                     <h4 className="text-sm font-semibold text-blue-800 mb-2">Piutang Berdasarkan Tahun</h4>
                                     <div className="space-y-1">
                                         {yearEntries.map(([year, amount]) => (
@@ -335,7 +335,7 @@ export default function Index({ auth, items = [], outlets, companies, filters, d
                                     </div>
                                 </div>
                                 
-                                <div className="bg-indigo-50 border border-indigo-100 p-4 rounded-2xl shadow-sm">
+                                <div className="bg-white border border-gray-200 p-4 rounded-2xl shadow-sm">
                                     <h4 className="text-sm font-semibold text-indigo-800 mb-2">Piutang Berdasarkan PT</h4>
                                     <div className="space-y-1">
                                         {ptEntries.map(([pt, amount]) => (
@@ -348,7 +348,7 @@ export default function Index({ auth, items = [], outlets, companies, filters, d
                                     </div>
                                 </div>
 
-                                <div className="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl shadow-sm flex flex-col justify-center items-center">
+                                <div className="bg-white border border-gray-200 p-4 rounded-2xl shadow-sm flex flex-col justify-center items-center">
                                     <h4 className="text-sm font-semibold text-emerald-800 mb-2">Total Outlet yang Punya Piutang</h4>
                                     <span className="text-4xl font-extrabold text-emerald-600">{totalOutlets}</span>
                                     <span className="text-emerald-700 text-sm mt-1">Outlet</span>
@@ -632,7 +632,7 @@ export default function Index({ auth, items = [], outlets, companies, filters, d
                         <div className="md:col-span-2 mt-4">
                             <div className="flex justify-between items-center mb-2">
                                 <h4 className="font-semibold text-gray-700">Daftar Piutang per Tahun</h4>
-                                <button type="button" onClick={() => setData('details', [...data.details, { year: new Date().getFullYear().toString(), amount: '' }])} className="text-sm bg-blue-100 text-blue-700 px-3 py-1 rounded hover:bg-blue-200 flex items-center gap-1">
+                                <button type="button" onClick={() => setData('details', [...data.details, { year: new Date().getFullYear().toString(), amount: '' }])} className="text-sm font-semibold bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 flex items-center gap-1 transition-colors">
                                     <Plus className="w-3 h-3 mr-2" /> Tambah Tahun
                                 </button>
                             </div>
@@ -685,7 +685,7 @@ export default function Index({ auth, items = [], outlets, companies, filters, d
                                 </div>
                             ))}
 
-                            <div className="mt-4 p-4 bg-green-50 rounded-lg border border-green-100 flex justify-between items-center">
+                            <div className="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-200 flex justify-between items-center">
                                 <span className="font-semibold text-gray-700">Total Piutang:</span>
                                 <span className="text-xl font-bold text-green-700">
                                     Rp {formatRupiah(data.details.reduce((sum, d) => sum + (parseFloat(d.amount) || 0), 0))}

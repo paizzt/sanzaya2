@@ -239,7 +239,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                         
                         {/* Catatan Revisi dari Finance */}
                         {latestRevision && (paymentRequest.workflow_status === 'draft' || isApprovalView) && (
-                            <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-sm">
+                            <div className="bg-white border-2 border-amber-500 rounded-2xl p-4 sm:p-5 shadow-sm">
                                 <div className="flex items-start gap-3">
                                     <div className="p-2.5 bg-amber-500 text-white rounded-xl shadow-sm shrink-0 mt-0.5">
                                         <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -249,7 +249,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                             <h4 className="font-bold text-amber-950 text-sm sm:text-base">
                                                 Catatan Revisi dari Finance
                                             </h4>
-                                            <span className="text-xs text-amber-800 font-semibold bg-amber-200 px-2.5 py-0.5 rounded-full">
+                                            <span className="text-xs text-white font-semibold bg-amber-600 px-2.5 py-0.5 rounded-md">
                                                 {latestRevision.acted_at ? dayjs(latestRevision.acted_at).format('DD MMMM YYYY HH:mm') : ''}
                                             </span>
                                         </div>
@@ -453,7 +453,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                         <div>
                             <h3 className="text-lg font-medium text-gray-900 border-b pb-2 mb-4 flex justify-between items-center">
                                 Rincian Anggaran
-                                <button type="button" onClick={addItem} className="text-sm font-medium bg-indigo-50 text-indigo-700 px-3.5 py-2 min-h-[44px] sm:min-h-0 rounded-lg hover:bg-indigo-100 transition-colors">
+                                <button type="button" onClick={addItem} className="text-sm font-semibold bg-blue-600 text-white px-3.5 py-2 min-h-[44px] sm:min-h-0 rounded-lg hover:bg-blue-700 transition-colors">
                                     + Tambah Baris
                                 </button>
                             </h3>
@@ -602,7 +602,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                                     return (
                                                         <div 
                                                             key={att.id} 
-                                                            className={`relative group border rounded-xl overflow-hidden p-2 flex flex-col items-center transition ${isDeleted ? 'bg-red-50 border-red-200 opacity-60' : 'bg-white shadow-sm'}`}
+                                                            className={`relative group border rounded-xl overflow-hidden p-2 flex flex-col items-center transition ${isDeleted ? 'bg-gray-100 border-red-400' : 'bg-white shadow-sm'}`}
                                                         >
                                                             <div className="w-full h-24 rounded-lg overflow-hidden bg-gray-50 border border-gray-100 flex flex-col items-center justify-center mb-2">
                                                                 {isImg ? (
@@ -682,7 +682,7 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                                             className="hidden"
                                         />
                                         <label htmlFor="lampiran-upload-edit" className="cursor-pointer flex flex-col items-center justify-center">
-                                            <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-2 shadow-sm">
+                                            <div className="w-12 h-12 bg-slate-900 text-white rounded-xl flex items-center justify-center mb-2 shadow-sm">
                                                 <UploadCloud className="w-6 h-6" />
                                             </div>
                                             <p className="text-sm font-semibold text-gray-700">

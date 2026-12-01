@@ -65,7 +65,7 @@ export default function Notifications({ setting }) {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* VAPID Status */}
-                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
+                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between">
                         <div>
                             <h3 className="font-bold text-lg text-gray-800 mb-2 flex items-center gap-2">
                                 <Key className="text-orange-500 w-5 h-5" /> VAPID Keys Status
@@ -73,12 +73,12 @@ export default function Notifications({ setting }) {
                             <p className="text-gray-500 text-sm mb-4">Web Push membutuhkan VAPID Keys agar browser mengizinkan notifikasi.</p>
                             
                             {setting?.vapid_public_key ? (
-                                <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl mb-4">
+                                <div className="p-3 bg-gray-50 border border-emerald-300 rounded-xl mb-4">
                                     <p className="text-emerald-700 font-bold text-sm">VAPID Keys Active</p>
                                     <p className="text-xs text-emerald-600 truncate">{setting.vapid_public_key}</p>
                                 </div>
                             ) : (
-                                <div className="p-3 bg-red-50 border border-red-100 rounded-xl mb-4">
+                                <div className="p-3 bg-gray-50 border border-red-300 rounded-xl mb-4">
                                     <p className="text-red-700 font-bold text-sm">VAPID Keys belum diatur</p>
                                 </div>
                             )}
@@ -86,14 +86,14 @@ export default function Notifications({ setting }) {
                         <button 
                             onClick={handleGenerateVapid}
                             disabled={vapidProcessing}
-                            className="w-full py-2 bg-orange-50 hover:bg-orange-100 text-orange-700 font-bold rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                            className="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                         >
                             <Key className="w-4 h-4" /> Generate VAPID Keys Baru
                         </button>
                     </div>
 
                     {/* Subscription Note */}
-                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col justify-center">
+                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col justify-center">
                         <h3 className="font-bold text-lg text-gray-800 mb-2 flex items-center gap-2">
                             <BellRing className="text-indigo-600 w-5 h-5" /> Notifikasi Karyawan
                         </h3>
@@ -104,7 +104,7 @@ export default function Notifications({ setting }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                     <h3 className="font-bold text-lg text-gray-800 mb-6 flex items-center gap-2 border-b border-gray-50 pb-4">
                         <Clock className="text-blue-600 w-5 h-5" />
                         Jadwal Pengingat Notifikasi

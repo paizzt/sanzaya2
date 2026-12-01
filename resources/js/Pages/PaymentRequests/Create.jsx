@@ -371,7 +371,7 @@ export default function Create({ auth, vendors, companies, user }) {
                         <div>
                             <h3 className="text-lg font-medium text-gray-900 border-b pb-2 mb-4 flex justify-between items-center">
                                 Rincian Anggaran
-                                <button type="button" onClick={addItem} className="text-sm font-medium bg-indigo-50 text-indigo-700 px-3.5 py-2 min-h-[44px] sm:min-h-0 rounded-lg hover:bg-indigo-100 transition-colors">
+                                <button type="button" onClick={addItem} className="text-sm font-semibold bg-blue-600 text-white px-3.5 py-2 min-h-[44px] sm:min-h-0 rounded-lg hover:bg-blue-700 transition-colors">
                                     + Tambah Baris
                                 </button>
                             </h3>
@@ -505,7 +505,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                         className="hidden"
                                     />
                                     <label htmlFor="lampiran-upload-create" className="cursor-pointer flex flex-col items-center justify-center">
-                                        <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-2 shadow-sm">
+                                        <div className="w-12 h-12 bg-slate-900 text-white rounded-xl flex items-center justify-center mb-2 shadow-sm">
                                             <UploadCloud className="w-6 h-6" />
                                         </div>
                                         <p className="text-sm font-semibold text-gray-700">

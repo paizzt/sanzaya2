@@ -223,7 +223,7 @@ export default function CreatableSelect({
                                     type="button"
                                     onMouseDown={(e) => e.preventDefault()}
                                     onClick={() => handleSelectValue(safeValue.trim())}
-                                    className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border-b border-blue-100 cursor-pointer transition-colors"
+                                    className="w-full text-left flex items-center gap-2 px-3.5 py-2.5 text-sm font-semibold text-blue-700 bg-gray-50 hover:bg-gray-100 border-b border-gray-200 cursor-pointer transition-colors"
                                 >
                                     <Plus className="w-4 h-4 shrink-0" />
                                     <span className="truncate">Gunakan &quot;{safeValue.trim()}&quot;</span>
@@ -249,7 +249,7 @@ export default function CreatableSelect({
                                             onClick={() => handleSelectValue(option.value)}
                                             className={`w-full text-left flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm transition-colors cursor-pointer ${
                                                 isSelected
-                                                    ? 'bg-blue-50 text-blue-700 font-semibold'
+                                                    ? 'bg-gray-100 text-blue-700 font-semibold'
                                                     : isHighlighted
                                                         ? 'bg-gray-100 text-gray-900 font-medium'
                                                         : 'bg-white text-gray-800 hover:bg-gray-100'

@@ -209,7 +209,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
 
             <div className="py-6">
                 <div className="space-y-6">
-                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div>
                             <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
                                 <Building2 className="w-6 h-6 text-blue-600" />
@@ -254,7 +254,7 @@ export default function Index({ auth, companies, companyTargets = [], is_super_a
                                                     {company.address || <span className="italic text-gray-500">Belum ada alamat</span>}
                                                 </p>
                                                 {company.latitude && company.longitude && (
-                                                    <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-md">
+                                                    <div className="flex items-center gap-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 px-2 py-1 rounded-md">
                                                         <MapPin className="w-3 h-3" />
                                                         <span>Radius: {company.radius || 300}m</span>
                                                     </div>

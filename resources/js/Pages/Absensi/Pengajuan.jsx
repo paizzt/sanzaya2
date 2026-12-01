@@ -335,7 +335,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                     
                     {/* Form Section */}
                     <div className="lg:col-span-1">
-                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                             <h3 className="font-bold text-lg text-gray-800 mb-6 flex items-center gap-2">
                                 <FileText className="text-blue-600 w-5 h-5" />
                                 Buat Pengajuan Baru
@@ -445,7 +445,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                     <button
                                         type="submit"
                                         disabled={processing}
-                                        className="w-full flex items-center justify-center bg-sky-500 hover:bg-sky-600 active:bg-sky-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md shadow-sky-500/20 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                        className="w-full flex items-center justify-center bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                     >
                                         {processing ? 'Mengirim...' : 'Kirim'}
                                     </button>
@@ -456,7 +456,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
 
                     {/* History Section */}
                     <div className="lg:col-span-2">
-                        <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                             <div className="flex items-center justify-between border-b border-gray-50 pb-4 mb-6">
                                 <h3 className="font-bold text-lg text-gray-800 flex items-center gap-2">
                                     <Clock className="w-5 h-5 text-blue-600" />
@@ -469,7 +469,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                             
                             {requests.length === 0 ? (
                                 <div className="text-center py-12 text-gray-500">
-                                    <FileText className="w-12 h-12 mx-auto mb-3 opacity-20" />
+                                    <FileText className="w-12 h-12 mx-auto mb-3 text-gray-300" />
                                     <p className="font-medium text-sm">Belum ada riwayat pengajuan</p>
                                     <p className="text-xs text-gray-500 mt-1">Formulir yang Anda ajukan akan muncul di sini.</p>
                                 </div>
@@ -531,7 +531,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                                             </div>
                                                         ) : (
                                                             <div className="mt-2.5 flex items-center gap-1.5 text-xs text-gray-500 italic">
-                                                                <Paperclip className="w-3 h-3 opacity-40" />
+                                                                <Paperclip className="w-3 h-3 text-gray-500" />
                                                                 <span>Tidak ada lampiran</span>
                                                             </div>
                                                         )}

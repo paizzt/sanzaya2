@@ -85,7 +85,7 @@ const DesktopDetailView = ({ isDesktop, detailModal, onClose, renderDetailConten
     if (isDesktop && detailModal.isOpen) {
         return (
             <div ref={detailRef} className="scroll-mt-24 space-y-6">
-                <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm border border-gray-100 mb-6">
+                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100 mb-6">
                     <div className="flex items-center gap-3 sm:gap-4 mb-5 border-b border-gray-100 pb-4">
                         <button
                             type="button"
@@ -211,21 +211,18 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
         return args;
     };
 
-    const getProgressBg = (capaianStr) => {
+    const getProgressMeta = (capaianStr) => {
         let perc = parseFloat((capaianStr || '0').replace(',', '.').replace('%', ''));
         if (isNaN(perc)) perc = 0;
         const fillPerc = Math.min(Math.max(perc, 0), 100);
 
-        let color = '';
         if (perc < 34) {
-            color = '#FEE2E2';
-        } else if (perc < 67) {
-            color = '#FEF3C7';
-        } else {
-            color = '#DCFCE7';
+            return { fillPerc, barColor: 'bg-red-600', badgeColor: 'bg-red-600 text-white' };
         }
-
-        return `linear-gradient(to right, ${color} ${fillPerc}%, #FFFFFF ${fillPerc}%)`;
+        if (perc < 67) {
+            return { fillPerc, barColor: 'bg-amber-600', badgeColor: 'bg-amber-600 text-white' };
+        }
+        return { fillPerc, barColor: 'bg-emerald-600', badgeColor: 'bg-emerald-600 text-white' };
     };
 
     const handleCardKeyDown = (e, onActivate) => {
@@ -261,9 +258,9 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
 
                         if (totalValue) {
                             return (
-                                <div className="flex flex-wrap justify-between items-center p-3.5 sm:p-4 mb-2 bg-blue-50 rounded-xl border border-blue-100 gap-2">
-                                    <span className="font-bold text-blue-900 text-xs sm:text-base shrink-0">Total Keseluruhan</span>
-                                    <span className="font-bold text-blue-700 text-sm sm:text-lg text-right break-words tabular-nums">{totalValue}</span>
+                                <div className="flex flex-wrap justify-between items-center p-3.5 sm:p-4 mb-2 bg-slate-900 rounded-xl border border-slate-800 gap-2">
+                                    <span className="font-bold text-slate-200 text-xs sm:text-base shrink-0">Total Keseluruhan</span>
+                                    <span className="font-bold text-white text-sm sm:text-lg text-right break-words tabular-nums">{totalValue}</span>
                                 </div>
                             );
                         }
@@ -294,9 +291,9 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 </div>
                                 <div className="space-y-2.5 mt-3 max-h-[55vh] overflow-y-auto pr-1 custom-scrollbar">
                                     {Object.entries(ptData || {}).map(([key, value], idx) => (
-                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-slate-50 hover:bg-indigo-50 rounded-xl border border-indigo-100 transition-colors gap-1.5 sm:gap-3">
+                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 transition-colors gap-1.5 sm:gap-3">
                                             <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
-                                                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0">
+                                                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0">
                                                     {idx + 1}
                                                 </div>
                                                 <div className="text-xs sm:text-sm font-medium text-gray-800 break-words leading-snug" title={key}>{key}</div>
@@ -330,9 +327,9 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 </div>
                                 <div className="space-y-2.5 mt-3 max-h-[55vh] overflow-y-auto pr-1 custom-scrollbar">
                                     {Object.entries(salesData || {}).map(([key, value], idx) => (
-                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-slate-50 hover:bg-blue-50 rounded-xl border border-blue-100 transition-colors gap-1.5 sm:gap-3">
+                                        <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 transition-colors gap-1.5 sm:gap-3">
                                             <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
-                                                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0">
+                                                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0">
                                                     {idx + 1}
                                                 </div>
                                                 <div className="text-xs sm:text-sm font-medium text-gray-800 break-words leading-snug" title={key}>{key}</div>
@@ -371,7 +368,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                     <div key={idx} className="bg-white rounded-xl border border-gray-200 p-3.5 sm:p-4 shadow-sm">
                                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start border-b border-gray-100 pb-3 mb-3 gap-2">
                                             <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                                                <div className={`w-6 h-6 rounded-full ${detailModal.type === 'outlet' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'} flex items-center justify-center text-xs font-bold shrink-0`}>
+                                                <div className={`w-6 h-6 rounded-full ${detailModal.type === 'outlet' ? 'bg-blue-600 text-white' : 'bg-slate-900 text-white'} flex items-center justify-center text-xs font-bold shrink-0`}>
                                                     {idx + 1}
                                                 </div>
                                                 <div className="min-w-0 flex-1">
@@ -431,7 +428,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                     return (
                                         <div key={idx} className="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-100 transition-colors gap-1.5 sm:gap-3">
                                             <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
-                                                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0">
+                                                <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px] sm:text-xs font-bold shrink-0">
                                                     {idx + 1}
                                                 </div>
                                                 <div className="text-xs sm:text-sm font-medium text-gray-800 break-words leading-snug" title={key}>{key}</div>
@@ -506,7 +503,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
         return (
             <div className="flex flex-col gap-5 sm:gap-6 mb-6">
                 {dataBulan.length > 0 && (
-                    <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 w-full min-w-0">
+                    <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 w-full min-w-0">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-gray-100 gap-2.5">
                             <h4 className="font-bold text-sm sm:text-base text-gray-800 flex items-center gap-2 min-w-0">
                                 <TrendingUp className="w-5 h-5 text-indigo-600 shrink-0" />
@@ -559,7 +556,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                             >
                                                 <div className="flex justify-between items-center gap-2 mb-1.5">
                                                     <div className="flex items-center gap-2 min-w-0">
-                                                        <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 bg-blue-100 text-blue-700">
+                                                        <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 bg-slate-900 text-white">
                                                             {idx + 1}
                                                         </div>
                                                         <span className="font-bold text-xs sm:text-sm text-gray-800 truncate">{item.name}</span>
@@ -654,7 +651,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                 {(dataSales.length > 0 || dataBrand.length > 0) && (
                     <div className={`grid grid-cols-1 ${dataSales.length > 0 && dataBrand.length > 0 ? 'lg:grid-cols-2' : ''} gap-5 sm:gap-6`}>
                         {dataSales.length > 0 && (
-                            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 min-w-0">
+                            <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 min-w-0">
                                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                                     <PieChart className="w-5 h-5 text-blue-600 shrink-0" />
                                     <span className="truncate">Top 10 Penjualan per Sales</span>
@@ -680,7 +677,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                         )}
 
                         {dataBrand.length > 0 && (
-                            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 min-w-0">
+                            <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 min-w-0">
                                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                                     <Package className="w-5 h-5 text-emerald-600 shrink-0" />
                                     <span className="truncate">Penjualan per Brand</span>
@@ -783,7 +780,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
 
         return (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 mb-6">
-                <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 col-span-1 min-w-0">
+                <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 col-span-1 min-w-0">
                     <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                         <Package className="w-5 h-5 text-emerald-600 shrink-0" />
                         <span className="truncate">Status Pengiriman</span>
@@ -803,7 +800,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                         />
                     </div>
                 </div>
-                <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 col-span-1 lg:col-span-2 min-w-0">
+                <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 col-span-1 lg:col-span-2 min-w-0">
                     <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                         <BarChart2 className="w-5 h-5 text-blue-600 shrink-0" />
                         <span className="truncate">Top 10 Faktur per Outlet</span>
@@ -879,7 +876,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
         };
 
         return (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 mb-6 min-w-0">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 mb-6 min-w-0">
                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                     <TrendingUp className="w-5 h-5 text-indigo-600 shrink-0" />
                     <span className="truncate">Top 10 Total Piutang Outlet</span>
@@ -954,7 +951,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
         };
 
         return (
-            <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 mb-6 min-w-0">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 mb-6 min-w-0">
                 <h4 className="font-bold text-sm sm:text-base text-gray-800 mb-4 flex items-center gap-2">
                     <Activity className="w-5 h-5 text-orange-600 shrink-0" />
                     <span className="truncate">Top 10 Hutang Penyedia</span>
@@ -980,17 +977,17 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
     const getKeteranganBadge = (keterangan) => {
         if (!keterangan) return null;
         const ket = keterangan.toUpperCase().trim();
-        let colorClass = "bg-gray-100 text-gray-800";
-        if (ket === 'COMPLITE') colorClass = "bg-green-100 text-green-800";
-        else if (ket === 'BELUM LENGKAP') colorClass = "bg-red-100 text-red-800";
+        let colorClass = "bg-gray-200 text-gray-800";
+        if (ket === 'COMPLITE') colorClass = "bg-emerald-600 text-white";
+        else if (ket === 'BELUM LENGKAP') colorClass = "bg-red-600 text-white";
         else if (ket === 'BELUM READY') colorClass = "bg-red-700 text-white font-bold";
-        else if (ket === 'CANCEL') colorClass = "bg-gray-200 text-gray-700";
-        else if (ket === 'PROSES PENGIRIMAN') colorClass = "bg-yellow-100 text-yellow-800";
-        else if (ket === 'ID PAKET BELUM TERBIT') colorClass = "bg-blue-100 text-blue-800";
-        else if (ket === 'TUNGGU PI') colorClass = "bg-blue-100 text-blue-800";
-        else if (ket === 'TERKIRIM SEBAGIAN') colorClass = "bg-teal-100 text-teal-800";
+        else if (ket === 'CANCEL') colorClass = "bg-gray-200 text-gray-800";
+        else if (ket === 'PROSES PENGIRIMAN') colorClass = "bg-amber-600 text-white";
+        else if (ket === 'ID PAKET BELUM TERBIT') colorClass = "bg-blue-600 text-white";
+        else if (ket === 'TUNGGU PI') colorClass = "bg-blue-600 text-white";
+        else if (ket === 'TERKIRIM SEBAGIAN') colorClass = "bg-slate-700 text-white";
 
-        return <span className={`inline-block px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-full ${colorClass}`}>{keterangan}</span>;
+        return <span className={`inline-block px-2.5 py-1 text-[11px] sm:text-xs font-semibold rounded-md ${colorClass}`}>{keterangan}</span>;
     };
 
     const renderLogistikTable = () => (
@@ -1109,7 +1106,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                     {row.jumlah || 0} {row.satuan || ''} • {row.harga_faktur || '-'}
                                 </span>
                             </div>
-                            <div className="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
+                            <div className="bg-gray-50 rounded-xl p-2 border border-gray-200">
                                 <span className="text-gray-600 block">Total Faktur</span>
                                 <span className="font-bold text-emerald-700 tabular-nums">{row.total_faktur || '-'}</span>
                             </div>
@@ -1203,19 +1200,19 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-[11px]">
-                            <div className="bg-blue-50 rounded-xl p-2.5 border border-blue-100 space-y-1">
-                                <span className="font-bold text-blue-800 block">Sanzaya</span>
+                            <div className="bg-gray-50 rounded-xl p-2.5 border border-gray-200 space-y-1">
+                                <span className="font-bold text-gray-900 block">Sanzaya</span>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Thn 1:</span><span className="tabular-nums">{row.tahun_1 || '-'}</span></div>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Thn 2:</span><span className="tabular-nums">{row.tahun_2 || '-'}</span></div>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Thn 3:</span><span className="tabular-nums">{row.tahun_3 || '-'}</span></div>
-                                <div className="flex justify-between gap-1 font-bold text-blue-700 border-t border-blue-100 pt-1"><span>Total:</span><span className="tabular-nums">{row.total_sanzaya || '-'}</span></div>
+                                <div className="flex justify-between gap-1 font-bold text-blue-700 border-t border-gray-200 pt-1"><span>Total:</span><span className="tabular-nums">{row.total_sanzaya || '-'}</span></div>
                             </div>
-                            <div className="bg-indigo-50 rounded-xl p-2.5 border border-indigo-100 space-y-1">
-                                <span className="font-bold text-indigo-800 block">Ruma</span>
+                            <div className="bg-gray-50 rounded-xl p-2.5 border border-gray-200 space-y-1">
+                                <span className="font-bold text-gray-900 block">Ruma</span>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Ruma 1:</span><span className="tabular-nums">{row.ruma_1 || '-'}</span></div>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Ruma 2:</span><span className="tabular-nums">{row.ruma_2 || '-'}</span></div>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Ruma 3:</span><span className="tabular-nums">{row.ruma_3 || '-'}</span></div>
-                                <div className="flex justify-between gap-1 font-bold text-indigo-700 border-t border-indigo-100 pt-1"><span>Total:</span><span className="tabular-nums">{row.total_ruma || '-'}</span></div>
+                                <div className="flex justify-between gap-1 font-bold text-slate-900 border-t border-gray-200 pt-1"><span>Total:</span><span className="tabular-nums">{row.total_ruma || '-'}</span></div>
                             </div>
                         </div>
                     </div>
@@ -1230,37 +1227,37 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-xs xl:text-sm text-left text-gray-600">
-                    <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-100">
+                    <thead className="text-xs text-white uppercase bg-slate-900 border-b border-slate-800">
                         <tr>
                             <th className="px-4 xl:px-5 py-3.5" rowSpan="2">Outlet</th>
-                            <th className="px-4 py-2.5 text-center border-b border-gray-100 bg-blue-50" colSpan="4">Sanzaya</th>
-                            <th className="px-4 py-2.5 text-center border-b border-gray-100 bg-blue-50" colSpan="4">Ruma</th>
+                            <th className="px-4 py-2.5 text-center border-b border-slate-700 bg-slate-800" colSpan="4">Sanzaya</th>
+                            <th className="px-4 py-2.5 text-center border-b border-slate-700 bg-slate-800" colSpan="4">Ruma</th>
                             <th className="px-4 xl:px-5 py-3.5 text-right font-bold whitespace-nowrap" rowSpan="2">Total Gabungan</th>
                         </tr>
                         <tr>
-                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Tahun 1</th>
-                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Tahun 2</th>
-                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Tahun 3</th>
-                            <th className="px-3 py-2 text-right bg-blue-100 font-bold whitespace-nowrap">Total</th>
-                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Ruma 1</th>
-                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Ruma 2</th>
-                            <th className="px-3 py-2 bg-blue-50 whitespace-nowrap">Ruma 3</th>
-                            <th className="px-3 py-2 text-right bg-blue-100 font-bold whitespace-nowrap">Total Ruma</th>
+                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Tahun 1</th>
+                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Tahun 2</th>
+                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Tahun 3</th>
+                            <th className="px-3 py-2 text-right bg-slate-950 font-bold whitespace-nowrap">Total</th>
+                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Ruma 1</th>
+                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Ruma 2</th>
+                            <th className="px-3 py-2 bg-slate-800 whitespace-nowrap">Ruma 3</th>
+                            <th className="px-3 py-2 text-right bg-slate-950 font-bold whitespace-nowrap">Total Ruma</th>
                         </tr>
                     </thead>
                     <tbody>
                         {reportRows.map((row) => (
-                            <tr key={row.id} className="bg-white border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                                <td className="px-4 xl:px-5 py-3.5 font-semibold text-gray-900 min-w-[180px] break-words"><MapPin className="w-3.5 h-3.5 inline mr-1 text-gray-400" /> {row.nama_outlet}</td>
+                            <tr key={row.id} className="bg-white border-b border-gray-200 hover:bg-gray-50 transition-colors">
+                                <td className="px-4 xl:px-5 py-3.5 font-semibold text-gray-900 min-w-[180px] break-words"><MapPin className="w-3.5 h-3.5 inline mr-1 text-gray-500" /> {row.nama_outlet}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.tahun_1}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.tahun_2}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.tahun_3}</td>
-                                <td className="px-3 py-3 text-right font-bold text-blue-700 bg-blue-50 whitespace-nowrap tabular-nums">{row.total_sanzaya}</td>
+                                <td className="px-3 py-3 text-right font-bold text-blue-700 bg-gray-50 whitespace-nowrap tabular-nums">{row.total_sanzaya}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.ruma_1}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.ruma_2}</td>
                                 <td className="px-3 py-3 whitespace-nowrap tabular-nums">{row.ruma_3}</td>
-                                <td className="px-3 py-3 text-right font-bold text-blue-700 bg-blue-50 whitespace-nowrap tabular-nums">{row.total_ruma}</td>
-                                <td className="px-4 xl:px-5 py-3.5 text-right font-bold text-gray-900 bg-gray-50 whitespace-nowrap tabular-nums">{row.total_gabungan}</td>
+                                <td className="px-3 py-3 text-right font-bold text-blue-700 bg-gray-50 whitespace-nowrap tabular-nums">{row.total_ruma}</td>
+                                <td className="px-4 xl:px-5 py-3.5 text-right font-bold text-gray-900 bg-gray-100 whitespace-nowrap tabular-nums">{row.total_gabungan}</td>
                             </tr>
                         ))}
                         {reportRows.length === 0 && (
@@ -1283,7 +1280,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                 {reportRows.map((row) => (
                     <div key={row.id} className="p-4 flex items-start justify-between gap-3 hover:bg-gray-50 transition-colors">
                         <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold shrink-0">
+                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 rounded-md bg-slate-900 text-white text-xs font-bold shrink-0">
                                 {row.no}
                             </span>
                             <span className="text-xs font-semibold text-gray-900 break-words leading-snug">{row.nama_penyedia || '-'}</span>
@@ -1369,7 +1366,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                     </div>
 
                     {/* Filter & Report Type Bar (Balanced Responsive Grid Across All Breakpoints) */}
-                    <div className="bg-white p-3.5 sm:p-4 lg:p-5 rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 relative z-30">
+                    <div className="bg-white p-3.5 sm:p-4 lg:p-5 rounded-2xl shadow-sm border border-gray-100 relative z-30">
                         <form
                             onSubmit={handleSearch}
                             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 2xl:grid-cols-12 gap-2.5 sm:gap-3 items-start"
@@ -1388,7 +1385,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                     icon={tab === 'pesanan' ? ShoppingCart : (tab === 'piutang' || tab === 'hutang' ? CreditCard : Package)}
                                     placeholder={tab === 'piutang' ? 'Data Piutang' : tab === 'hutang' ? 'Data Hutang' : 'Pilih Laporan'}
                                     searchable={false}
-                                    buttonClassName="bg-blue-50 border-blue-300 text-blue-800 hover:border-blue-400 font-bold"
+                                    buttonClassName="bg-white border-blue-600 text-blue-700 hover:border-blue-700 font-bold"
                                     options={[
                                         { value: 'logistik', label: 'Logistik' },
                                         { value: 'pesanan', label: 'Surat Pesanan' },
@@ -1522,86 +1519,86 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                     {/* Summary Cards */}
                     {tab === 'logistik' && summary && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
-                            <div
-                                role="button"
-                                tabIndex={0}
-                                onClick={() => ((summary.target_detail && Object.keys(summary.target_detail).length > 0) || (summary.pt_penjualan_bulan_ini && Object.keys(summary.pt_penjualan_bulan_ini).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Bulanan', type: 'target', data: summary.target_detail || {} })}
-                                onKeyDown={(e) => handleCardKeyDown(e, () => ((summary.target_detail && Object.keys(summary.target_detail).length > 0) || (summary.pt_penjualan_bulan_ini && Object.keys(summary.pt_penjualan_bulan_ini).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Bulanan', type: 'target', data: summary.target_detail || {} }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer min-w-0"
-                                style={{ backgroundImage: getProgressBg(summary.capaian_target) }}
-                            >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <Activity className="w-24 h-24 text-blue-600" />
-                                </div>
-
-                                <div className="relative z-10">
-                                    <div className="flex justify-between items-start gap-2">
-                                        <p className="text-xs sm:text-sm font-semibold text-gray-600 min-w-0">Penjualan Bulanan</p>
-                                        <span className="text-xs font-bold text-pink-700 bg-pink-50 border border-pink-100 px-2.5 py-0.5 rounded-full shadow-sm shrink-0 tabular-nums">
-                                            {summary.capaian_target || '0%'}
-                                        </span>
-                                    </div>
-                                    <div className="mt-2.5">
-                                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mb-1">
-                                            <span className="text-xs font-medium text-gray-500">Target:</span>
-                                            <span className="text-xs sm:text-sm font-bold text-gray-700 tabular-nums">{summary.target_bulanan || 'Rp 0'}</span>
+                            {(() => {
+                                const m = getProgressMeta(summary.capaian_target);
+                                return (
+                                    <div
+                                        role="button"
+                                        tabIndex={0}
+                                        onClick={() => ((summary.target_detail && Object.keys(summary.target_detail).length > 0) || (summary.pt_penjualan_bulan_ini && Object.keys(summary.pt_penjualan_bulan_ini).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Bulanan', type: 'target', data: summary.target_detail || {} })}
+                                        onKeyDown={(e) => handleCardKeyDown(e, () => ((summary.target_detail && Object.keys(summary.target_detail).length > 0) || (summary.pt_penjualan_bulan_ini && Object.keys(summary.pt_penjualan_bulan_ini).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Bulanan', type: 'target', data: summary.target_detail || {} }))}
+                                        className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer min-w-0"
+                                    >
+                                        <div>
+                                            <div className="flex justify-between items-start gap-2">
+                                                <p className="text-xs sm:text-sm font-semibold text-gray-600 min-w-0">Penjualan Bulanan</p>
+                                                <span className={`text-xs font-bold px-2 py-0.5 rounded-md shrink-0 tabular-nums ${m.badgeColor}`}>
+                                                    {summary.capaian_target || '0%'}
+                                                </span>
+                                            </div>
+                                            <div className="mt-2.5">
+                                                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mb-1">
+                                                    <span className="text-xs font-medium text-gray-500">Target:</span>
+                                                    <span className="text-xs sm:text-sm font-bold text-gray-700 tabular-nums">{summary.target_bulanan || 'Rp 0'}</span>
+                                                </div>
+                                                <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-extrabold text-blue-700 tabular-nums" title={summary.total_penjualan_bulan_ini || 'Rp 0'}>
+                                                    {summary.total_penjualan_bulan_ini || 'Rp 0'}
+                                                </h4>
+                                            </div>
                                         </div>
-                                        <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-extrabold text-blue-700 tabular-nums" title={summary.total_penjualan_bulan_ini || 'Rp 0'}>
-                                            {summary.total_penjualan_bulan_ini || 'Rp 0'}
-                                        </h4>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div
-                                role="button"
-                                tabIndex={0}
-                                onClick={() => ((summary.target_tahunan_detail && Object.keys(summary.target_tahunan_detail).length > 0) || (summary.pt_penjualan_tahunan && Object.keys(summary.pt_penjualan_tahunan).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Tahunan', type: 'target', data: summary.target_tahunan_detail || {} })}
-                                onKeyDown={(e) => handleCardKeyDown(e, () => ((summary.target_tahunan_detail && Object.keys(summary.target_tahunan_detail).length > 0) || (summary.pt_penjualan_tahunan && Object.keys(summary.pt_penjualan_tahunan).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Tahunan', type: 'target', data: summary.target_tahunan_detail || {} }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer min-w-0"
-                                style={{ backgroundImage: getProgressBg(summary.capaian_tahunan) }}
-                            >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <svg className="w-24 h-24 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                </div>
-
-                                <div className="relative z-10">
-                                    <div className="flex justify-between items-start gap-2">
-                                        <p className="text-xs sm:text-sm font-semibold text-gray-600 min-w-0">Penjualan Tahunan</p>
-                                        <span className="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full shadow-sm shrink-0 tabular-nums">
-                                            {summary.capaian_tahunan || '0%'}
-                                        </span>
-                                    </div>
-                                    <div className="mt-2.5">
-                                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mb-1">
-                                            <span className="text-xs font-medium text-gray-500">Target:</span>
-                                            <span className="text-xs sm:text-sm font-bold text-gray-700 tabular-nums">{summary.target_tahunan || 'Rp 0'}</span>
+                                        <div className="mt-3 w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                            <div className={`h-full ${m.barColor}`} style={{ width: `${m.fillPerc}%` }} />
                                         </div>
-                                        <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-extrabold text-indigo-700 tabular-nums" title={summary.total_penjualan || 'Rp 0'}>
-                                            {summary.total_penjualan || 'Rp 0'}
-                                        </h4>
                                     </div>
-                                </div>
-                            </div>
+                                );
+                            })()}
+
+                            {(() => {
+                                const y = getProgressMeta(summary.capaian_tahunan);
+                                return (
+                                    <div
+                                        role="button"
+                                        tabIndex={0}
+                                        onClick={() => ((summary.target_tahunan_detail && Object.keys(summary.target_tahunan_detail).length > 0) || (summary.pt_penjualan_tahunan && Object.keys(summary.pt_penjualan_tahunan).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Tahunan', type: 'target', data: summary.target_tahunan_detail || {} })}
+                                        onKeyDown={(e) => handleCardKeyDown(e, () => ((summary.target_tahunan_detail && Object.keys(summary.target_tahunan_detail).length > 0) || (summary.pt_penjualan_tahunan && Object.keys(summary.pt_penjualan_tahunan).length > 0)) && setDetailModal({ isOpen: true, title: 'Target Tahunan', type: 'target', data: summary.target_tahunan_detail || {} }))}
+                                        className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer min-w-0"
+                                    >
+                                        <div>
+                                            <div className="flex justify-between items-start gap-2">
+                                                <p className="text-xs sm:text-sm font-semibold text-gray-600 min-w-0">Penjualan Tahunan</p>
+                                                <span className={`text-xs font-bold px-2 py-0.5 rounded-md shrink-0 tabular-nums ${y.badgeColor}`}>
+                                                    {summary.capaian_tahunan || '0%'}
+                                                </span>
+                                            </div>
+                                            <div className="mt-2.5">
+                                                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mb-1">
+                                                    <span className="text-xs font-medium text-gray-500">Target:</span>
+                                                    <span className="text-xs sm:text-sm font-bold text-gray-700 tabular-nums">{summary.target_tahunan || 'Rp 0'}</span>
+                                                </div>
+                                                <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-extrabold text-slate-900 tabular-nums" title={summary.total_penjualan || 'Rp 0'}>
+                                                    {summary.total_penjualan || 'Rp 0'}
+                                                </h4>
+                                            </div>
+                                        </div>
+                                        <div className="mt-3 w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                            <div className={`h-full ${y.barColor}`} style={{ width: `${y.fillPerc}%` }} />
+                                        </div>
+                                    </div>
+                                );
+                            })()}
 
                             <div
                                 role="button"
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Top Outlet', type: 'outlet', data: summary.outlet_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Top Outlet', type: 'outlet', data: summary.outlet_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <Store className="w-24 h-24 text-blue-600" />
-                                </div>
-
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Top Outlet</p>
                                     <h4 className="text-base sm:text-lg xl:text-base 2xl:text-lg leading-snug break-words font-bold text-gray-900 mt-1" title={summary.top_outlet}>{summary.top_outlet}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Outlet paling sering memesan</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Outlet paling sering memesan</p>
                             </div>
 
                             <div
@@ -1609,19 +1606,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Top Produk', type: 'produk', data: summary.produk_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Top Produk', type: 'produk', data: summary.produk_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-orange-100 focus:outline-none focus:ring-2 focus:ring-orange-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <Package className="w-24 h-24 text-orange-600" />
-                                </div>
-
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Top Produk</p>
                                     <h4 className="text-base sm:text-lg xl:text-base 2xl:text-lg leading-snug break-words font-bold text-gray-900 mt-1" title={summary.top_produk}>{summary.top_produk}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Produk paling sering dipesan</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Produk paling sering dipesan</p>
                             </div>
                         </div>
                     )}
@@ -1633,18 +1624,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Total Faktur', type: 'faktur', data: summaryPesanan.faktur_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Total Faktur', type: 'faktur', data: summaryPesanan.faktur_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <TrendingUp className="w-24 h-24 text-emerald-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Total Faktur</p>
                                     <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-gray-900 mt-1 tabular-nums" title={summaryPesanan.total_faktur}>{summaryPesanan.total_faktur}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Total akumulasi dari Total Faktur</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Total akumulasi dari Total Faktur</p>
                             </div>
 
                             <div
@@ -1652,18 +1638,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Barang Terkirim', type: 'terkirim', data: summaryPesanan.terkirim_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Barang Terkirim', type: 'terkirim', data: summaryPesanan.terkirim_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <ShoppingCart className="w-24 h-24 text-emerald-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Barang Terkirim</p>
-                                    <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-emerald-600 mt-1 tabular-nums" title={summaryPesanan.total_terkirim}>{summaryPesanan.total_terkirim}</h4>
+                                    <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-emerald-700 mt-1 tabular-nums" title={summaryPesanan.total_terkirim}>{summaryPesanan.total_terkirim}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Persentase barang yang berhasil terkirim</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Persentase barang yang berhasil terkirim</p>
                             </div>
 
                             <div
@@ -1671,18 +1652,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Belum Terkirim', type: 'belum_terkirim', data: summaryPesanan.belum_terkirim_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Belum Terkirim', type: 'belum_terkirim', data: summaryPesanan.belum_terkirim_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <Activity className="w-24 h-24 text-red-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Belum Terkirim</p>
-                                    <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-red-600 mt-1 tabular-nums" title={summaryPesanan.total_belum_terkirim}>{summaryPesanan.total_belum_terkirim}</h4>
+                                    <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-red-700 mt-1 tabular-nums" title={summaryPesanan.total_belum_terkirim}>{summaryPesanan.total_belum_terkirim}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Persentase barang yang belum terkirim</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Persentase barang yang belum terkirim</p>
                             </div>
 
                             <div
@@ -1690,18 +1666,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Total Surat', type: 'total_surat', data: summaryPesanan.pesanan_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Total Surat', type: 'total_surat', data: summaryPesanan.pesanan_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <Store className="w-24 h-24 text-blue-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Total Surat</p>
                                     <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-gray-900 mt-1 tabular-nums" title={summaryPesanan.total_pesanan}>{summaryPesanan.total_pesanan}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Jumlah baris surat pesanan tercatat</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Jumlah baris surat pesanan tercatat</p>
                             </div>
                         </div>
                     )}
@@ -1713,18 +1684,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Total Piutang (Gabungan)', type: 'gabungan', data: summaryPiutang.gabungan_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Total Piutang (Gabungan)', type: 'gabungan', data: summaryPiutang.gabungan_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <CreditCard className="w-24 h-24 text-gray-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Total Piutang (Gabungan)</p>
                                     <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-gray-900 mt-1 tabular-nums" title={summaryPiutang.total_gabungan}>{summaryPiutang.total_gabungan}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Total keseluruhan piutang</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Total keseluruhan piutang</p>
                             </div>
 
                             <div
@@ -1732,18 +1698,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Piutang Sanzaya', type: 'sanzaya', data: summaryPiutang.sanzaya_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Piutang Sanzaya', type: 'sanzaya', data: summaryPiutang.sanzaya_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <TrendingUp className="w-24 h-24 text-blue-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Piutang Sanzaya</p>
                                     <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-blue-700 mt-1 tabular-nums" title={summaryPiutang.total_sanzaya}>{summaryPiutang.total_sanzaya}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Total piutang bagian Sanzaya</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Total piutang bagian Sanzaya</p>
                             </div>
 
                             <div
@@ -1751,18 +1712,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Piutang Ruma', type: 'ruma', data: summaryPiutang.ruma_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Piutang Ruma', type: 'ruma', data: summaryPiutang.ruma_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <TrendingUp className="w-24 h-24 text-blue-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Piutang Ruma</p>
                                     <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-blue-700 mt-1 tabular-nums" title={summaryPiutang.total_ruma}>{summaryPiutang.total_ruma}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Total piutang bagian Ruma</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Total piutang bagian Ruma</p>
                             </div>
 
                             <div
@@ -1770,18 +1726,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <Store className="w-24 h-24 text-orange-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Data Piutang</p>
                                     <h4 className="text-lg sm:text-xl xl:text-lg 2xl:text-xl leading-snug break-words font-bold text-gray-900 mt-1 tabular-nums" title={summaryPiutang.total_outlet}>{summaryPiutang.total_outlet}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Jumlah baris data piutang tercatat</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Jumlah baris data piutang tercatat</p>
                             </div>
                         </div>
                     )}
@@ -1793,18 +1744,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => setDetailModal({ isOpen: true, title: 'Total Nominal', type: 'hutang', data: summaryHutang.hutang_detail })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => setDetailModal({ isOpen: true, title: 'Total Nominal', type: 'hutang', data: summaryHutang.hutang_detail }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <TrendingUp className="w-24 h-24 text-orange-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Total Nominal</p>
-                                    <h4 className="text-lg sm:text-xl leading-snug break-words font-bold text-orange-700 mt-1 tabular-nums" title={summaryHutang.total_nominal}>{summaryHutang.total_nominal}</h4>
+                                    <h4 className="text-lg sm:text-xl leading-snug break-words font-bold text-amber-700 mt-1 tabular-nums" title={summaryHutang.total_nominal}>{summaryHutang.total_nominal}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Total akumulasi nominal hutang</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Total akumulasi nominal hutang</p>
                             </div>
 
                             <div
@@ -1812,18 +1758,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <UserIcon className="w-24 h-24 text-blue-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Total Penyedia</p>
                                     <h4 className="text-lg sm:text-xl leading-snug break-words font-bold text-gray-900 mt-1 tabular-nums" title={summaryHutang.total_penyedia}>{summaryHutang.total_penyedia}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Jumlah penyedia berbeda</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Jumlah penyedia berbeda</p>
                             </div>
 
                             <div
@@ -1831,18 +1772,13 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 tabIndex={0}
                                 onClick={() => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                                 onKeyDown={(e) => handleCardKeyDown(e, () => document.getElementById('data-table-container')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
-                                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 relative overflow-hidden group flex flex-col justify-between transition-all hover:-translate-y-0.5 cursor-pointer hover:shadow-md hover:border-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0 sm:col-span-2 lg:col-span-1"
+                                className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0 sm:col-span-2 lg:col-span-1"
                             >
-                                <div className="absolute -right-4 -bottom-4 opacity-[0.08] group-hover:scale-110 group-hover:opacity-[0.15] transition-all duration-500 pointer-events-none z-0">
-                                    <Database className="w-24 h-24 text-green-600" />
-                                </div>
-                                <div className="relative z-10 mb-3">
+                                <div className="mb-3">
                                     <p className="text-xs sm:text-sm font-semibold text-gray-600">Total Data</p>
                                     <h4 className="text-lg sm:text-xl leading-snug break-words font-bold text-gray-900 mt-1 tabular-nums" title={summaryHutang.total_data}>{summaryHutang.total_data}</h4>
                                 </div>
-                                <div className="relative z-10">
-                                    <p className="text-xs text-gray-500">Jumlah baris data hutang tercatat</p>
-                                </div>
+                                <p className="text-xs text-gray-500">Jumlah baris data hutang tercatat</p>
                             </div>
                         </div>
                     )}
@@ -1859,7 +1795,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                         {tab === 'piutang' && renderPiutangChart()}
                         {tab === 'hutang' && renderHutangChart()}
 
-                        <div id="data-table-container" className="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                        <div id="data-table-container" className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                             {tab === 'logistik' && renderLogistikTable()}
                             {tab === 'pesanan' && renderPesananTable()}
                             {tab === 'piutang' && renderPiutangTable()}

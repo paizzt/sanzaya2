@@ -23,7 +23,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                 text: 'Kata sandi berhasil diperbarui.',
                 icon: 'success',
                 confirmButtonColor: '#0ea5e9',
-                customClass: { popup: 'rounded-3xl' },
+                customClass: { popup: 'rounded-2xl' },
                 timer: 2000,
                 showConfirmButton: false
             });

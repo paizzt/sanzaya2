@@ -224,7 +224,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                             onClick={() => setActiveTab('outlet')}
                             className={`flex items-center gap-2 px-6 py-2.5 rounded-lg font-medium text-sm transition-all whitespace-nowrap ${
                                 activeTab === 'outlet' 
-                                ? 'bg-indigo-50 text-indigo-700 shadow-sm' 
+                                ? 'bg-blue-600 text-white shadow-sm' 
                                 : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                             }`}
                         >
@@ -235,7 +235,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                             onClick={() => setActiveTab('provider')}
                             className={`flex items-center gap-2 px-6 py-2.5 rounded-lg font-medium text-sm transition-all whitespace-nowrap ${
                                 activeTab === 'provider' 
-                                ? 'bg-indigo-50 text-indigo-700 shadow-sm' 
+                                ? 'bg-blue-600 text-white shadow-sm' 
                                 : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                             }`}
                         >
@@ -246,7 +246,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
 
                     {activeTab === 'outlet' && (
                         <>
-                            <div className="bg-white overflow-hidden shadow-sm sm:rounded-3xl p-6 border border-gray-100">
+                            <div className="bg-white overflow-hidden shadow-sm sm:rounded-2xl p-6 border border-gray-100">
                                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                                     <div>
                                         <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -301,8 +301,8 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                                                            item.similarity >= 80 ? 'bg-green-100 text-green-800' : 
-                                                            item.similarity >= 50 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'
+                                                            item.similarity >= 80 ? 'bg-emerald-600 text-white' : 
+                                                            item.similarity >= 50 ? 'bg-amber-600 text-white' : 'bg-red-600 text-white'
                                                         }`}>
                                                             {item.similarity}%
                                                         </span>
@@ -318,7 +318,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                                                     }
                                                                     handleConfirmOutlet(item.raw_name, val);
                                                                 }}
-                                                                className="inline-flex items-center justify-center bg-indigo-50 text-indigo-700 w-8 h-8 rounded-lg hover:bg-indigo-100 transition-colors"
+                                                                className="inline-flex items-center justify-center bg-blue-600 text-white w-8 h-8 rounded-lg hover:bg-blue-700 transition-colors"
                                                                 title="Konfirmasi"
                                                             >
                                                                 <Check className="w-4 h-4" />
@@ -345,7 +345,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                 </div>
                             </div>
 
-                            <div className="bg-white overflow-hidden shadow-sm sm:rounded-3xl p-6 border border-gray-100">
+                            <div className="bg-white overflow-hidden shadow-sm sm:rounded-2xl p-6 border border-gray-100">
                                 <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
                                     <Check className="w-5 h-5 text-green-600" />
                                     Outlet Sudah Terpetakan ({outletMappings.length})
@@ -399,7 +399,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
 
                     {activeTab === 'provider' && (
                         <>
-                            <div className="bg-white overflow-hidden shadow-sm sm:rounded-3xl p-6 border border-gray-100">
+                            <div className="bg-white overflow-hidden shadow-sm sm:rounded-2xl p-6 border border-gray-100">
                                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
                                     <div>
                                         <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -462,7 +462,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                                                     }
                                                                     handleConfirmProvider(item.raw_name, val);
                                                                 }}
-                                                                className="inline-flex items-center justify-center bg-indigo-50 text-indigo-700 w-8 h-8 rounded-lg hover:bg-indigo-100 transition-colors"
+                                                                className="inline-flex items-center justify-center bg-blue-600 text-white w-8 h-8 rounded-lg hover:bg-blue-700 transition-colors"
                                                                 title="Konfirmasi"
                                                             >
                                                                 <Check className="w-4 h-4" />
@@ -489,7 +489,7 @@ export default function Index({ auth, unmappedOutlets = [], outletMappings = [],
                                 </div>
                             </div>
 
-                            <div className="bg-white overflow-hidden shadow-sm sm:rounded-3xl p-6 border border-gray-100">
+                            <div className="bg-white overflow-hidden shadow-sm sm:rounded-2xl p-6 border border-gray-100">
                                 <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
                                     <Check className="w-5 h-5 text-green-600" />
                                     Penyedia Sudah Terpetakan ({providerMappings.length})

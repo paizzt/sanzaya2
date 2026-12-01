@@ -91,7 +91,7 @@ export default function PWAInstallPrompt() {
             </button>
 
             <div className="flex gap-4">
-                <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0 text-blue-600">
+                <div className="w-12 h-12 bg-slate-900 rounded-xl flex items-center justify-center flex-shrink-0 text-white">
                     <Download className="w-6 h-6" />
                 </div>
                 <div className="flex-1">

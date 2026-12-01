@@ -46,7 +46,7 @@ export default function Products({ auth, products, filters }) {
                 </div>
 
                 {/* Filters & Search */}
-                <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-3 sm:gap-4">
+                <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-3 sm:gap-4">
                     <form onSubmit={handleSearch} className="flex-1">
                         <div className="relative">
                             <Search className="w-5 h-5 text-gray-500 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -92,7 +92,7 @@ export default function Products({ auth, products, filters }) {
                 </div>
 
                 {/* Table Data */}
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden hide-scrollbar">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hide-scrollbar">
                     <div className="overflow-x-auto hide-scrollbar">
                         <table className="block md:table w-full text-sm text-left text-gray-600">
                             <thead className="hidden md:table-header-group text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-100 font-bold">

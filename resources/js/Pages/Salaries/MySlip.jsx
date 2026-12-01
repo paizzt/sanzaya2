@@ -449,7 +449,7 @@ export default function MySlip({ auth, slips = [], year, user }) {
                             </div>
 
                             {/* THP Box */}
-                            <div className="bg-emerald-50 border border-emerald-300 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="bg-gray-50 border border-gray-300 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div className="min-w-0">
                                     <span className="font-bold text-emerald-900 uppercase block text-xs tracking-wide">
                                         Total Gaji Diterima (Take Home Pay)

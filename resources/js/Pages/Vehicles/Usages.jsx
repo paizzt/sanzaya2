@@ -87,7 +87,7 @@ export default function Usages({ usages, vehicles, filters }) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left text-gray-500">
                             <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-100">
@@ -143,19 +143,19 @@ export default function Usages({ usages, vehicles, filters }) {
                                         <td className="px-6 py-4 text-center">
                                             <div className="flex justify-center items-center gap-2">
                                                 {usage.usage_photo && (
-                                                    <a href={resolveUsagePhotoUrl(usage.usage_photo, usage.usage_photo_url)} target="_blank" rel="noopener noreferrer" className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg tooltip transition-colors" title="Lihat Foto Kendaraan">
+                                                    <a href={resolveUsagePhotoUrl(usage.usage_photo, usage.usage_photo_url)} target="_blank" rel="noopener noreferrer" className="p-2 bg-white border border-gray-200 text-blue-700 hover:bg-blue-600 hover:text-white rounded-lg tooltip transition-colors" title="Lihat Foto Kendaraan">
                                                         <ImageIcon className="w-4 h-4" />
                                                     </a>
                                                 )}
                                                 {usage.receipt_photo && (
                                                     Array.isArray(usage.receipt_photo) ? (
                                                         usage.receipt_photo.map((photo, idx) => (
-                                                            <a key={idx} href={resolveUsagePhotoUrl(photo, usage.receipt_photo_urls?.[idx])} target="_blank" rel="noopener noreferrer" className="p-2 bg-orange-50 text-orange-600 hover:bg-orange-100 rounded-lg tooltip transition-colors" title={`Lihat Nota Bensin ${idx + 1}`}>
+                                                            <a key={idx} href={resolveUsagePhotoUrl(photo, usage.receipt_photo_urls?.[idx])} target="_blank" rel="noopener noreferrer" className="p-2 bg-white border border-gray-200 text-amber-700 hover:bg-amber-600 hover:text-white rounded-lg tooltip transition-colors" title={`Lihat Nota Bensin ${idx + 1}`}>
                                                                 <FileText className="w-4 h-4" />
                                                             </a>
                                                         ))
                                                     ) : (
-                                                        <a href={resolveUsagePhotoUrl(usage.receipt_photo, usage.receipt_photo_urls?.[0])} target="_blank" rel="noopener noreferrer" className="p-2 bg-orange-50 text-orange-600 hover:bg-orange-100 rounded-lg tooltip transition-colors" title="Lihat Nota Bensin">
+                                                        <a href={resolveUsagePhotoUrl(usage.receipt_photo, usage.receipt_photo_urls?.[0])} target="_blank" rel="noopener noreferrer" className="p-2 bg-white border border-gray-200 text-amber-700 hover:bg-amber-600 hover:text-white rounded-lg tooltip transition-colors" title="Lihat Nota Bensin">
                                                             <FileText className="w-4 h-4" />
                                                         </a>
                                                     )
@@ -169,7 +169,7 @@ export default function Usages({ usages, vehicles, filters }) {
                                             <div className="flex justify-center">
                                                 <button 
                                                     onClick={() => handleDelete(usage.id)}
-                                                    className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors tooltip"
+                                                    className="p-2 text-red-700 bg-white border border-gray-200 hover:bg-red-600 hover:text-white rounded-lg transition-colors tooltip"
                                                     title="Hapus Catatan"
                                                 >
                                                     <Trash2 className="w-4 h-4" />

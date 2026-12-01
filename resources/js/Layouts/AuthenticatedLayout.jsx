@@ -64,7 +64,7 @@ const SidebarItem = ({ item, sidebarCollapsed, setSidebarCollapsed }) => {
                 title={sidebarCollapsed ? item.name : ''}
                 className={`flex justify-between items-center ${sidebarCollapsed ? 'justify-center px-0' : 'px-3.5'} py-2.5 rounded-xl border transition-all duration-150 cursor-pointer ${
                     activeChild || item.active
-                        ? 'bg-blue-50 text-blue-700 border-blue-200 font-semibold'
+                        ? 'bg-gray-100 text-blue-700 border-gray-300 font-semibold'
                         : isOpen && !sidebarCollapsed
                             ? 'bg-gray-100 text-gray-900 border-gray-200 font-semibold'
                             : 'bg-transparent text-gray-600 border-transparent hover:bg-gray-100 hover:text-gray-900 font-medium'
@@ -449,7 +449,7 @@ export default function Authenticated({ user, header, children }) {
                                             <Menu.Button
                                                 className={`relative p-1.5 sm:p-2 transition-colors rounded-xl focus:outline-none ${
                                                     open
-                                                        ? 'bg-blue-50 text-blue-600'
+                                                        ? 'bg-gray-100 text-blue-700'
                                                         : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'
                                                 }`}
                                             >
@@ -488,7 +488,7 @@ export default function Authenticated({ user, header, children }) {
                                                                     {({ active }) => (
                                                                         <button
                                                                             onClick={() => markAsRead(notif.id)}
-                                                                            className={`${active ? 'bg-blue-50' : 'bg-white'} flex w-full flex-col gap-1 px-4 py-3.5 text-left transition-colors`}
+                                                                            className={`${active ? 'bg-gray-100' : 'bg-white'} flex w-full flex-col gap-1 px-4 py-3.5 text-left transition-colors`}
                                                                         >
                                                                             <div className="flex items-center gap-2">
                                                                                 <div className="w-2 h-2 rounded-full bg-blue-600 flex-shrink-0"></div>
@@ -521,7 +521,7 @@ export default function Authenticated({ user, header, children }) {
                                             <p className="text-sm font-semibold text-gray-700 group-hover:text-blue-600 transition-colors">{currentUser?.name || 'Pengguna'}</p>
                                             <p className="text-xs text-gray-500">{currentUser?.roles?.length > 0 ? currentUser.roles[0].name : 'Pengguna'}</p>
                                         </div>
-                                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center border-2 border-white shadow-sm font-bold text-xs sm:text-base shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-900 text-white flex items-center justify-center border-2 border-white shadow-sm font-bold text-xs sm:text-base shrink-0 group-hover:bg-blue-600 transition-colors">
                                             {(currentUser?.name || 'U').charAt(0).toUpperCase()}
                                         </div>
                                     </Link>
@@ -635,7 +635,7 @@ export default function Authenticated({ user, header, children }) {
                     return allItems.filter(item => {
                         return item.show && prefs.includes(item.id);
                     }).slice(0, 4).map((item) => (
-                        <Link key={item.name} href={item.href} className={`flex flex-col items-center justify-center min-h-[44px] py-1.5 px-1 rounded-xl transition-colors ${item.active ? 'text-blue-600 bg-blue-50 font-semibold' : 'text-gray-500 hover:text-gray-800'} w-1/4`}>
+                        <Link key={item.name} href={item.href} className={`flex flex-col items-center justify-center min-h-[44px] py-1.5 px-1 rounded-xl transition-colors ${item.active ? 'text-white bg-blue-600 font-semibold' : 'text-gray-500 hover:text-gray-800'} w-1/4`}>
                             <item.icon className="w-5 h-5 mb-1 flex-shrink-0" />
                             <span className="text-[11px] font-medium text-center leading-tight line-clamp-1">{item.name}</span>
                         </Link>

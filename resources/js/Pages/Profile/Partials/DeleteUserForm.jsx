@@ -56,7 +56,7 @@ export default function DeleteUserForm({ className = '' }) {
             <Modal show={confirmingUserDeletion} onClose={closeModal}>
                 <div className="p-8">
                     <div className="flex items-center gap-4 mb-6">
-                        <div className="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0 text-red-600">
+                        <div className="w-14 h-14 bg-red-600 rounded-xl flex items-center justify-center flex-shrink-0 text-white">
                             <AlertTriangle className="w-7 h-7" />
                         </div>
                         <div>

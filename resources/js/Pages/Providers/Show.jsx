@@ -168,7 +168,7 @@ export default function Show({ provider, products, filters }) {
                                 {/* Left: Main Info */}
                                 <div className="flex-1">
                                     <div className="flex items-start gap-4 mb-6">
-                                        <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center flex-shrink-0">
+                                        <div className="w-16 h-16 rounded-2xl bg-gray-100 border border-gray-200 flex items-center justify-center flex-shrink-0">
                                             <Store className="w-8 h-8 text-indigo-600"/>
                                         </div>
                                         <div>
@@ -195,7 +195,7 @@ export default function Show({ provider, products, filters }) {
                                                 <div className="flex items-center gap-2">
                                                     <p className="text-base text-gray-900">{provider.phone || '-'}</p>
                                                     {provider.phone && (
-                                                        <a href={getWaLink(provider.phone)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center p-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition-colors" title="Hubungi via WhatsApp">
+                                                        <a href={getWaLink(provider.phone)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center p-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg transition-colors" title="Hubungi via WhatsApp">
                                                             <MessageCircle className="w-4 h-4" />
                                                         </a>
                                                     )}
@@ -216,7 +216,7 @@ export default function Show({ provider, products, filters }) {
                                                 <div className="flex items-center gap-2">
                                                     <p className="text-base text-gray-900">{provider.pic_phone || '-'}</p>
                                                     {provider.pic_phone && (
-                                                        <a href={getWaLink(provider.pic_phone)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center p-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition-colors" title="Hubungi via WhatsApp">
+                                                        <a href={getWaLink(provider.pic_phone)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center p-1.5 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg transition-colors" title="Hubungi via WhatsApp">
                                                             <MessageCircle className="w-4 h-4" />
                                                         </a>
                                                     )}
@@ -228,7 +228,7 @@ export default function Show({ provider, products, filters }) {
                                 
                                 {/* Right: Notes & Stats */}
                                 <div className="w-full md:w-1/3 md:border-l md:border-gray-100 md:pl-8 flex flex-col gap-6">
-                                    <div className="bg-blue-50 border border-blue-100 p-6 rounded-2xl shadow-sm flex flex-col items-center justify-center">
+                                    <div className="bg-gray-50 border border-gray-200 p-6 rounded-2xl shadow-sm flex flex-col items-center justify-center">
                                         <h4 className="text-sm font-semibold text-blue-800 mb-2">Total Barang</h4>
                                         <div className="flex items-end gap-2">
                                             <span className="text-4xl font-extrabold text-blue-600">{products.total || 0}</span>
@@ -317,7 +317,7 @@ export default function Show({ provider, products, filters }) {
                                             </td>
                                             <td className="px-6 py-4 text-center">
                                                 {product.qty !== null && product.unit ? (
-                                                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-700">
+                                                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
                                                         {product.qty} {product.unit}
                                                     </span>
                                                 ) : '-'}
@@ -335,8 +335,8 @@ export default function Show({ provider, products, filters }) {
                                             <td className="px-6 py-4 text-center">
                                                 <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${
                                                     product.is_active 
-                                                        ? 'bg-green-50 text-green-700 border-green-200' 
-                                                        : 'bg-red-50 text-red-700 border-red-200'
+                                                        ? 'bg-emerald-600 text-white border-emerald-600' 
+                                                        : 'bg-red-600 text-white border-red-600'
                                                 }`}>
                                                     <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${product.is_active ? 'bg-green-500' : 'bg-red-500'}`}></span>
                                                     {product.is_active ? 'Aktif' : 'Non-Aktif'}
@@ -349,7 +349,7 @@ export default function Show({ provider, products, filters }) {
                                                             href={product.link.startsWith('http') ? product.link : `https://${product.link}`}
                                                             target="_blank" 
                                                             rel="noopener noreferrer"
-                                                            className="p-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-xl transition-colors"
+                                                            className="p-2 bg-white border border-gray-200 text-slate-700 hover:bg-slate-900 hover:text-white rounded-lg transition-colors"
                                                             title="Buka Link E-Katalog"
                                                         >
                                                             <ExternalLink className="w-4 h-4" />
@@ -357,14 +357,14 @@ export default function Show({ provider, products, filters }) {
                                                     )}
                                                     <button 
                                                         onClick={() => openEditModal(product)} 
-                                                        className="p-2 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-xl transition-colors"
+                                                        className="p-2 bg-white border border-gray-200 text-blue-700 hover:bg-blue-600 hover:text-white rounded-lg transition-colors"
                                                         title="Edit Barang"
                                                     >
                                                         <Edit className="w-4 h-4" />
                                                     </button>
                                                     <button 
                                                         onClick={() => handleDelete(product.id)} 
-                                                        className="p-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-xl transition-colors"
+                                                        className="p-2 bg-white border border-gray-200 text-red-700 hover:bg-red-600 hover:text-white rounded-lg transition-colors"
                                                         title="Hapus Barang"
                                                     >
                                                         <Trash2 className="w-4 h-4" />
@@ -395,10 +395,10 @@ export default function Show({ provider, products, filters }) {
                 {/* MODAL FOR ADD/EDIT PRODUCT */}
                 {isModalOpen && (
                     <div className="fixed inset-0 z-50 overflow-y-auto flex justify-center items-center p-4 bg-gray-900/50 backdrop-blur-sm">
-                        <div className="bg-white rounded-3xl max-w-3xl w-full shadow-2xl transform transition-all flex flex-col max-h-[90vh]">
+                        <div className="bg-white rounded-2xl max-w-3xl w-full shadow-2xl transform transition-all flex flex-col max-h-[90vh]">
                             <div className="flex justify-between items-center p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
                                 <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                                    <div className={`p-2 rounded-xl ${isEditMode ? 'bg-blue-50 text-blue-600' : 'bg-indigo-50 text-indigo-600'}`}>
+                                    <div className={`p-2 rounded-xl text-white ${isEditMode ? 'bg-blue-600' : 'bg-slate-900'}`}>
                                         {isEditMode ? <Edit className="w-5 h-5"/> : <Plus className="w-5 h-5 mr-2"/>}
                                     </div>
                                     {isEditMode ? 'Edit Data Barang' : 'Tambah Data Barang Baru'}

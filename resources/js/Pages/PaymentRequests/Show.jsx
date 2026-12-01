@@ -217,7 +217,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                     
                     {/* Notice Banner Revisi dari Finance */}
                     {paymentRequest.workflow_status === 'draft' && latestRevision && (
-                        <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-sm">
+                        <div className="bg-white border-2 border-amber-500 rounded-2xl p-4 sm:p-5 shadow-sm">
                             <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                                 <div className="flex items-start gap-3">
                                     <div className="p-2.5 bg-amber-500 text-white rounded-xl shadow-sm shrink-0 mt-0.5">
@@ -228,7 +228,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                             <h3 className="text-base font-bold text-amber-950">
                                                 Pengajuan Perlu Direvisi
                                             </h3>
-                                            <span className="text-xs bg-amber-200 text-amber-900 font-semibold px-2.5 py-0.5 rounded-full">
+                                            <span className="text-xs bg-amber-600 text-white font-semibold px-2.5 py-0.5 rounded-md">
                                                 {latestRevision.acted_at ? dayjs(latestRevision.acted_at).format('DD MMMM YYYY HH:mm') : ''}
                                             </span>
                                         </div>
@@ -272,7 +272,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
 
                     {/* Status Kelengkapan */}
                     {!completeness?.is_complete && (
-                        <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded shadow-sm">
+                        <div className="bg-white border border-red-300 p-4 rounded-xl shadow-sm">
                             <h3 className="text-red-800 font-bold mb-2">BELUM LENGKAP - TIDAK DAPAT DIAJUKAN</h3>
                             <ul className="list-disc list-inside text-sm text-red-700">
                                 {(completeness?.missing || []).map((item, idx) => <li key={idx}>{item}</li>)}
@@ -280,7 +280,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                         </div>
                     )}
                     {completeness?.is_complete && paymentRequest.workflow_status === 'draft' && (
-                        <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded shadow-sm">
+                        <div className="bg-white border border-emerald-300 p-4 rounded-xl shadow-sm">
                             <h3 className="text-green-800 font-bold">LENGKAP - DAPAT DIAJUKAN</h3>
                         </div>
                     )}
@@ -501,19 +501,19 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                             let actionText = app.action;
 
                                             if (app.action === 'returned') {
-                                                badgeColor = 'bg-amber-100 text-amber-800 border border-amber-300';
+                                                badgeColor = 'bg-amber-600 text-white';
                                                 dotColor = 'bg-amber-500';
                                                 actionText = 'Diminta Revisi';
                                             } else if (app.action === 'approved') {
-                                                badgeColor = 'bg-emerald-100 text-emerald-800 border border-emerald-300';
+                                                badgeColor = 'bg-emerald-600 text-white';
                                                 dotColor = 'bg-emerald-500';
                                                 actionText = 'Disetujui';
                                             } else if (app.action === 'rejected') {
-                                                badgeColor = 'bg-rose-100 text-rose-800 border border-rose-300';
+                                                badgeColor = 'bg-red-600 text-white';
                                                 dotColor = 'bg-rose-500';
                                                 actionText = 'Ditolak';
                                             } else if (app.action === 'resubmitted') {
-                                                badgeColor = 'bg-blue-100 text-blue-800 border border-blue-300';
+                                                badgeColor = 'bg-blue-600 text-white';
                                                 dotColor = 'bg-blue-500';
                                                 actionText = 'Diajukan Kembali';
                                             }
@@ -537,7 +537,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                         {app.notes && (
                                                             <div className={`mt-1.5 p-2.5 rounded-lg text-xs whitespace-pre-line ${
                                                                 app.action === 'returned' 
-                                                                    ? 'bg-amber-50 border border-amber-200 text-amber-900 font-medium' 
+                                                                    ? 'bg-gray-50 border border-amber-400 text-amber-900 font-medium' 
                                                                     : 'bg-gray-50 border border-gray-100 text-gray-700'
                                                             }`}>
                                                                 <span className="font-bold block text-[10px] uppercase mb-0.5">
@@ -641,7 +641,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                                 <img 
                                                                     src={imgUrl} 
                                                                     alt={att.original_name || `Lampiran ${idx + 1}`} 
-                                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                                    className="w-full h-full object-cover"
                                                                     onError={(e) => {
                                                                         e.target.onerror = null;
                                                                         e.target.src = 'https://placehold.co/400x300/f1f5f9/64748b?text=Foto+Gagal+Dimuat';
@@ -659,7 +659,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                                     href={imgUrl} 
                                                                     target="_blank" 
                                                                     rel="noopener noreferrer" 
-                                                                    className="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg shrink-0 transition flex items-center gap-1"
+                                                                    className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-2.5 py-1 rounded-lg shrink-0 transition-colors flex items-center gap-1"
                                                                 >
                                                                     <ExternalLink className="w-3 h-3" /> Buka
                                                                 </a>
@@ -672,7 +672,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                 return (
                                                     <div key={att.id || idx} className="border rounded-xl overflow-hidden bg-white hover:border-indigo-300 flex flex-col justify-between hover:shadow-md transition p-4">
                                                         <div className="flex items-start gap-3">
-                                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${isPdf ? 'bg-red-50 text-red-600' : (isSheet ? 'bg-emerald-50 text-emerald-700' : (isDoc ? 'bg-blue-50 text-blue-700' : 'bg-indigo-50 text-indigo-600'))}`}>
+                                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 text-white ${isPdf ? 'bg-red-600' : (isSheet ? 'bg-emerald-600' : (isDoc ? 'bg-blue-600' : 'bg-slate-800'))}`}>
                                                                 <FileText className="w-6 h-6" />
                                                             </div>
                                                             <div className="min-w-0 flex-1">
@@ -697,7 +697,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                                                 target="_blank" 
                                                                 rel="noopener noreferrer" 
                                                                 download={att.original_name || true}
-                                                                className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition shadow-sm"
+                                                                className="inline-flex items-center gap-1.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg transition-colors shadow-sm"
                                                             >
                                                                 <Download className="w-3.5 h-3.5" /> Buka / Unduh
                                                             </a>

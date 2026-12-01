@@ -32,10 +32,10 @@ const WBS_STATUS_OPTIONS = [
 
 const getStatusSelectClass = (status) => {
     if (status === 'selesai') {
-        return 'bg-emerald-50 text-emerald-800 border-emerald-400 hover:border-emerald-500';
+        return 'bg-emerald-600 text-white border-emerald-600 hover:border-emerald-700';
     }
     if (status === 'di proses') {
-        return 'bg-amber-50 text-amber-800 border-amber-400 hover:border-amber-500';
+        return 'bg-amber-600 text-white border-amber-600 hover:border-amber-700';
     }
     return 'bg-white text-gray-800 border-gray-300 hover:border-gray-400';
 };
@@ -148,7 +148,7 @@ export default function Index({ auth, reports }) {
                     {/* Card Header */}
                     <div className="p-4 sm:p-6 bg-white border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div className="flex items-start sm:items-center gap-3 min-w-0">
-                            <div className="p-2.5 sm:p-3 bg-sky-100 text-sky-700 rounded-xl shrink-0">
+                            <div className="p-2.5 sm:p-3 bg-slate-900 text-white rounded-xl shrink-0">
                                 <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -189,7 +189,7 @@ export default function Index({ auth, reports }) {
                                                             <span>Anonim</span>
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold max-w-full min-w-0">
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-800 border border-gray-300 text-xs font-semibold max-w-full min-w-0">
                                                             <User className="w-3.5 h-3.5 shrink-0" />
                                                             <span className="truncate">
                                                                 {report.reporter_name || 'Dengan Identitas'}
@@ -220,7 +220,7 @@ export default function Index({ auth, reports }) {
                                                         <button
                                                             type="button"
                                                             onClick={() => openPhoto(report.id)}
-                                                            className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-4 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 active:bg-sky-200 font-semibold text-sm rounded-xl transition-colors border border-sky-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                                            className="inline-flex items-center justify-center gap-2 w-full sm:w-auto min-h-[44px] px-4 py-2 bg-white text-gray-800 hover:bg-gray-100 active:bg-gray-200 font-semibold text-sm rounded-xl transition-colors border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                                                         >
                                                             <Download className="w-4 h-4 shrink-0" />
                                                             <span>Lihat Foto</span>
@@ -337,7 +337,7 @@ export default function Index({ auth, reports }) {
                                                     ) : (
                                                         <span
                                                             title={report.reporter_name || 'Dengan Identitas'}
-                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200 text-xs font-semibold max-w-full"
+                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gray-100 text-gray-800 border border-gray-300 text-xs font-semibold max-w-full"
                                                         >
                                                             <User className="w-3.5 h-3.5 shrink-0" />
                                                             <span className="truncate">
@@ -356,7 +356,7 @@ export default function Index({ auth, reports }) {
                                                         <button
                                                             type="button"
                                                             onClick={() => openPhoto(report.id)}
-                                                            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 font-semibold text-xs rounded-xl transition-colors border border-sky-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                                            className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-2 bg-white text-gray-800 hover:bg-gray-100 font-semibold text-xs rounded-xl transition-colors border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                                                         >
                                                             <Download className="w-3.5 h-3.5 shrink-0" />
                                                             <span>Lihat Foto</span>
@@ -519,7 +519,7 @@ export default function Index({ auth, reports }) {
                         {/* Header */}
                         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-b border-gray-100 shrink-0">
                             <div className="flex items-center gap-3 min-w-0">
-                                <div className="p-2 bg-sky-100 text-sky-700 rounded-lg shrink-0">
+                                <div className="p-2 bg-slate-900 text-white rounded-lg shrink-0">
                                     <MessageSquare className="w-5 h-5" />
                                 </div>
                                 <div className="min-w-0">

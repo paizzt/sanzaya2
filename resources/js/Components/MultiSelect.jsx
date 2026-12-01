@@ -306,7 +306,7 @@ export default function MultiSelect({
                                             onClick={() => handleAddOption(option.value)}
                                             className={`w-full text-left px-3.5 py-2.5 text-sm transition-colors cursor-pointer block ${
                                                 isHighlighted
-                                                    ? 'bg-blue-50 text-blue-700 font-medium'
+                                                    ? 'bg-gray-100 text-blue-700 font-medium'
                                                     : 'bg-white text-gray-800 hover:bg-gray-100'
                                             }`}
                                         >

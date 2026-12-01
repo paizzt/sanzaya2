@@ -456,7 +456,7 @@ export default function EmployeeAttendanceCalendarModal({
             aria-label={`Kalender Kehadiran ${employee.name}`}
         >
             <div
-                className="bg-white w-full sm:max-w-4xl lg:max-w-5xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200 max-h-[92dvh] flex flex-col overflow-hidden"
+                className="bg-white w-full sm:max-w-4xl lg:max-w-5xl rounded-t-2xl sm:rounded-2xl shadow-2xl border border-gray-200 max-h-[92dvh] flex flex-col overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Modal Header */}
@@ -759,13 +759,13 @@ export default function EmployeeAttendanceCalendarModal({
                                             {/* Notes & Attachments */}
                                             <div className="space-y-2 text-xs">
                                                 {selectedDayInfo.record.check_in_notes && (
-                                                    <div className="text-gray-900 bg-white border border-gray-200 border-l-4 border-l-blue-600 rounded-xl px-3 py-2 break-words">
+                                                    <div className="text-gray-900 bg-white border border-gray-200 rounded-xl px-3 py-2 break-words">
                                                         <span className="font-bold text-blue-700">Catatan Masuk:</span> {selectedDayInfo.record.check_in_notes}
                                                     </div>
                                                 )}
 
                                                 {!isSatpam && selectedDayInfo.record.is_lembur && (
-                                                    <div className="text-gray-900 bg-white border border-gray-200 border-l-4 border-l-blue-600 rounded-xl p-3 space-y-2 break-words">
+                                                    <div className="text-gray-900 bg-white border border-gray-200 rounded-xl p-3 space-y-2 break-words">
                                                         <div className="flex items-center justify-between gap-2">
                                                             <span className="font-bold text-blue-700">Alasan Lembur</span>
                                                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -815,7 +815,7 @@ export default function EmployeeAttendanceCalendarModal({
                                                 )}
 
                                                 {!selectedDayInfo.record.is_lembur && selectedDayInfo.record.check_out_notes && (
-                                                    <div className="text-gray-900 bg-white border border-gray-200 border-l-4 border-l-emerald-600 rounded-xl px-3 py-2 break-words">
+                                                    <div className="text-gray-900 bg-white border border-gray-200 rounded-xl px-3 py-2 break-words">
                                                         <span className="font-bold text-emerald-700">Catatan Pulang:</span> {selectedDayInfo.record.check_out_notes}
                                                     </div>
                                                 )}

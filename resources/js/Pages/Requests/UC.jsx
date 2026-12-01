@@ -120,7 +120,7 @@ export default function UC({ requests, users, vehicles, companies = [], isAdmin 
             <div className="pb-6 pt-0">
                 <div className="flex flex-col lg:flex-row gap-8">
                     {/* Form Pengajuan UC */}
-                    <div className="w-full lg:w-5/12 xl:w-1/2 bg-white rounded-3xl p-6 shadow-sm border border-gray-100 h-fit">
+                    <div className="w-full lg:w-5/12 xl:w-1/2 bg-white rounded-2xl p-6 shadow-sm border border-gray-100 h-fit">
                     
                     {/* Kop Surat removed from here */}
 
@@ -323,7 +323,7 @@ export default function UC({ requests, users, vehicles, companies = [], isAdmin 
                         <div className="p-5 mt-6 bg-gray-50 border border-gray-100 rounded-2xl">
                             <div className="flex justify-between items-center mb-4">
                                 <h4 className="font-semibold text-gray-700 flex items-center gap-2">Estimasi Biaya</h4>
-                                <button type="button" onClick={addItem} className="px-3.5 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 bg-blue-100 text-blue-700 text-sm font-semibold rounded-lg hover:bg-blue-200 transition-colors">
+                                <button type="button" onClick={addItem} className="px-3.5 py-2 min-h-[44px] sm:min-h-0 sm:py-1.5 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors">
                                     + Tambah Item
                                 </button>
                             </div>
@@ -335,7 +335,7 @@ export default function UC({ requests, users, vehicles, companies = [], isAdmin 
                                             <button 
                                                 type="button" 
                                                 onClick={() => removeItem(index)} 
-                                                className="absolute -top-2 -right-2 w-6 h-6 bg-red-100 text-red-600 rounded-full flex items-center justify-center hover:bg-red-200 transition-colors font-bold z-10"
+                                                className="absolute -top-2 -right-2 w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center hover:bg-red-700 transition-colors font-bold z-10"
                                                 title="Hapus Item"
                                             >
                                                 &times;
@@ -378,7 +378,7 @@ export default function UC({ requests, users, vehicles, companies = [], isAdmin 
                             </div>
                         </div>
 
-                        <div className="p-5 mt-6 bg-blue-50 border border-blue-100 rounded-2xl">
+                        <div className="p-5 mt-6 bg-gray-50 border border-gray-200 rounded-2xl">
                             <InputLabel value="Opsi Pembayaran *" className="text-blue-800 font-semibold mb-3" />
                             <div className="flex gap-6">
                                 <label className="flex items-center gap-2 cursor-pointer">

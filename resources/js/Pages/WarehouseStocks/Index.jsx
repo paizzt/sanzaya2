@@ -230,7 +230,7 @@ export default function Index({ items, isShared, providers = [] }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
                     {/* Total Stok Barang */}
                     <div className="bg-white rounded-2xl py-6 px-4 shadow-sm border-2 border-blue-200 flex flex-col items-center justify-center text-center">
-                        <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center mb-3">
+                        <div className="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center mb-3">
                             <Boxes className="w-5 h-5 text-blue-500" />
                         </div>
                         <p className="text-xs font-medium text-gray-500 mb-2">Total Stok Barang</p>
@@ -241,7 +241,7 @@ export default function Index({ items, isShared, providers = [] }) {
 
                     {/* Total Nilai Gudang */}
                     <div className="bg-white rounded-2xl py-6 px-4 shadow-sm border-2 border-emerald-200 flex flex-col items-center justify-center text-center">
-                        <div className="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center mb-3">
+                        <div className="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center mb-3">
                             <Banknote className="w-5 h-5 text-emerald-600" />
                         </div>
                         <p className="text-xs font-medium text-gray-500 mb-2">Total Nilai Gudang</p>
@@ -277,10 +277,10 @@ export default function Index({ items, isShared, providers = [] }) {
                     </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col gap-4">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col gap-4">
                     <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className={`p-3 rounded-xl ${isShared ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'}`}>
+                            <div className={`p-3 rounded-xl ${isShared ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-500'}`}>
                                 <Share2 className="w-6 h-6" />
                             </div>
                             <div>
@@ -302,7 +302,7 @@ export default function Index({ items, isShared, providers = [] }) {
                             )}
                             <button 
                                 onClick={handleToggleShare}
-                                className={`px-6 py-2 rounded-xl text-sm font-bold shadow-sm transition-colors w-full sm:w-auto ${isShared ? 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200' : 'bg-blue-600 text-white hover:bg-blue-700'}`}
+                                className={`px-6 py-2 rounded-xl text-sm font-bold shadow-sm transition-colors w-full sm:w-auto ${isShared ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-blue-600 text-white hover:bg-blue-700'}`}
                             >
                                 {isShared ? 'Matikan Link' : 'Aktifkan Link'}
                             </button>
@@ -336,7 +336,7 @@ export default function Index({ items, isShared, providers = [] }) {
                     )}
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
                         <div className="relative w-full sm:w-96">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -453,7 +453,7 @@ export default function Index({ items, isShared, providers = [] }) {
                 {/* MODAL FORM */}
                 {isModalOpen && (
                     <div className="fixed inset-0 z-[100] overflow-y-auto flex justify-center items-start pt-10 pb-10 px-4 bg-gray-900/50 backdrop-blur-sm custom-scrollbar">
-                        <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl transform transition-all my-auto">
+                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl transform transition-all my-auto">
                             <form onSubmit={handleSubmit}>
                                 <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-white rounded-t-3xl">
                                     <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
@@ -599,7 +599,7 @@ export default function Index({ items, isShared, providers = [] }) {
                 {/* DETAIL MODAL */}
                 {isDetailModalOpen && (
                     <div className="fixed inset-0 z-[100] overflow-y-auto flex justify-center items-start pt-10 pb-10 px-4 bg-gray-900/50 backdrop-blur-sm custom-scrollbar">
-                        <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl transform transition-all my-auto">
+                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl transform transition-all my-auto">
                             <form onSubmit={handleSubmit}>
                                 <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-white rounded-t-3xl">
                                     <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
@@ -610,7 +610,7 @@ export default function Index({ items, isShared, providers = [] }) {
                                 </div>
 
                                 <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
-                                    <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 mb-6">
+                                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 mb-6">
                                         <h4 className="font-bold text-blue-900 text-lg mb-1">{editingItem?.name}</h4>
                                         <p className="text-blue-700 text-sm">AKL/AKD: {editingItem?.code || '-'}</p>
                                     </div>

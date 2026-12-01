@@ -24,7 +24,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                         <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                             <div>
                                 <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
-                                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 shrink-0">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white shrink-0">
                                         <User className="w-5 h-5 sm:w-6 sm:h-6" />
                                     </div>
                                     <div>
@@ -45,7 +45,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                         <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                             <div>
                                 <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
-                                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 shrink-0">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white shrink-0">
                                         <Lock className="w-5 h-5 sm:w-6 sm:h-6" />
                                     </div>
                                     <div>
@@ -65,7 +65,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                     <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 relative flex flex-col">
                         <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                             <div className="flex items-center gap-3 mb-4 border-b border-gray-50 pb-4">
-                                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 shrink-0">
+                                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white shrink-0">
                                     <QrCode className="w-5 h-5 sm:w-6 sm:h-6" />
                                 </div>
                                 <div>
@@ -82,7 +82,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                         <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
                             <div>
                                 <div className="flex items-center gap-3 mb-4 border-b border-gray-50 pb-4">
-                                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 shrink-0">
+                                    <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white shrink-0">
                                         <Receipt className="w-5 h-5 sm:w-6 sm:h-6" />
                                     </div>
                                     <div>
@@ -111,7 +111,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                 <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-200 relative">
                     <div className="p-5 sm:p-6 md:p-8">
                         <div className="flex items-center gap-3 mb-6 border-b border-gray-50 pb-4">
-                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600 shrink-0">
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white shrink-0">
                                 <Sliders className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div>
@@ -127,7 +127,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                 <div className="bg-white rounded-2xl overflow-hidden shadow-sm border border-red-200 relative">
                     <div className="p-5 sm:p-6 md:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-600 shrink-0">
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-red-600 flex items-center justify-center text-white shrink-0">
                                 <UserMinus className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div>

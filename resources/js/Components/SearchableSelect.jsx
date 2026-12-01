@@ -288,7 +288,7 @@ export default function SearchableSelect({
                                                 option.disabled
                                                     ? 'text-gray-400 cursor-not-allowed bg-white'
                                                     : isSelected
-                                                        ? 'bg-blue-50 text-blue-700 font-semibold cursor-pointer'
+                                                        ? 'bg-gray-100 text-blue-700 font-semibold cursor-pointer'
                                                         : isHighlighted
                                                             ? 'bg-gray-100 text-gray-900 font-medium cursor-pointer'
                                                             : 'bg-white text-gray-800 hover:bg-gray-100 cursor-pointer'

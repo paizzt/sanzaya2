@@ -22,13 +22,13 @@ const getStatusBadge = (status) => {
     if (status === 'selesai') {
         return {
             label: 'Selesai',
-            className: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+            className: 'bg-emerald-600 text-white border-emerald-600',
         };
     }
     if (status === 'di proses') {
         return {
             label: 'Di Proses',
-            className: 'bg-amber-50 text-amber-800 border-amber-200',
+            className: 'bg-amber-600 text-white border-amber-600',
         };
     }
     return {
@@ -105,7 +105,7 @@ export default function MyReports({ reports = [] }) {
                     {/* Card Header */}
                     <div className="p-4 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div className="flex items-start sm:items-center gap-3 min-w-0">
-                            <div className="p-2.5 sm:p-3 bg-sky-100 text-sky-700 rounded-xl shrink-0">
+                            <div className="p-2.5 sm:p-3 bg-slate-900 text-white rounded-xl shrink-0">
                                 <MessageSquare className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
                             <div className="min-w-0">
@@ -179,7 +179,7 @@ export default function MyReports({ reports = [] }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => openPhoto(report)}
-                                                        className="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-sky-50 text-sky-700 hover:bg-sky-100 active:bg-sky-200 font-semibold rounded-xl transition-colors text-sm border border-sky-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                                        className="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-white text-gray-800 hover:bg-gray-100 active:bg-gray-200 font-semibold rounded-xl transition-colors text-sm border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                                                     >
                                                         <Download className="w-4 h-4 shrink-0" />
                                                         <span>Lihat Lampiran</span>
@@ -273,7 +273,7 @@ export default function MyReports({ reports = [] }) {
                                                         <button
                                                             type="button"
                                                             onClick={() => openPhoto(report)}
-                                                            className="inline-flex items-center gap-1.5 mt-3 min-h-[34px] px-3 py-1.5 bg-sky-50 text-sky-700 hover:bg-sky-100 font-semibold rounded-lg transition-colors text-xs border border-sky-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                                                            className="inline-flex items-center gap-1.5 mt-3 min-h-[34px] px-3 py-1.5 bg-white text-gray-800 hover:bg-gray-100 font-semibold rounded-lg transition-colors text-xs border border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                                                         >
                                                             <Download className="w-3.5 h-3.5 shrink-0" />
                                                             <span>Lihat Lampiran</span>
@@ -330,7 +330,7 @@ export default function MyReports({ reports = [] }) {
                         {/* Header */}
                         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-b border-gray-100 shrink-0">
                             <div className="flex items-center gap-3 min-w-0">
-                                <div className="p-2 bg-sky-100 text-sky-700 rounded-lg shrink-0">
+                                <div className="p-2 bg-slate-900 text-white rounded-lg shrink-0">
                                     <MessageSquare className="w-5 h-5" />
                                 </div>
                                 <div className="min-w-0">

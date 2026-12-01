@@ -154,7 +154,7 @@ export default function Create() {
                             {/* Header */}
                             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 pb-5 border-b border-gray-100">
                                 <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
-                                    <div className="p-2.5 sm:p-3 bg-sky-50 text-sky-700 rounded-xl shrink-0">
+                                    <div className="p-2.5 sm:p-3 bg-slate-900 text-white rounded-xl shrink-0">
                                         <MessageSquare className="w-6 h-6 sm:w-7 sm:h-7" />
                                     </div>
                                     <div className="min-w-0">
@@ -182,8 +182,8 @@ export default function Create() {
                                     <div
                                         className={`p-2.5 rounded-xl shrink-0 transition-colors ${
                                             data.is_anonymous
-                                                ? 'bg-sky-100 text-sky-700'
-                                                : 'bg-orange-100 text-orange-700'
+                                                ? 'bg-blue-600 text-white'
+                                                : 'bg-amber-600 text-white'
                                         }`}
                                     >
                                         {data.is_anonymous ? (
@@ -264,7 +264,7 @@ export default function Create() {
                                     />
 
                                     {preview ? (
-                                        <div className="rounded-2xl border border-sky-200 bg-sky-50 p-3 sm:p-4">
+                                        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
                                             <div className="w-full rounded-xl bg-white border border-gray-200 p-2 flex items-center justify-center">
                                                 <img
                                                     src={preview}
@@ -296,7 +296,7 @@ export default function Create() {
                                             htmlFor="file"
                                             className="flex flex-col items-center justify-center w-full min-h-[156px] sm:min-h-[170px] border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100 hover:border-sky-400 rounded-2xl cursor-pointer transition-colors p-5 text-center"
                                         >
-                                            <div className="w-12 h-12 bg-sky-100 text-sky-700 rounded-full flex items-center justify-center mb-3">
+                                            <div className="w-12 h-12 bg-slate-900 text-white rounded-xl flex items-center justify-center mb-3">
                                                 <ImageIcon className="w-6 h-6" />
                                             </div>
                                             <p className="text-sm font-semibold text-gray-800 mb-1">

@@ -197,7 +197,7 @@ export default function Index({ auth, items, outlets, summary }) {
                     
                     {summary && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-                            <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between transition-all">
+                            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between transition-all">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="min-w-0 flex-1 pr-4">
                                         <p className="text-sm font-semibold text-gray-500 truncate">Total Faktur</p>
@@ -205,14 +205,14 @@ export default function Index({ auth, items, outlets, summary }) {
                                             {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(summary.total_faktur)}
                                         </h4>
                                     </div>
-                                    <div className="p-3 bg-emerald-50 rounded-2xl">
+                                    <div className="p-3 bg-gray-100 border border-gray-200 rounded-2xl">
                                         <TrendingUp className="w-6 h-6 text-emerald-600" />
                                     </div>
                                 </div>
                                 <p className="text-xs text-gray-500">Total akumulasi dari Total Faktur</p>
                             </div>
                             
-                            <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between transition-all">
+                            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between transition-all">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="min-w-0 flex-1 pr-4">
                                         <p className="text-sm font-semibold text-gray-500 truncate">Barang Terkirim</p>
@@ -220,14 +220,14 @@ export default function Index({ auth, items, outlets, summary }) {
                                             {summary.persen_terkirim}%
                                         </h4>
                                     </div>
-                                    <div className="p-3 bg-emerald-50 rounded-2xl">
+                                    <div className="p-3 bg-gray-100 border border-gray-200 rounded-2xl">
                                         <ShoppingCart className="w-6 h-6 text-emerald-600" />
                                     </div>
                                 </div>
                                 <p className="text-xs text-gray-500">Persentase barang yang berhasil terkirim</p>
                             </div>
 
-                            <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between transition-all">
+                            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between transition-all">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="min-w-0 flex-1 pr-4">
                                         <p className="text-sm font-semibold text-gray-500 truncate">Belum Terkirim</p>
@@ -235,14 +235,14 @@ export default function Index({ auth, items, outlets, summary }) {
                                             {summary.persen_belum_terkirim}%
                                         </h4>
                                     </div>
-                                    <div className="p-3 bg-red-50 rounded-2xl">
+                                    <div className="p-3 bg-gray-100 border border-gray-200 rounded-2xl">
                                         <Activity className="w-6 h-6 text-red-600" />
                                     </div>
                                 </div>
                                 <p className="text-xs text-gray-500">Persentase barang yang belum terkirim</p>
                             </div>
 
-                            <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between transition-all">
+                            <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between transition-all">
                                 <div className="flex justify-between items-start mb-4">
                                     <div className="min-w-0 flex-1 pr-4">
                                         <p className="text-sm font-semibold text-gray-500 truncate">Total Surat</p>
@@ -250,7 +250,7 @@ export default function Index({ auth, items, outlets, summary }) {
                                             {summary.total_surat}
                                         </h4>
                                     </div>
-                                    <div className="p-3 bg-blue-50 rounded-2xl">
+                                    <div className="p-3 bg-gray-100 border border-gray-200 rounded-2xl">
                                         <Store className="w-6 h-6 text-blue-600" />
                                     </div>
                                 </div>
@@ -261,7 +261,7 @@ export default function Index({ auth, items, outlets, summary }) {
 
                     {summary && (
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-                            <div className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 col-span-1">
+                            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 col-span-1">
                                 <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2"><PieChartIcon className="w-5 h-5 text-emerald-600"/> Status Pengiriman</h4>
                                 <div className="h-64 w-full">
                                     <Pie 
@@ -278,7 +278,7 @@ export default function Index({ auth, items, outlets, summary }) {
                                     />
                                 </div>
                             </div>
-                            <div className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 col-span-1 lg:col-span-2">
+                            <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 col-span-1 lg:col-span-2">
                                 <h4 className="font-bold text-gray-800 mb-4 flex items-center gap-2"><BarChart2 className="w-5 h-5 text-blue-600"/> Top 10 Faktur per Outlet</h4>
                                 <div className="h-64 w-full">
                                     <Bar 
