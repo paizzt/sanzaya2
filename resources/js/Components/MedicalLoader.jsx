@@ -7,7 +7,8 @@ export default function MedicalLoader() {
     useEffect(() => {
         let timeoutId;
         
-        const start = () => {
+        const start = (event) => {
+            if (event?.detail?.visit?.prefetch) return;
             clearTimeout(timeoutId);
             setIsLoading(true);
         };
@@ -21,12 +22,15 @@ export default function MedicalLoader() {
 
         const unsubscribeStart = router.on('start', start);
         const unsubscribeFinish = router.on('finish', finish);
-        // Inertia 'navigate' or 'success' also means finish
+        const unsubscribeInvalid = router.on('invalid', finish);
+        const unsubscribeException = router.on('exception', finish);
         
         return () => {
             clearTimeout(timeoutId);
             unsubscribeStart();
             unsubscribeFinish();
+            unsubscribeInvalid();
+            unsubscribeException();
         };
     }, []);
 
