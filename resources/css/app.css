@@ -236,10 +236,18 @@ div.swal2-container.sanzaya-swal-modal-container {
     z-index: 99990 !important;
 }
 
-div.swal2-container.sanzaya-swal-modal-container.swal2-backdrop-show {
-    background: rgba(15, 23, 42, 0.52) !important;
+div.swal2-container.sanzaya-swal-modal-container.swal2-backdrop-show,
+div.swal2-container.sanzaya-swal-modal-container.sanzaya-swal-backdrop-show {
+    background: rgba(15, 23, 42, 0.56) !important;
     backdrop-filter: blur(4px) !important;
     -webkit-backdrop-filter: blur(4px) !important;
+}
+
+div.swal2-container.sanzaya-swal-modal-container.swal2-backdrop-hide,
+div.swal2-container.sanzaya-swal-modal-container.sanzaya-swal-backdrop-hide {
+    background: rgba(15, 23, 42, 0) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
 
 div.swal2-container.sanzaya-swal-toast-container {
@@ -249,39 +257,40 @@ div.swal2-container.sanzaya-swal-toast-container {
 
 /* Modal popup surface */
 div.swal2-container .swal2-popup.sanzaya-swal-popup {
+    box-sizing: border-box !important;
     width: 100% !important;
-    max-width: 420px !important;
-    padding: 24px 24px 22px !important;
-    border-radius: 16px !important;
+    max-width: 392px !important;
+    padding: 28px 24px 22px !important;
+    border-radius: 18px !important;
     background: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
-    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22), 0 8px 18px -8px rgba(15, 23, 42, 0.1) !important;
+    box-shadow: 0 24px 56px -12px rgba(15, 23, 42, 0.28), 0 8px 20px -6px rgba(15, 23, 42, 0.12) !important;
+    overflow: hidden !important;
     font-family: 'Figtree', ui-sans-serif, system-ui, -apple-system, sans-serif !important;
     color: #0f172a !important;
 }
 
 div.swal2-container .swal2-popup.sanzaya-swal-popup--wide {
-    max-width: 480px !important;
+    max-width: 468px !important;
 }
 
 @media (max-width: 480px) {
     div.swal2-container .swal2-popup.sanzaya-swal-popup {
-        padding: 20px 18px 18px !important;
+        padding: 24px 20px 20px !important;
     }
 }
 
-/* Modal icon medallion */
+/* Modal icon medallion (never override display so SweetAlert2 hide() works on iconless popups) */
 div.swal2-container .swal2-popup.sanzaya-swal-popup .swal2-icon.sanzaya-swal-icon {
-    width: 50px !important;
-    height: 50px !important;
-    margin: 0 auto 14px !important;
+    width: 52px !important;
+    height: 52px !important;
+    margin: 4px auto 18px !important;
     border: none !important;
-    border-radius: 14px !important;
-    display: flex !important;
+    border-radius: 9999px !important;
     align-items: center !important;
     justify-content: center !important;
     color: #ffffff !important;
-    box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.16) !important;
+    box-shadow: 0 0 0 6px #f1f5f9 !important;
 }
 
 div.swal2-container .swal2-popup .swal2-icon.sanzaya-swal-icon.swal2-success {
@@ -333,13 +342,18 @@ div.swal2-container .swal2-popup.sanzaya-swal-popup .swal2-title.sanzaya-swal-ti
 
 div.swal2-container .swal2-popup.sanzaya-swal-popup .swal2-html-container.sanzaya-swal-html {
     padding: 0 !important;
-    margin: 8px 0 0 !important;
+    margin: 6px auto 0 !important;
+    max-width: 340px !important;
     font-size: 0.875rem !important;
     font-weight: 400 !important;
     line-height: 1.6 !important;
     color: #475569 !important;
     text-align: center !important;
     overflow-wrap: anywhere !important;
+}
+
+div.swal2-container .swal2-popup.sanzaya-swal-popup--wide .swal2-html-container.sanzaya-swal-html {
+    max-width: 100% !important;
 }
 
 div.swal2-container .swal2-popup.sanzaya-swal-popup .swal2-html-container.sanzaya-swal-html:empty {
@@ -411,32 +425,34 @@ div.swal2-container .swal2-popup .swal2-validation-message.sanzaya-swal-validati
     margin: 0 8px 0 0 !important;
 }
 
-/* Action buttons */
+/* Action buttons (never set display: !important so SweetAlert2 can hide unused Cancel/Deny buttons) */
 div.swal2-container .swal2-popup.sanzaya-swal-popup .swal2-actions.sanzaya-swal-actions {
+    box-sizing: border-box !important;
     width: 100% !important;
     margin: 22px 0 0 !important;
     padding: 16px 0 0 !important;
     border-top: 1px solid #f1f5f9 !important;
     gap: 10px !important;
     flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 div.swal2-container .swal2-popup.sanzaya-swal-popup .swal2-actions.sanzaya-swal-actions--single {
     border-top: none !important;
     padding-top: 0 !important;
-    margin-top: 20px !important;
+    margin-top: 22px !important;
 }
 
 div.swal2-container .swal2-popup .sanzaya-swal-btn {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    box-sizing: border-box !important;
     min-height: 44px !important;
-    padding: 10px 18px !important;
+    padding: 11px 20px !important;
     border-radius: 12px !important;
     font-size: 0.875rem !important;
     font-weight: 600 !important;
-    line-height: 1.25 !important;
+    line-height: 20px !important;
+    text-align: center !important;
     cursor: pointer !important;
     border: 1px solid transparent !important;
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -446,16 +462,11 @@ div.swal2-container .swal2-popup .sanzaya-swal-btn {
 
 div.swal2-container .swal2-popup .sanzaya-swal-actions--split .sanzaya-swal-btn {
     flex: 1 1 0% !important;
+    min-width: 0 !important;
 }
 
 div.swal2-container .swal2-popup .sanzaya-swal-actions--single .sanzaya-swal-btn {
-    min-width: 144px !important;
-}
-
-@media (max-width: 420px) {
-    div.swal2-container .swal2-popup .sanzaya-swal-actions--single .sanzaya-swal-btn {
-        width: 100% !important;
-    }
+    width: 100% !important;
 }
 
 div.swal2-container .swal2-popup .sanzaya-swal-btn:active {
@@ -571,10 +582,10 @@ div.swal2-container .swal2-popup.swal2-toast.sanzaya-swal-toast .swal2-icon.sanz
     margin: 0 !important;
     border: none !important;
     border-radius: 10px !important;
-    display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     color: #ffffff !important;
+    box-shadow: none !important;
 }
 
 div.swal2-container .swal2-popup.swal2-toast.sanzaya-swal-toast .swal2-icon.sanzaya-swal-icon svg {

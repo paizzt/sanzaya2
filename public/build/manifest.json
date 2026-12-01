@@ -921,7 +921,7 @@
     ]
   },
   "resources/js/Pages/Sops/Index.jsx": {
-    "file": "assets/Index-CK3ErcRO.js",
+    "file": "assets/Index-Dud3AdHK.js",
     "name": "Index",
     "src": "resources/js/Pages/Sops/Index.jsx",
     "isDynamicEntry": true,
@@ -942,7 +942,7 @@
     ]
   },
   "resources/js/Pages/Sops/Show.jsx": {
-    "file": "assets/Show-BnEzfXgx.js",
+    "file": "assets/Show-uyFscGeN.js",
     "name": "Show",
     "src": "resources/js/Pages/Sops/Show.jsx",
     "isDynamicEntry": true,
@@ -1127,7 +1127,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-DZhT4-T-.js",
+    "file": "assets/app-7arn8hpK.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -1196,7 +1196,7 @@
       "resources/js/Pages/Welcome.jsx"
     ],
     "css": [
-      "assets/app-Bs8P6KOa.css"
+      "assets/app-CBQOtaOs.css"
     ]
   },
   "resources/js/assets/logo.png": {

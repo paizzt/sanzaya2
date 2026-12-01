@@ -119,7 +119,7 @@ export function initSwalTheme() {
             validationMessage: mergeClass('sanzaya-swal-validation', userCustomClass.validationMessage),
             actions: mergeClass(
                 'sanzaya-swal-actions',
-                raw.showCancelButton ? 'sanzaya-swal-actions--split' : 'sanzaya-swal-actions--single',
+                (raw.showCancelButton || raw.showDenyButton) ? 'sanzaya-swal-actions--split' : 'sanzaya-swal-actions--single',
                 userCustomClass.actions
             ),
             confirmButton: mergeClass(
@@ -170,13 +170,13 @@ export function initSwalTheme() {
             if (!themedOptions.showClass) {
                 themedOptions.showClass = {
                     popup: 'sanzaya-swal-show',
-                    backdrop: 'sanzaya-swal-backdrop-show',
+                    backdrop: 'swal2-backdrop-show sanzaya-swal-backdrop-show',
                 };
             }
             if (!themedOptions.hideClass) {
                 themedOptions.hideClass = {
                     popup: 'sanzaya-swal-hide',
-                    backdrop: 'sanzaya-swal-backdrop-hide',
+                    backdrop: 'swal2-backdrop-hide sanzaya-swal-backdrop-hide',
                 };
             }
         } else {
