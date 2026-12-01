@@ -35,10 +35,10 @@ export default function ClientPagination({ total, itemsPerPage, currentPage, onP
     };
 
     return (
-        <div className="flex flex-col md:flex-row justify-between items-center px-6 py-4 bg-white border-t border-gray-100 gap-4">
-            <div className="flex items-center gap-4">
-                <div className="text-sm text-gray-500">
-                    Menampilkan <span className="font-medium text-gray-900">{start}</span> - <span className="font-medium text-gray-900">{end}</span> dari <span className="font-medium text-gray-900">{total}</span> data
+        <div className="flex flex-col md:flex-row justify-between items-center px-3.5 sm:px-6 py-4 bg-white border-t border-gray-200 gap-3.5">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+                <div className="text-xs sm:text-sm text-gray-600 text-center tabular-nums">
+                    Menampilkan <span className="font-semibold text-gray-900">{start}</span> - <span className="font-semibold text-gray-900">{end}</span> dari <span className="font-semibold text-gray-900">{total}</span> data
                 </div>
                 {onItemsPerPageChange && (
                     <CustomSelect
@@ -58,14 +58,14 @@ export default function ClientPagination({ total, itemsPerPage, currentPage, onP
                 )}
             </div>
             
-            <div className="flex flex-wrap items-center justify-center gap-1">
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
                 <button
                     type="button"
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage === 1}
                     aria-label="Halaman sebelumnya"
                     title="Halaman sebelumnya"
-                    className="inline-flex items-center justify-center px-2.5 py-1.5 min-w-[34px] text-sm text-gray-700 bg-white border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center px-2.5 py-1.5 min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] text-sm text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                     <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -76,10 +76,10 @@ export default function ClientPagination({ total, itemsPerPage, currentPage, onP
                         key={idx}
                         onClick={() => typeof page === 'number' ? onPageChange(page) : null}
                         disabled={typeof page !== 'number'}
-                        className={`px-3 py-1 text-sm border rounded-md transition-colors ${
+                        className={`inline-flex items-center justify-center px-3 py-1.5 min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] text-sm border rounded-lg tabular-nums transition-colors ${
                             currentPage === page 
-                                ? 'bg-blue-600 text-white border-blue-600 font-medium' 
-                                : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-50'
+                                ? 'bg-blue-600 text-white border-blue-600 font-semibold' 
+                                : 'text-gray-700 bg-white border-gray-200 hover:bg-gray-100'
                         } ${typeof page !== 'number' ? 'border-transparent bg-transparent hover:bg-transparent cursor-default text-gray-400' : ''}`}
                     >
                         {page}
@@ -92,7 +92,7 @@ export default function ClientPagination({ total, itemsPerPage, currentPage, onP
                     disabled={currentPage === totalPages || totalPages === 0}
                     aria-label="Halaman selanjutnya"
                     title="Halaman selanjutnya"
-                    className="inline-flex items-center justify-center px-2.5 py-1.5 min-w-[34px] text-sm text-gray-700 bg-white border border-gray-200 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center px-2.5 py-1.5 min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] text-sm text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                     <ChevronRight className="w-4 h-4" />
                 </button>

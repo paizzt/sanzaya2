@@ -1099,7 +1099,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                             {row.nama_produk || '-'}
                         </p>
 
-                        <div className="grid grid-cols-2 gap-2 text-[11px]">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                             <div className="bg-white rounded-xl p-2 border border-gray-100">
                                 <span className="text-gray-500 block">Jumlah &amp; Harga</span>
                                 <span className="font-semibold text-gray-900 tabular-nums">
@@ -1199,7 +1199,7 @@ export default function Index({ tab = 'logistik', is_super_admin, global_target_
                                 <span className="text-xs font-extrabold text-gray-900 tabular-nums">{row.total_gabungan || '-'}</span>
                             </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 text-[11px]">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                             <div className="bg-gray-50 rounded-xl p-2.5 border border-gray-200 space-y-1">
                                 <span className="font-bold text-gray-900 block">Sanzaya</span>
                                 <div className="flex justify-between gap-1 text-gray-600"><span>Thn 1:</span><span className="tabular-nums">{row.tahun_1 || '-'}</span></div>
