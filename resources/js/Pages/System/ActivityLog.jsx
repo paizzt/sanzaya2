@@ -8,6 +8,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import Modal from '@/Components/Modal';
 import CustomSelect from '@/Components/CustomSelect';
+import Swal from 'sweetalert2';
 
 dayjs.locale('id');
 
@@ -57,7 +58,26 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
         setIsModalOpen(true);
     };
 
-    
+    const handleRestoreLog = () => {
+        Swal.fire({
+            icon: 'question',
+            title: 'Pulihkan Data?',
+            text: 'ID akan dibuat ulang secara otomatis sehingga mungkin berbeda dengan data sebelumnya.',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Pulihkan',
+            cancelButtonText: 'Batal',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.post(route('system.activity-logs.restore', selectedLog.id), {}, {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        setIsModalOpen(false);
+                    }
+                });
+            }
+        });
+    };
+
     const renderJsonData = (jsonString) => {
         if (!jsonString) return <span className="text-gray-500 italic">Tidak ada data</span>;
         try {
@@ -276,7 +296,7 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                 <p className="text-sm text-gray-500">#{selectedLog?.id} • {selectedLog?.module}</p>
                             </div>
                         </div>
-                        <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-500">
+                        <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
                             <span className="sr-only">Close</span>
                             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -330,18 +350,9 @@ export default function ActivityLog({ auth, logs, filters, modules = [] }) {
                                 <div className={`font-semibold mb-3 flex items-center justify-between ${selectedLog?.action === 'Deleted' ? 'text-rose-600' : 'text-emerald-600'}`}>
                                     <span>{selectedLog?.action === 'Deleted' ? 'Data Dihapus' : 'Data Ditambahkan'}</span>
                                     {selectedLog?.action === 'Deleted' && (
-                                        <button 
+                                        <button
                                             type="button"
-                                            onClick={() => {
-                                                if (confirm('Anda yakin ingin memulihkan data ini? ID akan terbuat ulang secara otomatis sehingga mungkin berbeda dengan data sebelumnya.')) {
-                                                    router.post(route('system.activity-logs.restore', selectedLog.id), {}, {
-                                                        preserveScroll: true,
-                                                        onSuccess: () => {
-                                                            setIsModalOpen(false);
-                                                        }
-                                                    });
-                                                }
-                                            }}
+                                            onClick={handleRestoreLog}
                                             className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors flex items-center gap-1.5"
                                         >
                                             <History className="w-3.5 h-3.5" />

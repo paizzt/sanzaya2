@@ -36,6 +36,7 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 2
 ## Radii & Elevation
 - **Radius**: `rounded-xl` / `rounded-2xl` untuk kartu & modal; `rounded-lg` untuk input, dropdown, dan tombol. Hindari menjadikan semua elemen berbentuk pil (`rounded-full`) kecuali avatar/indikator hitungan kecil.
 - **Elevation**: Kartu reguler duduk datar dengan `border border-gray-200 shadow-sm`. `shadow-xl` hanya untuk modal, dialog, dan menu dropdown mengambang. Hindari bayangan kustom berpendar warna (`shadow-blue-500/20`, `shadow-[0_8px_30px_...]`).
+- **SweetAlert2 Global Theme**: Semua dialog konfirmasi dan toast (`Swal.fire`) diotomatiskan lewat `resources/js/lib/swalTheme.js` + `resources/css/app.css` memakai medallion ikon solid (`#047857`, `#DC2626`, `#B45309`, `#2563EB`, `#0F172A`), tombol aksi berkontras WCAG AA (`min-h-[44px]`, Batal netral di kiri + aksi utama di kanan), backdrop blur seragam modal, dan animasi `MOTION 2` tanpa pantulan generik.
 
 ## Accessibility & Mobile Rules
 - Semua dialog/modal wajib bisa ditutup dengan tombol `Escape` dan memiliki backdrop klik-tutup.

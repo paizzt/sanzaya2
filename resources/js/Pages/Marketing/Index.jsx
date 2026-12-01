@@ -281,14 +281,22 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                 processImage(jpegFile);
             }).catch((err) => {
                 console.error("HEIC conversion error:", err);
-                alert('Gagal memproses foto HEIC. Silakan gunakan foto lain.');
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Memproses Foto',
+                    text: 'Gagal memproses foto HEIC. Silakan gunakan foto lain.',
+                });
             });
             return;
         }
 
         // If the file is > 4MB and cannot be compressed by canvas (e.g., PDF), block it
         if (!isCompressible && file.size > 4 * 1024 * 1024) {
-            alert('Ukuran foto/file ini terlalu besar (Lebih dari 4MB) dan format tidak dapat dikompres otomatis. Mohon gunakan file ukuran lebih kecil atau format JPG/PNG.');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Ukuran File Terlalu Besar',
+                text: 'Ukuran foto/file ini lebih dari 4MB dan format tidak dapat dikompres otomatis. Mohon gunakan file lebih kecil atau format JPG/PNG.',
+            });
             e.target.value = null; // reset input
             return;
         }

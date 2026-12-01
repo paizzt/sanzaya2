@@ -234,14 +234,12 @@ export default function Authenticated({ user, header, children }) {
     const handleLogout = (e) => {
         e.preventDefault();
         Swal.fire({
+            icon: 'warning',
             title: 'Keluar Aplikasi?',
             text: "Apakah Anda yakin ingin mengakhiri sesi ini?",
             showCancelButton: true,
-            confirmButtonColor: '#3b82f6',
-            cancelButtonColor: '#ef4444',
             confirmButtonText: 'Ya, Keluar',
             cancelButtonText: 'Batal',
-            customClass: { popup: 'rounded-2xl' }
         }).then((result) => {
             if (result.isConfirmed) {
                 router.post(route('logout'));
