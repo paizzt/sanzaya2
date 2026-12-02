@@ -808,7 +808,7 @@
     ]
   },
   "resources/js/Pages/Requests/UcApproval.jsx": {
-    "file": "assets/UcApproval-9kqBvUG8.js",
+    "file": "assets/UcApproval-_t6R0pgO.js",
     "name": "UcApproval",
     "src": "resources/js/Pages/Requests/UcApproval.jsx",
     "isDynamicEntry": true,
@@ -921,7 +921,7 @@
     ]
   },
   "resources/js/Pages/Sops/Index.jsx": {
-    "file": "assets/Index-BURqDrcQ.js",
+    "file": "assets/Index-B_oAvlVT.js",
     "name": "Index",
     "src": "resources/js/Pages/Sops/Index.jsx",
     "isDynamicEntry": true,
@@ -942,7 +942,7 @@
     ]
   },
   "resources/js/Pages/Sops/Show.jsx": {
-    "file": "assets/Show-By5tBv6o.js",
+    "file": "assets/Show-CSsW5_dm.js",
     "name": "Show",
     "src": "resources/js/Pages/Sops/Show.jsx",
     "isDynamicEntry": true,
@@ -1127,7 +1127,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-CiT6IS-U.js",
+    "file": "assets/app-DJvEvUqQ.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -1196,7 +1196,7 @@
       "resources/js/Pages/Welcome.jsx"
     ],
     "css": [
-      "assets/app-D3L1noNC.css"
+      "assets/app-D9LG4T7u.css"
     ]
   },
   "resources/js/assets/logo.png": {

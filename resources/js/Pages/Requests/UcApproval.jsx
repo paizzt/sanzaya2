@@ -947,6 +947,11 @@ export default function UcApproval({
                                     );
                                     const isWaitingResult = activeSection === 'result' && (st.label === 'Menunggu Result' || !hasResult);
                                     const isRejected = req.status === 'Ditolak' || req.status === 'Tolak';
+                                    const hasFinancialSummary =
+                                        Number(req.total_nota) > 0 ||
+                                        Number(req.dibayarkan) > 0 ||
+                                        Number(req.reimburse_sisa_dana) > 0 ||
+                                        Number(req.pengembalian_dana) > 0;
 
                                     return (
                                         <div
@@ -991,7 +996,7 @@ export default function UcApproval({
                                                         <span className="text-[11px] font-semibold text-slate-500 block">
                                                             {activeSection === 'uc' ? 'Estimasi Biaya' : 'Total Biaya'}
                                                         </span>
-                                                        <span className="font-bold text-slate-900 tabular-nums block mt-0.5">
+                                                        <span className="font-bold text-slate-900 tabular-nums whitespace-nowrap block mt-0.5">
                                                             {formatRupiah(req.approved_gas_cost || totalEst)}
                                                         </span>
                                                         <span className="text-slate-600 text-[11px]">{req.payment_option || 'BAYAR FULL'}</span>
@@ -999,40 +1004,48 @@ export default function UcApproval({
                                                 </div>
 
                                                 {activeSection !== 'uc' && (
-                                                    <div className="text-xs space-y-2" onClick={(e) => e.stopPropagation()}>
+                                                    <div className="text-xs space-y-2">
                                                         {req.result_report ? (
                                                             <p className="text-slate-700 line-clamp-2 leading-relaxed">{req.result_report}</p>
                                                         ) : (
                                                             <p className="text-slate-600 italic">Menunggu laporan hasil dinas &amp; nota</p>
                                                         )}
 
-                                                        {(req.total_nota || req.dibayarkan || req.reimburse_sisa_dana || req.pengembalian_dana) && (
-                                                            <div className="grid grid-cols-2 gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[11px]">
-                                                                <div>
-                                                                    <span className="text-slate-500 block">Total Nota</span>
-                                                                    <strong className="text-slate-900 tabular-nums">{formatRupiah(req.total_nota)}</strong>
+                                                        {hasFinancialSummary && (
+                                                            <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-xs space-y-1.5">
+                                                                <div className="flex items-center justify-between gap-3">
+                                                                    <span className="text-slate-500 shrink-0">Total Nota</span>
+                                                                    <strong className="text-slate-900 tabular-nums whitespace-nowrap">
+                                                                        {formatRupiah(req.total_nota)}
+                                                                    </strong>
                                                                 </div>
-                                                                <div>
-                                                                    <span className="text-slate-500 block">Dibayarkan</span>
-                                                                    <strong className="text-slate-900 tabular-nums">{formatRupiah(req.dibayarkan)}</strong>
+                                                                <div className="flex items-center justify-between gap-3">
+                                                                    <span className="text-slate-500 shrink-0">Dibayarkan</span>
+                                                                    <strong className="text-slate-900 tabular-nums whitespace-nowrap">
+                                                                        {formatRupiah(req.dibayarkan)}
+                                                                    </strong>
                                                                 </div>
                                                                 {Number(req.reimburse_sisa_dana) > 0 && (
-                                                                    <div className="col-span-2 pt-1 border-t border-slate-200 flex justify-between text-emerald-700 font-bold">
-                                                                        <span>Reimburse</span>
-                                                                        <span className="tabular-nums">{formatRupiah(req.reimburse_sisa_dana)}</span>
+                                                                    <div className="pt-1.5 border-t border-slate-200 flex items-center justify-between gap-3 text-emerald-700 font-bold">
+                                                                        <span className="shrink-0">Reimburse</span>
+                                                                        <span className="tabular-nums whitespace-nowrap">
+                                                                            {formatRupiah(req.reimburse_sisa_dana)}
+                                                                        </span>
                                                                     </div>
                                                                 )}
                                                                 {Number(req.pengembalian_dana) > 0 && (
-                                                                    <div className="col-span-2 pt-1 border-t border-slate-200 flex justify-between text-blue-700 font-bold">
-                                                                        <span>Pengembalian</span>
-                                                                        <span className="tabular-nums">{formatRupiah(req.pengembalian_dana)}</span>
+                                                                    <div className="pt-1.5 border-t border-slate-200 flex items-center justify-between gap-3 text-blue-700 font-bold">
+                                                                        <span className="shrink-0">Pengembalian</span>
+                                                                        <span className="tabular-nums whitespace-nowrap">
+                                                                            {formatRupiah(req.pengembalian_dana)}
+                                                                        </span>
                                                                     </div>
                                                                 )}
                                                             </div>
                                                         )}
 
                                                         {photos.length > 0 && (
-                                                            <div className="flex flex-wrap gap-1.5">
+                                                            <div className="flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
                                                                 {photos.map((photo, i) => (
                                                                     <button
                                                                         key={i}
@@ -1043,7 +1056,7 @@ export default function UcApproval({
                                                                                 title: `Nota ${i + 1} (${req.destination_city || ''})`,
                                                                             })
                                                                         }
-                                                                        className="px-2.5 py-1 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                                                        className="px-2.5 py-1 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
                                                                     >
                                                                         <FileImage className="w-3 h-3" /> Nota {i + 1}
                                                                     </button>
@@ -1064,21 +1077,21 @@ export default function UcApproval({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleRowAction(req, 'Disetujui', 'uc')}
-                                                            className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer"
+                                                            className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                         >
                                                             ACC
                                                         </button>
                                                         <button
                                                             type="button"
                                                             onClick={() => handleRowAction(req, 'Direvisi', 'uc')}
-                                                            className="flex-1 py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl cursor-pointer"
+                                                            className="flex-1 py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                         >
                                                             Revisi
                                                         </button>
                                                         <button
                                                             type="button"
                                                             onClick={() => handleRowAction(req, 'Ditolak', 'uc')}
-                                                            className="flex-1 py-2 px-3 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl cursor-pointer"
+                                                            className="flex-1 py-2 px-3 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                         >
                                                             Tolak
                                                         </button>
@@ -1091,21 +1104,21 @@ export default function UcApproval({
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleRowAction(req, 'Disetujui', 'result')}
-                                                                className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer"
+                                                                className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                             >
                                                                 ACC
                                                             </button>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleRowAction(req, 'Direvisi', 'result')}
-                                                                className="flex-1 py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl cursor-pointer"
+                                                                className="flex-1 py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                             >
                                                                 Revisi
                                                             </button>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => handleRowAction(req, 'Ditolak', 'result')}
-                                                                className="flex-1 py-2 px-3 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl cursor-pointer"
+                                                                className="flex-1 py-2 px-3 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                             >
                                                                 Tolak
                                                             </button>
@@ -1114,7 +1127,7 @@ export default function UcApproval({
                                                         <button
                                                             type="button"
                                                             onClick={() => openModal(req, null, 'result')}
-                                                            className="w-full py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                                                            className="w-full py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                         >
                                                             <Eye className="w-3.5 h-3.5" /> Lihat Detail (Menunggu Result)
                                                         </button>
@@ -1157,14 +1170,14 @@ export default function UcApproval({
                             {/* DESKTOP FULL-WIDTH TABLE (>= lg) */}
                             <div className="hidden lg:block overflow-x-auto">
                                 {activeSection === 'uc' && (
-                                    <table className="w-full text-sm text-left text-slate-700 border-collapse">
+                                    <table className="w-full min-w-[940px] table-fixed text-sm text-left text-slate-700 border-collapse">
                                         <thead className="text-xs text-slate-600 uppercase tracking-wider bg-slate-100 border-b border-slate-200">
                                             <tr>
                                                 <th className="px-5 py-3.5 font-semibold w-[26%]">Pengaju &amp; Perusahaan</th>
                                                 <th className="px-4 py-3.5 font-semibold w-[22%]">Tujuan &amp; Jadwal</th>
                                                 <th className="px-4 py-3.5 font-semibold w-[18%]">Estimasi Biaya</th>
-                                                <th className="px-4 py-3.5 font-semibold w-[13%]">Status</th>
-                                                <th className="px-5 py-3.5 font-semibold text-right w-[21%]">Aksi</th>
+                                                <th className="px-3 py-3.5 font-semibold w-[13%]">Status</th>
+                                                <th className="px-4 py-3.5 font-semibold text-right w-[21%]">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-200">
@@ -1197,7 +1210,7 @@ export default function UcApproval({
                                                             </div>
                                                         </td>
                                                         <td className="px-4 py-3.5">
-                                                            <div className="font-semibold text-slate-900 capitalize">
+                                                            <div className="font-semibold text-slate-900 capitalize break-words">
                                                                 {req.destination_city || '-'}
                                                             </div>
                                                             <div className="text-xs text-slate-500 mt-0.5">
@@ -1218,32 +1231,32 @@ export default function UcApproval({
                                                                 </div>
                                                             )}
                                                         </td>
-                                                        <td className="px-4 py-3.5 whitespace-nowrap">
+                                                        <td className="px-3 py-3.5 whitespace-nowrap">
                                                             <span className={`inline-flex items-center gap-1.5 text-xs ${st.color}`}>
-                                                                <span className={`w-2 h-2 rounded-full ${st.dot}`} />
+                                                                <span className={`w-2 h-2 rounded-full shrink-0 ${st.dot}`} />
                                                                 {st.label}
                                                             </span>
                                                         </td>
-                                                        <td className="px-5 py-3.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                                                        <td className="px-4 py-3.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                                                             <div className="inline-flex items-center justify-end gap-1.5">
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleRowAction(req, 'Disetujui', 'uc')}
-                                                                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                                                                    className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-sm transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                                 >
                                                                     ACC
                                                                 </button>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleRowAction(req, 'Direvisi', 'uc')}
-                                                                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                                                                    className="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg shadow-sm transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                                 >
                                                                     Revisi
                                                                 </button>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => handleRowAction(req, 'Ditolak', 'uc')}
-                                                                    className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                                                                    className="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg shadow-sm transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                                 >
                                                                     Tolak
                                                                 </button>
@@ -1257,14 +1270,14 @@ export default function UcApproval({
                                 )}
 
                                 {activeSection === 'result' && (
-                                    <table className="w-full text-sm text-left text-slate-700 border-collapse">
+                                    <table className="w-full min-w-[980px] table-fixed text-sm text-left text-slate-700 border-collapse">
                                         <thead className="text-xs text-slate-600 uppercase tracking-wider bg-slate-100 border-b border-slate-200">
                                             <tr>
                                                 <th className="px-5 py-3.5 font-semibold w-[22%]">Pengaju &amp; Perusahaan</th>
-                                                <th className="px-4 py-3.5 font-semibold w-[16%]">Tujuan</th>
-                                                <th className="px-4 py-3.5 font-semibold w-[30%]">Hasil &amp; Bukti Nota</th>
-                                                <th className="px-4 py-3.5 font-semibold w-[13%]">Status</th>
-                                                <th className="px-5 py-3.5 font-semibold text-right w-[19%]">Aksi</th>
+                                                <th className="px-4 py-3.5 font-semibold w-[14%]">Tujuan</th>
+                                                <th className="px-4 py-3.5 font-semibold w-[29%]">Hasil &amp; Bukti Nota</th>
+                                                <th className="px-3 py-3.5 font-semibold w-[14%]">Status</th>
+                                                <th className="px-4 py-3.5 font-semibold text-right w-[21%]">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-200">
@@ -1277,6 +1290,11 @@ export default function UcApproval({
                                                         req.status === 'Selesai / Result Dikirim'
                                                 );
                                                 const isWaitingResult = st.label === 'Menunggu Result' || !hasResult;
+                                                const hasFinancialSummary =
+                                                    Number(req.total_nota) > 0 ||
+                                                    Number(req.dibayarkan) > 0 ||
+                                                    Number(req.reimburse_sisa_dana) > 0 ||
+                                                    Number(req.pengembalian_dana) > 0;
 
                                                 return (
                                                     <tr
@@ -1304,16 +1322,16 @@ export default function UcApproval({
                                                             </div>
                                                         </td>
                                                         <td className="px-4 py-3.5 align-top">
-                                                            <div className="font-semibold text-slate-900 capitalize">
+                                                            <div className="font-semibold text-slate-900 capitalize break-words">
                                                                 {req.destination_city || '-'}
                                                             </div>
                                                             <div className="text-xs text-slate-500 mt-0.5">
                                                                 {req.estimated_days} Hari
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-3.5 align-top" onClick={(e) => e.stopPropagation()}>
+                                                        <td className="px-4 py-3.5 align-top">
                                                             {req.result_report ? (
-                                                                <p className="text-xs text-slate-800 line-clamp-2 leading-relaxed" title={req.result_report}>
+                                                                <p className="text-xs text-slate-800 line-clamp-2 leading-relaxed break-words" title={req.result_report}>
                                                                     {req.result_report}
                                                                 </p>
                                                             ) : (
@@ -1322,33 +1340,44 @@ export default function UcApproval({
                                                                 </span>
                                                             )}
 
-                                                            {(req.total_nota || req.dibayarkan || req.reimburse_sisa_dana || req.pengembalian_dana) && (
-                                                                <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 p-2.5 bg-white rounded-xl border border-slate-200 text-xs">
-                                                                    <div className="flex justify-between gap-2">
-                                                                        <span className="text-slate-500">Nota:</span>
-                                                                        <strong className="text-slate-900 tabular-nums">{formatRupiah(req.total_nota)}</strong>
+                                                            {hasFinancialSummary && (
+                                                                <div className="mt-2 p-2.5 bg-white rounded-xl border border-slate-200 text-xs space-y-1.5">
+                                                                    <div className="flex items-center justify-between gap-3">
+                                                                        <span className="text-slate-500 shrink-0">Total Nota</span>
+                                                                        <strong className="text-slate-900 tabular-nums whitespace-nowrap">
+                                                                            {formatRupiah(req.total_nota)}
+                                                                        </strong>
                                                                     </div>
-                                                                    <div className="flex justify-between gap-2">
-                                                                        <span className="text-slate-500">Dibayar:</span>
-                                                                        <strong className="text-slate-900 tabular-nums">{formatRupiah(req.dibayarkan)}</strong>
+                                                                    <div className="flex items-center justify-between gap-3">
+                                                                        <span className="text-slate-500 shrink-0">Dibayarkan</span>
+                                                                        <strong className="text-slate-900 tabular-nums whitespace-nowrap">
+                                                                            {formatRupiah(req.dibayarkan)}
+                                                                        </strong>
                                                                     </div>
                                                                     {Number(req.reimburse_sisa_dana) > 0 && (
-                                                                        <div className="col-span-2 flex justify-between gap-2 pt-1 border-t border-slate-100 text-emerald-700 font-bold">
-                                                                            <span>Reimburse Sisa Dana:</span>
-                                                                            <span className="tabular-nums">{formatRupiah(req.reimburse_sisa_dana)}</span>
+                                                                        <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-slate-100 text-emerald-700 font-bold">
+                                                                            <span className="shrink-0">Reimburse</span>
+                                                                            <span className="tabular-nums whitespace-nowrap">
+                                                                                {formatRupiah(req.reimburse_sisa_dana)}
+                                                                            </span>
                                                                         </div>
                                                                     )}
                                                                     {Number(req.pengembalian_dana) > 0 && (
-                                                                        <div className="col-span-2 flex justify-between gap-2 pt-1 border-t border-slate-100 text-blue-700 font-bold">
-                                                                            <span>Pengembalian Dana:</span>
-                                                                            <span className="tabular-nums">{formatRupiah(req.pengembalian_dana)}</span>
+                                                                        <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-slate-100 text-blue-700 font-bold">
+                                                                            <span className="shrink-0">Pengembalian</span>
+                                                                            <span className="tabular-nums whitespace-nowrap">
+                                                                                {formatRupiah(req.pengembalian_dana)}
+                                                                            </span>
                                                                         </div>
                                                                     )}
                                                                 </div>
                                                             )}
 
                                                             {photos.length > 0 && (
-                                                                <div className="flex items-center gap-1.5 flex-wrap mt-2">
+                                                                <div
+                                                                    className="flex items-center gap-1.5 flex-wrap mt-2"
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                >
                                                                     {photos.map((photo, i) => (
                                                                         <button
                                                                             key={i}
@@ -1367,33 +1396,33 @@ export default function UcApproval({
                                                                 </div>
                                                             )}
                                                         </td>
-                                                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                                        <td className="px-3 py-3.5 align-top whitespace-nowrap">
                                                             <span className={`inline-flex items-center gap-1.5 text-xs ${st.color}`}>
-                                                                <span className={`w-2 h-2 rounded-full ${st.dot}`} />
+                                                                <span className={`w-2 h-2 rounded-full shrink-0 ${st.dot}`} />
                                                                 {st.label}
                                                             </span>
                                                         </td>
-                                                        <td className="px-5 py-3.5 align-top text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                                                        <td className="px-4 py-3.5 align-top text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                                                             {!isWaitingResult ? (
                                                                 <div className="inline-flex items-center justify-end gap-1.5">
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleRowAction(req, 'Disetujui', 'result')}
-                                                                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                                                                        className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg shadow-sm transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                                     >
                                                                         ACC
                                                                     </button>
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleRowAction(req, 'Direvisi', 'result')}
-                                                                        className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                                                                        className="px-2.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg shadow-sm transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                                     >
                                                                         Revisi
                                                                     </button>
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => handleRowAction(req, 'Ditolak', 'result')}
-                                                                        className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors cursor-pointer"
+                                                                        className="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-lg shadow-sm transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                                     >
                                                                         Tolak
                                                                     </button>
@@ -1402,7 +1431,7 @@ export default function UcApproval({
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => openModal(req, null, 'result')}
-                                                                    className="px-3 py-1.5 bg-white hover:bg-slate-800 text-slate-700 hover:text-white border border-slate-300 hover:border-slate-800 font-semibold text-xs rounded-xl inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                                                                    className="px-3 py-1.5 bg-white hover:bg-slate-800 text-slate-700 hover:text-white border border-slate-300 hover:border-slate-800 font-semibold text-xs rounded-lg inline-flex items-center gap-1.5 transition-all duration-150 ease-snappy active:scale-[0.98] cursor-pointer"
                                                                 >
                                                                     <Eye className="w-3.5 h-3.5" /> Detail
                                                                 </button>
@@ -1416,15 +1445,15 @@ export default function UcApproval({
                                 )}
 
                                 {activeSection === 'completed' && (
-                                    <table className="w-full text-sm text-left text-slate-700 border-collapse">
+                                    <table className="w-full min-w-[1020px] table-fixed text-sm text-left text-slate-700 border-collapse">
                                         <thead className="text-xs text-slate-600 uppercase tracking-wider bg-slate-100 border-b border-slate-200">
                                             <tr>
-                                                <th className="px-5 py-3.5 font-semibold w-[22%]">Pengaju &amp; Perusahaan</th>
-                                                <th className="px-4 py-3.5 font-semibold w-[15%]">Tujuan</th>
-                                                <th className="px-4 py-3.5 font-semibold w-[15%]">Total Biaya</th>
-                                                <th className="px-4 py-3.5 font-semibold w-[22%]">Hasil &amp; Bukti Nota</th>
-                                                <th className="px-4 py-3.5 font-semibold w-[11%]">Status</th>
-                                                <th className="px-5 py-3.5 font-semibold text-right w-[15%]">Unduh PDF</th>
+                                                <th className="px-5 py-3.5 font-semibold w-[20%]">Pengaju &amp; Perusahaan</th>
+                                                <th className="px-3 py-3.5 font-semibold w-[13%]">Tujuan</th>
+                                                <th className="px-3 py-3.5 font-semibold w-[14%]">Total Biaya</th>
+                                                <th className="px-4 py-3.5 font-semibold w-[21%]">Hasil &amp; Bukti Nota</th>
+                                                <th className="px-3 py-3.5 font-semibold w-[13%]">Status</th>
+                                                <th className="px-4 py-3.5 font-semibold text-right w-[19%]">Unduh PDF</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-200">
@@ -1459,15 +1488,15 @@ export default function UcApproval({
                                                                 </div>
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-3.5 align-top">
-                                                            <div className="font-semibold text-slate-900 capitalize">
+                                                        <td className="px-3 py-3.5 align-top">
+                                                            <div className="font-semibold text-slate-900 capitalize break-words">
                                                                 {req.destination_city || '-'}
                                                             </div>
                                                             <div className="text-xs text-slate-500 mt-0.5">
                                                                 {req.estimated_days} Hari
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                                        <td className="px-3 py-3.5 align-top whitespace-nowrap">
                                                             <div className="font-bold text-slate-900 tabular-nums">
                                                                 {formatRupiah(req.approved_gas_cost || totalEst)}
                                                             </div>
@@ -1475,16 +1504,19 @@ export default function UcApproval({
                                                                 {req.payment_option || 'BAYAR FULL'}
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-3.5 align-top" onClick={(e) => e.stopPropagation()}>
+                                                        <td className="px-4 py-3.5 align-top">
                                                             {req.result_report ? (
-                                                                <p className="text-xs text-slate-800 line-clamp-2 leading-relaxed" title={req.result_report}>
+                                                                <p className="text-xs text-slate-800 line-clamp-2 leading-relaxed break-words" title={req.result_report}>
                                                                     {req.result_report}
                                                                 </p>
                                                             ) : (
                                                                 <span className="text-xs text-slate-500">-</span>
                                                             )}
                                                             {photos.length > 0 && (
-                                                                <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                                                                <div
+                                                                    className="flex items-center gap-1.5 flex-wrap mt-1.5"
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                >
                                                                     {photos.map((photo, i) => (
                                                                         <button
                                                                             key={i}
@@ -1503,20 +1535,20 @@ export default function UcApproval({
                                                                 </div>
                                                             )}
                                                         </td>
-                                                        <td className="px-4 py-3.5 align-top whitespace-nowrap">
+                                                        <td className="px-3 py-3.5 align-top whitespace-nowrap">
                                                             <span className={`inline-flex items-center gap-1.5 text-xs ${st.color}`}>
-                                                                <span className={`w-2 h-2 rounded-full ${st.dot}`} />
+                                                                <span className={`w-2 h-2 rounded-full shrink-0 ${st.dot}`} />
                                                                 {st.label}
                                                             </span>
                                                         </td>
-                                                        <td className="px-5 py-3.5 align-top text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                                                        <td className="px-4 py-3.5 align-top text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                                                             <div className="inline-flex items-center justify-end gap-1.5">
                                                                 <ExportDropdown
                                                                     pdfRoute={route('requests.uc.pdf', { id: req.id, without_result: 1 })}
                                                                     trigger={
                                                                         <button
                                                                             type="button"
-                                                                            className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs rounded-xl transition-colors inline-flex items-center gap-1 cursor-pointer"
+                                                                            className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs rounded-lg transition-all duration-150 ease-snappy active:scale-[0.98] inline-flex items-center gap-1 cursor-pointer"
                                                                             title="Pratinjau & Unduh PDF formulir UC saja"
                                                                         >
                                                                             <FileText className="w-3.5 h-3.5 text-red-600" /> UC
@@ -1529,7 +1561,7 @@ export default function UcApproval({
                                                                         trigger={
                                                                             <button
                                                                                 type="button"
-                                                                                className="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-sm transition-colors inline-flex items-center gap-1 cursor-pointer"
+                                                                                className="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow-sm transition-all duration-150 ease-snappy active:scale-[0.98] inline-flex items-center gap-1 cursor-pointer"
                                                                                 title="Pratinjau & Unduh PDF lengkap (+ Result & Nota)"
                                                                             >
                                                                                 <FileCheck className="w-3.5 h-3.5" /> + Result
