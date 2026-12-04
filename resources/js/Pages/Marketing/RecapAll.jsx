@@ -63,11 +63,11 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
             <div className="flex flex-wrap gap-4 mt-2 pb-4">
                 {photos.map((photo, idx) => {
                     const isHttp = photo.startsWith('http');
-                    let src = isHttp ? photo : `/storage/${photo}`;
+                    let src = isHttp ? photo.replace('://i.ibb.co/', '://i.ibb.co.com/') : `/storage/${photo.replace(/^\/+/, '')}`;
                     
                     // Proxy i.ibb.co to bypass ISP blocks in Indonesia
-                    if (isHttp && photo.includes('i.ibb.co')) {
-                        src = `https://wsrv.nl/?url=${encodeURIComponent(photo)}`;
+                    if (isHttp && src.includes('i.ibb.co')) {
+                        src = `https://wsrv.nl/?url=${encodeURIComponent(src)}`;
                     }
                     
                     // Ekstrak ID Google Drive dari nama file jika ada
@@ -767,36 +767,42 @@ export default function RecapAll({ reports, allTargets, sales_users, filters, au
                                 {renderPhotos(selectedReport.photos)}
                             </div>
                             
-                            {selectedReport.signature && (
-                                <div className="border border-gray-100 rounded-xl p-5 shadow-sm">
-                                    <h4 className="font-semibold text-gray-700 mb-4 border-b border-gray-50 pb-2">Tanda Tangan PIC</h4>
-                                    <div className="mt-2 pb-4">
-                                        <button 
-                                            type="button"
-                                            onClick={() => {
-                                                let sigSrc = selectedReport.signature;
-                                                if (sigSrc.startsWith('http') && sigSrc.includes('i.ibb.co')) {
-                                                    sigSrc = `https://wsrv.nl/?url=${encodeURIComponent(sigSrc)}`;
-                                                }
-                                                setSelectedImage(sigSrc);
-                                            }}
-                                            className="block focus:outline-none"
-                                        >
-                                            <img 
-                                                src={(() => {
-                                                    let sigSrc = selectedReport.signature;
-                                                    if (sigSrc.startsWith('http') && sigSrc.includes('i.ibb.co')) {
-                                                        return `https://wsrv.nl/?url=${encodeURIComponent(sigSrc)}`;
-                                                    }
-                                                    return sigSrc;
-                                                })()} 
-                                                alt="Tanda Tangan PIC" 
-                                                className="h-32 object-contain bg-white rounded-lg border border-gray-200 p-2 cursor-pointer hover:shadow-md transition-shadow"
-                                            />
-                                        </button>
+                            {selectedReport.signature && (() => {
+                                const rawSig = String(selectedReport.signature).trim();
+                                let sigSrc = rawSig;
+                                if (!rawSig.startsWith('data:')) {
+                                    if (rawSig.startsWith('http://') || rawSig.startsWith('https://')) {
+                                        const normalizedSig = rawSig.replace('://i.ibb.co/', '://i.ibb.co.com/');
+                                        sigSrc = normalizedSig.includes('i.ibb.co')
+                                            ? `https://wsrv.nl/?url=${encodeURIComponent(normalizedSig)}`
+                                            : normalizedSig;
+                                    } else {
+                                        sigSrc = `/storage/${rawSig.replace(/^\/+/, '')}`;
+                                    }
+                                }
+                                return (
+                                    <div className="border border-gray-100 rounded-xl p-5 shadow-sm">
+                                        <h4 className="font-semibold text-gray-700 mb-4 border-b border-gray-50 pb-2">Tanda Tangan PIC</h4>
+                                        <div className="mt-2 pb-4">
+                                            <button 
+                                                type="button"
+                                                onClick={() => setSelectedImage(sigSrc)}
+                                                className="block focus:outline-none"
+                                            >
+                                                <img 
+                                                    src={sigSrc} 
+                                                    alt="Tanda Tangan PIC" 
+                                                    className="h-32 object-contain bg-white rounded-lg border border-gray-200 p-2 cursor-pointer hover:shadow-md transition-shadow"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                        e.target.src = 'https://placehold.co/240x120/e2e8f0/64748b?text=TTD+Gagal+Muat';
+                                                    }}
+                                                />
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                );
+                            })()}
                         </div>
                     )}
                     <div className="mt-8 flex justify-end">

@@ -45,35 +45,12 @@ class AttendanceRequestController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'reason' => 'required|string',
-            'attachment' => 'nullable|file|mimes:jpeg,png,jpg,webp,pdf|max:5120' // max 5MB
+            'attachment' => 'nullable|file|mimes:jpeg,png,jpg,webp,pdf|max:10240'
         ]);
 
         $path = null;
         if ($request->hasFile('attachment')) {
-            $file = $request->file('attachment');
-            $ext = strtolower($file->getClientOriginalExtension());
-
-            if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'])) {
-                try {
-                    $response = Http::withoutVerifying()->timeout(15)->attach(
-                        'image',
-                        file_get_contents($file->getRealPath()),
-                        $file->getClientOriginalName()
-                    )->post('https://api.imgbb.com/1/upload', [
-                        'key' => '5950b44b24860057ff810fe73f58868b'
-                    ]);
-
-                    if ($response->successful() && $response->json('data.url')) {
-                        $path = str_replace('://i.ibb.co/', '://i.ibb.co.com/', $response->json('data.url'));
-                    } else {
-                        $path = $file->store('attendance_requests', 'public');
-                    }
-                } catch (\Throwable $e) {
-                    $path = $file->store('attendance_requests', 'public');
-                }
-            } else {
-                $path = $file->store('attendance_requests', 'public');
-            }
+            $path = $request->file('attachment')->store('attendance_requests', 'public');
         }
 
         AttendanceRequest::create([
@@ -181,7 +158,7 @@ class AttendanceRequestController extends Controller
                 try {
                     $res = Http::withoutVerifying()
                         ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
-                        ->timeout(15)
+                        ->timeout(5)
                         ->get($targetUrl);
 
                     $body = $res->body();

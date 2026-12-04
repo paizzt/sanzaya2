@@ -7,6 +7,7 @@ use App\Models\AttendanceRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Schema;
@@ -320,6 +321,7 @@ class AttendanceController extends Controller
             'longitude' => 'nullable|numeric',
             'shift' => 'nullable|string|in:Shift Siang,Shift Malam',
             'notes' => 'nullable|string|max:1000',
+            'photo' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,bmp|max:10240',
             'photo_url' => 'nullable|string|max:2048',
         ]);
         
@@ -345,10 +347,15 @@ class AttendanceController extends Controller
         // Bypass validasi radius untuk role Marketing karena kerja di lapangan
         if (!$user->hasRoleCaseInsensitive(['Marketing', 'Sales'])) {
             if ($distance > $maxRadius || ($userLat == 0 && $userLon == 0)) {
-                if (empty($request->photo_url)) {
+                if (empty($request->photo_url) && !$request->hasFile('photo')) {
                     return redirect()->back()->with('error', "Lokasi GPS tidak terdeteksi atau berada di luar jangkauan area absen PT. Wajib sertakan foto bukti kehadiran.");
                 }
             }
+        }
+
+        $uploadedPhotoPath = !empty($request->photo_url) ? trim((string)$request->photo_url) : null;
+        if ($request->hasFile('photo')) {
+            $uploadedPhotoPath = $request->file('photo')->store('attendances', 'public');
         }
 
         $today = Carbon::today()->format('Y-m-d');
@@ -411,8 +418,8 @@ class AttendanceController extends Controller
                 $attendance->notes = $checkInReason;
                 $attendance->overtime_status = 'Menunggu';
             }
-            if (!empty($request->photo_url)) {
-                $attendance->check_in_photo = $request->photo_url;
+            if (!empty($uploadedPhotoPath)) {
+                $attendance->check_in_photo = $uploadedPhotoPath;
             }
             $attendance->save();
         } else {
@@ -491,8 +498,8 @@ class AttendanceController extends Controller
                 }
             }
 
-            if (!empty($request->photo_url)) {
-                $attendance->check_out_photo = $request->photo_url;
+            if (!empty($uploadedPhotoPath)) {
+                $attendance->check_out_photo = $uploadedPhotoPath;
             }
             
             $attendance->save();
@@ -647,8 +654,12 @@ class AttendanceController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        // We no longer delete files from storage because they are in ImgBB
-        // If we want, we can just delete the record directly.
+        if ($attendance->check_in_photo && !str_starts_with($attendance->check_in_photo, 'http')) {
+            Storage::disk('public')->delete($attendance->check_in_photo);
+        }
+        if ($attendance->check_out_photo && !str_starts_with($attendance->check_out_photo, 'http')) {
+            Storage::disk('public')->delete($attendance->check_out_photo);
+        }
         
         $attUserId = (int)$attendance->user_id;
         $attDate = Carbon::parse($attendance->date);

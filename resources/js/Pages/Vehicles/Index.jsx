@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 import Pagination from '@/Components/Pagination';
 import useEscapeKey from '@/Hooks/useEscapeKey';
+import { compressImageFile } from '@/Utils/imageUpload';
 
 dayjs.locale('id');
 
@@ -713,7 +714,15 @@ export default function Index({ vehicles }) {
                                             <input 
                                                 type="file" 
                                                 accept="image/*"
-                                                onChange={e => setData('usage_photo', e.target.files[0])}
+                                                onChange={async (e) => {
+                                                    const picked = e.target.files?.[0];
+                                                    if (!picked) {
+                                                        setData('usage_photo', null);
+                                                        return;
+                                                    }
+                                                    const compressed = await compressImageFile(picked, { maxDimension: 1280, quality: 0.8 });
+                                                    setData('usage_photo', compressed);
+                                                }}
                                                 className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
                                             />
                                             {errors.usage_photo && <p className="text-red-500 text-xs mt-1">{errors.usage_photo}</p>}
@@ -752,7 +761,17 @@ export default function Index({ vehicles }) {
                                                 type="file" 
                                                 multiple
                                                 accept="image/*"
-                                                onChange={e => setData('receipt_photo', Array.from(e.target.files))}
+                                                onChange={async (e) => {
+                                                    const picked = Array.from(e.target.files || []);
+                                                    if (picked.length === 0) {
+                                                        setData('receipt_photo', []);
+                                                        return;
+                                                    }
+                                                    const compressed = await Promise.all(
+                                                        picked.map((f) => compressImageFile(f, { maxDimension: 1280, quality: 0.8 }))
+                                                    );
+                                                    setData('receipt_photo', compressed);
+                                                }}
                                                 className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100"
                                             />
                                             {errors.receipt_photo && <p className="text-red-500 text-xs mt-1">{errors.receipt_photo}</p>}

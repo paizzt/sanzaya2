@@ -58,26 +58,7 @@ class WbsReportController extends Controller
 
         $filePath = null;
         if ($request->hasFile('file')) {
-            try {
-                // Upload to ImgBB
-                $response = Http::withoutVerifying()->timeout(15)->attach(
-                    'image',
-                    file_get_contents($request->file('file')->getRealPath()),
-                    $request->file('file')->getClientOriginalName()
-                )->post('https://api.imgbb.com/1/upload', [
-                    'key' => '5950b44b24860057ff810fe73f58868b'
-                ]);
-
-                if ($response->successful()) {
-                    $filePath = $response->json('data.url');
-                }
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('WBS ImgBB upload failed, falling back to local storage: ' . $e->getMessage());
-            }
-
-            if (!$filePath) {
-                $filePath = $request->file('file')->store('wbs_reports', 'public');
-            }
+            $filePath = $request->file('file')->store('wbs_reports', 'public');
         }
 
         // Fallback schema for is_anonymous and reporter_name
@@ -125,31 +106,60 @@ class WbsReportController extends Controller
         }
 
         if (str_starts_with($report->file_path, 'http')) {
-            try {
-                $response = Http::get($report->file_path);
-                if ($response->successful()) {
+            $cdnUrl = str_replace('://i.ibb.co/', '://i.ibb.co.com/', $report->file_path);
+            $proxyUrl = 'https://wsrv.nl/?url=' . urlencode($cdnUrl);
+
+            foreach (array_unique([$cdnUrl, $proxyUrl]) as $targetUrl) {
+                try {
+                    $response = Http::withoutVerifying()
+                        ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
+                        ->timeout(5)
+                        ->get($targetUrl);
+                    $body = $response->body();
                     $rawType = strtolower(trim(explode(';', (string) $response->header('Content-Type'))[0]));
-                    $safeType = in_array($rawType, ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'], true)
-                        ? $rawType
-                        : 'image/jpeg';
-                    return response($response->body(), 200, [
-                        'Content-Type' => $safeType,
-                        'X-Content-Type-Options' => 'nosniff',
-                        'Content-Disposition' => 'inline; filename="Laporan-WBS-'.$id.'.jpg"'
-                    ]);
+                    $prefix = strtolower(substr(ltrim($body), 0, 15));
+                    $isHtml = str_contains($rawType, 'text/html')
+                        || str_starts_with($prefix, '<!doctype')
+                        || str_starts_with($prefix, '<html');
+
+                    if ($response->successful() && strlen($body) > 0 && !$isHtml) {
+                        $safeType = in_array($rawType, ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'], true)
+                            ? $rawType
+                            : 'image/jpeg';
+                        return response($body, 200, [
+                            'Content-Type' => $safeType,
+                            'X-Content-Type-Options' => 'nosniff',
+                            'Content-Disposition' => 'inline; filename="Laporan-WBS-'.$id.'.jpg"',
+                            'Cache-Control' => 'private, max-age=86400',
+                        ]);
+                    }
+                } catch (\Throwable $e) {
+                    continue;
                 }
-            } catch (\Exception $e) {
-                // Ignore and redirect
             }
-            return redirect($report->file_path);
+            return redirect($proxyUrl);
         }
 
-        // Fallback untuk file lama yang tersimpan di lokal
-        if (!Storage::disk('public')->exists($report->file_path)) {
-            return back()->with('error', 'File tidak ditemukan.');
+        // File lokal tersimpan di public storage
+        $rawPath = ltrim((string) $report->file_path, '/');
+        if (Storage::disk('public')->exists($rawPath)) {
+            return request()->boolean('download')
+                ? Storage::disk('public')->download($rawPath)
+                : response()->file(Storage::disk('public')->path($rawPath), [
+                    'Cache-Control' => 'private, max-age=86400',
+                ]);
         }
 
-        return Storage::disk('public')->download($report->file_path);
+        $fallbackPath = public_path('storage/' . $rawPath);
+        if (file_exists($fallbackPath)) {
+            return request()->boolean('download')
+                ? response()->download($fallbackPath)
+                : response()->file($fallbackPath, [
+                    'Cache-Control' => 'private, max-age=86400',
+                ]);
+        }
+
+        return back()->with('error', 'File tidak ditemukan.');
     }
 
     public function updateStatus(Request $request, $id)

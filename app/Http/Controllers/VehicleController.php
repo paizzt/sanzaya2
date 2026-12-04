@@ -37,7 +37,7 @@ class VehicleController extends Controller
                 try {
                     $res = Http::withoutVerifying()
                         ->withHeaders(['User-Agent' => 'Mozilla/5.0'])
-                        ->timeout(15)
+                        ->timeout(5)
                         ->get($targetUrl);
 
                     $body = $res->body();

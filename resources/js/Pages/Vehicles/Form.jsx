@@ -7,6 +7,7 @@ import InputError from '@/Components/InputError';
 import CustomDatePicker from '@/Components/CustomDatePicker';
 import { useState, useRef } from 'react';
 import Swal from 'sweetalert2';
+import { compressImageFile } from '@/Utils/imageUpload';
 
 export default function Form({ vehicle }) {
     const isEdit = !!vehicle;
@@ -63,16 +64,16 @@ export default function Form({ vehicle }) {
     const [photoPreview, setPhotoPreview] = useState(resolveInitialPhoto(vehicle));
     const photoInputRef = useRef(null);
 
-    const handlePhotoChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            setData('photo', file);
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPhotoPreview(reader.result);
-            };
-            reader.readAsDataURL(file);
-        }
+    const handlePhotoChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const processed = await compressImageFile(file, { maxDimension: 1280, quality: 0.8 });
+        setData('photo', processed);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            setPhotoPreview(reader.result);
+        };
+        reader.readAsDataURL(processed);
     };
 
     const submit = (e) => {

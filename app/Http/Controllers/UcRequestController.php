@@ -241,7 +241,7 @@ class UcRequestController extends Controller
         $request->validate([
             'result_summary' => 'required|string',
             'receipt_photos' => 'nullable|array',
-            'receipt_photos.*' => 'file|mimes:jpeg,png,jpg|max:5120',
+            'receipt_photos.*' => 'file|mimes:jpeg,png,jpg,webp|max:10240',
             'total_nota' => 'nullable|numeric|min:0',
             'dibayarkan' => 'nullable|numeric|min:0',
             'reimburse_sisa_dana' => 'nullable|numeric|min:0',
@@ -282,24 +282,7 @@ class UcRequestController extends Controller
         if ($request->hasFile('receipt_photos')) {
             $newPhotos = [];
             foreach ($request->file('receipt_photos') as $file) {
-                try {
-                    $response = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(15)->attach(
-                        'image',
-                        file_get_contents($file->getRealPath()),
-                        $file->getClientOriginalName()
-                    )->post('https://api.imgbb.com/1/upload', [
-                        'key' => '5950b44b24860057ff810fe73f58868b'
-                    ]);
-
-                    if ($response->successful() && $response->json('data.url')) {
-                        $path = $response->json('data.url');
-                    } else {
-                        $path = $file->store('uc_receipts', 'public');
-                    }
-                } catch (\Throwable $e) {
-                    $path = $file->store('uc_receipts', 'public');
-                }
-                $newPhotos[] = $path;
+                $newPhotos[] = $file->store('uc_receipts', 'public');
             }
             $photos = array_merge($photos, $newPhotos);
         }

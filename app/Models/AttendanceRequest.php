@@ -33,6 +33,6 @@ class AttendanceRequest extends Model
             return $this->attachment;
         }
 
-        return asset('storage/' . $this->attachment);
+        return '/storage/' . ltrim($this->attachment, '/');
     }
 }

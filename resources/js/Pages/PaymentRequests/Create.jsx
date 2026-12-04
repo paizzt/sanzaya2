@@ -9,6 +9,7 @@ import CurrencyInput from '@/Components/CurrencyInput';
 import CustomSelect from '@/Components/CustomSelect';
 import Swal from 'sweetalert2';
 import { UploadCloud, X, FileText } from 'lucide-react';
+import { compressImageFile } from '@/Utils/imageUpload';
 
 function FileImagePreview({ file }) {
     const [src, setSrc] = useState(null);
@@ -56,12 +57,22 @@ export default function Create({ auth, vendors, companies, user }) {
         lampiran_foto: []
     });
 
-    const handleFileChange = (e) => {
-        const files = Array.from(e.target.files);
-        if (files.length > 0) {
-            setData('lampiran_foto', [...(data.lampiran_foto || []), ...files]);
-        }
+    const [isCompressingFiles, setIsCompressingFiles] = useState(false);
+
+    const handleFileChange = async (e) => {
+        const pickedFiles = Array.from(e.target.files || []);
         e.target.value = '';
+        if (pickedFiles.length === 0) return;
+
+        setIsCompressingFiles(true);
+        try {
+            const processedFiles = await Promise.all(
+                pickedFiles.map((file) => compressImageFile(file, { maxDimension: 1280, quality: 0.8 }))
+            );
+            setData('lampiran_foto', [...(data.lampiran_foto || []), ...processedFiles]);
+        } finally {
+            setIsCompressingFiles(false);
+        }
     };
 
     const removeFile = (index) => {
@@ -578,8 +589,8 @@ export default function Create({ auth, vendors, companies, user }) {
                             <Link href={route('payment-requests.index')} className="mr-3 px-4 py-2 border rounded-md text-gray-600 hover:bg-gray-50">
                                 Batal
                             </Link>
-                            <PrimaryButton type="submit" disabled={processing}>
-                                Kirim Pengajuan
+                            <PrimaryButton type="submit" disabled={processing || isCompressingFiles}>
+                                {isCompressingFiles ? 'Memproses Foto...' : 'Kirim Pengajuan'}
                             </PrimaryButton>
                         </div>
                     </form>

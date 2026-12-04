@@ -60,10 +60,7 @@ export default function MyReports({ reports = [] }) {
     }, [chatModal, selectedReport?.messages?.length]);
 
     const openPhoto = (report) => {
-        const url = report.file_path.startsWith('http')
-            ? report.file_path
-            : route('wbs-reports.download', report.id);
-        setSelectedPhoto(url);
+        setSelectedPhoto(route('wbs-reports.download', report.id));
         setPhotoModal(true);
     };
 

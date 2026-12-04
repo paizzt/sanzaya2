@@ -3,19 +3,10 @@ import { Head, useForm, usePage, router } from '@inertiajs/react';
 import { Check, Clock, CalendarDays, List, ChevronLeft, ChevronRight, Loader2, Sun, Moon, Camera, AlertCircle, HeartPulse, CalendarCheck, FileText } from 'lucide-react';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Swal from 'sweetalert2';
-import imageCompression from 'browser-image-compression';
 import Webcam from 'react-webcam';
 import ClientPagination from '@/Components/ClientPagination';
 import useEscapeKey from '@/Hooks/useEscapeKey';
-
-const dataURLtoFile = (dataurl, filename) => {
-    var arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1],
-        bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
-    while (n--) {
-        u8arr[n] = bstr.charCodeAt(n);
-    }
-    return new File([u8arr], filename, { type: mime });
-};
+import { compressImageFile, dataUrlToFile } from '@/Utils/imageUpload';
 
 const parseLocalDate = (dStr) => {
     if (!dStr) return null;
@@ -420,23 +411,29 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
         );
     };
 
-    const sendAttendancePost = (type, latitude, longitude, photoUrl, shiftParam) => {
-        router.post(route('absensi.store'), {
+    const sendAttendancePost = (type, latitude, longitude, photoFile, shiftParam) => {
+        const payload = {
             type: type,
             latitude: latitude,
             longitude: longitude,
             notes: data.notes,
-            photo_url: photoUrl,
             shift: shiftParam || selectedShift
-        }, {
+        };
+        if (photoFile) {
+            payload.photo = photoFile;
+        }
+
+        router.post(route('absensi.store'), payload, {
+            forceFormData: Boolean(photoFile),
             preserveScroll: true,
-            onError: (errs) => {
-                const firstErr = Object.values(errs || {})[0];
-                if (firstErr) {
-                    Swal.fire('Gagal!', String(firstErr), 'error');
-                } else {
+            onSuccess: (page) => {
+                if (!page?.props?.flash?.success && !page?.props?.flash?.error) {
                     Swal.close();
                 }
+            },
+            onError: (errs) => {
+                const firstErr = Object.values(errs || {})[0];
+                Swal.fire('Gagal!', firstErr ? String(firstErr) : 'Gagal menyimpan absensi. Silakan coba lagi.', 'error');
             },
             onFinish: () => setIsLocating(false)
         });
@@ -450,49 +447,32 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
         setShowWebcamModal(false);
         Swal.fire({
             title: 'Memproses...',
-            text: 'Sedang mengunggah foto dan absensi',
+            text: 'Sedang memproses foto dan mengirim absensi',
             allowOutsideClick: false,
             didOpen: () => Swal.showLoading()
         });
 
         try {
-            const options = {
-                maxSizeMB: 1,
-                maxWidthOrHeight: 1280,
-                useWebWorker: true
-            };
-            const compressedFile = await imageCompression(file, options);
-
-            const formData = new FormData();
-            formData.append('image', compressedFile);
-
-            const response = await fetch('https://api.imgbb.com/1/upload?key=5950b44b24860057ff810fe73f58868b', {
-                method: 'POST',
-                body: formData
+            const compressedFile = await compressImageFile(file, {
+                maxDimension: 1280,
+                quality: 0.8,
             });
-
-            const imgData = await response.json();
-
-            if (imgData.success) {
-                sendAttendancePost(
-                    pendingAttendance.type,
-                    pendingAttendance.latitude,
-                    pendingAttendance.longitude,
-                    imgData.data.url,
-                    pendingAttendance.shift
-                );
-            } else {
-                Swal.fire('Gagal!', 'Gagal mengunggah gambar.', 'error');
-            }
+            sendAttendancePost(
+                pendingAttendance.type,
+                pendingAttendance.latitude,
+                pendingAttendance.longitude,
+                compressedFile,
+                pendingAttendance.shift
+            );
         } catch (error) {
-            Swal.fire('Gagal!', 'Terjadi kesalahan saat mengompres/mengunggah gambar.', 'error');
+            Swal.fire('Gagal!', 'Terjadi kesalahan saat memproses foto. Silakan pilih foto lain.', 'error');
         }
     };
 
     const captureAndSubmit = async () => {
         const imageSrc = webcamRef.current?.getScreenshot();
         if (!imageSrc) {
-            // Jika webcam tidak dapat mengambil gambar, panggil file input kamera HP
+            // Jika webcam tidak dapat mengambil gambar, panggil file input kamera HP / galeri
             if (fileInputRef.current) {
                 fileInputRef.current.click();
             }
@@ -502,37 +482,30 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
         setShowWebcamModal(false);
         Swal.fire({
             title: 'Memproses...',
-            text: 'Sedang mengunggah foto dan absensi',
+            text: 'Sedang memproses foto dan mengirim absensi',
             allowOutsideClick: false,
             didOpen: () => Swal.showLoading()
         });
 
         try {
-            const file = dataURLtoFile(imageSrc, 'attendance.jpg');
-            const options = {
-                maxSizeMB: 1,
-                maxWidthOrHeight: 1280,
-                useWebWorker: true
-            };
-            const compressedFile = await imageCompression(file, options);
-
-            const formData = new FormData();
-            formData.append('image', compressedFile);
-
-            const response = await fetch('https://api.imgbb.com/1/upload?key=5950b44b24860057ff810fe73f58868b', {
-                method: 'POST',
-                body: formData
-            });
-
-            const imgData = await response.json();
-
-            if (imgData.success) {
-                sendAttendancePost(pendingAttendance.type, pendingAttendance.latitude, pendingAttendance.longitude, imgData.data.url, pendingAttendance.shift);
-            } else {
-                Swal.fire('Gagal!', 'Gagal mengunggah gambar.', 'error');
+            const rawFile = dataUrlToFile(imageSrc, 'attendance.jpg');
+            if (!rawFile) {
+                Swal.fire('Gagal!', 'Gagal mengambil gambar dari kamera. Silakan coba lagi.', 'error');
+                return;
             }
+            const compressedFile = await compressImageFile(rawFile, {
+                maxDimension: 1280,
+                quality: 0.8,
+            });
+            sendAttendancePost(
+                pendingAttendance.type,
+                pendingAttendance.latitude,
+                pendingAttendance.longitude,
+                compressedFile,
+                pendingAttendance.shift
+            );
         } catch (error) {
-            Swal.fire('Gagal!', 'Terjadi kesalahan saat mengompres/mengunggah gambar.', 'error');
+            Swal.fire('Gagal!', 'Terjadi kesalahan saat memproses gambar.', 'error');
         }
     };
 
@@ -1164,7 +1137,6 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                     <input
                         type="file"
                         accept="image/*"
-                        capture="user"
                         ref={fileInputRef}
                         onChange={handleFileInput}
                         className="hidden"

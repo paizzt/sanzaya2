@@ -1282,29 +1282,7 @@ class PaymentRequestController extends Controller
     {
         $ext = strtolower($file->getClientOriginalExtension());
         $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
-        $path = null;
-
-        if ($isImage) {
-            try {
-                $response = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(15)->attach(
-                    'image', 
-                    file_get_contents($file->getRealPath()), 
-                    $file->getClientOriginalName()
-                )->post('https://api.imgbb.com/1/upload', [
-                    'key' => '5950b44b24860057ff810fe73f58868b'
-                ]);
-
-                if ($response->successful() && $response->json('data.url')) {
-                    $path = $response->json('data.url');
-                } else {
-                    $path = $file->store('payment_requests', 'public');
-                }
-            } catch (\Throwable $e) {
-                $path = $file->store('payment_requests', 'public');
-            }
-        } else {
-            $path = $file->store('payment_requests', 'public');
-        }
+        $path = $file->store('payment_requests', 'public');
 
         \Illuminate\Support\Facades\DB::table('payment_request_attachments')->insert([
             'payment_request_id' => $paymentRequestId,

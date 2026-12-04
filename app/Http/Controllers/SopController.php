@@ -75,7 +75,7 @@ class SopController extends Controller
             'description' => 'nullable|string',
             'step_texts' => 'nullable|array',
             'step_images' => 'nullable|array',
-            'step_images.*' => 'nullable|file|mimes:jpeg,png,jpg|max:5120',
+            'step_images.*' => 'nullable|file|mimes:jpeg,png,jpg,webp|max:10240',
             'existing_step_images' => 'nullable|array',
         ]);
 
@@ -104,23 +104,7 @@ class SopController extends Controller
                 }
 
                 $file = $request->file("step_images.$index");
-                try {
-                    $response = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(15)->attach(
-                        'image',
-                        file_get_contents($file->getRealPath()),
-                        $file->getClientOriginalName()
-                    )->post('https://api.imgbb.com/1/upload', [
-                        'key' => '5950b44b24860057ff810fe73f58868b'
-                    ]);
-
-                    if ($response->successful() && $response->json('data.url')) {
-                        $imagePath = $response->json('data.url');
-                    } else {
-                        $imagePath = $file->store('sops/steps', 'public');
-                    }
-                } catch (\Throwable $e) {
-                    $imagePath = $file->store('sops/steps', 'public');
-                }
+                $imagePath = $file->store('sops/steps', 'public');
             }
 
             $stepsData[] = [

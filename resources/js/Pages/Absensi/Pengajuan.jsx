@@ -25,6 +25,7 @@ import CustomSelect from '@/Components/CustomSelect';
 import CustomDateRangePicker from '@/Components/CustomDateRangePicker';
 import Modal from '@/Components/Modal';
 import ClientPagination from '@/Components/ClientPagination';
+import { compressImageFile } from '@/Utils/imageUpload';
 
 const getTodayDateString = () => {
     const now = new Date();
@@ -60,6 +61,7 @@ const formatDateRangeWithDay = (startDate, endDate) => {
 
 export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
     const [currentPage, setCurrentPage] = useState(1);
+    const [isCompressingAttachment, setIsCompressingAttachment] = useState(false);
     const itemsPerPage = 3;
     const totalPages = Math.max(1, Math.ceil(requests.length / itemsPerPage));
 
@@ -190,6 +192,7 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
 
     const submit = (e) => {
         e.preventDefault();
+        if (isCompressingAttachment) return;
         post(route('absensi.pengajuan.store'), {
             preserveScroll: true,
             onSuccess: () => setCurrentPage(1),
@@ -433,8 +436,18 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                             <input 
                                                 type="file" 
                                                 className="hidden" 
-                                                accept=".png,.jpg,.jpeg,.pdf"
-                                                onChange={(e) => setData('attachment', e.target.files[0])}
+                                                accept="image/*,.pdf"
+                                                onChange={async (e) => {
+                                                    const picked = e.target.files?.[0];
+                                                    if (!picked) { setData('attachment', null); return; }
+                                                    setIsCompressingAttachment(true);
+                                                    try {
+                                                        const processed = await compressImageFile(picked, { maxDimension: 1280, quality: 0.8 });
+                                                        setData('attachment', processed);
+                                                    } finally {
+                                                        setIsCompressingAttachment(false);
+                                                    }
+                                                }}
                                             />
                                         </label>
                                     </div>
@@ -444,10 +457,10 @@ export default function Pengajuan({ requests = [], canApprove, isSuperAdmin }) {
                                 <div className="pt-4 flex justify-center">
                                     <button
                                         type="submit"
-                                        disabled={processing}
+                                        disabled={processing || isCompressingAttachment}
                                         className="w-full flex items-center justify-center bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                                     >
-                                        {processing ? 'Mengirim...' : 'Kirim'}
+                                        {isCompressingAttachment ? 'Memproses File...' : (processing ? 'Mengirim...' : 'Kirim')}
                                     </button>
                                 </div>
                             </form>

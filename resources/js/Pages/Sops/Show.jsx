@@ -9,6 +9,7 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
+import { compressImageFile } from '@/Utils/imageUpload';
 
 export default function Show({ auth, division }) {
     const [showAddModal, setShowAddModal] = useState(false);
@@ -332,10 +333,10 @@ export default function Show({ auth, division }) {
                                                                 <input 
                                                                     type="file" 
                                                                     accept="image/*"
-                                                                    onChange={(e) => {
-                                                                        const newImages = [...editData.step_images];
-                                                                        newImages[index] = e.target.files[0];
-                                                                        setEditData('step_images', newImages);
+                                                                    onChange={async (e) => {
+                                                                        const picked = e.target.files?.[0];
+                                                                        const processed = picked ? await compressImageFile(picked, { maxDimension: 1280, quality: 0.8 }) : null;
+                                                                        setEditData((prev) => ({ ...prev, step_images: (prev.step_images || []).map((item, idx) => (idx === index ? processed : item)) }));
                                                                     }}
                                                                     className="hidden"
                                                                 />

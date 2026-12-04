@@ -9,6 +9,7 @@ import CurrencyInput from '@/Components/CurrencyInput';
 import CustomSelect from '@/Components/CustomSelect';
 import Swal from 'sweetalert2';
 import { UploadCloud, X, Trash2, RotateCcw, FileText, AlertTriangle, Send, ArrowLeft } from 'lucide-react';
+import { compressImageFile } from '@/Utils/imageUpload';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -76,13 +77,22 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
     });
 
     const [deletedIds, setDeletedIds] = useState([]);
+    const [isCompressingFiles, setIsCompressingFiles] = useState(false);
 
-    const handleFileChange = (e) => {
-        const files = Array.from(e.target.files);
-        if (files.length > 0) {
-            setData('lampiran_foto', [...(data.lampiran_foto || []), ...files]);
-        }
+    const handleFileChange = async (e) => {
+        const pickedFiles = Array.from(e.target.files || []);
         e.target.value = '';
+        if (pickedFiles.length === 0) return;
+
+        setIsCompressingFiles(true);
+        try {
+            const processedFiles = await Promise.all(
+                pickedFiles.map((file) => compressImageFile(file, { maxDimension: 1280, quality: 0.8 }))
+            );
+            setData('lampiran_foto', [...(data.lampiran_foto || []), ...processedFiles]);
+        } finally {
+            setIsCompressingFiles(false);
+        }
     };
 
     const removeNewFile = (index) => {
@@ -757,15 +767,15 @@ export default function Edit({ auth, vendors, companies, paymentRequest, isAppro
                             <Link href={route(isApprovalView ? 'payment-approvals.show' : 'payment-requests.show', paymentRequest.id)} className="px-4 py-2 border rounded-md text-gray-600 hover:bg-gray-50 text-sm font-medium">
                                 Batal
                             </Link>
-                            <PrimaryButton type="submit" disabled={processing} className="bg-gray-700 hover:bg-gray-800">
-                                {paymentRequest.workflow_status === 'draft' ? 'Simpan Draft' : 'Simpan Perubahan'}
+                            <PrimaryButton type="submit" disabled={processing || isCompressingFiles} className="bg-gray-700 hover:bg-gray-800">
+                                {isCompressingFiles ? 'Memproses Foto...' : (paymentRequest.workflow_status === 'draft' ? 'Simpan Draft' : 'Simpan Perubahan')}
                             </PrimaryButton>
                             {!isApprovalView && paymentRequest.workflow_status === 'draft' && (
                                 <button
                                     type="button"
-                                    disabled={processing}
+                                    disabled={processing || isCompressingFiles}
                                     onClick={(e) => submit(e, true)}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-bold shadow transition cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-bold shadow transition cursor-pointer disabled:opacity-50"
                                 >
                                     <Send size={15} /> Simpan & Kirim ke Finance
                                 </button>

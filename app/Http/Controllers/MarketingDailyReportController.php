@@ -11,8 +11,9 @@ use App\Models\MarketingWeeklyTarget;
 use App\Models\Outlet;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
-use Illuminate\Support\Facades\Http;
 use Carbon\Carbon;
 class MarketingDailyReportController extends Controller
 {
@@ -167,7 +168,7 @@ class MarketingDailyReportController extends Controller
                 'competitor_notes' => 'nullable|string',
                 'visit_result' => 'nullable|string',
                 'signature' => 'nullable',
-                'photos' => 'required|file|mimes:jpeg,png,jpg,webp,heic|max:15360',
+                'photos' => 'required|file|mimes:jpeg,png,jpg,webp,heic,heif|max:15360',
             ], [
                 'photos.required' => 'Foto dokumentasi wajib diisi sebelum mengirim laporan.',
                 'photos.file' => 'Foto dokumentasi harus berupa file gambar yang valid.',
@@ -178,13 +179,7 @@ class MarketingDailyReportController extends Controller
             $photoUrl = null;
             if ($request->hasFile('photos')) {
                 try {
-                    $file = $request->file('photos');
-                    $base64Photo = base64_encode(file_get_contents($file->path()));
-                    $photoUrl = $this->uploadBase64ToImgBB($base64Photo);
-                    
-                    if (!$photoUrl) {
-                        $photoUrl = $file->store('marketing_reports', 'public');
-                    }
+                    $photoUrl = $request->file('photos')->store('marketing_reports', 'public');
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::error('Marketing Photo Error: ' . $e->getMessage());
                     $photoUrl = null;
@@ -197,27 +192,19 @@ class MarketingDailyReportController extends Controller
                 ]);
             }
 
-            $signatureUrl = $request->signature;
+            $signatureUrl = null;
             if ($request->hasFile('signature')) {
                 $request->validate([
                     'signature' => 'file|mimes:jpeg,png,jpg,webp|max:5120',
                 ]);
                 try {
-                    $sigFile = $request->file('signature');
-                    $base64Sig = base64_encode(file_get_contents($sigFile->path()));
-                    $signatureUrl = $this->uploadBase64ToImgBB($base64Sig);
-                    
-                    if (!$signatureUrl) {
-                        $signatureUrl = $sigFile->store('marketing_reports', 'public');
-                    }
+                    $signatureUrl = $request->file('signature')->store('marketing_reports/signatures', 'public');
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::error('Signature Photo Error: ' . $e->getMessage());
                     $signatureUrl = null;
                 }
             } elseif ($request->filled('signature') && is_string($request->signature) && str_starts_with($request->signature, 'data:image')) {
-                $signatureUrl = $this->uploadBase64ToImgBB($request->signature) ?? $request->signature;
-            } else {
-                $signatureUrl = null;
+                $signatureUrl = $this->storeBase64Signature($request->signature);
             }
 
             $outletId = $request->outlet_id;
@@ -298,25 +285,27 @@ class MarketingDailyReportController extends Controller
         return (float) $str;
     }
 
-    private function uploadBase64ToImgBB($base64String)
+    private function storeBase64Signature(string $dataUri): ?string
     {
-        $apiKey = '5950b44b24860057ff810fe73f58868b';
-        $base64String = preg_replace('#^data:image/\w+;base64,#i', '', $base64String);
-
-        try {
-            $response = Http::withoutVerifying()->timeout(20)->asForm()->post('https://api.imgbb.com/1/upload', [
-                'key' => $apiKey,
-                'image' => $base64String,
-            ]);
-
-            if ($response->successful()) {
-                return $response->json('data.url');
-            }
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('ImgBB API Error: ' . $e->getMessage());
+        if (!preg_match('#^data:image/(\w+);base64,(.+)$#is', $dataUri, $matches)) {
+            return null;
         }
 
-        return null;
+        $ext = strtolower($matches[1]);
+        $allowedExt = ['png' => 'png', 'jpeg' => 'jpg', 'jpg' => 'jpg', 'webp' => 'webp'];
+        if (!isset($allowedExt[$ext])) {
+            return null;
+        }
+
+        $decoded = base64_decode(preg_replace('/\s+/', '', $matches[2]), true);
+        if ($decoded === false || $decoded === '') {
+            return null;
+        }
+
+        $relativePath = 'marketing_reports/signatures/' . Str::uuid() . '.' . $allowedExt[$ext];
+        Storage::disk('public')->put($relativePath, $decoded);
+
+        return $relativePath;
     }
 
     public function getLastTarget($userId = null)

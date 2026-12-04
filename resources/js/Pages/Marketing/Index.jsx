@@ -13,7 +13,7 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import CustomDatePicker from '@/Components/CustomDatePicker';
 import SignaturePad from '@/Components/SignaturePad';
 import Modal from '@/Components/Modal';
-import heic2any from 'heic2any';
+import { compressImageFile } from '@/Utils/imageUpload';
 
 const getLocalToday = () => {
     const d = new Date();
@@ -45,6 +45,8 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
     const [outletSearch, setOutletSearch] = useState('');
     const [expandedTypes, setExpandedTypes] = useState([]);
     const [selectedTarget, setSelectedTarget] = useState(null);
+    const [isCompressingPhoto, setIsCompressingPhoto] = useState(false);
+    const [selectedPhotoName, setSelectedPhotoName] = useState('');
     const user = usePage().props.auth.user;
 
     const currentTargetDate = new Date();
@@ -171,7 +173,7 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
     const { flash } = usePage().props;
 
     useEffect(() => {
-        if (flash.success) {
+        if (flash?.success) {
             Swal.fire({
                 title: 'Berhasil!',
                 text: flash.success,
@@ -180,11 +182,19 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                 customClass: { popup: 'rounded-2xl' }
             });
             reset();
+            setSelectedPhotoName('');
+        } else if (flash?.error) {
+            Swal.fire({
+                title: 'Gagal!',
+                text: flash.error,
+                icon: 'error',
+            });
         }
     }, [flash]);
 
     const submit = (e) => {
         e.preventDefault();
+        if (isCompressingPhoto) return;
 
         transform((data) => {
             const newData = { ...data };
@@ -207,106 +217,49 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
         });
 
         post(route('marketing.report.store'), {
+            forceFormData: true,
             preserveScroll: true,
         });
     };
 
-    const handlePhotoChange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-
-        const isHEIC = file.type.match(/image\/(heic|heif)/i) || file.name.match(/\.(heic|heif)$/i);
-        const isCompressible = file.type.match(/image\/(jpeg|jpg|png|webp)/i);
-
-        const processImage = (fileToProcess) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(fileToProcess);
-            reader.onload = (event) => {
-                const img = new Image();
-                img.src = event.target.result;
-                img.onload = () => {
-                    try {
-                        const canvas = document.createElement('canvas');
-                        const MAX_WIDTH = 1000;
-                        const MAX_HEIGHT = 1000;
-                        let width = img.width;
-                        let height = img.height;
-
-                        if (width > height) {
-                            if (width > MAX_WIDTH) {
-                                height = Math.round((height *= MAX_WIDTH / width));
-                                width = MAX_WIDTH;
-                            }
-                        } else {
-                            if (height > MAX_HEIGHT) {
-                                width = Math.round((width *= MAX_HEIGHT / height));
-                                height = MAX_HEIGHT;
-                            }
-                        }
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-
-                        canvas.toBlob((blob) => {
-                            if (blob) {
-                                const compressedFile = new File([blob], fileToProcess.name, {
-                                    type: 'image/jpeg',
-                                    lastModified: Date.now(),
-                                });
-                                setData('photos', compressedFile);
-                            } else {
-                                setData('photos', fileToProcess);
-                            }
-                        }, 'image/jpeg', 0.8);
-                    } catch (err) {
-                        console.error("Compression error:", err);
-                        setData('photos', fileToProcess);
-                    }
-                };
-                img.onerror = () => {
-                    setData('photos', fileToProcess);
-                };
-            };
-        };
-
-        if (isHEIC) {
-            heic2any({
-                blob: file,
-                toType: "image/jpeg",
-                quality: 0.8
-            }).then((conversionResult) => {
-                const jpegBlob = Array.isArray(conversionResult) ? conversionResult[0] : conversionResult;
-                const jpegFile = new File([jpegBlob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), { type: 'image/jpeg' });
-                processImage(jpegFile);
-            }).catch((err) => {
-                console.error("HEIC conversion error:", err);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Gagal Memproses Foto',
-                    text: 'Gagal memproses foto HEIC. Silakan gunakan foto lain.',
-                });
-            });
+    const handlePhotoChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) {
+            setData('photos', null);
+            setSelectedPhotoName('');
             return;
         }
 
-        // If the file is > 4MB and cannot be compressed by canvas (e.g., PDF), block it
-        if (!isCompressible && file.size > 4 * 1024 * 1024) {
+        const isKnownImage = Boolean(file.type?.startsWith('image/') || file.name?.match(/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i));
+        if (!isKnownImage && file.size > 4 * 1024 * 1024) {
             Swal.fire({
                 icon: 'warning',
                 title: 'Ukuran File Terlalu Besar',
-                text: 'Ukuran foto/file ini lebih dari 4MB dan format tidak dapat dikompres otomatis. Mohon gunakan file lebih kecil atau format JPG/PNG.',
+                text: 'Ukuran foto/file ini lebih dari 4MB dan format tidak didukung. Mohon gunakan foto JPG/PNG.',
             });
-            e.target.value = null; // reset input
+            e.target.value = null;
             return;
         }
 
-        if (!isCompressible) {
-            setData('photos', file);
-            return;
+        setIsCompressingPhoto(true);
+        setSelectedPhotoName(file.name);
+        try {
+            const processed = await compressImageFile(file, { maxDimension: 1200, quality: 0.8 });
+            setData('photos', processed);
+            setSelectedPhotoName(processed.name);
+        } catch (err) {
+            console.error('Photo processing error:', err);
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal Memproses Foto',
+                text: 'Gagal memproses foto yang dipilih. Silakan gunakan foto lain.',
+            });
+            e.target.value = null;
+            setData('photos', null);
+            setSelectedPhotoName('');
+        } finally {
+            setIsCompressingPhoto(false);
         }
-
-        processImage(file);
     };
 
     const formatRupiah = (value) => {
@@ -612,12 +565,22 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                             onChange={handlePhotoChange}
                                             accept="image/*"
                                         />
+                                        {isCompressingPhoto && (
+                                            <p className="text-xs text-blue-700 font-medium mt-1.5">
+                                                Sedang mengompres foto...
+                                            </p>
+                                        )}
+                                        {!isCompressingPhoto && data.photos && selectedPhotoName && (
+                                            <p className="text-xs text-emerald-700 font-medium mt-1.5 truncate">
+                                                Foto siap diunggah: {selectedPhotoName}
+                                            </p>
+                                        )}
                                         <InputError message={errors.photos} className="mt-2" />
                                     </div>
 
                                     <div className="pt-4 border-t border-gray-100 flex justify-end">
-                                        <PrimaryButton disabled={processing} className="w-full sm:w-auto justify-center min-h-[44px]">
-                                            {processing ? 'Menyimpan...' : 'Simpan'}
+                                        <PrimaryButton disabled={processing || isCompressingPhoto} className="w-full sm:w-auto justify-center min-h-[44px]">
+                                            {isCompressingPhoto ? 'Memproses Foto...' : (processing ? 'Menyimpan...' : 'Simpan')}
                                         </PrimaryButton>
                                     </div>
                                 </form>

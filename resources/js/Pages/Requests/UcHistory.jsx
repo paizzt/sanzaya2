@@ -25,6 +25,7 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import PrimaryButton from '@/Components/PrimaryButton';
 import ClientPagination from '@/Components/ClientPagination';
+import { compressImageFile } from '@/Utils/imageUpload';
 import CurrencyInput from '@/Components/CurrencyInput';
 import { resolveUcCompanyInfo } from '@/Utils/ucCompany';
 
@@ -81,6 +82,7 @@ export default function UcHistory({ requests = [], activeUcs = [], companies = [
     const [expandedRequest, setExpandedRequest] = useState(null);
     const [previewUrls, setPreviewUrls] = useState([]);
     const [previewImage, setPreviewImage] = useState(null);
+    const [isCompressingPhotos, setIsCompressingPhotos] = useState(false);
     const [selectedTab, setSelectedTab] = useState('Semua');
     const [searchQuery, setSearchQuery] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
@@ -260,6 +262,7 @@ export default function UcHistory({ requests = [], activeUcs = [], companies = [
 
     const submitResult = (e, id) => {
         e.preventDefault();
+        if (isCompressingPhotos) return;
         postResult(route('requests.uc.storeResult', id), { preserveScroll: true });
     };
 
@@ -297,14 +300,24 @@ export default function UcHistory({ requests = [], activeUcs = [], companies = [
         });
     };
 
-    const handleFileChange = (e) => {
-        const newFiles = Array.from(e.target.files || []);
-        const allFiles = [...resultData.receipt_photos, ...newFiles];
-        setResultData('receipt_photos', allFiles);
-
-        const newUrls = newFiles.map((file) => URL.createObjectURL(file));
-        setPreviewUrls((prev) => [...prev, ...newUrls]);
+    const handleFileChange = async (e) => {
+        const pickedFiles = Array.from(e.target.files || []);
         e.target.value = '';
+        if (pickedFiles.length === 0) return;
+
+        setIsCompressingPhotos(true);
+        try {
+            const newFiles = await Promise.all(
+                pickedFiles.map((file) => compressImageFile(file, { maxDimension: 1280, quality: 0.8 }))
+            );
+            const allFiles = [...resultData.receipt_photos, ...newFiles];
+            setResultData('receipt_photos', allFiles);
+
+            const newUrls = newFiles.map((file) => URL.createObjectURL(file));
+            setPreviewUrls((prev) => [...prev, ...newUrls]);
+        } finally {
+            setIsCompressingPhotos(false);
+        }
     };
 
     const removeFile = (indexToRemove) => {
@@ -1094,8 +1107,8 @@ export default function UcHistory({ requests = [], activeUcs = [], companies = [
                                                                     >
                                                                         Batal
                                                                     </button>
-                                                                    <PrimaryButton disabled={resultProcessing}>
-                                                                        Kirim Laporan Result
+                                                                    <PrimaryButton disabled={resultProcessing || isCompressingPhotos}>
+                                                                        {isCompressingPhotos ? 'Memproses Foto...' : 'Kirim Laporan Result'}
                                                                     </PrimaryButton>
                                                                 </div>
                                                             </form>
@@ -1162,7 +1175,7 @@ export default function UcHistory({ requests = [], activeUcs = [], companies = [
                                                                             ? normalizedPhoto.includes('i.ibb.co')
                                                                                 ? `https://wsrv.nl/?url=${encodeURIComponent(normalizedPhoto)}`
                                                                                 : normalizedPhoto
-                                                                            : `/storage/${normalizedPhoto}`;
+                                                                            : `/storage/${normalizedPhoto.replace(/^\/+/, '')}`;
                                                                         return (
                                                                             <button
                                                                                 key={i}
