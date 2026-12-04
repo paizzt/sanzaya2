@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ImageUploadService;
+
 use App\Models\Sop;
 use App\Models\SopDivision;
 use Illuminate\Http\Request;
@@ -104,7 +106,7 @@ class SopController extends Controller
                 }
 
                 $file = $request->file("step_images.$index");
-                $imagePath = $file->store('sops/steps', 'public');
+                $imagePath = ImageUploadService::uploadImage($file, 'sops/steps');
             }
 
             $stepsData[] = [

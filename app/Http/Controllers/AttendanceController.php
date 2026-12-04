@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ImageUploadService;
+
 use App\Models\Attendance;
 use App\Models\AttendanceRequest;
 use Illuminate\Http\Request;
@@ -355,7 +357,7 @@ class AttendanceController extends Controller
 
         $uploadedPhotoPath = !empty($request->photo_url) ? trim((string)$request->photo_url) : null;
         if ($request->hasFile('photo')) {
-            $uploadedPhotoPath = $request->file('photo')->store('attendances', 'public');
+            $uploadedPhotoPath = ImageUploadService::uploadImage($request->file('photo'), 'attendances');
         }
 
         $today = Carbon::today()->format('Y-m-d');

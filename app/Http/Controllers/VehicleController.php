@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ImageUploadService;
+
 
 use App\Exports\GenericExport;
 use Maatwebsite\Excel\Facades\Excel;
@@ -16,7 +18,7 @@ class VehicleController extends Controller
 {
     private function storeVehiclePhoto($file, $folder = 'vehicles')
     {
-        return $file->store($folder, 'public');
+        return ImageUploadService::uploadImage($file, $folder);
     }
 
     public function photo(Vehicle $vehicle)

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ImageUploadService;
+
 
 use App\Exports\GenericExport;
 use Maatwebsite\Excel\Facades\Excel;
@@ -179,7 +181,7 @@ class MarketingDailyReportController extends Controller
             $photoUrl = null;
             if ($request->hasFile('photos')) {
                 try {
-                    $photoUrl = $request->file('photos')->store('marketing_reports', 'public');
+                    $photoUrl = ImageUploadService::uploadImage($request->file('photos'), 'marketing_reports');
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::error('Marketing Photo Error: ' . $e->getMessage());
                     $photoUrl = null;
@@ -198,13 +200,18 @@ class MarketingDailyReportController extends Controller
                     'signature' => 'file|mimes:jpeg,png,jpg,webp|max:5120',
                 ]);
                 try {
-                    $signatureUrl = $request->file('signature')->store('marketing_reports/signatures', 'public');
+                    $signatureUrl = ImageUploadService::uploadImage($request->file('signature'), 'marketing_reports/signatures');
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::error('Signature Photo Error: ' . $e->getMessage());
                     $signatureUrl = null;
                 }
             } elseif ($request->filled('signature') && is_string($request->signature) && str_starts_with($request->signature, 'data:image')) {
-                $signatureUrl = $this->storeBase64Signature($request->signature);
+                try {
+                    $signatureUrl = ImageUploadService::uploadBase64Image($request->signature, 'marketing_reports/signatures', 'sig_');
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::error('Signature Base64 Error: ' . $e->getMessage());
+                    $signatureUrl = null;
+                }
             }
 
             $outletId = $request->outlet_id;

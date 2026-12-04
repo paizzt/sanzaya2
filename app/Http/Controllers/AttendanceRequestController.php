@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ImageUploadService;
+
 use App\Models\AttendanceRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,7 +52,12 @@ class AttendanceRequestController extends Controller
 
         $path = null;
         if ($request->hasFile('attachment')) {
-            $path = $request->file('attachment')->store('attendance_requests', 'public');
+            $file = $request->file('attachment');
+            $ext = strtolower($file->getClientOriginalExtension());
+            $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']);
+            $path = $isImage
+                ? ImageUploadService::uploadImage($file, 'attendance_requests')
+                : $file->store('attendance_requests', 'public');
         }
 
         AttendanceRequest::create([

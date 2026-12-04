@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ImageUploadService;
+
 use Illuminate\Http\Request;
 use App\Models\VehicleUsage;
 use App\Models\Vehicle;
@@ -13,7 +15,7 @@ class VehicleUsageController extends Controller
 {
     private function storeUsagePhoto($file, $folder = 'vehicle_usages')
     {
-        return $file->store($folder, 'public');
+        return ImageUploadService::uploadImage($file, $folder);
     }
 
     public function photo($id, $type, $index = 0)

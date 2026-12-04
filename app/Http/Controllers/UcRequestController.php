@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\GenericExport;
 use App\Helpers\CompanyKopHelper;
+use App\Services\ImageUploadService;
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\UcRequest;
@@ -282,7 +283,7 @@ class UcRequestController extends Controller
         if ($request->hasFile('receipt_photos')) {
             $newPhotos = [];
             foreach ($request->file('receipt_photos') as $file) {
-                $newPhotos[] = $file->store('uc_receipts', 'public');
+                $newPhotos[] = ImageUploadService::uploadImage($file, 'uc_receipts');
             }
             $photos = array_merge($photos, $newPhotos);
         }

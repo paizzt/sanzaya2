@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\WbsReport;
 use App\Models\WbsMessage;
+use App\Services\ImageUploadService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Auth;
@@ -58,7 +59,12 @@ class WbsReportController extends Controller
 
         $filePath = null;
         if ($request->hasFile('file')) {
-            $filePath = $request->file('file')->store('wbs_reports', 'public');
+            $file = $request->file('file');
+            $ext = strtolower($file->getClientOriginalExtension());
+            $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']);
+            $filePath = $isImage
+                ? ImageUploadService::uploadImage($file, 'wbs_reports')
+                : $file->store('wbs_reports', 'public');
         }
 
         // Fallback schema for is_anonymous and reporter_name

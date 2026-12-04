@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use App\Helpers\CompanyKopHelper;
 use App\Models\PaymentRequest;
 use App\Models\Provider;
+use App\Services\ImageUploadService;
 use App\Services\PaymentRequestService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -1282,7 +1283,9 @@ class PaymentRequestController extends Controller
     {
         $ext = strtolower($file->getClientOriginalExtension());
         $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
-        $path = $file->store('payment_requests', 'public');
+        $path = $isImage
+            ? ImageUploadService::uploadImage($file, 'payment_requests')
+            : $file->store('payment_requests', 'public');
 
         \Illuminate\Support\Facades\DB::table('payment_request_attachments')->insert([
             'payment_request_id' => $paymentRequestId,
