@@ -1288,11 +1288,11 @@ class PaymentRequestController extends Controller
     }
 
     /**
-     * Cek hak unggah bukti nota susulan (diperbolehkan bagi pengaju, Finance, Admin, atau SuperAdmin selama pengajuan tidak ditolak/dibatalkan).
+     * Cek hak unggah/hapus bukti nota susulan (hanya setelah pengajuan berstatus DI SETUJUI atau SELESAI).
      */
     private function canUploadNotaFor($user, PaymentRequest $paymentRequest): bool
     {
-        if (!$user || in_array($paymentRequest->workflow_status, ['rejected', 'cancelled'], true)) {
+        if (!$user || !in_array($paymentRequest->workflow_status, ['approved', 'paid'], true)) {
             return false;
         }
 
@@ -1301,10 +1301,7 @@ class PaymentRequestController extends Controller
         }
 
         $isFinance = $user->hasRoleCaseInsensitive(['FINANCE', 'Finance', 'Keuangan']);
-        $isManajemen = $user->hasRoleCaseInsensitive(['MANAJEMEN', 'Manajemen', 'Manager', 'Direktur']);
-        $hasReviewFeature = \App\Models\FeatureToggle::userHasFeature($user, 'Persetujuan Pembayaran');
-
-        if ($isFinance || $isManajemen || $hasReviewFeature || $user->can('payment-request.review')) {
+        if ($isFinance) {
             return CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds());
         }
 
@@ -1419,11 +1416,10 @@ class PaymentRequestController extends Controller
 
         $isNota = $attachment->attachment_type === 'Nota';
         $isOwner = $pr && (int) $pr->requester_id === (int) $user->id;
-        $isUploader = (int) $attachment->uploaded_by === (int) $user->id;
 
         if ($isNota) {
-            if (!($pr && $this->canUploadNotaFor($user, $pr)) && !$isUploader && !$user->isSuperAdminUser() && !$user->isAdminUser()) {
-                abort(403);
+            if (!($pr && $this->canUploadNotaFor($user, $pr))) {
+                abort(403, 'Bukti nota hanya dapat diubah atau dihapus pada pengajuan yang sudah disetujui.');
             }
         } elseif (!$user->isSuperAdminUser() && !$user->isAdminUser() && !$isOwner) {
             abort(403);

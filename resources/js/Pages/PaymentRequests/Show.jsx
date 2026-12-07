@@ -477,8 +477,12 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                         </p>
                                         <p className="text-xs text-slate-600 max-w-md mx-auto">
                                             {canUploadNota
-                                                ? 'Pengajuan tetap dapat diproses tanpa nota. Gunakan tombol Upload Nota jika nota pembayaran sudah tersedia.'
-                                                : 'Pengaju belum mengunggah bukti nota untuk pengajuan ini.'}
+                                                ? 'Pengajuan sudah disetujui. Gunakan tombol Upload Nota untuk melampirkan foto struk, kuitansi, atau faktur PDF (opsional).'
+                                                : ['approved', 'paid'].includes(paymentRequest.workflow_status)
+                                                  ? 'Pengaju belum mengunggah bukti nota untuk pengajuan ini.'
+                                                  : ['rejected', 'cancelled'].includes(paymentRequest.workflow_status)
+                                                    ? 'Upload nota tidak tersedia karena pengajuan ditolak atau dibatalkan.'
+                                                    : 'Upload bukti nota hanya tersedia setelah pengajuan berstatus DI SETUJUI atau SELESAI.'}
                                         </p>
                                     </div>
                                 ) : (
