@@ -604,7 +604,7 @@ class PaymentRequestController extends Controller
             'canReject' => false,
             'canEdit' => $canEdit,
             'canSubmit' => $canSubmit,
-            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest),
+            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest, false),
             'isApprovalView' => false,
         ]);
     }
@@ -660,7 +660,7 @@ class PaymentRequestController extends Controller
             'canReject' => $canReject,
             'canEdit' => $canEdit,
             'canSubmit' => $canSubmit,
-            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest),
+            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest, true),
             'isApprovalView' => true
         ]);
     }
@@ -1288,11 +1288,12 @@ class PaymentRequestController extends Controller
     }
 
     /**
-     * Cek hak unggah/hapus bukti nota susulan (hanya setelah pengajuan berstatus DI SETUJUI atau SELESAI).
+     * Cek hak unggah/hapus lampiran nota susulan (hanya setelah pengajuan berstatus DI SETUJUI atau SELESAI).
      */
-    private function canUploadNotaFor($user, PaymentRequest $paymentRequest): bool
+    private function canUploadNotaFor($user, PaymentRequest $paymentRequest, bool $allowReviewToggle = false): bool
     {
-        if (!$user || !in_array($paymentRequest->workflow_status, ['approved', 'paid'], true)) {
+        $status = strtolower(trim((string) ($paymentRequest->workflow_status ?? '')));
+        if (!$user || !in_array($status, ['approved', 'paid'], true)) {
             return false;
         }
 
@@ -1300,36 +1301,102 @@ class PaymentRequestController extends Controller
             return true;
         }
 
-        $isFinance = $user->hasRoleCaseInsensitive(['FINANCE', 'Finance', 'Keuangan']);
-        if ($isFinance) {
-            return CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds());
+        $isEntityAllowed = true;
+        try {
+            $isEntityAllowed = CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds());
+        } catch (\Throwable $e) {
+            $isEntityAllowed = false;
+        }
+
+        if (!$isEntityAllowed) {
+            return false;
+        }
+
+        if ($user->hasRoleCaseInsensitive(['FINANCE', 'Finance', 'Keuangan'])) {
+            return true;
+        }
+
+        $divisionName = '';
+        try {
+            if ($user->relationLoaded('division')) {
+                $divisionName = strtolower(trim((string) ($user->division?->name ?? '')));
+            } elseif (!empty($user->division_id)) {
+                $divisionName = strtolower(trim((string) ($user->division()->value('name') ?? '')));
+            }
+        } catch (\Throwable $e) {
+            $divisionName = '';
+        }
+
+        if (in_array($divisionName, ['finance', 'keuangan', 'accounting', 'akuntansi'], true)) {
+            return true;
+        }
+
+        if ($paymentRequest->exists) {
+            try {
+                if ($paymentRequest->approvals()->where('approver_id', $user->id)->exists()) {
+                    return true;
+                }
+            } catch (\Throwable $e) {
+                // Fail closed when approvals cannot be queried
+            }
+        }
+
+        if ($allowReviewToggle) {
+            return $this->hasActiveApprovalFeatureInDb($user);
         }
 
         return false;
     }
 
     /**
-     * Unggah satu atau lebih bukti nota susulan untuk Pengajuan Pembayaran.
+     * Verifikasi saklar fitur "Persetujuan Pembayaran" langsung dari DB secara fail-closed.
+     */
+    private function hasActiveApprovalFeatureInDb($user): bool
+    {
+        try {
+            $targetKey = \App\Models\FeatureToggle::normalizeFeatureKey('Persetujuan Pembayaran');
+            $toggles = \App\Models\FeatureToggle::where('is_active', true)->get(['name', 'disabled_for_users']);
+            $userIdStr = (string) $user->id;
+
+            foreach ($toggles as $toggle) {
+                if (\App\Models\FeatureToggle::normalizeFeatureKey((string) $toggle->name) === $targetKey) {
+                    $disabled = array_map('strval', (array) (json_decode((string) $toggle->disabled_for_users, true) ?? []));
+                    if (!in_array($userIdStr, $disabled, true)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Unggah satu atau lebih lampiran nota susulan untuk Pengajuan Pembayaran yang sudah disetujui.
      */
     public function uploadNota(Request $request, $id)
     {
         $paymentRequest = PaymentRequest::findOrFail($id);
         $user = Auth::user();
+        $isApprovalContext = $request->boolean('isApprovalView')
+            || str_contains((string) $request->header('referer'), 'payment-approvals');
 
-        if (!$this->canUploadNotaFor($user, $paymentRequest)) {
+        if (!$this->canUploadNotaFor($user, $paymentRequest, $isApprovalContext)) {
             abort(403, 'Anda tidak memiliki hak akses untuk mengunggah nota pada pengajuan ini.');
         }
 
         $request->validate([
             'notas' => 'required|array|min:1|max:10',
-            'notas.*' => 'file|mimes:jpeg,png,jpg,webp,heic,heif,pdf|max:15360',
+            'notas.*' => 'file|mimes:jpeg,png,jpg,webp,gif,bmp,heic,heif,pdf|max:15360',
         ], [
             'notas.required' => 'Pilih minimal satu file atau foto nota sebelum mengunggah.',
             'notas.array' => 'Format lampiran nota tidak valid.',
             'notas.min' => 'Pilih minimal satu file atau foto nota sebelum mengunggah.',
             'notas.max' => 'Maksimal 10 file nota dalam satu kali unggah.',
             'notas.*.file' => 'Setiap berkas nota harus berupa file yang valid.',
-            'notas.*.mimes' => 'Format nota harus berupa gambar (JPG, PNG, WEBP, HEIC) atau PDF.',
+            'notas.*.mimes' => 'Format nota harus berupa gambar (JPG, PNG, WEBP, GIF, BMP, HEIC) atau PDF.',
             'notas.*.max' => 'Ukuran setiap file nota maksimal 15 MB.',
         ]);
 
@@ -1408,7 +1475,7 @@ class PaymentRequestController extends Controller
     /**
      * Hapus satu file lampiran atau bukti nota
      */
-    public function deleteAttachment($id)
+    public function deleteAttachment(Request $request, $id)
     {
         $attachment = \App\Models\PaymentRequestAttachment::findOrFail($id);
         $user = Auth::user();
@@ -1416,9 +1483,11 @@ class PaymentRequestController extends Controller
 
         $isNota = $attachment->attachment_type === 'Nota';
         $isOwner = $pr && (int) $pr->requester_id === (int) $user->id;
+        $isApprovalContext = $request->boolean('isApprovalView')
+            || str_contains((string) $request->header('referer'), 'payment-approvals');
 
         if ($isNota) {
-            if (!($pr && $this->canUploadNotaFor($user, $pr))) {
+            if (!($pr && $this->canUploadNotaFor($user, $pr, $isApprovalContext))) {
                 abort(403, 'Bukti nota hanya dapat diubah atau dihapus pada pengajuan yang sudah disetujui.');
             }
         } elseif (!$user->isSuperAdminUser() && !$user->isAdminUser() && !$isOwner) {

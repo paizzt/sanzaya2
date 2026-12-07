@@ -56,6 +56,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
         }).then((result) => {
             if (result.isConfirmed) {
                 router.delete(route('payment-requests.attachments.destroy', nota.id), {
+                    data: { isApprovalView: isApprovalView ? 1 : 0 },
                     preserveScroll: true,
                 });
             }
@@ -227,22 +228,34 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                 );
                             })()}
                         </div>
-                        {canDownloadPdf && (
-                            <ExportDropdown 
-                                pdfRoute={route('payment-requests.pdf', paymentRequest.id)}
-                                trigger={
-                                    <button 
-                                        type="button"
-                                        className="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150 shadow-sm cursor-pointer"
-                                    >
-                                        <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                        </svg>
-                                        Cetak PDF
-                                    </button>
-                                }
-                            />
-                        )}
+                        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto justify-start md:justify-end">
+                            {canUploadNota && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowUploadNotaModal(true)}
+                                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-lg font-semibold text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 transition-colors shadow-sm cursor-pointer"
+                                >
+                                    <UploadCloud className="w-4 h-4" />
+                                    <span>{notas.length > 0 ? `Tambah Nota (${notas.length})` : 'Upload Nota'}</span>
+                                </button>
+                            )}
+                            {canDownloadPdf && (
+                                <ExportDropdown 
+                                    pdfRoute={route('payment-requests.pdf', paymentRequest.id)}
+                                    trigger={
+                                        <button 
+                                            type="button"
+                                            className="inline-flex items-center justify-center min-h-[44px] sm:min-h-[38px] px-4 py-2 bg-red-600 border border-transparent rounded-lg font-semibold text-xs text-white hover:bg-red-700 active:bg-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 transition-colors shadow-sm cursor-pointer"
+                                        >
+                                            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            Cetak PDF
+                                        </button>
+                                    }
+                                />
+                            )}
+                        </div>
                     </div>
                     
                     {/* Notice Banner Revisi dari Finance */}
@@ -444,12 +457,12 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                 </div>
                             </div>
 
-                            {/* Bukti Nota Pembayaran (Susulan / Opsional) */}
-                            <div className="bg-white p-5 sm:p-6 rounded-lg shadow-sm border border-slate-200">
+                            {/* Lampiran / Bukti Nota Pembayaran (Susulan / Opsional) */}
+                            <div id="lampiran-nota-section" className="bg-white p-5 sm:p-6 rounded-lg shadow-sm border border-slate-200">
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-4">
                                     <div>
                                         <h3 className="text-lg font-bold text-slate-900">
-                                            Bukti Nota ({notas.length})
+                                            Lampiran / Bukti Nota ({notas.length})
                                         </h3>
                                         <p className="text-xs text-slate-600 mt-0.5">
                                             Upload foto struk, kuitansi, atau faktur PDF secara susulan (opsional).
@@ -462,7 +475,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                             className="w-full sm:w-auto min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 transition-colors cursor-pointer shrink-0"
                                         >
                                             <UploadCloud className="w-4 h-4" />
-                                            <span>{notas.length > 0 ? 'Tambah Nota' : 'Upload Nota'}</span>
+                                            <span>{notas.length > 0 ? 'Tambah Lampiran Nota' : 'Upload Lampiran Nota'}</span>
                                         </button>
                                     )}
                                 </div>
@@ -477,13 +490,25 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                         </p>
                                         <p className="text-xs text-slate-600 max-w-md mx-auto">
                                             {canUploadNota
-                                                ? 'Pengajuan sudah disetujui. Gunakan tombol Upload Nota untuk melampirkan foto struk, kuitansi, atau faktur PDF (opsional).'
+                                                ? 'Pengajuan sudah disetujui. Unggah foto struk, kuitansi, atau faktur PDF jika nota sudah tersedia (opsional).'
                                                 : ['approved', 'paid'].includes(paymentRequest.workflow_status)
                                                   ? 'Pengaju belum mengunggah bukti nota untuk pengajuan ini.'
                                                   : ['rejected', 'cancelled'].includes(paymentRequest.workflow_status)
                                                     ? 'Upload nota tidak tersedia karena pengajuan ditolak atau dibatalkan.'
                                                     : 'Upload bukti nota hanya tersedia setelah pengajuan berstatus DI SETUJUI atau SELESAI.'}
                                         </p>
+                                        {canUploadNota && (
+                                            <div className="pt-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowUploadNotaModal(true)}
+                                                    className="min-h-[44px] px-4 py-2 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-colors cursor-pointer"
+                                                >
+                                                    <UploadCloud className="w-4 h-4" />
+                                                    <span>Pilih File Nota</span>
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -606,64 +631,81 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
 
                         {/* Kolom Kanan: Aksi & Timeline */}
                         <div className="space-y-6">
-                            {(isApprovalView || canEdit || canSubmit || canApprove || canReject || paymentRequest.workflow_status === 'draft') && (
-                                <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
-                                    <h3 className="text-lg font-bold border-b pb-2 mb-4 text-gray-800">Aksi</h3>
-                                    <div className="space-y-3">
-                                        {(canEdit || !isApprovalView) && (paymentRequest.workflow_status === 'draft' || paymentRequest.workflow_status === 'waiting_ga') && (
-                                            <Link 
-                                                href={route(isApprovalView ? 'payment-approvals.edit' : 'payment-requests.edit', paymentRequest.id)}
-                                                className="w-full block"
-                                            >
-                                                <SecondaryButton className="w-full justify-center">
-                                                    Edit Pengajuan
-                                                </SecondaryButton>
-                                            </Link>
-                                        )}
-                                        {paymentRequest.workflow_status === 'draft' && (canSubmit || !isApprovalView) && (
-                                            <PrimaryButton 
-                                                className="w-full justify-center"
-                                                disabled={processing || !completeness?.is_complete}
-                                                onClick={() => handleAction('payment-requests.submit')}
-                                            >
-                                                Kirim Pengajuan
-                                            </PrimaryButton>
-                                        )}
-                                        
-                                        {isApprovalView && (canApprove || canReject) && (
-                                            <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-gray-100">
-                                                {canApprove && (
-                                                    <button 
-                                                        onClick={handleApprove}
-                                                        disabled={processing}
-                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-emerald-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-emerald-500 focus:bg-emerald-500 active:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
-                                                    >
-                                                        Setujui
-                                                    </button>
-                                                )}
-                                                {canReject && (
-                                                    <button 
-                                                        onClick={handleRevise}
-                                                        disabled={processing}
-                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-amber-500 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-amber-400 focus:bg-amber-400 active:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
-                                                    >
-                                                        Revisi
-                                                    </button>
-                                                )}
-                                                {canReject && (
-                                                    <button 
-                                                        onClick={handleReject}
-                                                        disabled={processing}
-                                                        className="w-full inline-flex justify-center items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-red-500 focus:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
-                                                    >
-                                                        Tolak
-                                                    </button>
-                                                )}
-                                            </div>
-                                        )}
+                            {(() => {
+                                const showEditAction = (canEdit || !isApprovalView) && (paymentRequest.workflow_status === 'draft' || paymentRequest.workflow_status === 'waiting_ga');
+                                const showSubmitAction = paymentRequest.workflow_status === 'draft' && (canSubmit || !isApprovalView);
+                                const showApprovalActions = isApprovalView && (canApprove || canReject);
+                                if (!showEditAction && !showSubmitAction && !showApprovalActions && !canUploadNota) {
+                                    return null;
+                                }
+                                return (
+                                    <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
+                                        <h3 className="text-lg font-bold border-b pb-2 mb-4 text-gray-800">Aksi</h3>
+                                        <div className="space-y-3">
+                                            {showEditAction && (
+                                                <Link 
+                                                    href={route(isApprovalView ? 'payment-approvals.edit' : 'payment-requests.edit', paymentRequest.id)}
+                                                    className="w-full block"
+                                                >
+                                                    <SecondaryButton className="w-full justify-center">
+                                                        Edit Pengajuan
+                                                    </SecondaryButton>
+                                                </Link>
+                                            )}
+                                            {showSubmitAction && (
+                                                <PrimaryButton 
+                                                    className="w-full justify-center"
+                                                    disabled={processing || !completeness?.is_complete}
+                                                    onClick={() => handleAction('payment-requests.submit')}
+                                                >
+                                                    Kirim Pengajuan
+                                                </PrimaryButton>
+                                            )}
+                                            {canUploadNota && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowUploadNotaModal(true)}
+                                                    className="w-full min-h-[44px] inline-flex justify-center items-center gap-2 px-4 py-2 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg font-semibold text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-colors cursor-pointer"
+                                                >
+                                                    <UploadCloud className="w-4 h-4" />
+                                                    <span>{notas.length > 0 ? 'Tambah Lampiran Nota' : 'Upload Lampiran Nota'}</span>
+                                                </button>
+                                            )}
+                                            {showApprovalActions && (
+                                                <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-gray-100">
+                                                    {canApprove && (
+                                                        <button 
+                                                            onClick={handleApprove}
+                                                            disabled={processing}
+                                                            className="w-full inline-flex justify-center items-center px-4 py-2 bg-emerald-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-emerald-500 focus:bg-emerald-500 active:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
+                                                        >
+                                                            Setujui
+                                                        </button>
+                                                    )}
+                                                    {canReject && (
+                                                        <button 
+                                                            onClick={handleRevise}
+                                                            disabled={processing}
+                                                            className="w-full inline-flex justify-center items-center px-4 py-2 bg-amber-500 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-amber-400 focus:bg-amber-400 active:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
+                                                        >
+                                                            Revisi
+                                                        </button>
+                                                    )}
+                                                    {canReject && (
+                                                        <button 
+                                                            onClick={handleReject}
+                                                            disabled={processing}
+                                                            className="w-full inline-flex justify-center items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white tracking-wide hover:bg-red-500 focus:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150 cursor-pointer"
+                                                        >
+                                                            Tolak
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
-                                </div>
-                            )}
+                                );
+                            })()}
 
                             {/* Riwayat Persetujuan */}
                             <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100">
@@ -910,6 +952,7 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                 onPreviewImage={setSelectedImage}
                 canDeleteNota={canUploadNota}
                 onDeleteNota={handleDeleteNota}
+                isApprovalView={isApprovalView}
             />
 
             {/* Modal Preview Gambar */}

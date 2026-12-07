@@ -22,6 +22,7 @@ export default function UploadNotaModal({
     onPreviewImage,
     onDeleteNota,
     canDeleteNota = false,
+    isApprovalView = false,
 }) {
     const [selectedFiles, setSelectedFiles] = useState([]);
     const [previewUrls, setPreviewUrls] = useState([]);
@@ -123,6 +124,7 @@ export default function UploadNotaModal({
         selectedFiles.forEach((file) => {
             formData.append('notas[]', file);
         });
+        formData.append('isApprovalView', isApprovalView ? '1' : '0');
 
         router.post(route('payment-requests.upload-nota', paymentRequest.id), formData, {
             forceFormData: true,
@@ -153,7 +155,7 @@ export default function UploadNotaModal({
                 <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200">
                     <div className="min-w-0">
                         <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                            Upload Bukti Nota
+                            Upload Lampiran Nota
                         </h3>
                         {paymentRequest && (
                             <p className="text-xs sm:text-sm text-slate-600 mt-0.5 truncate">
