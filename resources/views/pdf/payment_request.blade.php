@@ -470,15 +470,53 @@
     </div>
 
     @php
-        $attachments = $paymentRequest->attachments ?? collect();
-        $photoAttachments = $attachments->filter(function($a) {
+        $isImageExt = function ($a) {
             $ext = strtolower(pathinfo($a->original_name ?: $a->file_path, PATHINFO_EXTENSION));
-            return $a->attachment_type === 'Lampiran Foto' || in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
-        });
-        $docAttachments = $attachments->filter(function($a) {
-            $ext = strtolower(pathinfo($a->original_name ?: $a->file_path, PATHINFO_EXTENSION));
-            return $a->attachment_type !== 'Lampiran Foto' && !in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
-        });
+            return $a->attachment_type === 'Lampiran Foto' || in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'], true);
+        };
+
+        $resolvePdfImageSrc = function ($attachment) {
+            $imgSrc = $attachment->base64_src ?? null;
+            if (!$imgSrc && !empty($attachment->file_path)) {
+                $filePath = $attachment->file_path;
+                $candidatePaths = [
+                    public_path('storage/' . $filePath),
+                    storage_path('app/public/' . $filePath),
+                    public_path($filePath),
+                    storage_path($filePath),
+                ];
+                foreach ($candidatePaths as $p) {
+                    if (file_exists($p) && is_file($p)) {
+                        $data = @file_get_contents($p);
+                        if ($data) {
+                            $info = @getimagesizefromstring($data);
+                            $mime = $info['mime'] ?? (mime_content_type($p) ?: 'image/jpeg');
+                            if (str_contains($mime, ';')) {
+                                $mime = explode(';', $mime)[0];
+                            }
+                            $imgSrc = 'data:' . trim($mime) . ';base64,' . base64_encode($data);
+                            break;
+                        }
+                    }
+                }
+                if (!$imgSrc) {
+                    if (str_starts_with($filePath, 'http://') || str_starts_with($filePath, 'https://')) {
+                        $imgSrc = str_contains($filePath, 'i.ibb.co')
+                            ? 'https://wsrv.nl/?url=' . urlencode($filePath)
+                            : $filePath;
+                    }
+                }
+            }
+            return $imgSrc;
+        };
+
+        $attachments = ($paymentRequest->attachments ?? collect())->filter(fn ($a) => $a->attachment_type !== 'Nota');
+        $photoAttachments = $attachments->filter($isImageExt);
+        $docAttachments = $attachments->filter(fn ($a) => !$isImageExt($a));
+
+        $notas = $paymentRequest->notas ?? collect();
+        $notaPhotoAttachments = $notas->filter($isImageExt);
+        $notaDocAttachments = $notas->filter(fn ($a) => !$isImageExt($a));
     @endphp
 
     @if($docAttachments->count() > 0)
@@ -507,6 +545,32 @@
         </div>
     @endif
 
+    @if($notaDocAttachments->count() > 0)
+        <div style="margin-top: 16px; page-break-inside: avoid;">
+            <p style="font-weight: bold; font-size: 11px; color: #1e3a8a; margin: 0 0 6px 0;">Daftar Berkas Bukti Nota PDF ({{ $notaDocAttachments->count() }} File):</p>
+            <table class="bordered-table">
+                <thead>
+                    <tr>
+                        <th style="width: 7%; text-align: center;">No</th>
+                        <th style="width: 57%;">Nama File Nota</th>
+                        <th style="width: 18%; text-align: center;">Tipe</th>
+                        <th style="width: 18%; text-align: right;">Ukuran</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($notaDocAttachments as $doc)
+                        <tr>
+                            <td class="text-center">{{ $loop->iteration }}</td>
+                            <td>{{ $doc->original_name ?: ('Nota ' . $loop->iteration) }}</td>
+                            <td class="text-center">{{ strtoupper(pathinfo($doc->original_name ?: $doc->file_path, PATHINFO_EXTENSION) ?: 'PDF') }}</td>
+                            <td class="text-right">{{ $doc->file_size ? number_format($doc->file_size / 1024, 0, ',', '.') . ' KB' : '-' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+
     @if($photoAttachments->count() > 0)
         <div class="page-break"></div>
         <div style="margin-top: 4px;">
@@ -514,45 +578,36 @@
                 Lampiran Foto / Bukti Pendukung ({{ $photoAttachments->count() }} Foto)
             </p>
             @foreach($photoAttachments as $attachment)
-                @php
-                    $imgSrc = $attachment->base64_src ?? null;
-                    if (!$imgSrc && !empty($attachment->file_path)) {
-                        $filePath = $attachment->file_path;
-                        $candidatePaths = [
-                            public_path('storage/' . $filePath),
-                            storage_path('app/public/' . $filePath),
-                            public_path($filePath),
-                            storage_path($filePath),
-                        ];
-                        foreach ($candidatePaths as $p) {
-                            if (file_exists($p) && is_file($p)) {
-                                $data = @file_get_contents($p);
-                                if ($data) {
-                                    $info = @getimagesizefromstring($data);
-                                    $mime = $info['mime'] ?? (mime_content_type($p) ?: 'image/jpeg');
-                                    if (str_contains($mime, ';')) {
-                                        $mime = explode(';', $mime)[0];
-                                    }
-                                    $imgSrc = 'data:' . trim($mime) . ';base64,' . base64_encode($data);
-                                    break;
-                                }
-                            }
-                        }
-                        if (!$imgSrc) {
-                            if (str_starts_with($filePath, 'http://') || str_starts_with($filePath, 'https://')) {
-                                $imgSrc = str_contains($filePath, 'i.ibb.co')
-                                    ? 'https://wsrv.nl/?url=' . urlencode($filePath)
-                                    : $filePath;
-                            }
-                        }
-                    }
-                @endphp
+                @php $imgSrc = $resolvePdfImageSrc($attachment); @endphp
                 @if($imgSrc)
                     <div class="photo-card">
                         <div style="font-size: 10px; color: #334155; margin-bottom: 6px; font-weight: bold;">
                             Lampiran {{ $loop->iteration }}{{ !empty($attachment->original_name) ? ': ' . $attachment->original_name : '' }}
                         </div>
                         <img src="{{ $imgSrc }}" style="max-width: 92%; max-height: 330px; border: 1px solid #cbd5e1; padding: 3px; background: #ffffff; border-radius: 3px;" />
+                    </div>
+                    @if(!$loop->last && $loop->iteration % 2 == 0)
+                        <div class="page-break"></div>
+                    @endif
+                @endif
+            @endforeach
+        </div>
+    @endif
+
+    @if($notaPhotoAttachments->count() > 0)
+        <div class="page-break"></div>
+        <div style="margin-top: 4px;">
+            <p style="font-weight: bold; font-size: 12px; color: #1e3a8a; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 5px; margin: 0 0 14px 0;">
+                Lampiran Bukti Nota Pembayaran ({{ $notaPhotoAttachments->count() }} Foto)
+            </p>
+            @foreach($notaPhotoAttachments as $nota)
+                @php $notaImgSrc = $resolvePdfImageSrc($nota); @endphp
+                @if($notaImgSrc)
+                    <div class="photo-card">
+                        <div style="font-size: 10px; color: #334155; margin-bottom: 6px; font-weight: bold;">
+                            Nota {{ $loop->iteration }}{{ !empty($nota->original_name) ? ': ' . $nota->original_name : '' }}
+                        </div>
+                        <img src="{{ $notaImgSrc }}" style="max-width: 92%; max-height: 330px; border: 1px solid #cbd5e1; padding: 3px; background: #ffffff; border-radius: 3px;" />
                     </div>
                     @if(!$loop->last && $loop->iteration % 2 == 0)
                         <div class="page-break"></div>

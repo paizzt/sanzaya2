@@ -377,12 +377,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Payment Requests
     Route::middleware(['can:payment-request.view-own'])->group(function() {
         Route::post('payment-requests/{payment_request}/submit', [\App\Http\Controllers\PaymentRequestController::class, 'submit'])->name('payment-requests.submit');
-        Route::delete('payment-requests/attachments/{id}', [\App\Http\Controllers\PaymentRequestController::class, 'deleteAttachment'])->name('payment-requests.attachments.destroy');
         Route::resource('payment-requests', \App\Http\Controllers\PaymentRequestController::class);
     });
 
-    // Payment Request PDF & File Download (Can be downloaded by authenticated users)
+    // Payment Request PDF, Nota Upload & Attachment Download (Authorized inside controller for requesters & Finance/approvers)
     Route::get('payment-requests/{payment_request}/pdf', [\App\Http\Controllers\PaymentRequestController::class, 'downloadPdf'])->name('payment-requests.pdf')->middleware('can.pdf');
+    Route::post('payment-requests/{payment_request}/upload-nota', [\App\Http\Controllers\PaymentRequestController::class, 'uploadNota'])->name('payment-requests.upload-nota');
+    Route::delete('payment-requests/attachments/{id}', [\App\Http\Controllers\PaymentRequestController::class, 'deleteAttachment'])->name('payment-requests.attachments.destroy');
     Route::get('payment-requests/attachments/{id}/download', [\App\Http\Controllers\PaymentRequestController::class, 'downloadAttachment'])->name('payment-requests.attachments.download');
 
     // Payment Approvals

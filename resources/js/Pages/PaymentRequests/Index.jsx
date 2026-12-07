@@ -6,7 +6,10 @@ import TextInput from '@/Components/TextInput';
 import CustomSelect from '@/Components/CustomSelect';
 import Pagination from '@/Components/Pagination';
 import ExportDropdown from '@/Components/ExportDropdown';
-import { Eye, FileText, Edit, Trash2, Plus, Filter, X, ChevronDown, ChevronUp, Calendar, AlertCircle } from 'lucide-react';
+import Modal from '@/Components/Modal';
+import UploadNotaModal from '@/Components/UploadNotaModal';
+import { isAttachmentImage, resolveAttachmentUrl, resolveAttachmentViewUrl } from '@/Utils/paymentAttachment';
+import { Eye, FileText, FileImage, Edit, Trash2, Plus, Filter, X, ChevronDown, ChevronUp, Calendar, AlertCircle, UploadCloud, ExternalLink } from 'lucide-react';
 import Swal from 'sweetalert2';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
@@ -89,6 +92,8 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
     const [categoryFilter, setCategoryFilter] = useState(filters.category || '');
     const [companyFilter, setCompanyFilter] = useState(filters.company || '');
     const [showMobileFilter, setShowMobileFilter] = useState(false);
+    const [uploadNotaTarget, setUploadNotaTarget] = useState(null);
+    const [previewImage, setPreviewImage] = useState(null);
     
     const activeFilterCount = [companyFilter, status, nominal, categoryFilter, deadline].filter(Boolean).length;
     
@@ -115,11 +120,108 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
     }, []);
     
     const isSuperAdmin = currentAuth?.user?.roles?.some(r => r.name === 'SUPERADMIN');
+    const isAdmin = currentAuth?.user?.roles?.some(r => ['ADMIN', 'SUPERADMIN', 'Admin', 'Superadmin'].includes(r.name));
     const canDownloadPdf = currentAuth?.can_download_pdf !== undefined
         ? Boolean(currentAuth.can_download_pdf)
         : (currentAuth?.active_feature_names 
             ? currentAuth.active_feature_names.some(n => typeof n === 'string' && n.toLowerCase().trim() === 'unduh pdf')
             : true);
+
+    const activeUploadTarget = uploadNotaTarget
+        ? paymentRequests?.data?.find((item) => item.id === uploadNotaTarget.id) || uploadNotaTarget
+        : null;
+
+    const canUploadNotaRow = (pr) => {
+        if (!pr || pr.workflow_status === 'rejected' || pr.workflow_status === 'cancelled') {
+            return false;
+        }
+        return isApprovalView || isSuperAdmin || isAdmin || Number(pr.requester_id) === Number(currentAuth?.user?.id);
+    };
+
+    const handleDeleteNota = (nota) => {
+        Swal.fire({
+            title: 'Hapus Bukti Nota?',
+            text: `File "${nota.original_name || 'Nota'}" akan dihapus permanen.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.delete(route('payment-requests.attachments.destroy', nota.id), {
+                    preserveScroll: true,
+                });
+            }
+        });
+    };
+
+    const renderNotaButtons = (pr, { mobile = false } = {}) => {
+        const notas = pr.notas || [];
+        const canUpload = canUploadNotaRow(pr);
+        const btnBase = mobile
+            ? 'min-h-[44px] px-3 py-2 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600'
+            : 'min-h-[32px] px-2.5 py-1 text-xs font-semibold rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600';
+
+        return (
+            <div className={`flex flex-wrap items-center ${mobile ? 'gap-2' : 'gap-1.5'}`}>
+                {notas.map((nota, idx) => {
+                    const isImg = isAttachmentImage(nota);
+                    const label = `Nota ${idx + 1}`;
+                    if (isImg) {
+                        return (
+                            <button
+                                key={nota.id || idx}
+                                type="button"
+                                onClick={() =>
+                                    setPreviewImage({
+                                        url: resolveAttachmentUrl(nota.file_path),
+                                        title: `${label} - ${nota.original_name || pr.reference_number}`,
+                                    })
+                                }
+                                title={nota.original_name || label}
+                                className={`${btnBase} bg-white hover:bg-slate-100 text-blue-700 border border-slate-300`}
+                            >
+                                <FileImage className="w-3.5 h-3.5 shrink-0" />
+                                <span>{label}</span>
+                            </button>
+                        );
+                    }
+                    return (
+                        <a
+                            key={nota.id || idx}
+                            href={resolveAttachmentViewUrl(nota)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={nota.original_name || label}
+                            className={`${btnBase} bg-white hover:bg-slate-100 text-slate-700 border border-slate-300`}
+                        >
+                            <FileText className="w-3.5 h-3.5 text-red-700 shrink-0" />
+                            <span>{label}</span>
+                        </a>
+                    );
+                })}
+                {canUpload && (
+                    <button
+                        type="button"
+                        onClick={() => setUploadNotaTarget(pr)}
+                        className={`${btnBase} ${
+                            notas.length > 0
+                                ? 'bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-600'
+                                : 'bg-blue-600 hover:bg-blue-700 text-white border border-blue-600'
+                        }`}
+                    >
+                        <UploadCloud className="w-3.5 h-3.5 shrink-0" />
+                        <span>{notas.length > 0 ? '+ Nota' : 'Upload Nota'}</span>
+                    </button>
+                )}
+                {notas.length === 0 && !canUpload && (
+                    <span className="text-xs text-slate-500">Belum ada nota</span>
+                )}
+            </div>
+        );
+    };
 
     const handleDelete = (id) => {
         Swal.fire({
@@ -521,6 +623,22 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                 </div>
                                             )}
 
+                                            {/* Bukti Nota Mobile Box */}
+                                            <div
+                                                onClick={(e) => e.stopPropagation()}
+                                                className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2"
+                                            >
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wider">
+                                                        Bukti Nota
+                                                    </span>
+                                                    <span className="text-[11px] font-semibold text-slate-600">
+                                                        {(pr.notas || []).length > 0 ? `${pr.notas.length} file` : 'Belum diunggah'}
+                                                    </span>
+                                                </div>
+                                                {renderNotaButtons(pr, { mobile: true })}
+                                            </div>
+
                                             {/* Bottom: Total & Actions */}
                                             <div className="flex items-center justify-between pt-2 border-t border-gray-100 gap-2">
                                                 <div>
@@ -593,6 +711,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                         <th className="px-4 py-3 font-semibold">Penerima</th>
                                         {!isApprovalView && <th className="px-4 py-3 font-semibold">Keterangan</th>}
                                         <th className="px-4 py-3 font-semibold text-right">Grand Total</th>
+                                        <th className="px-4 py-3 font-semibold">Nota</th>
                                         <th className="px-4 py-3 font-semibold">Status</th>
                                         <th className="px-4 py-3 font-semibold text-center">Aksi</th>
                                     </tr>
@@ -656,6 +775,9 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                                     <td className="px-4 py-3 text-right font-medium">
                                                         {formatCurrency(pr.grand_total)}
                                                     </td>
+                                                    <td className="px-4 py-3 whitespace-normal min-w-[160px] max-w-[230px]" onClick={(e) => e.stopPropagation()}>
+                                                        {renderNotaButtons(pr)}
+                                                    </td>
                                                     <td className="px-4 py-3">
                                                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${badge.bg} whitespace-nowrap shadow-xs`}>
                                                             {badge.text}
@@ -692,7 +814,7 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                                         })
                                     ) : (
                                         <tr>
-                                            <td colSpan={isApprovalView ? 7 : 8} className="px-4 py-8 text-center text-gray-500">
+                                            <td colSpan={isApprovalView ? 8 : 9} className="px-4 py-8 text-center text-gray-500">
                                                 Tidak ada data pengajuan pembayaran.
                                             </td>
                                         </tr>
@@ -713,6 +835,58 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
                     </div>
                 </div>
             </div>
+
+            <UploadNotaModal
+                show={!!activeUploadTarget}
+                onClose={() => setUploadNotaTarget(null)}
+                paymentRequest={activeUploadTarget}
+                onPreviewImage={setPreviewImage}
+                canDeleteNota={activeUploadTarget ? canUploadNotaRow(activeUploadTarget) : false}
+                onDeleteNota={handleDeleteNota}
+            />
+
+            <Modal show={!!previewImage} onClose={() => setPreviewImage(null)} maxWidth="3xl">
+                <div className="bg-white">
+                    <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200">
+                        <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                            {previewImage?.title || 'Pratinjau Bukti Nota'}
+                        </h3>
+                        <div className="flex items-center gap-2 shrink-0">
+                            {previewImage?.url && (
+                                <a
+                                    href={previewImage.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="min-h-[36px] px-3 py-1.5 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center gap-1"
+                                >
+                                    <ExternalLink className="w-3.5 h-3.5" /> Buka Asli
+                                </a>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setPreviewImage(null)}
+                                aria-label="Tutup pratinjau nota"
+                                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                    </div>
+                    {previewImage?.url && (
+                        <div className="p-4 bg-slate-900 flex items-center justify-center min-h-[300px] max-h-[82vh]">
+                            <img
+                                src={previewImage.url}
+                                alt={previewImage.title || 'Bukti Nota'}
+                                className="max-w-full max-h-[76vh] object-contain rounded-lg bg-white"
+                                onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = 'https://placehold.co/600x400/f1f5f9/475569?text=Foto+Nota+Gagal+Dimuat';
+                                }}
+                            />
+                        </div>
+                    )}
+                </div>
+            </Modal>
         </AuthenticatedLayout>
     );
 }

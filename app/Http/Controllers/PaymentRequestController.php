@@ -25,7 +25,7 @@ class PaymentRequestController extends Controller
     {
         $user = Auth::user();
         
-        $query = PaymentRequest::with(['requester', 'division', 'vendor', 'latestRevision.approver', 'approvals.approver'])
+        $query = PaymentRequest::with(['requester', 'division', 'vendor', 'notas', 'latestRevision.approver', 'approvals.approver'])
             ->latest('created_at');
 
         $query->where('requester_id', $user->id);
@@ -133,7 +133,7 @@ class PaymentRequestController extends Controller
     {
         $user = Auth::user();
         
-        $query = PaymentRequest::with(['requester', 'division', 'vendor', 'latestRevision.approver', 'approvals.approver'])
+        $query = PaymentRequest::with(['requester', 'division', 'vendor', 'notas', 'latestRevision.approver', 'approvals.approver'])
             ->latest('created_at');
 
         // RBAC for approvals
@@ -555,7 +555,7 @@ class PaymentRequestController extends Controller
     {
         $paymentRequest = PaymentRequest::with([
             'requester', 'division', 'vendor', 
-            'items', 'attachments', 'approvals.approver.division', 'latestRevision.approver.division',
+            'items', 'attachments', 'notas', 'approvals.approver.division', 'latestRevision.approver.division',
             'financeVerifications.verifier', 'payments.processedBy'
         ])->findOrFail($id);
 
@@ -604,6 +604,7 @@ class PaymentRequestController extends Controller
             'canReject' => false,
             'canEdit' => $canEdit,
             'canSubmit' => $canSubmit,
+            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest),
             'isApprovalView' => false,
         ]);
     }
@@ -612,7 +613,7 @@ class PaymentRequestController extends Controller
     {
         $paymentRequest = PaymentRequest::with([
             'requester', 'division', 'vendor', 
-            'items', 'attachments', 'approvals.approver.division', 'latestRevision.approver.division',
+            'items', 'attachments', 'notas', 'approvals.approver.division', 'latestRevision.approver.division',
             'financeVerifications.verifier', 'payments.processedBy'
         ])->findOrFail($id);
 
@@ -659,6 +660,7 @@ class PaymentRequestController extends Controller
             'canReject' => $canReject,
             'canEdit' => $canEdit,
             'canSubmit' => $canSubmit,
+            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest),
             'isApprovalView' => true
         ]);
     }
@@ -1215,11 +1217,20 @@ class PaymentRequestController extends Controller
             abort(403, 'Anda tidak memiliki akses perusahaan (PT) untuk mengunduh PDF pengajuan ini.');
         }
 
-        $paymentRequest->load(['requester', 'division', 'vendor', 'items', 'attachments', 'approvals.approver']);
+        $paymentRequest->load(['requester', 'division', 'vendor', 'items', 'attachments', 'notas', 'approvals.approver']);
 
         if ($paymentRequest->attachments) {
             foreach ($paymentRequest->attachments as $attachment) {
                 $attachment->base64_src = $this->resolveAttachmentBase64($attachment->file_path);
+            }
+        }
+
+        if ($paymentRequest->notas) {
+            foreach ($paymentRequest->notas as $nota) {
+                $ext = strtolower(pathinfo($nota->original_name ?: $nota->file_path, PATHINFO_EXTENSION));
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'], true)) {
+                    $nota->base64_src = $this->resolveAttachmentBase64($nota->file_path);
+                }
             }
         }
 
@@ -1277,19 +1288,115 @@ class PaymentRequestController extends Controller
     }
 
     /**
-     * Upload helper for payment request attachments
+     * Cek hak unggah bukti nota susulan (diperbolehkan bagi pengaju, Finance, Admin, atau SuperAdmin selama pengajuan tidak ditolak/dibatalkan).
+     */
+    private function canUploadNotaFor($user, PaymentRequest $paymentRequest): bool
+    {
+        if (!$user || in_array($paymentRequest->workflow_status, ['rejected', 'cancelled'], true)) {
+            return false;
+        }
+
+        if ($user->isSuperAdminUser() || $user->isAdminUser() || (int) $paymentRequest->requester_id === (int) $user->id) {
+            return true;
+        }
+
+        $isFinance = $user->hasRoleCaseInsensitive(['FINANCE', 'Finance', 'Keuangan']);
+        $isManajemen = $user->hasRoleCaseInsensitive(['MANAJEMEN', 'Manajemen', 'Manager', 'Direktur']);
+        $hasReviewFeature = \App\Models\FeatureToggle::userHasFeature($user, 'Persetujuan Pembayaran');
+
+        if ($isFinance || $isManajemen || $hasReviewFeature || $user->can('payment-request.review')) {
+            return CompanyKopHelper::isEntityAllowed($paymentRequest->company_name, $user->getAllowedCompanyIds());
+        }
+
+        return false;
+    }
+
+    /**
+     * Unggah satu atau lebih bukti nota susulan untuk Pengajuan Pembayaran.
+     */
+    public function uploadNota(Request $request, $id)
+    {
+        $paymentRequest = PaymentRequest::findOrFail($id);
+        $user = Auth::user();
+
+        if (!$this->canUploadNotaFor($user, $paymentRequest)) {
+            abort(403, 'Anda tidak memiliki hak akses untuk mengunggah nota pada pengajuan ini.');
+        }
+
+        $request->validate([
+            'notas' => 'required|array|min:1|max:10',
+            'notas.*' => 'file|mimes:jpeg,png,jpg,webp,heic,heif,pdf|max:15360',
+        ], [
+            'notas.required' => 'Pilih minimal satu file atau foto nota sebelum mengunggah.',
+            'notas.array' => 'Format lampiran nota tidak valid.',
+            'notas.min' => 'Pilih minimal satu file atau foto nota sebelum mengunggah.',
+            'notas.max' => 'Maksimal 10 file nota dalam satu kali unggah.',
+            'notas.*.file' => 'Setiap berkas nota harus berupa file yang valid.',
+            'notas.*.mimes' => 'Format nota harus berupa gambar (JPG, PNG, WEBP, HEIC) atau PDF.',
+            'notas.*.max' => 'Ukuran setiap file nota maksimal 15 MB.',
+        ]);
+
+        $uploadedRecords = [];
+        $localPathsCreated = [];
+
+        try {
+            $files = $request->file('notas', []);
+            if (!is_array($files)) {
+                $files = [$files];
+            }
+
+            foreach ($files as $file) {
+                if (!$file || !$file->isValid()) {
+                    continue;
+                }
+                $record = $this->storeAttachmentRecord($file, $paymentRequest->id, $user->id, 'payment_requests/notas', 'Nota');
+                $uploadedRecords[] = $record;
+                if (!str_starts_with($record['file_path'], 'http')) {
+                    $localPathsCreated[] = $record['file_path'];
+                }
+            }
+
+            if (empty($uploadedRecords)) {
+                return back()->withErrors(['notas' => 'Tidak ada file nota valid yang berhasil diproses.']);
+            }
+
+            DB::transaction(function () use ($uploadedRecords) {
+                DB::table('payment_request_attachments')->insert($uploadedRecords);
+            });
+
+            return redirect()->back()->with('success', count($uploadedRecords) . ' bukti nota berhasil diunggah.');
+        } catch (\Throwable $e) {
+            foreach ($localPathsCreated as $localPath) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($localPath);
+            }
+            \Illuminate\Support\Facades\Log::error('PaymentRequest Upload Nota Error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal mengunggah bukti nota. Silakan coba lagi.');
+        }
+    }
+
+    /**
+     * Upload helper for payment request attachments & receipts
      */
     private function uploadAttachmentFile($file, $paymentRequestId, $userId)
     {
-        $ext = strtolower($file->getClientOriginalExtension());
-        $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
-        $path = $isImage
-            ? ImageUploadService::uploadImage($file, 'payment_requests')
-            : $file->store('payment_requests', 'public');
+        $record = $this->storeAttachmentRecord($file, $paymentRequestId, $userId);
+        DB::table('payment_request_attachments')->insert($record);
+    }
 
-        \Illuminate\Support\Facades\DB::table('payment_request_attachments')->insert([
+    private function storeAttachmentRecord($file, $paymentRequestId, $userId, string $folder = 'payment_requests', ?string $forcedType = null): array
+    {
+        $ext = strtolower($file->getClientOriginalExtension());
+        $mime = strtolower((string) ($file->getMimeType() ?: $file->getClientMimeType() ?: ''));
+        $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'], true)
+            || (str_starts_with($mime, 'image/') && !str_contains($mime, 'svg'));
+
+        $path = $isImage
+            ? ImageUploadService::uploadImage($file, $folder)
+            : $file->store($folder, 'public');
+
+        return [
             'payment_request_id' => $paymentRequestId,
-            'attachment_type' => $isImage ? 'Lampiran Foto' : 'Lampiran Dokumen',
+            'attachment_type' => $forcedType ?? ($isImage ? 'Lampiran Foto' : 'Lampiran Dokumen'),
             'original_name' => $file->getClientOriginalName(),
             'stored_name' => basename($path),
             'file_path' => $path,
@@ -1298,11 +1405,11 @@ class PaymentRequestController extends Controller
             'uploaded_by' => $userId,
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ];
     }
 
     /**
-     * Hapus satu file lampiran
+     * Hapus satu file lampiran atau bukti nota
      */
     public function deleteAttachment($id)
     {
@@ -1310,7 +1417,15 @@ class PaymentRequestController extends Controller
         $user = Auth::user();
         $pr = $attachment->paymentRequest;
 
-        if (!$user->isSuperAdminUser() && !$user->isAdminUser() && (!$pr || (int) $pr->requester_id !== (int) $user->id)) {
+        $isNota = $attachment->attachment_type === 'Nota';
+        $isOwner = $pr && (int) $pr->requester_id === (int) $user->id;
+        $isUploader = (int) $attachment->uploaded_by === (int) $user->id;
+
+        if ($isNota) {
+            if (!($pr && $this->canUploadNotaFor($user, $pr)) && !$isUploader && !$user->isSuperAdminUser() && !$user->isAdminUser()) {
+                abort(403);
+            }
+        } elseif (!$user->isSuperAdminUser() && !$user->isAdminUser() && !$isOwner) {
             abort(403);
         }
 
@@ -1319,7 +1434,7 @@ class PaymentRequestController extends Controller
         }
         $attachment->delete();
 
-        return redirect()->back()->with('success', 'Lampiran berhasil dihapus.');
+        return redirect()->back()->with('success', $isNota ? 'Bukti nota berhasil dihapus.' : 'Lampiran berhasil dihapus.');
     }
 
     /**

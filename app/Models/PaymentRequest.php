@@ -53,7 +53,19 @@ class PaymentRequest extends Model
 
     public function attachments()
     {
-        return $this->hasMany(PaymentRequestAttachment::class);
+        return $this->hasMany(PaymentRequestAttachment::class)
+            ->where(function ($query) {
+                $query->whereNull('attachment_type')
+                    ->orWhere('attachment_type', '!=', 'Nota');
+            });
+    }
+
+    public function notas()
+    {
+        return $this->hasMany(PaymentRequestAttachment::class)
+            ->where('attachment_type', 'Nota')
+            ->orderBy('created_at')
+            ->orderBy('id');
     }
 
     public function approvals()

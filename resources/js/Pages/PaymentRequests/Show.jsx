@@ -5,7 +5,15 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import Modal from '@/Components/Modal';
 import ExportDropdown from '@/Components/ExportDropdown';
-import { Eye, ExternalLink, X, FileText, Download, AlertTriangle, Edit, Send, ArrowLeft } from 'lucide-react';
+import UploadNotaModal from '@/Components/UploadNotaModal';
+import {
+    formatFileSizeKb,
+    getAttachmentExtension,
+    isAttachmentImage,
+    resolveAttachmentUrl,
+    resolveAttachmentViewUrl,
+} from '@/Utils/paymentAttachment';
+import { Eye, ExternalLink, X, FileText, FileImage, Download, AlertTriangle, Edit, Send, ArrowLeft, UploadCloud, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
@@ -20,7 +28,7 @@ const formatCurrency = (value) => {
     }).format(value);
 };
 
-export default function Show({ auth, paymentRequest, completeness, canApprove, canReject, canEdit, canSubmit, isApprovalView = false }) {
+export default function Show({ auth, paymentRequest, completeness, canApprove, canReject, canEdit, canSubmit, canUploadNota = false, isApprovalView = false }) {
     const pageAuth = usePage().props.auth;
     const currentAuth = auth || pageAuth;
     const canDownloadPdf = currentAuth?.can_download_pdf !== undefined
@@ -29,9 +37,30 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
             ? currentAuth.active_feature_names.some(n => typeof n === 'string' && n.toLowerCase().trim() === 'unduh pdf')
             : true);
     const [selectedImage, setSelectedImage] = useState(null);
+    const [showUploadNotaModal, setShowUploadNotaModal] = useState(false);
     const [processing, setProcessing] = useState(false);
     const latestRevision = paymentRequest.latest_revision || 
         (paymentRequest.approvals && [...paymentRequest.approvals].reverse().find(a => a.action === 'returned'));
+    const notas = paymentRequest.notas || [];
+
+    const handleDeleteNota = (nota) => {
+        Swal.fire({
+            title: 'Hapus Bukti Nota?',
+            text: `File "${nota.original_name || 'Nota'}" akan dihapus permanen.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Ya, Hapus',
+            cancelButtonText: 'Batal',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                router.delete(route('payment-requests.attachments.destroy', nota.id), {
+                    preserveScroll: true,
+                });
+            }
+        });
+    };
 
     const handleAction = (actionRoute) => {
         Swal.fire({
@@ -414,6 +443,161 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                                     </div>
                                 </div>
                             </div>
+
+                            {/* Bukti Nota Pembayaran (Susulan / Opsional) */}
+                            <div className="bg-white p-5 sm:p-6 rounded-lg shadow-sm border border-slate-200">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-4">
+                                    <div>
+                                        <h3 className="text-lg font-bold text-slate-900">
+                                            Bukti Nota ({notas.length})
+                                        </h3>
+                                        <p className="text-xs text-slate-600 mt-0.5">
+                                            Upload foto struk, kuitansi, atau faktur PDF secara susulan (opsional).
+                                        </p>
+                                    </div>
+                                    {canUploadNota && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowUploadNotaModal(true)}
+                                            className="w-full sm:w-auto min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 transition-colors cursor-pointer shrink-0"
+                                        >
+                                            <UploadCloud className="w-4 h-4" />
+                                            <span>{notas.length > 0 ? 'Tambah Nota' : 'Upload Nota'}</span>
+                                        </button>
+                                    )}
+                                </div>
+
+                                {notas.length === 0 ? (
+                                    <div className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-6 text-center space-y-2">
+                                        <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 inline-flex items-center justify-center mx-auto">
+                                            <FileImage className="w-5 h-5" />
+                                        </div>
+                                        <p className="text-sm font-semibold text-slate-800">
+                                            Belum ada bukti nota yang diunggah
+                                        </p>
+                                        <p className="text-xs text-slate-600 max-w-md mx-auto">
+                                            {canUploadNota
+                                                ? 'Pengajuan tetap dapat diproses tanpa nota. Gunakan tombol Upload Nota jika nota pembayaran sudah tersedia.'
+                                                : 'Pengaju belum mengunggah bukti nota untuk pengajuan ini.'}
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                        {notas.map((nota, idx) => {
+                                            const isImg = isAttachmentImage(nota);
+                                            const imgUrl = resolveAttachmentUrl(nota.file_path);
+                                            const downloadUrl = resolveAttachmentViewUrl(nota);
+                                            const ext = getAttachmentExtension(nota) || 'FILE';
+                                            const sizeText = formatFileSizeKb(nota.file_size);
+                                            const titleLabel = `Nota ${idx + 1}`;
+
+                                            if (isImg) {
+                                                return (
+                                                    <div key={nota.id || idx} className="group border border-slate-200 rounded-xl overflow-hidden bg-slate-50 flex flex-col justify-between">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setSelectedImage({
+                                                                    url: imgUrl,
+                                                                    title: `${titleLabel}: ${nota.original_name || paymentRequest.reference_number}`,
+                                                                })
+                                                            }
+                                                            className="w-full h-44 bg-slate-100 flex items-center justify-center relative overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                                                        >
+                                                            <img
+                                                                src={imgUrl}
+                                                                alt={nota.original_name || titleLabel}
+                                                                className="w-full h-full object-cover"
+                                                                onError={(e) => {
+                                                                    e.target.onerror = null;
+                                                                    e.target.src = 'https://placehold.co/400x300/f1f5f9/475569?text=Nota+Gagal+Dimuat';
+                                                                }}
+                                                            />
+                                                            <div className="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white gap-1.5 font-semibold text-xs">
+                                                                <Eye className="w-4 h-4" /> Perbesar
+                                                            </div>
+                                                        </button>
+                                                        <div className="p-3 bg-white border-t border-slate-200 space-y-2">
+                                                            <div className="min-w-0">
+                                                                <p className="text-xs font-bold text-slate-900 truncate" title={nota.original_name}>
+                                                                    {titleLabel}: {nota.original_name || 'Foto Nota'}
+                                                                </p>
+                                                                {sizeText && (
+                                                                    <p className="text-[11px] text-slate-600">{sizeText}</p>
+                                                                )}
+                                                            </div>
+                                                            <div className="flex items-center justify-between gap-2">
+                                                                <a
+                                                                    href={imgUrl}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="min-h-[36px] px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                                                                >
+                                                                    <ExternalLink className="w-3 h-3" /> Buka
+                                                                </a>
+                                                                {canUploadNota && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => handleDeleteNota(nota)}
+                                                                        aria-label={`Hapus ${titleLabel}`}
+                                                                        className="min-h-[36px] px-2.5 py-1 bg-white hover:bg-red-600 text-red-700 hover:text-white border border-slate-300 hover:border-red-600 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                                                    >
+                                                                        <Trash2 className="w-3.5 h-3.5" /> Hapus
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            }
+
+                                            return (
+                                                <div key={nota.id || idx} className="border border-slate-200 rounded-xl bg-white p-4 flex flex-col justify-between">
+                                                    <div className="flex items-start gap-3">
+                                                        <div className="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                                                            <FileText className="w-5 h-5" />
+                                                        </div>
+                                                        <div className="min-w-0 flex-1">
+                                                            <div className="flex items-center gap-1.5 mb-1">
+                                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white uppercase">
+                                                                    {ext}
+                                                                </span>
+                                                                {sizeText && (
+                                                                    <span className="text-[11px] text-slate-600">{sizeText}</span>
+                                                                )}
+                                                            </div>
+                                                            <p className="text-xs font-bold text-slate-900 truncate" title={nota.original_name}>
+                                                                {titleLabel}: {nota.original_name || 'Berkas Nota'}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                                                        <a
+                                                            href={downloadUrl}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            download={nota.original_name || true}
+                                                            className="min-h-[36px] px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                                                        >
+                                                            <Download className="w-3.5 h-3.5" /> Unduh
+                                                        </a>
+                                                        {canUploadNota && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleDeleteNota(nota)}
+                                                                aria-label={`Hapus ${titleLabel}`}
+                                                                className="min-h-[36px] px-2.5 py-1 bg-white hover:bg-red-600 text-red-700 hover:text-white border border-slate-300 hover:border-red-600 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                                            >
+                                                                <Trash2 className="w-3.5 h-3.5" /> Hapus
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         {/* Kolom Kanan: Aksi & Timeline */}
@@ -715,23 +899,64 @@ export default function Show({ auth, paymentRequest, completeness, canApprove, c
                 </div>
             </div>
 
+            <UploadNotaModal
+                show={showUploadNotaModal}
+                onClose={() => setShowUploadNotaModal(false)}
+                paymentRequest={paymentRequest}
+                onPreviewImage={setSelectedImage}
+                canDeleteNota={canUploadNota}
+                onDeleteNota={handleDeleteNota}
+            />
+
             {/* Modal Preview Gambar */}
-            <Modal show={!!selectedImage} onClose={() => setSelectedImage(null)} maxWidth="2xl">
-                <div className="relative bg-black rounded-xl overflow-hidden p-2">
-                    <button 
-                        onClick={() => setSelectedImage(null)} 
-                        className="absolute top-4 right-4 p-2 bg-slate-900 text-white hover:bg-slate-800 rounded-full transition z-10"
-                        title="Tutup"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-                    {selectedImage && (
-                        <div className="flex items-center justify-center min-h-[300px] max-h-[85vh] p-2">
-                            <img src={selectedImage} alt="Lampiran" className="max-w-full max-h-[80vh] object-contain rounded-lg" />
+            {(() => {
+                const selectedUrl = typeof selectedImage === 'string' ? selectedImage : selectedImage?.url;
+                const selectedTitle = typeof selectedImage === 'string' ? 'Pratinjau Lampiran' : (selectedImage?.title || 'Pratinjau Gambar');
+                return (
+                    <Modal show={!!selectedUrl} onClose={() => setSelectedImage(null)} maxWidth="3xl">
+                        <div className="bg-white">
+                            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200">
+                                <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                                    {selectedTitle}
+                                </h3>
+                                <div className="flex items-center gap-2 shrink-0">
+                                    {selectedUrl && (
+                                        <a
+                                            href={selectedUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="min-h-[36px] px-3 py-1.5 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center gap-1"
+                                        >
+                                            <ExternalLink className="w-3.5 h-3.5" /> Buka Asli
+                                        </a>
+                                    )}
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedImage(null)}
+                                        aria-label="Tutup pratinjau gambar"
+                                        className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                                    >
+                                        <X className="w-5 h-5" />
+                                    </button>
+                                </div>
+                            </div>
+                            {selectedUrl && (
+                                <div className="p-4 bg-slate-900 flex items-center justify-center min-h-[300px] max-h-[82vh]">
+                                    <img
+                                        src={selectedUrl}
+                                        alt={selectedTitle}
+                                        className="max-w-full max-h-[76vh] object-contain rounded-lg bg-white"
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = 'https://placehold.co/600x400/f1f5f9/475569?text=Foto+Gagal+Dimuat';
+                                        }}
+                                    />
+                                </div>
+                            )}
                         </div>
-                    )}
-                </div>
-            </Modal>
+                    </Modal>
+                );
+            })()}
         </AuthenticatedLayout>
     );
 }
