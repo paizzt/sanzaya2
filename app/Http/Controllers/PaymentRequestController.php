@@ -604,7 +604,7 @@ class PaymentRequestController extends Controller
             'canReject' => false,
             'canEdit' => $canEdit,
             'canSubmit' => $canSubmit,
-            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest, false),
+            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest),
             'isApprovalView' => false,
         ]);
     }
@@ -660,7 +660,7 @@ class PaymentRequestController extends Controller
             'canReject' => $canReject,
             'canEdit' => $canEdit,
             'canSubmit' => $canSubmit,
-            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest, true),
+            'canUploadNota' => $this->canUploadNotaFor($user, $paymentRequest),
             'isApprovalView' => true
         ]);
     }
@@ -1290,7 +1290,7 @@ class PaymentRequestController extends Controller
     /**
      * Cek hak unggah/hapus lampiran nota susulan (hanya setelah pengajuan berstatus DI SETUJUI atau SELESAI).
      */
-    private function canUploadNotaFor($user, PaymentRequest $paymentRequest, bool $allowReviewToggle = false): bool
+    private function canUploadNotaFor($user, PaymentRequest $paymentRequest): bool
     {
         $status = strtolower(trim((string) ($paymentRequest->workflow_status ?? '')));
         if (!$user || !in_array($status, ['approved', 'paid'], true)) {
@@ -1341,11 +1341,7 @@ class PaymentRequestController extends Controller
             }
         }
 
-        if ($allowReviewToggle) {
-            return $this->hasActiveApprovalFeatureInDb($user);
-        }
-
-        return false;
+        return $this->hasActiveApprovalFeatureInDb($user);
     }
 
     /**
@@ -1380,10 +1376,8 @@ class PaymentRequestController extends Controller
     {
         $paymentRequest = PaymentRequest::findOrFail($id);
         $user = Auth::user();
-        $isApprovalContext = $request->boolean('isApprovalView')
-            || str_contains((string) $request->header('referer'), 'payment-approvals');
 
-        if (!$this->canUploadNotaFor($user, $paymentRequest, $isApprovalContext)) {
+        if (!$this->canUploadNotaFor($user, $paymentRequest)) {
             abort(403, 'Anda tidak memiliki hak akses untuk mengunggah nota pada pengajuan ini.');
         }
 
@@ -1483,11 +1477,9 @@ class PaymentRequestController extends Controller
 
         $isNota = $attachment->attachment_type === 'Nota';
         $isOwner = $pr && (int) $pr->requester_id === (int) $user->id;
-        $isApprovalContext = $request->boolean('isApprovalView')
-            || str_contains((string) $request->header('referer'), 'payment-approvals');
 
         if ($isNota) {
-            if (!($pr && $this->canUploadNotaFor($user, $pr, $isApprovalContext))) {
+            if (!($pr && $this->canUploadNotaFor($user, $pr))) {
                 abort(403, 'Bukti nota hanya dapat diubah atau dihapus pada pengajuan yang sudah disetujui.');
             }
         } elseif (!$user->isSuperAdminUser() && !$user->isAdminUser() && !$isOwner) {
