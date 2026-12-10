@@ -332,14 +332,9 @@ export default function Form({
                         >
                             <ArrowLeft className="w-5 h-5" />
                         </Link>
-                        <div className="min-w-0">
-                            <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
-                                {isEdit ? `Edit ${direksiRequest.reference_number}` : 'Pengajuan Kebutuhan Anggaran'}
-                            </h1>
-                            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                                Isi minimal 1 baris pada salah satu seksi. Semua subtotal dan sisa saldo dihitung otomatis.
-                            </p>
-                        </div>
+                        <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                            {isEdit ? `Edit ${direksiRequest.reference_number}` : 'Pengajuan Kebutuhan Anggaran'}
+                        </h1>
                     </div>
                 </div>
 
@@ -398,7 +393,7 @@ export default function Form({
                             rows="2"
                             value={data.notes}
                             onChange={(e) => setData('notes', e.target.value)}
-                            placeholder="Ringkasan urgensi atau informasi tambahan untuk Direksi..."
+                            placeholder="Catatan (opsional)"
                             className="w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600"
                         />
                         <InputError message={errors.notes} className="mt-1" />
@@ -1254,10 +1249,6 @@ export default function Form({
                     </div>
 
                     <div className="p-4 sm:p-5 space-y-4">
-                        <p className="text-xs text-slate-600">
-                            Kolom <strong>Nilai CN</strong> yang dimasukkan ke Grand Total kebutuhan anggaran. Untuk angka pecahan gunakan koma (contoh: 19.051.039,55).
-                        </p>
-
                         {/* Desktop Table (xl+) */}
                         <div className="hidden xl:block overflow-x-auto">
                             <table className="w-full text-left border-collapse">
@@ -1574,8 +1565,8 @@ export default function Form({
                                 <span className="font-bold text-slate-900 text-base block">
                                     Update Saldo Setelah Pengeluaran
                                 </span>
-                                <span className="text-xs text-slate-600">
-                                    Status kecukupan: {isDeficit ? 'Defisit (saldo kurang)' : 'Saldo mencukupi'}
+                                <span className={`text-xs font-semibold ${isDeficit ? 'text-red-700' : 'text-emerald-700'}`}>
+                                    {isDeficit ? 'Defisit' : 'Cukup'}
                                 </span>
                             </div>
                             <span

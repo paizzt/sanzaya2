@@ -204,22 +204,15 @@ export default function Index({
             <div className="py-2 space-y-5">
                 {/* Dark Executive Header Band */}
                 <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-6 border border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="flex items-center gap-3.5 min-w-0">
                         <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
                             <Landmark className="w-5 h-5 text-white" aria-hidden="true" />
                         </div>
-                        <div className="min-w-0">
-                            <h1 className="text-lg sm:text-xl font-bold text-white leading-snug">
-                                {isRiwayat
-                                    ? 'Riwayat Pengajuan Anggaran Direksi'
-                                    : 'Pengajuan & Histori Kebutuhan Anggaran'}
-                            </h1>
-                            <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                                {isRiwayat
-                                    ? 'Buka detail pengajuan untuk menyalakan atau mematikan tombol ON/OFF persetujuan per baris item.'
-                                    : 'Buat pengajuan Trading Cash, hutang penyedia, ekspedisi, operasional, serta CN dan pantau item yang sudah disetujui.'}
-                            </p>
-                        </div>
+                        <h1 className="text-lg sm:text-xl font-bold text-white leading-snug truncate">
+                            {isRiwayat
+                                ? 'Riwayat Pengajuan Direksi'
+                                : 'Pengajuan & Histori Direksi'}
+                        </h1>
                     </div>
                     {!isRiwayat && (
                         <Link
@@ -311,8 +304,8 @@ export default function Index({
                                         onChange={(e) => setSearch(e.target.value)}
                                         placeholder={
                                             isRiwayat
-                                                ? 'Cari nomor pengajuan, PT, pengaju, atau catatan...'
-                                                : 'Cari nomor pengajuan, PT, atau catatan...'
+                                                ? 'Cari no. pengajuan, PT, pengaju...'
+                                                : 'Cari no. pengajuan atau PT...'
                                         }
                                         aria-label="Cari pengajuan Direksi"
                                         className="w-full min-h-[44px] lg:min-h-[40px] text-sm pr-9 rounded-lg border-slate-300"
@@ -780,18 +773,7 @@ function EmptyDireksiState({ isRiwayat, hasActiveFilters, onReset }) {
                 <Landmark className="w-5 h-5" aria-hidden="true" />
             </div>
             <p className="text-sm font-bold text-slate-900">
-                {hasActiveFilters
-                    ? 'Tidak ada pengajuan yang cocok dengan filter'
-                    : isRiwayat
-                      ? 'Belum ada pengajuan yang masuk'
-                      : 'Belum ada histori pengajuan Anda'}
-            </p>
-            <p className="text-xs text-slate-600 max-w-md mx-auto">
-                {hasActiveFilters
-                    ? 'Ubah kata kunci, perusahaan, atau bulan anggaran lalu coba lagi.'
-                    : isRiwayat
-                      ? 'Pengajuan anggaran baru yang dikirim akan tampil di daftar ini untuk diatur persetujuannya per baris item.'
-                      : 'Tekan tombol Buat Pengajuan untuk menyusun kebutuhan anggaran baru.'}
+                {hasActiveFilters ? 'Data tidak ditemukan' : 'Belum ada pengajuan'}
             </p>
             {hasActiveFilters && (
                 <button

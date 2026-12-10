@@ -362,10 +362,10 @@ export default function Show({
                     <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="min-w-0">
                             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                                Kontrol Persetujuan Per Baris Item
+                                Persetujuan Item
                             </p>
-                            <p className="text-sm font-semibold text-white mt-0.5 tabular-nums">
-                                {metrics.approved_items} dari {metrics.total_items} item aktif (ON). Geser switch pada tiap baris untuk mengubah total anggaran secara langsung.
+                            <p className="text-base font-bold text-white mt-0.5 tabular-nums">
+                                {metrics.approved_items} / {metrics.total_items} ON
                             </p>
                         </div>
                         <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
@@ -391,10 +391,8 @@ export default function Show({
 
                 {/* Lock Notice for Submitter when >= 1 item is already ON */}
                 {!isRiwayat && metrics.approved_items > 0 && (
-                    <div className="bg-white border border-slate-300 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-800">
-                        Pengajuan ini terkunci dari edit dan hapus karena sudah ada{' '}
-                        <strong className="text-slate-900 tabular-nums">{metrics.approved_items} item</strong>{' '}
-                        yang berstatus <strong className="text-emerald-700">Disetujui (ON)</strong>.
+                    <div className="bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-800 tabular-nums">
+                        Terkunci ({metrics.approved_items} item sudah ON)
                     </div>
                 )}
 
@@ -442,7 +440,7 @@ export default function Show({
                             {formatRupiah(metrics.approved_remaining_balance)}
                         </span>
                         <span className="text-xs text-slate-600 mt-0.5 block tabular-nums">
-                            {isDeficit ? 'Defisit (saldo kurang)' : 'Saldo mencukupi'}
+                            {isDeficit ? 'Defisit' : 'Cukup'}
                         </span>
                     </div>
                 </div>
@@ -510,9 +508,7 @@ export default function Show({
                     />
 
                     {tradingCash.length === 0 ? (
-                        <p className="px-5 py-4 text-xs sm:text-sm text-slate-600">
-                            Tidak ada item pada seksi Trading Cash.
-                        </p>
+                        <p className="px-5 py-3.5 text-xs text-slate-600">Kosong</p>
                     ) : (
                         <>
                             <div className="hidden lg:block overflow-x-auto">
@@ -677,9 +673,7 @@ export default function Show({
                     />
 
                     {supplierDebts.length === 0 ? (
-                        <p className="px-5 py-4 text-xs sm:text-sm text-slate-600">
-                            Tidak ada item pada seksi Pembayaran Hutang Penyedia.
-                        </p>
+                        <p className="px-5 py-3.5 text-xs text-slate-600">Kosong</p>
                     ) : (
                         <>
                             <div className="hidden md:block overflow-x-auto">
@@ -833,9 +827,7 @@ export default function Show({
                     />
 
                     {expeditionDebts.length === 0 ? (
-                        <p className="px-5 py-4 text-xs sm:text-sm text-slate-600">
-                            Tidak ada item pada seksi Pembayaran Hutang Ekspedisi.
-                        </p>
+                        <p className="px-5 py-3.5 text-xs text-slate-600">Kosong</p>
                     ) : (
                         <>
                             <div className="hidden md:block overflow-x-auto">
@@ -968,9 +960,7 @@ export default function Show({
                     />
 
                     {operationalGroups.length === 0 ? (
-                        <p className="px-5 py-4 text-xs sm:text-sm text-slate-600">
-                            Tidak ada item pada seksi Kebutuhan Operasional.
-                        </p>
+                        <p className="px-5 py-3.5 text-xs text-slate-600">Kosong</p>
                     ) : (
                         <>
                             <div className="hidden md:block overflow-x-auto">
@@ -1142,9 +1132,7 @@ export default function Show({
                     />
 
                     {cnItems.length === 0 ? (
-                        <p className="px-5 py-4 text-xs sm:text-sm text-slate-600">
-                            Tidak ada item pada seksi Pengajuan CN.
-                        </p>
+                        <p className="px-5 py-3.5 text-xs text-slate-600">Kosong</p>
                     ) : (
                         <>
                             <div className="hidden lg:block overflow-x-auto">
