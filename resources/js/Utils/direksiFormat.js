@@ -5,7 +5,6 @@ export const DEFAULT_OPERATIONAL_GROUPS = [
 
 export const createTradingCashRow = (defaultDate = '') => ({
     tanggal_pengajuan: defaultDate,
-    no_pesanan: '',
     nama_outlet: '',
     nama_produk: '',
     qty: '',

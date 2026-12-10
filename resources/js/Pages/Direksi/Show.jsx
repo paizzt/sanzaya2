@@ -517,7 +517,6 @@ export default function Show({
                                         <tr>
                                             <th className="px-3 py-2.5 text-center w-10">No</th>
                                             <th className="px-3 py-2.5">Tgl</th>
-                                            <th className="px-3 py-2.5">No Pesanan</th>
                                             <th className="px-3 py-2.5">Nama Outlet</th>
                                             <th className="px-3 py-2.5">Nama Produk</th>
                                             <th className="px-3 py-2.5 text-right">Qty</th>
@@ -542,7 +541,6 @@ export default function Show({
                                                             ? dayjs(row.tanggal_pengajuan).format('DD MMM YYYY')
                                                             : '-'}
                                                     </td>
-                                                    <td className="px-3 py-2 text-slate-800">{row.no_pesanan || '-'}</td>
                                                     <td className="px-3 py-2 text-slate-800">{row.nama_outlet || '-'}</td>
                                                     <td className="px-3 py-2 font-medium text-slate-900">
                                                         {row.nama_produk || '-'}
@@ -578,7 +576,7 @@ export default function Show({
                                             );
                                         })}
                                         <tr className="bg-slate-50 text-xs font-semibold text-slate-700">
-                                            <td colSpan={8} className="px-3 py-2 text-right">
+                                            <td colSpan={7} className="px-3 py-2 text-right">
                                                 TOTAL DIAJUKAN
                                             </td>
                                             <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
@@ -587,7 +585,7 @@ export default function Show({
                                             <td></td>
                                         </tr>
                                         <tr className="bg-slate-100 font-bold">
-                                            <td colSpan={8} className="px-3 py-2.5 text-right text-slate-900">
+                                            <td colSpan={7} className="px-3 py-2.5 text-right text-slate-900">
                                                 TOTAL DISETUJUI (ON)
                                             </td>
                                             <td className="px-3 py-2.5 text-right text-blue-700 tabular-nums whitespace-nowrap">
@@ -633,10 +631,9 @@ export default function Show({
                                                         ? dayjs(row.tanggal_pengajuan).format('DD MMM YYYY')
                                                         : '-'}
                                                 </span>
-                                                <span>No: {row.no_pesanan || '-'}</span>
                                                 <span>Outlet: {row.nama_outlet || '-'}</span>
                                                 <span>Penyedia: {row.penyedia || '-'}</span>
-                                                <span className="col-span-2 tabular-nums">
+                                                <span className="tabular-nums">
                                                     Qty: {formatQty(row.qty)} {row.satuan || ''}
                                                 </span>
                                             </div>

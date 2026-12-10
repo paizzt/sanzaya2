@@ -352,7 +352,6 @@ class DireksiRequestController extends Controller
             }
             $item = [
                 'tanggal_pengajuan' => $this->normalizeDateOrNull($row['tanggal_pengajuan'] ?? null),
-                'no_pesanan' => trim((string) ($row['no_pesanan'] ?? '')),
                 'nama_outlet' => trim((string) ($row['nama_outlet'] ?? '')),
                 'nama_produk' => trim((string) ($row['nama_produk'] ?? '')),
                 'qty' => $this->parseQuantity($row['qty'] ?? 0),
@@ -361,8 +360,7 @@ class DireksiRequestController extends Controller
                 'total_pengajuan' => $this->parseAmount($row['total_pengajuan'] ?? 0),
                 'approved' => false,
             ];
-            $hasContent = $item['no_pesanan'] !== ''
-                || $item['nama_outlet'] !== ''
+            $hasContent = $item['nama_outlet'] !== ''
                 || $item['nama_produk'] !== ''
                 || $item['penyedia'] !== ''
                 || $item['satuan'] !== ''
@@ -870,7 +868,7 @@ class DireksiRequestController extends Controller
                 $row = &$tradingCash[$index];
                 $previous = (bool) $row['approved'];
                 $row['approved'] = $newApproved;
-                $name = $row['nama_produk'] ?: ($row['no_pesanan'] ?: 'Baris ' . ($index + 1));
+                $name = $row['nama_produk'] ?: ($row['nama_outlet'] ?: 'Baris ' . ($index + 1));
                 $label = '[01 Trading Cash] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['total_pengajuan'] ?? 0)) . ')';
                 unset($row);
             } elseif ($section === 'supplier_debt') {

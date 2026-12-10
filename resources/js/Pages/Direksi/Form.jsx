@@ -170,7 +170,6 @@ export default function Form({
             Array.isArray(direksiRequest?.trading_cash_items) && direksiRequest.trading_cash_items.length > 0
                 ? direksiRequest.trading_cash_items.map((r) => ({
                       tanggal_pengajuan: r.tanggal_pengajuan || '',
-                      no_pesanan: r.no_pesanan || '',
                       nama_outlet: r.nama_outlet || '',
                       nama_produk: r.nama_produk || '',
                       qty: r.qty !== null && r.qty !== undefined && r.qty !== 0 ? String(r.qty) : '',
@@ -442,7 +441,6 @@ export default function Form({
                                     <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                                         <th className="py-2 pr-2 w-8 text-center">No</th>
                                         <th className="py-2 px-1.5 w-32">Tgl Pengajuan</th>
-                                        <th className="py-2 px-1.5 w-36">No Pesanan / Klikkan</th>
                                         <th className="py-2 px-1.5">Nama Outlet</th>
                                         <th className="py-2 px-1.5">Nama Produk</th>
                                         <th className="py-2 px-1.5 w-20">Qty</th>
@@ -465,18 +463,6 @@ export default function Form({
                                                     value={row.tanggal_pengajuan}
                                                     onChange={(e) =>
                                                         updateArrayRow('trading_cash_items', idx, 'tanggal_pengajuan', e.target.value)
-                                                    }
-                                                    className={cellInputCls}
-                                                />
-                                            </td>
-                                            <td className="py-2 px-1.5">
-                                                <input
-                                                    type="text"
-                                                    placeholder="No. pesanan"
-                                                    aria-label={`No pesanan baris ${idx + 1}`}
-                                                    value={row.no_pesanan}
-                                                    onChange={(e) =>
-                                                        updateArrayRow('trading_cash_items', idx, 'no_pesanan', e.target.value)
                                                     }
                                                     className={cellInputCls}
                                                 />
@@ -602,18 +588,6 @@ export default function Form({
                                                 value={row.tanggal_pengajuan}
                                                 onChange={(e) =>
                                                     updateArrayRow('trading_cash_items', idx, 'tanggal_pengajuan', e.target.value)
-                                                }
-                                                className={inputCls}
-                                            />
-                                        </div>
-                                        <div>
-                                            <InputLabel value="No Pesanan / Klikkan" className="text-xs text-slate-700 mb-1" />
-                                            <input
-                                                type="text"
-                                                placeholder="No. pesanan / klikkan"
-                                                value={row.no_pesanan}
-                                                onChange={(e) =>
-                                                    updateArrayRow('trading_cash_items', idx, 'no_pesanan', e.target.value)
                                                 }
                                                 className={inputCls}
                                             />

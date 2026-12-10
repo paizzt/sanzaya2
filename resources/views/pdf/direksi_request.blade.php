@@ -278,14 +278,13 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th style="width: 3.5%;">NO.</th>
-                <th style="width: 9.5%;">TGL PENGAJUAN</th>
-                <th style="width: 12%;">NO PESANAN / KLIKKAN</th>
-                <th style="width: 14%;">NAMA OUTLET</th>
-                <th style="width: 20%;">NAMA PRODUK</th>
-                <th style="width: 5.5%;">QTY</th>
-                <th style="width: 6.5%;">SATUAN</th>
-                <th style="width: 11%;">PENYEDIA</th>
+                <th style="width: 4%;">NO.</th>
+                <th style="width: 10.5%;">TGL PENGAJUAN</th>
+                <th style="width: 18%;">NAMA OUTLET</th>
+                <th style="width: 24.5%;">NAMA PRODUK</th>
+                <th style="width: 6%;">QTY</th>
+                <th style="width: 7%;">SATUAN</th>
+                <th style="width: 12%;">PENYEDIA</th>
                 <th style="width: 11.5%;">TOTAL (Rp)</th>
                 <th style="width: 6.5%;">ACC</th>
             </tr>
@@ -296,7 +295,6 @@
                 <tr class="{{ $approved ? '' : 'row-off' }}">
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td class="text-center">{{ $fmtDate($row['tanggal_pengajuan'] ?? null) }}</td>
-                    <td>{{ ($row['no_pesanan'] ?? '') !== '' ? $row['no_pesanan'] : '-' }}</td>
                     <td>{{ ($row['nama_outlet'] ?? '') !== '' ? $row['nama_outlet'] : '-' }}</td>
                     <td>{{ ($row['nama_produk'] ?? '') !== '' ? $row['nama_produk'] : '-' }}</td>
                     <td class="text-center">{{ rtrim(rtrim(number_format((float) ($row['qty'] ?? 0), 2, ',', '.'), '0'), ',') }}</td>
@@ -309,16 +307,16 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="10" class="text-center muted">Tidak ada item pada seksi Trading Cash.</td>
+                    <td colspan="9" class="text-center muted">Tidak ada item pada seksi Trading Cash.</td>
                 </tr>
             @endforelse
             <tr class="subtotal-sub">
-                <td colspan="8" class="text-right">TOTAL DIAJUKAN TRADING CASH</td>
+                <td colspan="7" class="text-right">TOTAL DIAJUKAN TRADING CASH</td>
                 <td class="text-right">{{ $fmtRp($sec['trading_cash']['submitted_amount']) }}</td>
                 <td></td>
             </tr>
             <tr class="subtotal-row">
-                <td colspan="8" class="text-right">TOTAL DISETUJUI TRADING CASH (ON)</td>
+                <td colspan="7" class="text-right">TOTAL DISETUJUI TRADING CASH (ON)</td>
                 <td class="text-right">{{ $fmtRp($sec['trading_cash']['approved_amount']) }}</td>
                 <td class="text-center">{{ $sec['trading_cash']['approved'] }}/{{ $sec['trading_cash']['total'] }}</td>
             </tr>
