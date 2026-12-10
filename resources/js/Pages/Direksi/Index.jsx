@@ -153,29 +153,29 @@ export default function Index({
 
                 <div className="w-full py-2 space-y-4">
                     {/* Full-Width Compact Summary Strip */}
-                    <div className="bg-slate-900 text-white rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="bg-white text-slate-900 rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div className="hidden sm:flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
                                 <Landmark className="w-5 h-5 text-white" aria-hidden="true" />
                             </div>
-                            <h1 className="text-lg font-bold text-white truncate">
+                            <h1 className="text-lg font-bold text-slate-900 truncate">
                                 Riwayat Pengajuan Direksi
                             </h1>
                         </div>
                         <div className="grid grid-cols-2 sm:flex sm:items-center gap-4 sm:gap-8 tabular-nums">
                             <div className="min-w-0">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
                                     Belum ACC
                                 </span>
-                                <span className="text-xl sm:text-2xl font-black text-white block mt-0.5">
+                                <span className="text-xl sm:text-2xl font-black text-slate-900 block mt-0.5">
                                     {summary?.pending || 0}
                                 </span>
                             </div>
-                            <div className="min-w-0 border-l border-slate-700 pl-4 sm:pl-8 text-right sm:text-left">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
+                            <div className="min-w-0 border-l border-slate-200 pl-4 sm:pl-8 text-right sm:text-left">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
                                     Total ACC
                                 </span>
-                                <span className="text-base sm:text-2xl font-black text-white block mt-0.5 break-words">
+                                <span className="text-base sm:text-2xl font-black text-blue-700 block mt-0.5 break-words">
                                     {formatRupiah(summary?.approved_amount || 0)}
                                 </span>
                             </div>
@@ -248,7 +248,7 @@ export default function Index({
                                             aria-expanded={showFilters}
                                             className={`min-h-[44px] lg:min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 border shrink-0 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                                                 activeFilterCount > 0 || showFilters
-                                                    ? 'bg-slate-900 text-white border-slate-900'
+                                                    ? 'bg-blue-600 text-white border-blue-600'
                                                     : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
                                             }`}
                                         >
@@ -512,18 +512,18 @@ export default function Index({
             <Head title={`${pageTitle} - Direksi`} />
 
             <div className="py-2 space-y-5">
-                <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-6 border border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                <div className="bg-white text-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
                             <Landmark className="w-5 h-5 text-white" aria-hidden="true" />
                         </div>
-                        <h1 className="text-lg sm:text-xl font-bold text-white leading-snug truncate">
+                        <h1 className="text-lg font-bold text-slate-900 leading-snug truncate">
                             Pengajuan & Histori Direksi
                         </h1>
                     </div>
                     <Link
                         href={route('direksi.create')}
-                        className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 shrink-0"
+                        className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0"
                     >
                         <Plus className="w-4 h-4" aria-hidden="true" />
                         <span>Buat Pengajuan</span>
