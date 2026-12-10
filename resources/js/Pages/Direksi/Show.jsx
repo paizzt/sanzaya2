@@ -283,7 +283,7 @@ export default function Show({
                 </h2>
             }
         >
-            <Head title={`${record.company_name} - ${record.reference_number}`} />
+            <Head title={`${record.company_name} - Direksi`} />
 
             <div className="w-full py-2 space-y-4 pb-28">
                 {/* Compact Header Card */}
@@ -314,8 +314,6 @@ export default function Show({
                                         : '-'}
                                     {' · '}
                                     {record.requester?.name || '-'}
-                                    {' · '}
-                                    {record.reference_number}
                                 </p>
                             </div>
                         </div>

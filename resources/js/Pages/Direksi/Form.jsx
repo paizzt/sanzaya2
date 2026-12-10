@@ -313,9 +313,7 @@ export default function Form({
     };
 
     const isDeficit = totals.remainingBalance < 0;
-    const pageTitle = isEdit
-        ? `Edit Pengajuan Direksi - ${direksiRequest.reference_number}`
-        : 'Buat Pengajuan Direksi';
+    const pageTitle = isEdit ? 'Edit Pengajuan Direksi' : 'Buat Pengajuan Direksi';
 
     const quickNavItems = [
         { href: '#seksi-01', code: '01', label: 'Trading Cash', total: totals.totalTradingCash },
@@ -345,7 +343,7 @@ export default function Form({
                             <ArrowLeft className="w-5 h-5" />
                         </Link>
                         <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
-                            {isEdit ? `Edit ${direksiRequest.reference_number}` : 'Pengajuan Kebutuhan Anggaran'}
+                            {isEdit ? 'Edit Pengajuan Anggaran' : 'Pengajuan Kebutuhan Anggaran'}
                         </h1>
                     </div>
                 </div>

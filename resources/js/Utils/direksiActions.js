@@ -9,7 +9,7 @@ export function promptDeleteDireksi(record, { onStart, onFinish } = {}) {
 
     Swal.fire({
         title: 'Hapus Pengajuan Direksi?',
-        text: `Pengajuan ${record.reference_number} (${formatRupiah(record.grand_total)}) akan dihapus.`,
+        text: `Pengajuan ${record.company_name || ''} (${formatRupiah(record.grand_total)}) akan dihapus.`.trim(),
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc2626',

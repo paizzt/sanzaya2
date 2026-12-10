@@ -224,7 +224,7 @@ export default function Index({
                                                 type="text"
                                                 value={search}
                                                 onChange={(e) => setSearch(e.target.value)}
-                                                placeholder="Cari PT, pengaju, atau nomor..."
+                                                placeholder="Cari PT atau pengaju..."
                                                 aria-label="Cari pengajuan"
                                                 className="w-full min-h-[44px] lg:min-h-[40px] pl-9 pr-9 text-sm rounded-xl border-slate-300"
                                             />
@@ -405,8 +405,6 @@ export default function Index({
                                                             {rec.budget_date
                                                                 ? dayjs(rec.budget_date).format('DD MMM YYYY')
                                                                 : '-'}
-                                                            {' · '}
-                                                            {rec.reference_number}
                                                         </div>
                                                     </td>
                                                     <td className="px-4 py-4 text-slate-800 font-medium whitespace-nowrap">
@@ -455,7 +453,7 @@ export default function Index({
                                                                         <button
                                                                             type="button"
                                                                             title="PDF"
-                                                                            aria-label={`Unduh PDF ${rec.reference_number}`}
+                                                                            aria-label={`Unduh PDF ${rec.company_name}`}
                                                                             className="p-2 text-slate-700 hover:text-red-700 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors"
                                                                         >
                                                                             <FileText className="w-4 h-4" />
@@ -465,7 +463,7 @@ export default function Index({
                                                             )}
                                                             <Link
                                                                 href={route('direksi.riwayat.show', rec.id)}
-                                                                aria-label={`Buka ${rec.reference_number}`}
+                                                                aria-label={`Buka ${rec.company_name}`}
                                                                 className="p-2 text-slate-700 hover:text-blue-700 hover:bg-slate-100 rounded-lg inline-flex items-center transition-colors"
                                                             >
                                                                 <ChevronRight className="w-5 h-5" />
@@ -564,7 +562,7 @@ export default function Index({
                                         type="text"
                                         value={search}
                                         onChange={(e) => setSearch(e.target.value)}
-                                        placeholder="Cari no. pengajuan atau PT..."
+                                        placeholder="Cari PT..."
                                         aria-label="Cari pengajuan Direksi"
                                         className="w-full min-h-[44px] lg:min-h-[40px] text-sm pr-9 rounded-lg border-slate-300"
                                     />
@@ -671,8 +669,6 @@ export default function Index({
                                                         {rec.budget_date
                                                             ? dayjs(rec.budget_date).format('DD MMM YYYY')
                                                             : '-'}
-                                                        {' · '}
-                                                        {rec.reference_number}
                                                     </span>
                                                 </p>
                                             </div>
@@ -774,7 +770,6 @@ export default function Index({
                             <thead className="bg-slate-100 text-slate-600 border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold">
                                 <tr>
                                     <th className="px-4 py-3">Perusahaan & Tanggal</th>
-                                    <th className="px-4 py-3">No. Pengajuan</th>
                                     <th className="px-4 py-3 text-right">Diajukan</th>
                                     <th className="px-4 py-3 text-right">ACC (ON)</th>
                                     <th className="px-4 py-3">Status</th>
@@ -806,9 +801,6 @@ export default function Index({
                                                             ? dayjs(rec.budget_date).format('DD MMM YYYY')
                                                             : '-'}
                                                     </div>
-                                                </td>
-                                                <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-800 tabular-nums">
-                                                    {rec.reference_number}
                                                 </td>
                                                 <td className="px-4 py-3 text-right font-semibold text-slate-700 whitespace-nowrap tabular-nums">
                                                     {formatRupiah(m.submitted_grand_total)}
@@ -886,7 +878,7 @@ export default function Index({
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={6} className="p-6">
+                                        <td colSpan={5} className="p-6">
                                             <EmptyDireksiState
                                                 hasActiveFilters={hasActiveFilters}
                                                 onReset={handleResetFilters}
