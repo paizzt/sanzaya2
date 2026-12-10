@@ -227,6 +227,7 @@
         $expeditionDebts = is_array($direksi->expedition_debt_items) ? $direksi->expedition_debt_items : [];
         $operationalGroups = is_array($direksi->operational_groups) ? $direksi->operational_groups : [];
         $cnItems = is_array($direksi->cn_items) ? $direksi->cn_items : [];
+        $pabrikanItems = is_array($direksi->pabrikan_items) ? $direksi->pabrikan_items : [];
     @endphp
 
     <div class="footer">
@@ -243,7 +244,7 @@
             <tr>
                 <td style="width: 75%; vertical-align: middle;">
                     <p class="doc-title">PENGAJUAN KEBUTUHAN ANGGARAN | {{ strtoupper($direksi->company_name) }}</p>
-                    <p class="doc-subtitle">TRADING CASH / HUTANG PENYEDIA / EKSPEDISI / OPERASIONAL / PENGAJUAN CN</p>
+                    <p class="doc-subtitle">TRADING CASH / HUTANG PENYEDIA / EKSPEDISI / OPERASIONAL / PENGAJUAN CN / PABRIKAN</p>
                 </td>
                 <td style="width: 25%; text-align: right; vertical-align: middle;">
                     <span class="status-badge" style="background-color: {{ $statusColor }};">{{ $statusLabel }}</span>
@@ -507,6 +508,54 @@
                 <td class="text-right">{{ $fmtRp($sec['cn']['approved_amount']) }}</td>
                 <td colspan="2"></td>
                 <td class="text-center">{{ $sec['cn']['approved'] }}/{{ $sec['cn']['total'] }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    {{-- 06 RENCANA PENGELUARAN PEMBAYARAN PABRIKAN --}}
+    <div class="section-bar">06 &nbsp; RENCANA PENGELUARAN PEMBAYARAN PABRIKAN ({{ $sec['pabrikan']['approved'] }}/{{ $sec['pabrikan']['total'] }} ON)</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 4%;">NO.</th>
+                <th style="width: 31%;">PENYEDIA</th>
+                <th style="width: 16.5%;">DP (Rp)</th>
+                <th style="width: 16.5%;">PELUNASAN (Rp)</th>
+                <th style="width: 25%;">KETERANGAN</th>
+                <th style="width: 7%;">ACC</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($pabrikanItems as $row)
+                @php $approved = $isOn($row); @endphp
+                <tr class="{{ $approved ? '' : 'row-off' }}">
+                    <td class="text-center">{{ $loop->iteration }}</td>
+                    <td>{{ ($row['penyedia'] ?? '') !== '' ? $row['penyedia'] : '-' }}</td>
+                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['dp'] ?? 0) }}</td>
+                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['pelunasan'] ?? 0) }}</td>
+                    <td>{{ ($row['keterangan'] ?? '') !== '' ? $row['keterangan'] : '-' }}</td>
+                    <td class="text-center">
+                        <span class="{{ $approved ? 'acc-on' : 'acc-off' }}">{{ $approved ? 'ON' : 'OFF' }}</span>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6" class="text-center muted">Kosong.</td>
+                </tr>
+            @endforelse
+            <tr class="subtotal-sub">
+                <td colspan="2" class="text-right">TOTAL DIAJUKAN</td>
+                <td class="text-right">{{ $fmtRp($sec['pabrikan']['submitted_dp']) }}</td>
+                <td class="text-right">{{ $fmtRp($sec['pabrikan']['submitted_pelunasan']) }}</td>
+                <td class="text-right">Total: {{ $fmtRp($sec['pabrikan']['submitted_amount']) }}</td>
+                <td></td>
+            </tr>
+            <tr class="subtotal-row">
+                <td colspan="2" class="text-right">TOTAL DISETUJUI PABRIKAN (ON)</td>
+                <td class="text-right">{{ $fmtRp($sec['pabrikan']['approved_dp']) }}</td>
+                <td class="text-right">{{ $fmtRp($sec['pabrikan']['approved_pelunasan']) }}</td>
+                <td class="text-right">Total: {{ $fmtRp($sec['pabrikan']['approved_amount']) }}</td>
+                <td class="text-center">{{ $sec['pabrikan']['approved'] }}/{{ $sec['pabrikan']['total'] }}</td>
             </tr>
         </tbody>
     </table>

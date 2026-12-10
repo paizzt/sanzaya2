@@ -27,6 +27,7 @@ class DireksiRequest extends Model
         'expedition_debt_items' => 'array',
         'operational_groups' => 'array',
         'cn_items' => 'array',
+        'pabrikan_items' => 'array',
         'approval_logs' => 'array',
         'total_trading_cash' => 'float',
         'total_supplier_debt' => 'float',
@@ -35,6 +36,9 @@ class DireksiRequest extends Model
         'total_operational' => 'float',
         'total_cn_invoice' => 'float',
         'total_cn' => 'float',
+        'total_pabrikan_dp' => 'float',
+        'total_pabrikan_pelunasan' => 'float',
+        'total_pabrikan' => 'float',
         'current_balance' => 'float',
         'grand_total' => 'float',
         'remaining_balance' => 'float',
@@ -152,8 +156,27 @@ class DireksiRequest extends Model
             }
         }
 
-        $totalItems = $tcTotal + $sdTotal + $edTotal + $opTotal + $cnTotal;
-        $approvedItems = $tcApproved + $sdApproved + $edApproved + $opApproved + $cnApproved;
+        $pabRows = is_array($this->pabrikan_items) ? $this->pabrikan_items : [];
+        $pabTotal = count($pabRows);
+        $pabApproved = 0;
+        $pabSubmittedDp = 0.0;
+        $pabApprovedDp = 0.0;
+        $pabSubmittedPel = 0.0;
+        $pabApprovedPel = 0.0;
+        foreach ($pabRows as $row) {
+            $dp = (float) ($row['dp'] ?? 0);
+            $pel = (float) ($row['pelunasan'] ?? 0);
+            $pabSubmittedDp += $dp;
+            $pabSubmittedPel += $pel;
+            if (self::itemIsApproved($row, $recordStatus)) {
+                $pabApproved++;
+                $pabApprovedDp += $dp;
+                $pabApprovedPel += $pel;
+            }
+        }
+
+        $totalItems = $tcTotal + $sdTotal + $edTotal + $opTotal + $cnTotal + $pabTotal;
+        $approvedItems = $tcApproved + $sdApproved + $edApproved + $opApproved + $cnApproved + $pabApproved;
 
         $tcSubmittedAmt = round($tcSubmittedAmt, 2);
         $tcApprovedAmt = round($tcApprovedAmt, 2);
@@ -169,9 +192,15 @@ class DireksiRequest extends Model
         $cnApprovedInv = round($cnApprovedInv, 2);
         $cnSubmittedAmt = round($cnSubmittedAmt, 2);
         $cnApprovedAmt = round($cnApprovedAmt, 2);
+        $pabSubmittedDp = round($pabSubmittedDp, 2);
+        $pabApprovedDp = round($pabApprovedDp, 2);
+        $pabSubmittedPel = round($pabSubmittedPel, 2);
+        $pabApprovedPel = round($pabApprovedPel, 2);
+        $pabSubmittedAmt = round($pabSubmittedDp + $pabSubmittedPel, 2);
+        $pabApprovedAmt = round($pabApprovedDp + $pabApprovedPel, 2);
 
-        $submittedGrand = round($tcSubmittedAmt + $sdSubmittedReal + $edSubmittedAmt + $opSubmittedAmt + $cnSubmittedAmt, 2);
-        $approvedGrand = round($tcApprovedAmt + $sdApprovedReal + $edApprovedAmt + $opApprovedAmt + $cnApprovedAmt, 2);
+        $submittedGrand = round($tcSubmittedAmt + $sdSubmittedReal + $edSubmittedAmt + $opSubmittedAmt + $cnSubmittedAmt + $pabSubmittedAmt, 2);
+        $approvedGrand = round($tcApprovedAmt + $sdApprovedReal + $edApprovedAmt + $opApprovedAmt + $cnApprovedAmt + $pabApprovedAmt, 2);
         $balance = round((float) ($this->current_balance ?? 0), 2);
 
         if ($totalItems > 0 && $approvedItems === $totalItems) {
@@ -219,6 +248,16 @@ class DireksiRequest extends Model
                     'approved_invoice' => $cnApprovedInv,
                     'submitted_amount' => $cnSubmittedAmt,
                     'approved_amount' => $cnApprovedAmt,
+                ],
+                'pabrikan' => [
+                    'total' => $pabTotal,
+                    'approved' => $pabApproved,
+                    'submitted_dp' => $pabSubmittedDp,
+                    'approved_dp' => $pabApprovedDp,
+                    'submitted_pelunasan' => $pabSubmittedPel,
+                    'approved_pelunasan' => $pabApprovedPel,
+                    'submitted_amount' => $pabSubmittedAmt,
+                    'approved_amount' => $pabApprovedAmt,
                 ],
             ],
             'submitted_grand_total' => $submittedGrand,

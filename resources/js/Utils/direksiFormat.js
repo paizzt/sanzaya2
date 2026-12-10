@@ -45,6 +45,13 @@ export const createCnRow = (defaultDate = '') => ({
     keterangan: '',
 });
 
+export const createPabrikanRow = () => ({
+    penyedia: '',
+    dp: '',
+    pelunasan: '',
+    keterangan: '',
+});
+
 export const toNumber = (value) => {
     if (value === null || value === undefined || value === '') {
         return 0;
@@ -98,6 +105,7 @@ export const computeDireksiTotals = ({
     expeditionDebtItems = [],
     operationalGroups = [],
     cnItems = [],
+    pabrikanItems = [],
     currentBalance = 0,
 }) => {
     const round2 = (n) => Math.round(n * 100) / 100;
@@ -121,9 +129,19 @@ export const computeDireksiTotals = ({
     );
     const totalCnInvoice = round2(cnItems.reduce((sum, r) => sum + toNumber(r.nilai_inv), 0));
     const totalCn = round2(cnItems.reduce((sum, r) => sum + toNumber(r.nilai_cn), 0));
+    const totalPabrikanDp = round2(pabrikanItems.reduce((sum, r) => sum + toNumber(r.dp), 0));
+    const totalPabrikanPelunasan = round2(
+        pabrikanItems.reduce((sum, r) => sum + toNumber(r.pelunasan), 0)
+    );
+    const totalPabrikan = round2(totalPabrikanDp + totalPabrikanPelunasan);
     const balance = round2(toNumber(currentBalance));
     const grandTotal = round2(
-        totalTradingCash + totalSupplierRealization + totalExpeditionDebt + totalOperational + totalCn
+        totalTradingCash +
+            totalSupplierRealization +
+            totalExpeditionDebt +
+            totalOperational +
+            totalCn +
+            totalPabrikan
     );
     const remainingBalance = round2(balance - grandTotal);
 
@@ -135,6 +153,9 @@ export const computeDireksiTotals = ({
         totalOperational,
         totalCnInvoice,
         totalCn,
+        totalPabrikanDp,
+        totalPabrikanPelunasan,
+        totalPabrikan,
         currentBalance: balance,
         grandTotal,
         remainingBalance,
@@ -148,6 +169,7 @@ export const computeDireksiRecordMetrics = (record) => {
     const edRows = Array.isArray(record?.expedition_debt_items) ? record.expedition_debt_items : [];
     const opGroups = Array.isArray(record?.operational_groups) ? record.operational_groups : [];
     const cnRows = Array.isArray(record?.cn_items) ? record.cn_items : [];
+    const pabRows = Array.isArray(record?.pabrikan_items) ? record.pabrikan_items : [];
     const round2 = (n) => Math.round(n * 100) / 100;
 
     let tcApproved = 0;
@@ -224,13 +246,44 @@ export const computeDireksiRecordMetrics = (record) => {
         }
     });
 
-    const totalItems = tcRows.length + sdRows.length + edRows.length + opTotal + cnRows.length;
-    const approvedItems = tcApproved + sdApproved + edApproved + opApproved + cnApproved;
+    let pabApproved = 0;
+    let pabSubmittedDp = 0;
+    let pabApprovedDp = 0;
+    let pabSubmittedPel = 0;
+    let pabApprovedPel = 0;
+    pabRows.forEach((row) => {
+        const dp = toNumber(row?.dp);
+        const pel = toNumber(row?.pelunasan);
+        pabSubmittedDp += dp;
+        pabSubmittedPel += pel;
+        if (itemIsApproved(row, recordStatus)) {
+            pabApproved += 1;
+            pabApprovedDp += dp;
+            pabApprovedPel += pel;
+        }
+    });
+    const pabSubmittedAmt = round2(pabSubmittedDp + pabSubmittedPel);
+    const pabApprovedAmt = round2(pabApprovedDp + pabApprovedPel);
+
+    const totalItems =
+        tcRows.length + sdRows.length + edRows.length + opTotal + cnRows.length + pabRows.length;
+    const approvedItems =
+        tcApproved + sdApproved + edApproved + opApproved + cnApproved + pabApproved;
     const submittedGrand = round2(
-        tcSubmittedAmt + sdSubmittedReal + edSubmittedAmt + opSubmittedAmt + cnSubmittedAmt
+        tcSubmittedAmt +
+            sdSubmittedReal +
+            edSubmittedAmt +
+            opSubmittedAmt +
+            cnSubmittedAmt +
+            pabSubmittedAmt
     );
     const approvedGrand = round2(
-        tcApprovedAmt + sdApprovedReal + edApprovedAmt + opApprovedAmt + cnApprovedAmt
+        tcApprovedAmt +
+            sdApprovedReal +
+            edApprovedAmt +
+            opApprovedAmt +
+            cnApprovedAmt +
+            pabApprovedAmt
     );
     const balance = round2(toNumber(record?.current_balance));
 
@@ -278,6 +331,16 @@ export const computeDireksiRecordMetrics = (record) => {
                 approved_invoice: round2(cnApprovedInv),
                 submitted_amount: round2(cnSubmittedAmt),
                 approved_amount: round2(cnApprovedAmt),
+            },
+            pabrikan: {
+                total: pabRows.length,
+                approved: pabApproved,
+                submitted_dp: round2(pabSubmittedDp),
+                approved_dp: round2(pabApprovedDp),
+                submitted_pelunasan: round2(pabSubmittedPel),
+                approved_pelunasan: round2(pabApprovedPel),
+                submitted_amount: pabSubmittedAmt,
+                approved_amount: pabApprovedAmt,
             },
         },
         submitted_grand_total: submittedGrand,
@@ -333,6 +396,12 @@ export const getDireksiSectionCounts = (record) => {
             name: 'Pengajuan CN',
             count: metrics.sections.cn.total,
             approved: metrics.sections.cn.approved,
+        },
+        {
+            code: '06',
+            name: 'Pabrikan',
+            count: metrics.sections.pabrikan.total,
+            approved: metrics.sections.pabrikan.approved,
         },
     ];
 };
