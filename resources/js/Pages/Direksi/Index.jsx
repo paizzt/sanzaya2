@@ -217,7 +217,7 @@ export default function Index({
                             <p className="text-xs sm:text-sm text-slate-300 mt-1">
                                 {isRiwayat
                                     ? 'Buka detail pengajuan untuk menyalakan atau mematikan tombol ON/OFF persetujuan per baris item.'
-                                    : 'Buat pengajuan Trading Cash, hutang penyedia, ekspedisi, serta operasional dan pantau item yang sudah disetujui.'}
+                                    : 'Buat pengajuan Trading Cash, hutang penyedia, ekspedisi, operasional, serta CN dan pantau item yang sudah disetujui.'}
                             </p>
                         </div>
                     </div>

@@ -26,12 +26,15 @@ class DireksiRequest extends Model
         'supplier_debt_items' => 'array',
         'expedition_debt_items' => 'array',
         'operational_groups' => 'array',
+        'cn_items' => 'array',
         'approval_logs' => 'array',
         'total_trading_cash' => 'float',
         'total_supplier_debt' => 'float',
         'total_supplier_realization' => 'float',
         'total_expedition_debt' => 'float',
         'total_operational' => 'float',
+        'total_cn_invoice' => 'float',
+        'total_cn' => 'float',
         'current_balance' => 'float',
         'grand_total' => 'float',
         'remaining_balance' => 'float',
@@ -130,8 +133,27 @@ class DireksiRequest extends Model
             }
         }
 
-        $totalItems = $tcTotal + $sdTotal + $edTotal + $opTotal;
-        $approvedItems = $tcApproved + $sdApproved + $edApproved + $opApproved;
+        $cnRows = is_array($this->cn_items) ? $this->cn_items : [];
+        $cnTotal = count($cnRows);
+        $cnApproved = 0;
+        $cnSubmittedInv = 0.0;
+        $cnApprovedInv = 0.0;
+        $cnSubmittedAmt = 0.0;
+        $cnApprovedAmt = 0.0;
+        foreach ($cnRows as $row) {
+            $inv = (float) ($row['nilai_inv'] ?? 0);
+            $cn = (float) ($row['nilai_cn'] ?? 0);
+            $cnSubmittedInv += $inv;
+            $cnSubmittedAmt += $cn;
+            if (self::itemIsApproved($row, $recordStatus)) {
+                $cnApproved++;
+                $cnApprovedInv += $inv;
+                $cnApprovedAmt += $cn;
+            }
+        }
+
+        $totalItems = $tcTotal + $sdTotal + $edTotal + $opTotal + $cnTotal;
+        $approvedItems = $tcApproved + $sdApproved + $edApproved + $opApproved + $cnApproved;
 
         $tcSubmittedAmt = round($tcSubmittedAmt, 2);
         $tcApprovedAmt = round($tcApprovedAmt, 2);
@@ -143,9 +165,13 @@ class DireksiRequest extends Model
         $edApprovedAmt = round($edApprovedAmt, 2);
         $opSubmittedAmt = round($opSubmittedAmt, 2);
         $opApprovedAmt = round($opApprovedAmt, 2);
+        $cnSubmittedInv = round($cnSubmittedInv, 2);
+        $cnApprovedInv = round($cnApprovedInv, 2);
+        $cnSubmittedAmt = round($cnSubmittedAmt, 2);
+        $cnApprovedAmt = round($cnApprovedAmt, 2);
 
-        $submittedGrand = round($tcSubmittedAmt + $sdSubmittedReal + $edSubmittedAmt + $opSubmittedAmt, 2);
-        $approvedGrand = round($tcApprovedAmt + $sdApprovedReal + $edApprovedAmt + $opApprovedAmt, 2);
+        $submittedGrand = round($tcSubmittedAmt + $sdSubmittedReal + $edSubmittedAmt + $opSubmittedAmt + $cnSubmittedAmt, 2);
+        $approvedGrand = round($tcApprovedAmt + $sdApprovedReal + $edApprovedAmt + $opApprovedAmt + $cnApprovedAmt, 2);
         $balance = round((float) ($this->current_balance ?? 0), 2);
 
         if ($totalItems > 0 && $approvedItems === $totalItems) {
@@ -185,6 +211,14 @@ class DireksiRequest extends Model
                     'approved' => $opApproved,
                     'submitted_amount' => $opSubmittedAmt,
                     'approved_amount' => $opApprovedAmt,
+                ],
+                'cn' => [
+                    'total' => $cnTotal,
+                    'approved' => $cnApproved,
+                    'submitted_invoice' => $cnSubmittedInv,
+                    'approved_invoice' => $cnApprovedInv,
+                    'submitted_amount' => $cnSubmittedAmt,
+                    'approved_amount' => $cnApprovedAmt,
                 ],
             ],
             'submitted_grand_total' => $submittedGrand,

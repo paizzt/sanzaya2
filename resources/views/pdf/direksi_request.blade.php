@@ -208,7 +208,12 @@
     @php
         $m = $metrics ?? $direksi->computeMetrics();
         $sec = $m['sections'];
-        $fmtRp = fn ($n) => ($n < 0 ? '-Rp ' : 'Rp ') . number_format(abs((float) $n), 0, ',', '.');
+        $fmtRp = function ($n) {
+            $rounded = round((float) $n, 2);
+            $abs = abs($rounded);
+            $decimals = ($abs - floor($abs)) > 0.0001 ? 2 : 0;
+            return ($rounded < 0 ? '-Rp ' : 'Rp ') . number_format($abs, $decimals, ',', '.');
+        };
         $fmtDate = fn ($d) => $d ? \Carbon\Carbon::parse($d)->locale('id')->translatedFormat('d M Y') : '-';
         $isOn = fn ($row) => \App\Models\DireksiRequest::itemIsApproved($row, (string) $direksi->status);
         $statusMap = [
@@ -221,6 +226,7 @@
         $supplierDebts = is_array($direksi->supplier_debt_items) ? $direksi->supplier_debt_items : [];
         $expeditionDebts = is_array($direksi->expedition_debt_items) ? $direksi->expedition_debt_items : [];
         $operationalGroups = is_array($direksi->operational_groups) ? $direksi->operational_groups : [];
+        $cnItems = is_array($direksi->cn_items) ? $direksi->cn_items : [];
     @endphp
 
     <div class="footer">
@@ -237,7 +243,7 @@
             <tr>
                 <td style="width: 75%; vertical-align: middle;">
                     <p class="doc-title">PENGAJUAN KEBUTUHAN ANGGARAN | {{ strtoupper($direksi->company_name) }}</p>
-                    <p class="doc-subtitle">TRADING CASH / HUTANG PENYEDIA / EKSPEDISI / OPERASIONAL</p>
+                    <p class="doc-subtitle">TRADING CASH / HUTANG PENYEDIA / EKSPEDISI / OPERASIONAL / PENGAJUAN CN</p>
                 </td>
                 <td style="width: 25%; text-align: right; vertical-align: middle;">
                     <span class="status-badge" style="background-color: {{ $statusColor }};">{{ $statusLabel }}</span>
@@ -450,6 +456,59 @@
                 <td class="text-right">{{ $fmtRp($sec['operational']['approved_amount']) }}</td>
                 <td></td>
                 <td class="text-center">{{ $sec['operational']['approved'] }}/{{ $sec['operational']['total'] }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    {{-- 05 PENGAJUAN CN (RENCANA PENGELUARAN PELATIHAN PENGEMBANGAN) --}}
+    <div class="section-bar">05 &nbsp; PENGAJUAN CN - RENCANA PENGELUARAN PELATIHAN PENGEMBANGAN ({{ $sec['cn']['approved'] }}/{{ $sec['cn']['total'] }} ON)</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width: 3.5%;">NO.</th>
+                <th style="width: 19%;">KETERANGAN</th>
+                <th style="width: 13%;">NILAI INV (Rp)</th>
+                <th style="width: 9.5%;">TGL BAYAR</th>
+                <th style="width: 13%;">NILAI CN (Rp)</th>
+                <th style="width: 7%;">TF/CASH</th>
+                <th style="width: 28.5%;">KETERANGAN DETAIL</th>
+                <th style="width: 6.5%;">ACC</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($cnItems as $row)
+                @php $approved = $isOn($row); @endphp
+                <tr class="{{ $approved ? '' : 'row-off' }}">
+                    <td class="text-center">{{ $loop->iteration }}</td>
+                    <td>{{ ($row['nama_tujuan'] ?? '') !== '' ? $row['nama_tujuan'] : '-' }}</td>
+                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['nilai_inv'] ?? 0) }}</td>
+                    <td class="text-center">{{ $fmtDate($row['tanggal_bayar'] ?? null) }}</td>
+                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['nilai_cn'] ?? 0) }}</td>
+                    <td class="text-center">{{ ($row['metode_bayar'] ?? 'TF') === 'CASH' ? 'CASH' : 'TF' }}</td>
+                    <td>{{ ($row['keterangan'] ?? '') !== '' ? $row['keterangan'] : '-' }}</td>
+                    <td class="text-center">
+                        <span class="{{ $approved ? 'acc-on' : 'acc-off' }}">{{ $approved ? 'ON' : 'OFF' }}</span>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="8" class="text-center muted">Tidak ada item pada seksi Pengajuan CN.</td>
+                </tr>
+            @endforelse
+            <tr class="subtotal-sub">
+                <td colspan="2" class="text-right">TOTAL DIAJUKAN</td>
+                <td class="text-right">{{ $fmtRp($sec['cn']['submitted_invoice']) }}</td>
+                <td></td>
+                <td class="text-right">{{ $fmtRp($sec['cn']['submitted_amount']) }}</td>
+                <td colspan="3"></td>
+            </tr>
+            <tr class="subtotal-row">
+                <td colspan="2" class="text-right">GRAND TOTAL DISETUJUI CN (ON)</td>
+                <td class="text-right">{{ $fmtRp($sec['cn']['approved_invoice']) }}</td>
+                <td></td>
+                <td class="text-right">{{ $fmtRp($sec['cn']['approved_amount']) }}</td>
+                <td colspan="2"></td>
+                <td class="text-center">{{ $sec['cn']['approved'] }}/{{ $sec['cn']['total'] }}</td>
             </tr>
         </tbody>
     </table>

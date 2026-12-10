@@ -48,12 +48,15 @@ class DireksiRequestController extends Controller
                     $table->longText('supplier_debt_items')->nullable();
                     $table->longText('expedition_debt_items')->nullable();
                     $table->longText('operational_groups')->nullable();
+                    $table->longText('cn_items')->nullable();
 
                     $table->decimal('total_trading_cash', 20, 2)->default(0);
                     $table->decimal('total_supplier_debt', 20, 2)->default(0);
                     $table->decimal('total_supplier_realization', 20, 2)->default(0);
                     $table->decimal('total_expedition_debt', 20, 2)->default(0);
                     $table->decimal('total_operational', 20, 2)->default(0);
+                    $table->decimal('total_cn_invoice', 20, 2)->default(0);
+                    $table->decimal('total_cn', 20, 2)->default(0);
                     $table->decimal('current_balance', 20, 2)->default(0);
                     $table->decimal('grand_total', 20, 2)->default(0);
                     $table->decimal('remaining_balance', 20, 2)->default(0);
@@ -72,6 +75,23 @@ class DireksiRequestController extends Controller
                     $table->index('requester_id');
                     $table->index('company_name');
                 });
+            } else {
+                $missingCnItems = !Schema::hasColumn('direksi_requests', 'cn_items');
+                $missingCnInvoice = !Schema::hasColumn('direksi_requests', 'total_cn_invoice');
+                $missingCnTotal = !Schema::hasColumn('direksi_requests', 'total_cn');
+                if ($missingCnItems || $missingCnInvoice || $missingCnTotal) {
+                    Schema::table('direksi_requests', function (Blueprint $table) use ($missingCnItems, $missingCnInvoice, $missingCnTotal) {
+                        if ($missingCnItems) {
+                            $table->longText('cn_items')->nullable()->after('operational_groups');
+                        }
+                        if ($missingCnInvoice) {
+                            $table->decimal('total_cn_invoice', 20, 2)->default(0)->after('total_operational');
+                        }
+                        if ($missingCnTotal) {
+                            $table->decimal('total_cn', 20, 2)->default(0)->after('total_cn_invoice');
+                        }
+                    });
+                }
             }
         } catch (\Throwable $e) {
             Log::warning('Direksi schema auto-check warning: ' . $e->getMessage());
@@ -177,8 +197,10 @@ class DireksiRequestController extends Controller
             return 0.0;
         }
 
-        $clean = str_replace(',', '.', $clean);
-        return max(0.0, round((float) $clean, 2));
+        $parts = explode(',', $clean, 2);
+        $normalized = ($parts[0] !== '' ? $parts[0] : '0')
+            . (isset($parts[1]) ? '.' . substr(str_replace(',', '', $parts[1]), 0, 2) : '');
+        return max(0.0, round((float) $normalized, 2));
     }
 
     private function parseQuantity($value): float
@@ -212,8 +234,11 @@ class DireksiRequestController extends Controller
 
     private function formatRupiahPlain(float $amount): string
     {
-        $prefix = $amount < 0 ? '-Rp ' : 'Rp ';
-        return $prefix . number_format(abs(round($amount)), 0, ',', '.');
+        $rounded = round($amount, 2);
+        $abs = abs($rounded);
+        $decimals = ($abs - floor($abs)) > 0.0001 ? 2 : 0;
+        $prefix = $rounded < 0 ? '-Rp ' : 'Rp ';
+        return $prefix . number_format($abs, $decimals, ',', '.');
     }
 
     private function normalizeRecordItems(DireksiRequest $direksi): array
@@ -249,7 +274,13 @@ class DireksiRequestController extends Controller
             return $g;
         }, is_array($direksi->operational_groups) ? $direksi->operational_groups : []));
 
-        return [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups];
+        $cnItems = array_values(array_map(function ($row) use ($status) {
+            $item = is_array($row) ? $row : [];
+            $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
+            return $item;
+        }, is_array($direksi->cn_items) ? $direksi->cn_items : []));
+
+        return [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups, $cnItems];
     }
 
     private function loadFormMasterData(): array
@@ -307,6 +338,7 @@ class DireksiRequestController extends Controller
             'supplier_debt_items' => 'nullable|array|max:200',
             'expedition_debt_items' => 'nullable|array|max:200',
             'operational_groups' => 'nullable|array|max:30',
+            'cn_items' => 'nullable|array|max:200',
         ], [
             'company_name.required' => 'Perusahaan / PT wajib dipilih.',
             'budget_date.required' => 'Tanggal anggaran wajib diisi.',
@@ -411,10 +443,36 @@ class DireksiRequestController extends Controller
             }
         }
 
-        $totalRows = count($tradingCash) + count($supplierDebts) + count($expeditionDebts) + $operationalRowCount;
+        $cnItems = [];
+        foreach ((array) $request->input('cn_items', []) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $methodRaw = strtoupper(trim((string) ($row['metode_bayar'] ?? 'TF')));
+            $method = in_array($methodRaw, ['TF', 'CASH'], true) ? $methodRaw : 'TF';
+            $item = [
+                'nama_tujuan' => trim((string) ($row['nama_tujuan'] ?? '')),
+                'nilai_inv' => $this->parseAmount($row['nilai_inv'] ?? 0),
+                'tanggal_bayar' => $this->normalizeDateOrNull($row['tanggal_bayar'] ?? null),
+                'nilai_cn' => $this->parseAmount($row['nilai_cn'] ?? 0),
+                'metode_bayar' => $method,
+                'keterangan' => trim((string) ($row['keterangan'] ?? '')),
+                'approved' => false,
+            ];
+            $hasContent = $item['nama_tujuan'] !== ''
+                || $item['keterangan'] !== ''
+                || $item['tanggal_bayar'] !== null
+                || $item['nilai_inv'] > 0
+                || $item['nilai_cn'] > 0;
+            if ($hasContent) {
+                $cnItems[] = $item;
+            }
+        }
+
+        $totalRows = count($tradingCash) + count($supplierDebts) + count($expeditionDebts) + $operationalRowCount + count($cnItems);
         if ($totalRows === 0) {
             throw ValidationException::withMessages([
-                'items' => 'Isi minimal 1 baris data pada salah satu seksi (01 Trading Cash, 02 Hutang Penyedia, 03 Ekspedisi, atau 04 Operasional).',
+                'items' => 'Isi minimal 1 baris data pada salah satu seksi (01 Trading Cash, 02 Hutang Penyedia, 03 Ekspedisi, 04 Operasional, atau 05 Pengajuan CN).',
             ]);
         }
 
@@ -426,9 +484,11 @@ class DireksiRequestController extends Controller
             collect($operationalGroups)->sum(fn ($g) => collect($g['items'])->sum('nominal')),
             2
         );
+        $totalCnInvoice = round(collect($cnItems)->sum('nilai_inv'), 2);
+        $totalCn = round(collect($cnItems)->sum('nilai_cn'), 2);
 
         $currentBalance = $this->parseAmount($request->input('current_balance', 0));
-        $grandTotal = round($totalTradingCash + $totalSupplierRealization + $totalExpeditionDebt + $totalOperational, 2);
+        $grandTotal = round($totalTradingCash + $totalSupplierRealization + $totalExpeditionDebt + $totalOperational + $totalCn, 2);
         $remainingBalance = round($currentBalance - $grandTotal, 2);
 
         return [
@@ -438,11 +498,14 @@ class DireksiRequestController extends Controller
             'supplier_debt_items' => $supplierDebts,
             'expedition_debt_items' => $expeditionDebts,
             'operational_groups' => $operationalGroups,
+            'cn_items' => $cnItems,
             'total_trading_cash' => $totalTradingCash,
             'total_supplier_debt' => $totalSupplierDebt,
             'total_supplier_realization' => $totalSupplierRealization,
             'total_expedition_debt' => $totalExpeditionDebt,
             'total_operational' => $totalOperational,
+            'total_cn_invoice' => $totalCnInvoice,
+            'total_cn' => $totalCn,
             'current_balance' => $currentBalance,
             'grand_total' => $grandTotal,
             'remaining_balance' => $remainingBalance,
@@ -526,6 +589,7 @@ class DireksiRequestController extends Controller
             'supplier_debt_items',
             'expedition_debt_items',
             'operational_groups',
+            'cn_items',
         ]);
 
         $pendingCount = 0;
@@ -781,7 +845,7 @@ class DireksiRequestController extends Controller
         }
 
         $validated = $request->validate([
-            'section' => 'required|in:trading_cash,supplier_debt,expedition_debt,operational',
+            'section' => 'required|in:trading_cash,supplier_debt,expedition_debt,operational,cn',
             'index' => 'required|integer|min:0',
             'group_index' => 'nullable|integer|min:0',
             'approved' => 'required|boolean',
@@ -794,7 +858,7 @@ class DireksiRequestController extends Controller
 
         $updated = DB::transaction(function () use ($id, $section, $index, $groupIndex, $newApproved, $user) {
             $direksi = DireksiRequest::where('id', $id)->lockForUpdate()->firstOrFail();
-            [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups] = $this->normalizeRecordItems($direksi);
+            [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups, $cnItems] = $this->normalizeRecordItems($direksi);
 
             $label = '';
             $previous = null;
@@ -829,6 +893,16 @@ class DireksiRequestController extends Controller
                 $name = $row['nama_ekspedisi'] ?: 'Ekspedisi ' . ($index + 1);
                 $label = '[03 Hutang Ekspedisi] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['total_hutang'] ?? 0)) . ')';
                 unset($row);
+            } elseif ($section === 'cn') {
+                if (!isset($cnItems[$index])) {
+                    abort(422, 'Baris Pengajuan CN tidak ditemukan.');
+                }
+                $row = &$cnItems[$index];
+                $previous = (bool) $row['approved'];
+                $row['approved'] = $newApproved;
+                $name = $row['nama_tujuan'] ?: 'CN ' . ($index + 1);
+                $label = '[05 Pengajuan CN] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['nilai_cn'] ?? 0)) . ')';
+                unset($row);
             } else {
                 if ($groupIndex === null || !isset($operationalGroups[$groupIndex]['items'][$index])) {
                     abort(422, 'Baris Operasional tidak ditemukan.');
@@ -846,6 +920,7 @@ class DireksiRequestController extends Controller
             $direksi->supplier_debt_items = $supplierDebts;
             $direksi->expedition_debt_items = $expeditionDebts;
             $direksi->operational_groups = $operationalGroups;
+            $direksi->cn_items = $cnItems;
 
             $metrics = $direksi->computeMetrics();
             $direksi->status = $metrics['derived_status'];
@@ -890,7 +965,7 @@ class DireksiRequestController extends Controller
         }
 
         $validated = $request->validate([
-            'section' => 'required|in:all,trading_cash,supplier_debt,expedition_debt,operational',
+            'section' => 'required|in:all,trading_cash,supplier_debt,expedition_debt,operational,cn',
             'approved' => 'required|boolean',
         ]);
 
@@ -903,11 +978,12 @@ class DireksiRequestController extends Controller
             'supplier_debt' => 'seksi 02 Hutang Penyedia',
             'expedition_debt' => 'seksi 03 Hutang Ekspedisi',
             'operational' => 'seksi 04 Operasional',
+            'cn' => 'seksi 05 Pengajuan CN',
         ];
 
         $updated = DB::transaction(function () use ($id, $section, $newApproved, $user, $sectionLabels) {
             $direksi = DireksiRequest::where('id', $id)->lockForUpdate()->firstOrFail();
-            [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups] = $this->normalizeRecordItems($direksi);
+            [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups, $cnItems] = $this->normalizeRecordItems($direksi);
             $changedCount = 0;
 
             if ($section === 'all' || $section === 'trading_cash') {
@@ -953,10 +1029,21 @@ class DireksiRequestController extends Controller
                 unset($group);
             }
 
+            if ($section === 'all' || $section === 'cn') {
+                foreach ($cnItems as &$row) {
+                    if ((bool) $row['approved'] !== $newApproved) {
+                        $row['approved'] = $newApproved;
+                        $changedCount++;
+                    }
+                }
+                unset($row);
+            }
+
             $direksi->trading_cash_items = $tradingCash;
             $direksi->supplier_debt_items = $supplierDebts;
             $direksi->expedition_debt_items = $expeditionDebts;
             $direksi->operational_groups = $operationalGroups;
+            $direksi->cn_items = $cnItems;
 
             $metrics = $direksi->computeMetrics();
             $direksi->status = $metrics['derived_status'];

@@ -6,6 +6,7 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import {
     computeDireksiTotals,
+    createCnRow,
     createExpeditionDebtRow,
     createOperationalGroup,
     createOperationalRow,
@@ -21,11 +22,25 @@ import 'dayjs/locale/id';
 
 dayjs.locale('id');
 
-function formatDigitsId(raw) {
+function formatDigitsId(raw, allowDecimal = false) {
     if (raw === null || raw === undefined || raw === '') {
         return '';
     }
     let str = String(raw).trim();
+    if (allowDecimal) {
+        if (/^\d+\.\d+$/.test(str)) {
+            str = str.replace('.', ',');
+        }
+        const hasComma = str.includes(',');
+        const [intRaw, decRaw = ''] = str.split(',', 2);
+        const intDigits = intRaw.replace(/[^0-9]/g, '');
+        const decDigits = decRaw.replace(/[^0-9]/g, '').slice(0, 2);
+        if (!intDigits && !hasComma) {
+            return '';
+        }
+        const formattedInt = (intDigits || '0').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return hasComma ? `${formattedInt},${decDigits}` : formattedInt;
+    }
     if (/^\d+\.\d+$/.test(str)) {
         str = str.split('.')[0];
     } else if (str.includes(',')) {
@@ -38,9 +53,42 @@ function formatDigitsId(raw) {
     return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
-function RupiahField({ value, onChange, placeholder = '0', ariaLabel, id, compact = false }) {
+function toInitialDecimalField(raw) {
+    const num = Number(raw);
+    if (!raw || !Number.isFinite(num) || num === 0) {
+        return '';
+    }
+    const rounded = Math.round(num * 100) / 100;
+    if (Math.abs(rounded - Math.trunc(rounded)) > 0.0001) {
+        return rounded.toFixed(2).replace('.', ',');
+    }
+    return String(Math.round(rounded));
+}
+
+function RupiahField({
+    value,
+    onChange,
+    placeholder = '0',
+    ariaLabel,
+    id,
+    compact = false,
+    allowDecimal = false,
+}) {
     const handleChange = (e) => {
-        const digits = e.target.value.split(',')[0].replace(/[^0-9]/g, '');
+        const raw = e.target.value;
+        if (allowDecimal) {
+            const hasComma = raw.includes(',');
+            const [intRaw, decRaw = ''] = raw.split(',', 2);
+            const intDigits = intRaw.replace(/[^0-9]/g, '');
+            const decDigits = decRaw.replace(/[^0-9]/g, '').slice(0, 2);
+            if (!intDigits && !hasComma) {
+                onChange('');
+                return;
+            }
+            onChange(hasComma ? `${intDigits || '0'},${decDigits}` : intDigits);
+            return;
+        }
+        const digits = raw.split(',')[0].replace(/[^0-9]/g, '');
         onChange(digits);
     };
 
@@ -56,9 +104,9 @@ function RupiahField({ value, onChange, placeholder = '0', ariaLabel, id, compac
             <input
                 id={id}
                 type="text"
-                inputMode="numeric"
+                inputMode={allowDecimal ? 'decimal' : 'numeric'}
                 aria-label={ariaLabel}
-                value={formatDigitsId(value)}
+                value={formatDigitsId(value, allowDecimal)}
                 onChange={handleChange}
                 placeholder={placeholder}
                 className={`w-full text-right tabular-nums bg-white text-slate-900 border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600 ${
@@ -148,6 +196,17 @@ export default function Form({
                   }))
                 : [createExpeditionDebtRow()],
         operational_groups: buildInitialOperationalGroups(),
+        cn_items:
+            Array.isArray(direksiRequest?.cn_items) && direksiRequest.cn_items.length > 0
+                ? direksiRequest.cn_items.map((r) => ({
+                      nama_tujuan: r.nama_tujuan || '',
+                      nilai_inv: toInitialDecimalField(r.nilai_inv),
+                      tanggal_bayar: r.tanggal_bayar || '',
+                      nilai_cn: toInitialDecimalField(r.nilai_cn),
+                      metode_bayar: r.metode_bayar === 'CASH' ? 'CASH' : 'TF',
+                      keterangan: r.keterangan || '',
+                  }))
+                : [createCnRow()],
     });
 
     const totals = useMemo(
@@ -157,6 +216,7 @@ export default function Form({
                 supplierDebtItems: data.supplier_debt_items,
                 expeditionDebtItems: data.expedition_debt_items,
                 operationalGroups: data.operational_groups,
+                cnItems: data.cn_items,
                 currentBalance: data.current_balance,
             }),
         [
@@ -164,6 +224,7 @@ export default function Form({
             data.supplier_debt_items,
             data.expedition_debt_items,
             data.operational_groups,
+            data.cn_items,
             data.current_balance,
         ]
     );
@@ -250,6 +311,7 @@ export default function Form({
         { href: '#seksi-02', code: '02', label: 'Hutang Penyedia', total: totals.totalSupplierRealization },
         { href: '#seksi-03', code: '03', label: 'Hutang Ekspedisi', total: totals.totalExpeditionDebt },
         { href: '#seksi-04', code: '04', label: 'Operasional', total: totals.totalOperational },
+        { href: '#seksi-05', code: '05', label: 'Pengajuan CN', total: totals.totalCn },
     ];
 
     return (
@@ -344,7 +406,7 @@ export default function Form({
                 </div>
 
                 {/* Section Quick Jump Summary */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
                     {quickNavItems.map((sec) => (
                         <a
                             key={sec.code}
@@ -1172,6 +1234,277 @@ export default function Form({
                     </div>
                 </section>
 
+                {/* SEKSI 05: PENGAJUAN CN (RENCANA PENGELUARAN PELATIHAN PENGEMBANGAN) */}
+                <section
+                    id="seksi-05"
+                    className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden scroll-mt-20"
+                >
+                    <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums">
+                                05
+                            </span>
+                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                                Pengajuan CN (Rencana Pengeluaran Pelatihan Pengembangan)
+                            </h2>
+                        </div>
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">
+                            {formatRupiah(totals.totalCn)}
+                        </span>
+                    </div>
+
+                    <div className="p-4 sm:p-5 space-y-4">
+                        <p className="text-xs text-slate-600">
+                            Kolom <strong>Nilai CN</strong> yang dimasukkan ke Grand Total kebutuhan anggaran. Untuk angka pecahan gunakan koma (contoh: 19.051.039,55).
+                        </p>
+
+                        {/* Desktop Table (xl+) */}
+                        <div className="hidden xl:block overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                        <th className="py-2 pr-2 w-8 text-center">No</th>
+                                        <th className="py-2 px-1.5 w-52">Keterangan / Outlet</th>
+                                        <th className="py-2 px-1.5 w-44 text-right">Nilai Inv (Rp)</th>
+                                        <th className="py-2 px-1.5 w-36">Tanggal Bayar</th>
+                                        <th className="py-2 px-1.5 w-44 text-right">Nilai CN (Rp)</th>
+                                        <th className="py-2 px-1.5 w-24">TF / CASH</th>
+                                        <th className="py-2 px-1.5">Keterangan Detail</th>
+                                        <th className="py-2 pl-1.5 w-10"></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-200">
+                                    {data.cn_items.map((row, idx) => (
+                                        <tr key={idx}>
+                                            <td className="py-2 pr-2 text-center text-xs font-semibold text-slate-600 tabular-nums align-top pt-3">
+                                                {idx + 1}
+                                            </td>
+                                            <td className="py-2 px-1.5 align-top">
+                                                <input
+                                                    type="text"
+                                                    list="direksi-outlets"
+                                                    value={row.nama_tujuan}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('cn_items', idx, 'nama_tujuan', e.target.value)
+                                                    }
+                                                    placeholder="Mis. RSUD Hayyung Selayar"
+                                                    aria-label={`Outlet atau keterangan CN baris ${idx + 1}`}
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5 align-top">
+                                                <RupiahField
+                                                    compact
+                                                    allowDecimal
+                                                    placeholder="0,00"
+                                                    value={row.nilai_inv}
+                                                    onChange={(val) =>
+                                                        updateArrayRow('cn_items', idx, 'nilai_inv', val)
+                                                    }
+                                                    ariaLabel={`Nilai Invoice CN baris ${idx + 1}`}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5 align-top">
+                                                <input
+                                                    type="date"
+                                                    value={row.tanggal_bayar}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('cn_items', idx, 'tanggal_bayar', e.target.value)
+                                                    }
+                                                    aria-label={`Tanggal bayar CN baris ${idx + 1}`}
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5 align-top">
+                                                <RupiahField
+                                                    compact
+                                                    allowDecimal
+                                                    placeholder="0,00"
+                                                    value={row.nilai_cn}
+                                                    onChange={(val) =>
+                                                        updateArrayRow('cn_items', idx, 'nilai_cn', val)
+                                                    }
+                                                    ariaLabel={`Nilai CN baris ${idx + 1}`}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5 align-top">
+                                                <select
+                                                    value={row.metode_bayar || 'TF'}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('cn_items', idx, 'metode_bayar', e.target.value)
+                                                    }
+                                                    aria-label={`Metode bayar CN baris ${idx + 1}`}
+                                                    className={cellInputCls}
+                                                >
+                                                    <option value="TF">TF</option>
+                                                    <option value="CASH">CASH</option>
+                                                </select>
+                                            </td>
+                                            <td className="py-2 px-1.5 align-top">
+                                                <input
+                                                    type="text"
+                                                    value={row.keterangan}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('cn_items', idx, 'keterangan', e.target.value)
+                                                    }
+                                                    placeholder="Detail rekening / persentase CN..."
+                                                    aria-label={`Keterangan detail CN baris ${idx + 1}`}
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 pl-1.5 text-center align-top">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeArrayRow('cn_items', idx, createCnRow)}
+                                                    aria-label={`Hapus baris CN ${idx + 1}`}
+                                                    className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-red-700 hover:bg-red-600 hover:text-white border border-slate-300 hover:border-red-600 rounded-lg transition-colors cursor-pointer"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Mobile & Tablet Cards (< xl) */}
+                        <div className="block xl:hidden space-y-3">
+                            {data.cn_items.map((row, idx) => (
+                                <div
+                                    key={idx}
+                                    className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3"
+                                >
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-xs font-bold text-slate-900">
+                                            Baris CN #{idx + 1}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeArrayRow('cn_items', idx, createCnRow)}
+                                            aria-label={`Hapus baris CN ${idx + 1}`}
+                                            className="min-h-[44px] px-2.5 text-xs font-semibold text-red-700 bg-white border border-slate-300 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" /> Hapus
+                                        </button>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div className="sm:col-span-2">
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                Keterangan / Outlet
+                                            </label>
+                                            <input
+                                                type="text"
+                                                list="direksi-outlets"
+                                                value={row.nama_tujuan}
+                                                onChange={(e) =>
+                                                    updateArrayRow('cn_items', idx, 'nama_tujuan', e.target.value)
+                                                }
+                                                placeholder="Mis. RSUD Hayyung Selayar"
+                                                className={inputCls}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                Nilai Inv (Rp)
+                                            </label>
+                                            <RupiahField
+                                                allowDecimal
+                                                placeholder="0,00"
+                                                value={row.nilai_inv}
+                                                onChange={(val) =>
+                                                    updateArrayRow('cn_items', idx, 'nilai_inv', val)
+                                                }
+                                                ariaLabel={`Nilai Invoice CN baris ${idx + 1}`}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                Nilai CN (Rp)
+                                            </label>
+                                            <RupiahField
+                                                allowDecimal
+                                                placeholder="0,00"
+                                                value={row.nilai_cn}
+                                                onChange={(val) =>
+                                                    updateArrayRow('cn_items', idx, 'nilai_cn', val)
+                                                }
+                                                ariaLabel={`Nilai CN baris ${idx + 1}`}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                Tanggal Bayar
+                                            </label>
+                                            <input
+                                                type="date"
+                                                value={row.tanggal_bayar}
+                                                onChange={(e) =>
+                                                    updateArrayRow('cn_items', idx, 'tanggal_bayar', e.target.value)
+                                                }
+                                                className={inputCls}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                TF / CASH
+                                            </label>
+                                            <select
+                                                value={row.metode_bayar || 'TF'}
+                                                onChange={(e) =>
+                                                    updateArrayRow('cn_items', idx, 'metode_bayar', e.target.value)
+                                                }
+                                                className={inputCls}
+                                            >
+                                                <option value="TF">TF</option>
+                                                <option value="CASH">CASH</option>
+                                            </select>
+                                        </div>
+                                        <div className="sm:col-span-2">
+                                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                                Keterangan Detail
+                                            </label>
+                                            <textarea
+                                                rows={2}
+                                                value={row.keterangan}
+                                                onChange={(e) =>
+                                                    updateArrayRow('cn_items', idx, 'keterangan', e.target.value)
+                                                }
+                                                placeholder="Detail rekening / persentase CN..."
+                                                className="w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                            <button
+                                type="button"
+                                onClick={() => addArrayRow('cn_items', createCnRow)}
+                                className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                                <Plus className="w-4 h-4" /> Tambah Baris CN
+                            </button>
+                            <div className="text-right text-xs sm:text-sm space-y-0.5 tabular-nums">
+                                <div className="text-slate-600">
+                                    Total Nilai Inv:{' '}
+                                    <span className="font-semibold text-slate-800">
+                                        {formatRupiah(totals.totalCnInvoice)}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-slate-600 font-medium mr-2">Grand Total Nilai CN:</span>
+                                    <span className="font-bold text-slate-900">
+                                        {formatRupiah(totals.totalCn)}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 {/* REKAPITULASI KEBUTUHAN DAN SALDO */}
                 <section className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                     <div className="px-5 py-3.5 bg-slate-900 text-white">
@@ -1208,6 +1541,17 @@ export default function Form({
                                 <span>04. Total Kebutuhan Operasional</span>
                                 <span className="font-semibold text-slate-900 tabular-nums">
                                     {formatRupiah(totals.totalOperational)}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4">
+                                <span>
+                                    05. Total Pengajuan CN
+                                    <span className="text-xs text-slate-600 block sm:inline sm:ml-1.5">
+                                        (Total Nilai Inv: {formatRupiah(totals.totalCnInvoice)})
+                                    </span>
+                                </span>
+                                <span className="font-semibold text-slate-900 tabular-nums shrink-0">
+                                    {formatRupiah(totals.totalCn)}
                                 </span>
                             </div>
                         </div>
