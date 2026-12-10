@@ -14,18 +14,15 @@ import {
 import { promptDeleteDireksi } from '@/Utils/direksiActions';
 import {
     Calendar,
-    CheckCircle2,
     ChevronDown,
+    ChevronRight,
     ChevronUp,
-    Clock,
     Edit,
     Eye,
     FileText,
-    Filter,
     Landmark,
-    Layers,
-    ListChecks,
     Plus,
+    Search,
     SlidersHorizontal,
     Trash2,
     X,
@@ -34,6 +31,12 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
 dayjs.locale('id');
+
+function shortStatusLabel(status) {
+    if (status === 'approved') return 'Disetujui';
+    if (status === 'partial') return 'Sebagian';
+    return 'Belum';
+}
 
 export default function Index({
     auth,
@@ -61,7 +64,7 @@ export default function Index({
     const [search, setSearch] = useState(filters.search || '');
     const [company, setCompany] = useState(filters.company || '');
     const [month, setMonth] = useState(filters.month || '');
-    const [showMobileFilter, setShowMobileFilter] = useState(false);
+    const [showFilters, setShowFilters] = useState(Boolean(filters.company || filters.month));
     const [busyId, setBusyId] = useState(null);
 
     useEffect(() => {
@@ -69,7 +72,7 @@ export default function Index({
         setSearch(filters.search || '');
         setCompany(filters.company || '');
         setMonth(filters.month || '');
-        setShowMobileFilter(false);
+        setShowFilters(Boolean(filters.company || filters.month));
     }, [viewMode, filters.tab, filters.search, filters.company, filters.month]);
 
     const rows = requests?.data || [];
@@ -108,92 +111,375 @@ export default function Index({
         navigateWithFilters({ search: '', company: '', month: '' });
     };
 
-    const kpiCards = isRiwayat
-        ? [
-              {
-                  key: 'pending',
-                  label: 'Belum Disetujui',
-                  value: summary?.pending || 0,
-                  sub: formatRupiah(summary?.pending_amount || 0),
-                  icon: Clock,
-              },
-              {
-                  key: 'partial',
-                  label: 'Sebagian ACC',
-                  value: summary?.partial || 0,
-                  sub: 'Sebagian item ON',
-                  icon: ListChecks,
-              },
-              {
-                  key: 'approved',
-                  label: 'Disetujui Semua',
-                  value: summary?.approved || 0,
-                  sub: `ACC ${formatRupiah(summary?.approved_amount || 0)}`,
-                  icon: CheckCircle2,
-              },
-              {
-                  key: 'all',
-                  label: 'Total Pengajuan',
-                  value: summary?.total || 0,
-                  sub: `Diajukan ${formatRupiah(summary?.submitted_amount || 0)}`,
-                  icon: Layers,
-              },
-          ]
-        : [
-              {
-                  key: 'all',
-                  label: 'Total Pengajuan',
-                  value: summary?.total || 0,
-                  sub: `Diajukan ${formatRupiah(summary?.submitted_amount || 0)}`,
-                  icon: Layers,
-              },
-              {
-                  key: 'pending',
-                  label: 'Belum Disetujui',
-                  value: summary?.pending || 0,
-                  sub: formatRupiah(summary?.pending_amount || 0),
-                  icon: Clock,
-              },
-              {
-                  key: 'partial',
-                  label: 'Sebagian ACC',
-                  value: summary?.partial || 0,
-                  sub: 'Sebagian item ON',
-                  icon: ListChecks,
-              },
-              {
-                  key: 'approved',
-                  label: 'Disetujui Semua',
-                  value: summary?.approved || 0,
-                  sub: `ACC ${formatRupiah(summary?.approved_amount || 0)}`,
-                  icon: CheckCircle2,
-              },
-          ];
-
     const tabs = [
-        { key: 'all', label: `Semua (${summary?.total || 0})` },
-        { key: 'pending', label: `Belum (${summary?.pending || 0})` },
-        { key: 'partial', label: `Sebagian ACC (${summary?.partial || 0})` },
-        { key: 'approved', label: `Disetujui Semua (${summary?.approved || 0})` },
+        { key: 'all', label: 'Semua', count: summary?.total || 0 },
+        { key: 'pending', label: 'Belum', count: summary?.pending || 0 },
+        { key: 'partial', label: 'Sebagian', count: summary?.partial || 0 },
+        { key: 'approved', label: 'Disetujui', count: summary?.approved || 0 },
     ];
 
     const pageTitle = isRiwayat ? 'Riwayat Pengajuan' : 'Pengajuan + Histori';
-
-    const getInitials = (name = '') => {
-        const parts = String(name || '')
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean);
-        if (parts.length === 0) return '?';
-        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    };
 
     const deleteCallbacks = {
         onStart: (id) => setBusyId(id),
         onFinish: () => setBusyId(null),
     };
 
+    if (isRiwayat) {
+        return (
+            <AuthenticatedLayout
+                user={currentAuth.user}
+                header={
+                    <h2 className="font-semibold text-lg sm:text-xl text-slate-900 leading-tight">
+                        Riwayat Pengajuan
+                    </h2>
+                }
+            >
+                <Head title="Riwayat Pengajuan - Direksi" />
+
+                <div className="max-w-5xl mx-auto py-2 space-y-4">
+                    {/* Compact Summary Strip */}
+                    <div className="bg-slate-900 text-white rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-slate-800 grid grid-cols-2 gap-4 items-center">
+                        <div className="min-w-0">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
+                                Belum ACC
+                            </span>
+                            <span className="text-2xl sm:text-3xl font-black text-white tabular-nums block mt-0.5">
+                                {summary?.pending || 0}
+                            </span>
+                        </div>
+                        <div className="min-w-0 text-right border-l border-slate-700 pl-4">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
+                                Total ACC
+                            </span>
+                            <span className="text-lg sm:text-2xl font-black text-white tabular-nums block mt-1 truncate">
+                                {formatRupiah(summary?.approved_amount || 0)}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Single Unified Filter + List Surface */}
+                    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                        <div className="p-3.5 sm:p-5 border-b border-slate-200 space-y-3">
+                            {/* Single-row Status Tabs (no duplicate KPI cards) */}
+                            <div
+                                role="tablist"
+                                aria-label="Filter status pengajuan"
+                                className="flex items-center gap-1.5 overflow-x-auto"
+                            >
+                                {tabs.map((tab) => {
+                                    const isActive = activeTab === tab.key;
+                                    return (
+                                        <button
+                                            key={tab.key}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={isActive}
+                                            onClick={() => handleTabChange(tab.key)}
+                                            className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
+                                                isActive
+                                                    ? 'bg-blue-600 text-white'
+                                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                            }`}
+                                        >
+                                            {tab.label} ({tab.count})
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Clean Search + Optional Filter Drawer */}
+                            <form onSubmit={handleFilterSubmit} className="space-y-2.5">
+                                <div className="flex items-center gap-2">
+                                    <div className="relative flex-1 min-w-0">
+                                        <Search
+                                            className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                            aria-hidden="true"
+                                        />
+                                        <TextInput
+                                            type="text"
+                                            value={search}
+                                            onChange={(e) => setSearch(e.target.value)}
+                                            placeholder="Cari PT, pengaju, atau nomor..."
+                                            aria-label="Cari pengajuan"
+                                            className="w-full min-h-[44px] pl-9 pr-9 text-sm rounded-xl border-slate-300"
+                                        />
+                                        {search && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setSearch('');
+                                                    navigateWithFilters({ search: '' });
+                                                }}
+                                                aria-label="Hapus pencarian"
+                                                className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-600 hover:text-slate-900 rounded-lg cursor-pointer"
+                                            >
+                                                <X className="w-4 h-4" />
+                                            </button>
+                                        )}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowFilters((v) => !v)}
+                                        aria-expanded={showFilters}
+                                        className={`min-h-[44px] px-3.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 border shrink-0 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                            activeFilterCount > 0 || showFilters
+                                                ? 'bg-slate-900 text-white border-slate-900'
+                                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                                        }`}
+                                    >
+                                        <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+                                        <span className="hidden sm:inline">Filter</span>
+                                        {activeFilterCount > 0 && (
+                                            <span className="tabular-nums">({activeFilterCount})</span>
+                                        )}
+                                    </button>
+                                </div>
+
+                                {showFilters && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                                        <CustomSelect
+                                            value={company}
+                                            onChange={(val) => setCompany(val)}
+                                            options={companyOptions}
+                                        />
+                                        <input
+                                            type="month"
+                                            value={month}
+                                            onChange={(e) => setMonth(e.target.value)}
+                                            aria-label="Filter bulan"
+                                            className="min-h-[44px] px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600"
+                                        />
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="submit"
+                                                className="flex-1 min-h-[44px] px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                                            >
+                                                Terapkan
+                                            </button>
+                                            {hasActiveFilters && (
+                                                <button
+                                                    type="button"
+                                                    onClick={handleResetFilters}
+                                                    className="min-h-[44px] px-3.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                                                >
+                                                    Reset
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </form>
+                        </div>
+
+                        {/* Mobile Tap-Friendly List */}
+                        <div className="block md:hidden divide-y divide-slate-200">
+                            {rows.length > 0 ? (
+                                rows.map((rec) => {
+                                    const m = rec.metrics || computeDireksiRecordMetrics(rec);
+                                    const statusMeta = getDireksiStatusMeta(m.derived_status);
+                                    const hasApproved = m.approved_items > 0;
+
+                                    return (
+                                        <Link
+                                            key={rec.id}
+                                            href={route('direksi.riwayat.show', rec.id)}
+                                            className="block p-4 active:bg-slate-100 hover:bg-slate-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <p className="text-sm font-bold text-slate-900 leading-snug">
+                                                    {rec.company_name}
+                                                </p>
+                                                <span
+                                                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${statusMeta.badgeClass}`}
+                                                >
+                                                    {shortStatusLabel(m.derived_status)}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs text-slate-600 mt-1">
+                                                {rec.budget_date
+                                                    ? dayjs(rec.budget_date).format('DD MMM YYYY')
+                                                    : '-'}
+                                                {' · '}
+                                                {rec.requester?.name || '-'}
+                                            </p>
+                                            <div className="flex items-end justify-between gap-2 mt-3">
+                                                <div className="min-w-0 tabular-nums">
+                                                    <span
+                                                        className={`text-base font-black block truncate ${
+                                                            hasApproved ? 'text-blue-700' : 'text-slate-900'
+                                                        }`}
+                                                    >
+                                                        {formatRupiah(
+                                                            hasApproved
+                                                                ? m.approved_grand_total
+                                                                : m.submitted_grand_total
+                                                        )}
+                                                    </span>
+                                                    {hasApproved && m.approved_items < m.total_items && (
+                                                        <span className="text-[11px] text-slate-600 block">
+                                                            dari {formatRupiah(m.submitted_grand_total)}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 tabular-nums shrink-0">
+                                                    <span>
+                                                        {m.approved_items}/{m.total_items} ON
+                                                    </span>
+                                                    <ChevronRight className="w-4 h-4 text-slate-600" aria-hidden="true" />
+                                                </div>
+                                            </div>
+                                        </Link>
+                                    );
+                                })
+                            ) : (
+                                <div className="p-6">
+                                    <EmptyDireksiState
+                                        hasActiveFilters={hasActiveFilters}
+                                        onReset={handleResetFilters}
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Desktop Clean 5-Column List */}
+                        <div className="hidden md:block overflow-x-auto">
+                            <table className="w-full text-left text-sm">
+                                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold">
+                                    <tr>
+                                        <th className="px-5 py-3">Perusahaan & Tanggal</th>
+                                        <th className="px-4 py-3">Pengaju</th>
+                                        <th className="px-4 py-3 text-right">Nominal</th>
+                                        <th className="px-4 py-3">Status</th>
+                                        <th className="px-4 py-3 text-right w-24"></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-200">
+                                    {rows.length > 0 ? (
+                                        rows.map((rec) => {
+                                            const m = rec.metrics || computeDireksiRecordMetrics(rec);
+                                            const statusMeta = getDireksiStatusMeta(m.derived_status);
+                                            const hasApproved = m.approved_items > 0;
+
+                                            return (
+                                                <tr
+                                                    key={rec.id}
+                                                    onClick={(e) => {
+                                                        if (!e.target.closest('a') && !e.target.closest('button')) {
+                                                            router.get(route('direksi.riwayat.show', rec.id));
+                                                        }
+                                                    }}
+                                                    className="hover:bg-slate-50 cursor-pointer transition-colors"
+                                                >
+                                                    <td className="px-5 py-4">
+                                                        <div className="font-bold text-slate-900">
+                                                            {rec.company_name}
+                                                        </div>
+                                                        <div className="text-xs text-slate-600 mt-0.5 tabular-nums">
+                                                            {rec.budget_date
+                                                                ? dayjs(rec.budget_date).format('DD MMM YYYY')
+                                                                : '-'}
+                                                            {' · '}
+                                                            {rec.reference_number}
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-4 text-slate-800 font-medium whitespace-nowrap">
+                                                        {rec.requester?.name || '-'}
+                                                    </td>
+                                                    <td className="px-4 py-4 text-right whitespace-nowrap tabular-nums">
+                                                        <div
+                                                            className={`font-bold ${
+                                                                hasApproved ? 'text-blue-700' : 'text-slate-900'
+                                                            }`}
+                                                        >
+                                                            {formatRupiah(
+                                                                hasApproved
+                                                                    ? m.approved_grand_total
+                                                                    : m.submitted_grand_total
+                                                            )}
+                                                        </div>
+                                                        {hasApproved && m.approved_items < m.total_items && (
+                                                            <div className="text-xs text-slate-600 mt-0.5">
+                                                                dari {formatRupiah(m.submitted_grand_total)}
+                                                            </div>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-4 whitespace-nowrap">
+                                                        <div className="inline-flex items-center gap-2">
+                                                            <span
+                                                                className={`px-2.5 py-1 rounded-md text-xs font-bold ${statusMeta.badgeClass}`}
+                                                            >
+                                                                {shortStatusLabel(m.derived_status)}
+                                                            </span>
+                                                            <span className="text-xs font-semibold text-slate-700 tabular-nums">
+                                                                {m.approved_items}/{m.total_items} ON
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                    <td
+                                                        className="px-4 py-4 text-right whitespace-nowrap"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    >
+                                                        <div className="inline-flex items-center gap-1.5">
+                                                            {canDownloadPdf && (
+                                                                <ExportDropdown
+                                                                    pdfRoute={route('direksi.pdf', rec.id)}
+                                                                    defaultOrientation="landscape"
+                                                                    trigger={
+                                                                        <button
+                                                                            type="button"
+                                                                            title="PDF"
+                                                                            aria-label={`Unduh PDF ${rec.reference_number}`}
+                                                                            className="p-2 text-slate-700 hover:text-red-700 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors"
+                                                                        >
+                                                                            <FileText className="w-4 h-4" />
+                                                                        </button>
+                                                                    }
+                                                                />
+                                                            )}
+                                                            <Link
+                                                                href={route('direksi.riwayat.show', rec.id)}
+                                                                aria-label={`Buka ${rec.reference_number}`}
+                                                                className="p-2 text-slate-700 hover:text-blue-700 hover:bg-slate-100 rounded-lg inline-flex items-center transition-colors"
+                                                            >
+                                                                <ChevronRight className="w-5 h-5" />
+                                                            </Link>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    ) : (
+                                        <tr>
+                                            <td colSpan={5} className="p-6">
+                                                <EmptyDireksiState
+                                                    hasActiveFilters={hasActiveFilters}
+                                                    onReset={handleResetFilters}
+                                                />
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {requests?.links && rows.length > 0 && (
+                            <div className="px-4 py-3 border-t border-slate-200">
+                                <Pagination
+                                    links={requests.links}
+                                    from={requests.from}
+                                    to={requests.to}
+                                    total={requests.total}
+                                />
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </AuthenticatedLayout>
+        );
+    }
+
+    // Sub-menu: Pengajuan + Histori
     return (
         <AuthenticatedLayout
             user={currentAuth.user}
@@ -202,75 +488,25 @@ export default function Index({
             <Head title={`${pageTitle} - Direksi`} />
 
             <div className="py-2 space-y-5">
-                {/* Dark Executive Header Band */}
                 <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-6 border border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5 min-w-0">
                         <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
                             <Landmark className="w-5 h-5 text-white" aria-hidden="true" />
                         </div>
                         <h1 className="text-lg sm:text-xl font-bold text-white leading-snug truncate">
-                            {isRiwayat
-                                ? 'Riwayat Pengajuan Direksi'
-                                : 'Pengajuan & Histori Direksi'}
+                            Pengajuan & Histori Direksi
                         </h1>
                     </div>
-                    {!isRiwayat && (
-                        <Link
-                            href={route('direksi.create')}
-                            className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 shrink-0"
-                        >
-                            <Plus className="w-4 h-4" aria-hidden="true" />
-                            <span>Buat Pengajuan</span>
-                        </Link>
-                    )}
+                    <Link
+                        href={route('direksi.create')}
+                        className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 shrink-0"
+                    >
+                        <Plus className="w-4 h-4" aria-hidden="true" />
+                        <span>Buat Pengajuan</span>
+                    </Link>
                 </div>
 
-                {/* Monochrome KPI Filter Cards */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    {kpiCards.map((card) => {
-                        const Icon = card.icon;
-                        const isActive = activeTab === card.key;
-                        return (
-                            <button
-                                key={card.key}
-                                type="button"
-                                onClick={() => handleTabChange(card.key)}
-                                className={`text-left bg-white p-3.5 sm:p-4 rounded-2xl border shadow-sm transition-all active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                                    isActive
-                                        ? 'border-blue-600 ring-1 ring-blue-600'
-                                        : 'border-slate-200 hover:border-slate-300'
-                                }`}
-                            >
-                                <div className="flex items-start justify-between gap-2">
-                                    <div className="min-w-0">
-                                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 truncate">
-                                            {card.label}
-                                        </p>
-                                        <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-1 tabular-nums">
-                                            {card.value}
-                                        </p>
-                                    </div>
-                                    <div
-                                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                                            isActive
-                                                ? 'bg-blue-600 text-white'
-                                                : 'bg-slate-100 text-slate-700'
-                                        }`}
-                                    >
-                                        <Icon className="w-4 h-4" aria-hidden="true" />
-                                    </div>
-                                </div>
-                                <p className="text-xs text-slate-600 mt-2 truncate tabular-nums">
-                                    {card.sub}
-                                </p>
-                            </button>
-                        );
-                    })}
-                </div>
-
-                {/* Main List Surface */}
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-3.5 sm:p-6 space-y-4">
-                    {/* Tabs + Search/Filter */}
                     <div className="flex flex-col gap-3">
                         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                             {tabs.map((tab) => {
@@ -280,13 +516,13 @@ export default function Index({
                                         key={tab.key}
                                         type="button"
                                         onClick={() => handleTabChange(tab.key)}
-                                        className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                        className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
                                             isActive
                                                 ? 'bg-blue-600 text-white'
                                                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                                         }`}
                                     >
-                                        {tab.label}
+                                        {tab.label} ({tab.count})
                                     </button>
                                 );
                             })}
@@ -302,11 +538,7 @@ export default function Index({
                                         type="text"
                                         value={search}
                                         onChange={(e) => setSearch(e.target.value)}
-                                        placeholder={
-                                            isRiwayat
-                                                ? 'Cari no. pengajuan, PT, pengaju...'
-                                                : 'Cari no. pengajuan atau PT...'
-                                        }
+                                        placeholder="Cari no. pengajuan atau PT..."
                                         aria-label="Cari pengajuan Direksi"
                                         className="w-full min-h-[44px] lg:min-h-[40px] text-sm pr-9 rounded-lg border-slate-300"
                                     />
@@ -326,16 +558,15 @@ export default function Index({
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={() => setShowMobileFilter((v) => !v)}
+                                    onClick={() => setShowFilters((v) => !v)}
                                     className={`lg:hidden min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 border shrink-0 cursor-pointer ${
-                                        activeFilterCount > 0 || showMobileFilter
+                                        activeFilterCount > 0 || showFilters
                                             ? 'bg-blue-600 text-white border-blue-600'
                                             : 'bg-white text-slate-700 border-slate-300'
                                     }`}
                                 >
-                                    <Filter className="w-4 h-4" />
                                     <span>Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
-                                    {showMobileFilter ? (
+                                    {showFilters ? (
                                         <ChevronUp className="w-4 h-4" />
                                     ) : (
                                         <ChevronDown className="w-4 h-4" />
@@ -345,7 +576,7 @@ export default function Index({
 
                             <div
                                 className={`${
-                                    showMobileFilter ? 'grid' : 'hidden lg:flex'
+                                    showFilters ? 'grid' : 'hidden lg:flex'
                                 } grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-2 shrink-0`}
                             >
                                 <div className="lg:w-48">
@@ -383,18 +614,14 @@ export default function Index({
                         </form>
                     </div>
 
-                    {/* Mobile Stacked Cards */}
+                    {/* Mobile Cards */}
                     <div className="block md:hidden space-y-3">
                         {rows.length > 0 ? (
                             rows.map((rec) => {
                                 const m = rec.metrics || computeDireksiRecordMetrics(rec);
                                 const statusMeta = getDireksiStatusMeta(m.derived_status);
                                 const filledSections = getDireksiSectionCounts(rec).filter((s) => s.count > 0);
-                                const canEdit = !isRiwayat && m.approved_items === 0;
-                                const pct =
-                                    m.total_items > 0
-                                        ? Math.round((m.approved_items / m.total_items) * 100)
-                                        : 0;
+                                const canEdit = m.approved_items === 0;
                                 const isBusy = busyId === rec.id;
 
                                 return (
@@ -405,82 +632,56 @@ export default function Index({
                                                 router.get(route(detailRouteName, rec.id));
                                             }
                                         }}
-                                        className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 cursor-pointer active:scale-[0.99] transition"
+                                        className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 cursor-pointer"
                                     >
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">
                                                 <p className="text-sm font-bold text-slate-900 truncate">
-                                                    {rec.reference_number}
+                                                    {rec.company_name}
                                                 </p>
-                                                <p className="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
+                                                <p className="text-xs text-slate-600 flex items-center gap-1 mt-0.5 tabular-nums">
                                                     <Calendar className="w-3.5 h-3.5 shrink-0" />
                                                     <span>
                                                         {rec.budget_date
                                                             ? dayjs(rec.budget_date).format('DD MMM YYYY')
                                                             : '-'}
+                                                        {' · '}
+                                                        {rec.reference_number}
                                                     </span>
                                                 </p>
                                             </div>
                                             <span
-                                                className={`px-2.5 py-1 rounded-md text-[11px] font-bold shrink-0 ${statusMeta.badgeClass}`}
+                                                className={`px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${statusMeta.badgeClass}`}
                                             >
-                                                {statusMeta.label}
+                                                {shortStatusLabel(m.derived_status)}
                                             </span>
                                         </div>
 
-                                        <div className="text-xs text-slate-700 space-y-1.5">
-                                            <p className="font-semibold text-slate-900">{rec.company_name}</p>
-                                            {isRiwayat && (
-                                                <p className="text-slate-600">
-                                                    Pengaju:{' '}
-                                                    <span className="font-semibold text-slate-900">
-                                                        {rec.requester?.name || '-'}
-                                                    </span>
-                                                    {rec.division?.name ? ` (${rec.division.name})` : ''}
-                                                </p>
-                                            )}
-                                            <div className="space-y-1">
-                                                <div className="flex items-center justify-between text-[11px] text-slate-700 tabular-nums">
-                                                    <span className="font-semibold">Item disetujui (ON)</span>
-                                                    <span className="font-bold text-slate-900">
-                                                        {m.approved_items} / {m.total_items} ({pct}%)
-                                                    </span>
-                                                </div>
-                                                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                                                    <div
-                                                        className={`h-full rounded-full transition-all ${
-                                                            pct === 100 ? 'bg-emerald-700' : 'bg-blue-600'
-                                                        }`}
-                                                        style={{ width: `${pct}%` }}
-                                                    />
-                                                </div>
-                                            </div>
-                                            <div className="flex flex-wrap gap-1.5 pt-0.5">
-                                                {filledSections.map((sec) => (
-                                                    <span
-                                                        key={sec.code}
-                                                        className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 rounded text-[11px] font-medium tabular-nums"
-                                                    >
-                                                        {sec.code} {sec.name}: {sec.approved}/{sec.count}
-                                                    </span>
-                                                ))}
-                                            </div>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {filledSections.map((sec) => (
+                                                <span
+                                                    key={sec.code}
+                                                    className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 rounded text-[11px] font-medium tabular-nums"
+                                                >
+                                                    {sec.code} {sec.name}: {sec.approved}/{sec.count}
+                                                </span>
+                                            ))}
                                         </div>
 
-                                        <div className="grid grid-cols-2 gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                                        <div className="grid grid-cols-2 gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded-xl tabular-nums">
                                             <div className="min-w-0">
                                                 <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
                                                     Diajukan
                                                 </span>
-                                                <span className="block text-sm font-bold text-slate-800 mt-0.5 tabular-nums truncate">
+                                                <span className="block text-sm font-bold text-slate-800 mt-0.5 truncate">
                                                     {formatRupiah(m.submitted_grand_total)}
                                                 </span>
                                             </div>
                                             <div className="min-w-0 border-l border-slate-200 pl-2.5">
                                                 <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                                                    Disetujui (ON)
+                                                    ACC ({m.approved_items}/{m.total_items})
                                                 </span>
-                                                <span className="block text-sm font-black text-blue-700 mt-0.5 tabular-nums truncate">
+                                                <span className="block text-sm font-black text-blue-700 mt-0.5 truncate">
                                                     {formatRupiah(m.approved_grand_total)}
                                                 </span>
                                             </div>
@@ -491,20 +692,11 @@ export default function Index({
                                             onClick={(e) => e.stopPropagation()}
                                         >
                                             <Link
-                                                href={route(detailRouteName, rec.id)}
+                                                href={route('direksi.show', rec.id)}
                                                 className="flex-1 min-h-[44px] px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5"
                                             >
-                                                {isRiwayat ? (
-                                                    <>
-                                                        <SlidersHorizontal className="w-4 h-4" />
-                                                        <span>Atur ON/OFF Item</span>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Eye className="w-4 h-4" />
-                                                        <span>Lihat Detail</span>
-                                                    </>
-                                                )}
+                                                <Eye className="w-4 h-4" />
+                                                <span>Detail</span>
                                             </Link>
                                             {canEdit && (
                                                 <>
@@ -546,11 +738,7 @@ export default function Index({
                                 );
                             })
                         ) : (
-                            <EmptyDireksiState
-                                isRiwayat={isRiwayat}
-                                hasActiveFilters={hasActiveFilters}
-                                onReset={handleResetFilters}
-                            />
+                            <EmptyDireksiState hasActiveFilters={hasActiveFilters} onReset={handleResetFilters} />
                         )}
                     </div>
 
@@ -559,12 +747,10 @@ export default function Index({
                         <table className="w-full text-left text-sm">
                             <thead className="bg-slate-100 text-slate-600 border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold">
                                 <tr>
-                                    <th className="px-4 py-3">No. & Tgl Anggaran</th>
-                                    <th className="px-4 py-3">Perusahaan / PT</th>
-                                    {isRiwayat && <th className="px-4 py-3">Pengaju</th>}
-                                    <th className="px-4 py-3">Progress Item</th>
-                                    <th className="px-4 py-3 text-right">Total Diajukan</th>
-                                    <th className="px-4 py-3 text-right">Total ACC (ON)</th>
+                                    <th className="px-4 py-3">Perusahaan & Tanggal</th>
+                                    <th className="px-4 py-3">No. Pengajuan</th>
+                                    <th className="px-4 py-3 text-right">Diajukan</th>
+                                    <th className="px-4 py-3 text-right">ACC (ON)</th>
                                     <th className="px-4 py-3">Status</th>
                                     <th className="px-4 py-3 text-center">Aksi</th>
                                 </tr>
@@ -574,12 +760,7 @@ export default function Index({
                                     rows.map((rec) => {
                                         const m = rec.metrics || computeDireksiRecordMetrics(rec);
                                         const statusMeta = getDireksiStatusMeta(m.derived_status);
-                                        const filledSections = getDireksiSectionCounts(rec).filter((s) => s.count > 0);
-                                        const canEdit = !isRiwayat && m.approved_items === 0;
-                                        const pct =
-                                            m.total_items > 0
-                                                ? Math.round((m.approved_items / m.total_items) * 100)
-                                                : 0;
+                                        const canEdit = m.approved_items === 0;
                                         const isBusy = busyId === rec.id;
 
                                         return (
@@ -587,72 +768,21 @@ export default function Index({
                                                 key={rec.id}
                                                 onClick={(e) => {
                                                     if (!e.target.closest('a') && !e.target.closest('button')) {
-                                                        router.get(route(detailRouteName, rec.id));
+                                                        router.get(route('direksi.show', rec.id));
                                                     }
                                                 }}
                                                 className="hover:bg-slate-50 cursor-pointer transition-colors"
                                             >
-                                                <td className="px-4 py-3 whitespace-nowrap">
-                                                    <div className="font-bold text-slate-900">
-                                                        {rec.reference_number}
-                                                    </div>
+                                                <td className="px-4 py-3">
+                                                    <div className="font-bold text-slate-900">{rec.company_name}</div>
                                                     <div className="text-xs text-slate-600 mt-0.5">
                                                         {rec.budget_date
                                                             ? dayjs(rec.budget_date).format('DD MMM YYYY')
                                                             : '-'}
                                                     </div>
                                                 </td>
-                                                <td className="px-4 py-3 text-slate-800 font-medium max-w-[200px]">
-                                                    <div className="truncate" title={rec.company_name}>
-                                                        {rec.company_name}
-                                                    </div>
-                                                    {rec.notes && (
-                                                        <p className="text-xs text-slate-600 truncate mt-0.5" title={rec.notes}>
-                                                            {rec.notes}
-                                                        </p>
-                                                    )}
-                                                </td>
-                                                {isRiwayat && (
-                                                    <td className="px-4 py-3 whitespace-nowrap">
-                                                        <div className="flex items-center gap-2.5">
-                                                            <div className="w-8 h-8 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                                                                {getInitials(rec.requester?.name)}
-                                                            </div>
-                                                            <div className="min-w-0">
-                                                                <div className="font-semibold text-slate-900 text-xs">
-                                                                    {rec.requester?.name || '-'}
-                                                                </div>
-                                                                <div className="text-[11px] text-slate-600">
-                                                                    {rec.division?.name || '-'}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                )}
-                                                <td className="px-4 py-3 min-w-[200px]">
-                                                    <div className="flex items-center gap-2 mb-1.5">
-                                                        <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                                                            <div
-                                                                className={`h-full rounded-full ${
-                                                                    pct === 100 ? 'bg-emerald-700' : 'bg-blue-600'
-                                                                }`}
-                                                                style={{ width: `${pct}%` }}
-                                                            />
-                                                        </div>
-                                                        <span className="text-xs font-bold text-slate-900 tabular-nums whitespace-nowrap">
-                                                            {m.approved_items}/{m.total_items} ON
-                                                        </span>
-                                                    </div>
-                                                    <div className="flex flex-wrap gap-1">
-                                                        {filledSections.map((sec) => (
-                                                            <span
-                                                                key={sec.code}
-                                                                className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 rounded text-[11px] font-medium tabular-nums whitespace-nowrap"
-                                                            >
-                                                                {sec.code}: {sec.approved}/{sec.count}
-                                                            </span>
-                                                        ))}
-                                                    </div>
+                                                <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-800 tabular-nums">
+                                                    {rec.reference_number}
                                                 </td>
                                                 <td className="px-4 py-3 text-right font-semibold text-slate-700 whitespace-nowrap tabular-nums">
                                                     {formatRupiah(m.submitted_grand_total)}
@@ -661,11 +791,16 @@ export default function Index({
                                                     {formatRupiah(m.approved_grand_total)}
                                                 </td>
                                                 <td className="px-4 py-3 whitespace-nowrap">
-                                                    <span
-                                                        className={`inline-block px-2.5 py-1 rounded-md text-xs font-bold ${statusMeta.badgeClass}`}
-                                                    >
-                                                        {statusMeta.label}
-                                                    </span>
+                                                    <div className="inline-flex items-center gap-2">
+                                                        <span
+                                                            className={`px-2.5 py-1 rounded-md text-xs font-bold ${statusMeta.badgeClass}`}
+                                                        >
+                                                            {shortStatusLabel(m.derived_status)}
+                                                        </span>
+                                                        <span className="text-xs font-semibold text-slate-700 tabular-nums">
+                                                            {m.approved_items}/{m.total_items} ON
+                                                        </span>
+                                                    </div>
                                                 </td>
                                                 <td
                                                     className="px-4 py-3 whitespace-nowrap text-center"
@@ -673,24 +808,10 @@ export default function Index({
                                                 >
                                                     <div className="inline-flex items-center justify-center gap-1.5">
                                                         <Link
-                                                            href={route(detailRouteName, rec.id)}
-                                                            className={
-                                                                isRiwayat
-                                                                    ? 'px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 transition-colors'
-                                                                    : 'px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold rounded-lg inline-flex items-center gap-1 transition-colors'
-                                                            }
+                                                            href={route('direksi.show', rec.id)}
+                                                            className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold rounded-lg inline-flex items-center gap-1 transition-colors"
                                                         >
-                                                            {isRiwayat ? (
-                                                                <>
-                                                                    <SlidersHorizontal className="w-3.5 h-3.5" />
-                                                                    <span>Atur ACC</span>
-                                                                </>
-                                                            ) : (
-                                                                <>
-                                                                    <Eye className="w-3.5 h-3.5" />
-                                                                    <span>Detail</span>
-                                                                </>
-                                                            )}
+                                                            <Eye className="w-3.5 h-3.5" /> Detail
                                                         </Link>
                                                         {canDownloadPdf && (
                                                             <ExportDropdown
@@ -699,7 +820,7 @@ export default function Index({
                                                                 trigger={
                                                                     <button
                                                                         type="button"
-                                                                        title="Pratinjau & Unduh PDF"
+                                                                        title="PDF"
                                                                         aria-label="Pratinjau & Unduh PDF"
                                                                         className="p-1.5 text-red-700 hover:bg-slate-100 border border-slate-300 rounded-lg cursor-pointer transition-colors"
                                                                     >
@@ -712,7 +833,7 @@ export default function Index({
                                                             <>
                                                                 <Link
                                                                     href={route('direksi.edit', rec.id)}
-                                                                    title="Edit Pengajuan"
+                                                                    title="Edit"
                                                                     aria-label="Edit Pengajuan"
                                                                     className="p-1.5 text-blue-700 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors"
                                                                 >
@@ -724,7 +845,7 @@ export default function Index({
                                                                     onClick={() =>
                                                                         promptDeleteDireksi(rec, deleteCallbacks)
                                                                     }
-                                                                    title="Hapus Pengajuan"
+                                                                    title="Hapus"
                                                                     aria-label="Hapus Pengajuan"
                                                                     className="p-1.5 text-red-700 hover:bg-red-600 hover:text-white border border-slate-300 hover:border-red-600 rounded-lg cursor-pointer transition-colors disabled:opacity-50"
                                                                 >
@@ -739,9 +860,8 @@ export default function Index({
                                     })
                                 ) : (
                                     <tr>
-                                        <td colSpan={isRiwayat ? 8 : 7} className="p-6">
+                                        <td colSpan={6} className="p-6">
                                             <EmptyDireksiState
-                                                isRiwayat={isRiwayat}
                                                 hasActiveFilters={hasActiveFilters}
                                                 onReset={handleResetFilters}
                                             />
@@ -766,12 +886,9 @@ export default function Index({
     );
 }
 
-function EmptyDireksiState({ isRiwayat, hasActiveFilters, onReset }) {
+function EmptyDireksiState({ hasActiveFilters, onReset }) {
     return (
         <div className="py-10 px-4 text-center bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2.5">
-            <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 inline-flex items-center justify-center mx-auto">
-                <Landmark className="w-5 h-5" aria-hidden="true" />
-            </div>
             <p className="text-sm font-bold text-slate-900">
                 {hasActiveFilters ? 'Data tidak ditemukan' : 'Belum ada pengajuan'}
             </p>
@@ -779,7 +896,7 @@ function EmptyDireksiState({ isRiwayat, hasActiveFilters, onReset }) {
                 <button
                     type="button"
                     onClick={onReset}
-                    className="min-h-[40px] px-4 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg cursor-pointer"
                 >
                     Reset Filter
                 </button>
