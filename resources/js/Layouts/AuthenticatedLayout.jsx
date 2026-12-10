@@ -290,10 +290,22 @@ export default function Authenticated({ user, header, children }) {
         },
         {
             name: 'Direksi',
-            href: route('direksi.index'),
             icon: Landmark,
             active: url.startsWith('/direksi'),
-            show: hasFeature('Menu Direksi'),
+            children: [
+                {
+                    name: 'Pengajuan + Histori',
+                    href: route('direksi.pengajuan'),
+                    active: url.startsWith('/direksi') && !url.startsWith('/direksi/riwayat'),
+                    show: hasFeature('Pengajuan Direksi'),
+                },
+                {
+                    name: 'Riwayat Pengajuan',
+                    href: route('direksi.riwayat'),
+                    active: url.startsWith('/direksi/riwayat'),
+                    show: hasFeature('Riwayat Pengajuan Direksi'),
+                },
+            ],
         },
         {
             name: 'Logistik', icon: Truck,

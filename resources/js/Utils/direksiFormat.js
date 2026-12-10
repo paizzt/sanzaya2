@@ -72,6 +72,13 @@ export const formatQty = (value) => {
     }).format(num);
 };
 
+export const itemIsApproved = (row, recordStatus = 'pending') => {
+    if (row && Object.prototype.hasOwnProperty.call(row, 'approved')) {
+        return Boolean(row.approved);
+    }
+    return recordStatus === 'approved';
+};
+
 export const computeDireksiTotals = ({
     tradingCashItems = [],
     supplierDebtItems = [],
@@ -103,46 +110,174 @@ export const computeDireksiTotals = ({
     };
 };
 
+export const computeDireksiRecordMetrics = (record) => {
+    const recordStatus = String(record?.status || 'pending');
+    const tcRows = Array.isArray(record?.trading_cash_items) ? record.trading_cash_items : [];
+    const sdRows = Array.isArray(record?.supplier_debt_items) ? record.supplier_debt_items : [];
+    const edRows = Array.isArray(record?.expedition_debt_items) ? record.expedition_debt_items : [];
+    const opGroups = Array.isArray(record?.operational_groups) ? record.operational_groups : [];
+
+    let tcApproved = 0;
+    let tcSubmittedAmt = 0;
+    let tcApprovedAmt = 0;
+    tcRows.forEach((row) => {
+        const amt = toNumber(row?.total_pengajuan);
+        tcSubmittedAmt += amt;
+        if (itemIsApproved(row, recordStatus)) {
+            tcApproved += 1;
+            tcApprovedAmt += amt;
+        }
+    });
+
+    let sdApproved = 0;
+    let sdSubmittedDebt = 0;
+    let sdApprovedDebt = 0;
+    let sdSubmittedReal = 0;
+    let sdApprovedReal = 0;
+    sdRows.forEach((row) => {
+        const debt = toNumber(row?.total_hutang);
+        const real = toNumber(row?.rencana_realisasi);
+        sdSubmittedDebt += debt;
+        sdSubmittedReal += real;
+        if (itemIsApproved(row, recordStatus)) {
+            sdApproved += 1;
+            sdApprovedDebt += debt;
+            sdApprovedReal += real;
+        }
+    });
+
+    let edApproved = 0;
+    let edSubmittedAmt = 0;
+    let edApprovedAmt = 0;
+    edRows.forEach((row) => {
+        const amt = toNumber(row?.total_hutang);
+        edSubmittedAmt += amt;
+        if (itemIsApproved(row, recordStatus)) {
+            edApproved += 1;
+            edApprovedAmt += amt;
+        }
+    });
+
+    let opTotal = 0;
+    let opApproved = 0;
+    let opSubmittedAmt = 0;
+    let opApprovedAmt = 0;
+    opGroups.forEach((group) => {
+        (group?.items || []).forEach((row) => {
+            opTotal += 1;
+            const amt = toNumber(row?.nominal);
+            opSubmittedAmt += amt;
+            if (itemIsApproved(row, recordStatus)) {
+                opApproved += 1;
+                opApprovedAmt += amt;
+            }
+        });
+    });
+
+    const totalItems = tcRows.length + sdRows.length + edRows.length + opTotal;
+    const approvedItems = tcApproved + sdApproved + edApproved + opApproved;
+    const submittedGrand = tcSubmittedAmt + sdSubmittedReal + edSubmittedAmt + opSubmittedAmt;
+    const approvedGrand = tcApprovedAmt + sdApprovedReal + edApprovedAmt + opApprovedAmt;
+    const balance = toNumber(record?.current_balance);
+
+    let derivedStatus = 'pending';
+    if (totalItems > 0 && approvedItems === totalItems) {
+        derivedStatus = 'approved';
+    } else if (approvedItems > 0) {
+        derivedStatus = 'partial';
+    }
+
+    return {
+        total_items: totalItems,
+        approved_items: approvedItems,
+        sections: {
+            trading_cash: {
+                total: tcRows.length,
+                approved: tcApproved,
+                submitted_amount: tcSubmittedAmt,
+                approved_amount: tcApprovedAmt,
+            },
+            supplier_debt: {
+                total: sdRows.length,
+                approved: sdApproved,
+                submitted_debt: sdSubmittedDebt,
+                approved_debt: sdApprovedDebt,
+                submitted_amount: sdSubmittedReal,
+                approved_amount: sdApprovedReal,
+            },
+            expedition_debt: {
+                total: edRows.length,
+                approved: edApproved,
+                submitted_amount: edSubmittedAmt,
+                approved_amount: edApprovedAmt,
+            },
+            operational: {
+                total: opTotal,
+                approved: opApproved,
+                submitted_amount: opSubmittedAmt,
+                approved_amount: opApprovedAmt,
+            },
+        },
+        submitted_grand_total: submittedGrand,
+        approved_grand_total: approvedGrand,
+        current_balance: balance,
+        submitted_remaining_balance: balance - submittedGrand,
+        approved_remaining_balance: balance - approvedGrand,
+        derived_status: derivedStatus,
+    };
+};
+
 export const getDireksiStatusMeta = (status) => {
     switch (status) {
         case 'approved':
-            return { label: 'Disetujui', badgeClass: 'bg-emerald-700 text-white', dotClass: 'bg-emerald-700' };
-        case 'revision':
-            return { label: 'Perlu Revisi', badgeClass: 'bg-amber-700 text-white', dotClass: 'bg-amber-700' };
-        case 'rejected':
-            return { label: 'Ditolak', badgeClass: 'bg-red-600 text-white', dotClass: 'bg-red-600' };
+            return { label: 'Disetujui Semua', badgeClass: 'bg-emerald-700 text-white', dotClass: 'bg-emerald-700' };
+        case 'partial':
+            return { label: 'Sebagian ACC', badgeClass: 'bg-blue-600 text-white', dotClass: 'bg-blue-600' };
         case 'pending':
         default:
-            return { label: 'Menunggu ACC', badgeClass: 'bg-amber-700 text-white', dotClass: 'bg-amber-700' };
+            return { label: 'Belum Disetujui', badgeClass: 'bg-amber-700 text-white', dotClass: 'bg-amber-700' };
     }
 };
 
 export const getDireksiSectionCounts = (record) => {
-    const c1 = Array.isArray(record?.trading_cash_items) ? record.trading_cash_items.length : 0;
-    const c2 = Array.isArray(record?.supplier_debt_items) ? record.supplier_debt_items.length : 0;
-    const c3 = Array.isArray(record?.expedition_debt_items) ? record.expedition_debt_items.length : 0;
-    const c4 = Array.isArray(record?.operational_groups)
-        ? record.operational_groups.reduce((acc, g) => acc + (Array.isArray(g.items) ? g.items.length : 0), 0)
-        : 0;
-
+    const metrics = computeDireksiRecordMetrics(record);
     return [
-        { code: '01', name: 'Trading Cash', count: c1 },
-        { code: '02', name: 'Hutang Penyedia', count: c2 },
-        { code: '03', name: 'Ekspedisi', count: c3 },
-        { code: '04', name: 'Operasional', count: c4 },
+        {
+            code: '01',
+            name: 'Trading Cash',
+            count: metrics.sections.trading_cash.total,
+            approved: metrics.sections.trading_cash.approved,
+        },
+        {
+            code: '02',
+            name: 'Hutang Penyedia',
+            count: metrics.sections.supplier_debt.total,
+            approved: metrics.sections.supplier_debt.approved,
+        },
+        {
+            code: '03',
+            name: 'Ekspedisi',
+            count: metrics.sections.expedition_debt.total,
+            approved: metrics.sections.expedition_debt.approved,
+        },
+        {
+            code: '04',
+            name: 'Operasional',
+            count: metrics.sections.operational.total,
+            approved: metrics.sections.operational.approved,
+        },
     ];
 };
 
 export const getLogActionMeta = (action) => {
     switch (action) {
+        case 'item_approved':
+        case 'all_approved':
         case 'approved':
-            return { label: 'Disetujui Direksi', badgeClass: 'bg-emerald-700 text-white', dotClass: 'bg-emerald-700' };
-        case 'revision':
-            return { label: 'Diminta Revisi', badgeClass: 'bg-amber-700 text-white', dotClass: 'bg-amber-700' };
-        case 'rejected':
-            return { label: 'Ditolak', badgeClass: 'bg-red-600 text-white', dotClass: 'bg-red-600' };
-        case 'resubmitted':
-            return { label: 'Diajukan Kembali', badgeClass: 'bg-blue-600 text-white', dotClass: 'bg-blue-600' };
+            return { label: 'Disetujui (ON)', badgeClass: 'bg-emerald-700 text-white', dotClass: 'bg-emerald-700' };
+        case 'item_unapproved':
+        case 'all_unapproved':
+            return { label: 'Dimatikan (OFF)', badgeClass: 'bg-slate-700 text-white', dotClass: 'bg-slate-600' };
         case 'updated':
             return { label: 'Diperbarui', badgeClass: 'bg-slate-700 text-white', dotClass: 'bg-slate-600' };
         case 'submitted':

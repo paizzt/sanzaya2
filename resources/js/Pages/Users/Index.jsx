@@ -54,6 +54,8 @@ const MENU_PREFERENCE_OPTIONS = [
     { key: 'Data Hutang', label: 'Data Hutang' },
     { key: 'Data Piutang', label: 'Data Piutang' },
     { key: 'Persetujuan Pembayaran', label: 'Persetujuan Pembayaran' },
+    { key: 'Pengajuan + Histori', label: 'Pengajuan + Histori (Direksi)' },
+    { key: 'Riwayat Pengajuan', label: 'Riwayat Pengajuan (Direksi)' },
     { key: 'Laporan Logistik', label: 'Laporan Logistik' },
     { key: 'Surat Pesanan', label: 'Surat Pesanan' },
     { key: 'Data Penyedia', label: 'Data Penyedia' },
@@ -107,7 +109,8 @@ const FEATURE_GROUPS = {
         { label: 'Persetujuan UC', db: 'Menu Persetujuan UC' },
     ],
     Direksi: [
-        { label: 'Menu Direksi', db: 'Menu Direksi' },
+        { label: 'Pengajuan + Histori', db: 'Pengajuan Direksi' },
+        { label: 'Riwayat Pengajuan', db: 'Riwayat Pengajuan Direksi' },
     ],
     Logistik: [
         { label: 'Laporan Logistik', db: 'Laporan Logistik' },

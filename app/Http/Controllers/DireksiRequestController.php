@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -22,6 +23,9 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class DireksiRequestController extends Controller
 {
+    public const FEATURE_PENGAJUAN = 'Pengajuan Direksi';
+    public const FEATURE_RIWAYAT = 'Riwayat Pengajuan Direksi';
+
     private function ensureSchemaAndToggle(): void
     {
         static $checked = false;
@@ -75,16 +79,29 @@ class DireksiRequestController extends Controller
 
         try {
             if (Schema::hasTable('feature_toggles')) {
-                $targetKey = FeatureToggle::normalizeFeatureKey('Menu Direksi');
-                $exists = FeatureToggle::pluck('name')
-                    ->contains(fn ($name) => FeatureToggle::normalizeFeatureKey((string) $name) === $targetKey);
+                $existing = FeatureToggle::all();
+                $legacyKey = FeatureToggle::normalizeFeatureKey('Menu Direksi');
+                $legacyRow = $existing->first(
+                    fn ($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $legacyKey
+                );
+                $initialDisabled = $legacyRow ? ($legacyRow->disabled_for_users ?? json_encode([])) : json_encode([]);
 
-                if (!$exists) {
-                    FeatureToggle::create([
-                        'name' => 'Menu Direksi',
-                        'is_active' => true,
-                        'disabled_for_users' => json_encode([]),
-                    ]);
+                foreach ([self::FEATURE_PENGAJUAN, self::FEATURE_RIWAYAT] as $featureName) {
+                    $targetKey = FeatureToggle::normalizeFeatureKey($featureName);
+                    $exists = $existing->contains(
+                        fn ($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $targetKey
+                    );
+                    if (!$exists) {
+                        FeatureToggle::create([
+                            'name' => $featureName,
+                            'is_active' => true,
+                            'disabled_for_users' => $initialDisabled,
+                        ]);
+                    }
+                }
+
+                if ($legacyRow) {
+                    $legacyRow->delete();
                 }
             }
         } catch (\Throwable $e) {
@@ -92,42 +109,52 @@ class DireksiRequestController extends Controller
         }
     }
 
-    private function checkMenuAccess($user)
+    /**
+     * Checks per-user access strictly against the feature_toggles table (fail-closed, no role hardcoding).
+     */
+    private function userHasToggle($user, string $featureName): bool
     {
         if (!$user) {
-            abort(403);
+            return false;
         }
 
-        if ($user->isSuperAdminUser()) {
-            return null;
-        }
+        try {
+            if (!Schema::hasTable('feature_toggles')) {
+                return false;
+            }
 
-        if (!FeatureToggle::userHasFeature($user, 'Menu Direksi')) {
-            return redirect()
-                ->route('dashboard')
-                ->with('error', 'Akses ditolak: Menu Direksi dinonaktifkan untuk akun Anda.');
-        }
+            $targetKey = FeatureToggle::normalizeFeatureKey($featureName);
+            $userIdStr = (string) $user->id;
+            $rows = FeatureToggle::all(['name', 'disabled_for_users']);
 
-        return null;
+            foreach ($rows as $row) {
+                if (FeatureToggle::normalizeFeatureKey((string) $row->name) === $targetKey) {
+                    $disabled = array_map('strval', (array) (json_decode($row->disabled_for_users, true) ?? []));
+                    if (!in_array($userIdStr, $disabled, true)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        } catch (\Throwable $e) {
+            Log::warning('Direksi toggle check failed closed: ' . $e->getMessage());
+            return false;
+        }
     }
 
-    private function ensureCanView($user, DireksiRequest $direksi): void
+    private function canModifySubmission($user, DireksiRequest $direksi): bool
     {
-        if ($user->isSuperAdminUser() || (int) $direksi->requester_id === (int) $user->id) {
-            return;
+        if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+            return false;
         }
 
-        abort(403, 'Anda tidak memiliki akses untuk melihat pengajuan Direksi ini.');
-    }
-
-    private function canModify($user, DireksiRequest $direksi): bool
-    {
-        if ($user->isSuperAdminUser()) {
-            return true;
+        if ((int) $direksi->requester_id !== (int) $user->id) {
+            return false;
         }
 
-        return (int) $direksi->requester_id === (int) $user->id
-            && in_array($direksi->status, ['pending', 'revision'], true);
+        $metrics = $direksi->computeMetrics();
+        return $metrics['approved_items'] === 0;
     }
 
     private function parseAmount($value): float
@@ -181,6 +208,48 @@ class DireksiRequestController extends Controller
         } catch (\Throwable $e) {
             return null;
         }
+    }
+
+    private function formatRupiahPlain(float $amount): string
+    {
+        $prefix = $amount < 0 ? '-Rp ' : 'Rp ';
+        return $prefix . number_format(abs(round($amount)), 0, ',', '.');
+    }
+
+    private function normalizeRecordItems(DireksiRequest $direksi): array
+    {
+        $status = (string) ($direksi->status ?? 'pending');
+
+        $tradingCash = array_values(array_map(function ($row) use ($status) {
+            $item = is_array($row) ? $row : [];
+            $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
+            return $item;
+        }, is_array($direksi->trading_cash_items) ? $direksi->trading_cash_items : []));
+
+        $supplierDebts = array_values(array_map(function ($row) use ($status) {
+            $item = is_array($row) ? $row : [];
+            $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
+            return $item;
+        }, is_array($direksi->supplier_debt_items) ? $direksi->supplier_debt_items : []));
+
+        $expeditionDebts = array_values(array_map(function ($row) use ($status) {
+            $item = is_array($row) ? $row : [];
+            $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
+            return $item;
+        }, is_array($direksi->expedition_debt_items) ? $direksi->expedition_debt_items : []));
+
+        $operationalGroups = array_values(array_map(function ($group) use ($status) {
+            $g = is_array($group) ? $group : [];
+            $items = is_array($g['items'] ?? null) ? $g['items'] : [];
+            $g['items'] = array_values(array_map(function ($row) use ($status) {
+                $item = is_array($row) ? $row : [];
+                $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
+                return $item;
+            }, $items));
+            return $g;
+        }, is_array($direksi->operational_groups) ? $direksi->operational_groups : []));
+
+        return [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups];
     }
 
     private function loadFormMasterData(): array
@@ -258,6 +327,7 @@ class DireksiRequestController extends Controller
                 'satuan' => trim((string) ($row['satuan'] ?? '')),
                 'penyedia' => trim((string) ($row['penyedia'] ?? '')),
                 'total_pengajuan' => $this->parseAmount($row['total_pengajuan'] ?? 0),
+                'approved' => false,
             ];
             $hasContent = $item['no_pesanan'] !== ''
                 || $item['nama_outlet'] !== ''
@@ -281,6 +351,7 @@ class DireksiRequestController extends Controller
                 'total_hutang' => $this->parseAmount($row['total_hutang'] ?? 0),
                 'rencana_realisasi' => $this->parseAmount($row['rencana_realisasi'] ?? 0),
                 'keterangan' => trim((string) ($row['keterangan'] ?? '')),
+                'approved' => false,
             ];
             $hasContent = $item['nama_penyedia'] !== ''
                 || $item['keterangan'] !== ''
@@ -299,6 +370,7 @@ class DireksiRequestController extends Controller
             $item = [
                 'nama_ekspedisi' => trim((string) ($row['nama_ekspedisi'] ?? '')),
                 'total_hutang' => $this->parseAmount($row['total_hutang'] ?? 0),
+                'approved' => false,
             ];
             if ($item['nama_ekspedisi'] !== '' || $item['total_hutang'] > 0) {
                 $expeditionDebts[] = $item;
@@ -324,6 +396,7 @@ class DireksiRequestController extends Controller
                     'keterangan' => trim((string) ($row['keterangan'] ?? '')),
                     'nominal' => $this->parseAmount($row['nominal'] ?? 0),
                     'keterangan_tambahan' => trim((string) ($row['keterangan_tambahan'] ?? '')),
+                    'approved' => false,
                 ];
                 if ($item['keterangan'] !== '' || $item['keterangan_tambahan'] !== '' || $item['nominal'] > 0) {
                     $cleanItems[] = $item;
@@ -377,17 +450,65 @@ class DireksiRequestController extends Controller
         ];
     }
 
-    public function index(Request $request)
+    public function redirectEntry()
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if ($denied = $this->checkMenuAccess($user)) {
-            return $denied;
+
+        if ($this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+            return redirect()->route('direksi.pengajuan');
         }
 
-        $isSuperAdmin = $user->isSuperAdminUser();
+        if ($this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
+            return redirect()->route('direksi.riwayat');
+        }
+
+        return redirect()
+            ->route('dashboard')
+            ->with('error', 'Akses ditolak: Sub-menu Direksi dinonaktifkan untuk akun Anda.');
+    }
+
+    public function pengajuan(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+
+        if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+            if ($this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
+                return redirect()->route('direksi.riwayat');
+            }
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->renderList($request, $user, 'pengajuan');
+    }
+
+    public function riwayat(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+
+        if (!$this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
+            if ($this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+                return redirect()
+                    ->route('direksi.pengajuan')
+                    ->with('error', 'Akses ditolak: Sub-menu Riwayat Pengajuan dinonaktifkan untuk akun Anda.');
+            }
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Akses ditolak: Sub-menu Riwayat Pengajuan dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->renderList($request, $user, 'riwayat');
+    }
+
+    private function renderList(Request $request, $user, string $viewMode)
+    {
+        $isRiwayat = $viewMode === 'riwayat';
         $baseQuery = DireksiRequest::query();
-        if (!$isSuperAdmin) {
+        if (!$isRiwayat) {
             $baseQuery->where('requester_id', $user->id);
         }
 
@@ -396,26 +517,52 @@ class DireksiRequestController extends Controller
             $baseQuery->where('company_name', $companyFilter);
         }
 
-        $summaryRows = (clone $baseQuery)->get(['id', 'status', 'grand_total']);
-        $pendingCount = $summaryRows->where('status', 'pending')->count();
-        $revisionCount = $summaryRows->where('status', 'revision')->count();
-        $approvedCount = $summaryRows->where('status', 'approved')->count();
-        $rejectedCount = $summaryRows->where('status', 'rejected')->count();
+        $summaryRows = (clone $baseQuery)->get([
+            'id',
+            'status',
+            'current_balance',
+            'grand_total',
+            'trading_cash_items',
+            'supplier_debt_items',
+            'expedition_debt_items',
+            'operational_groups',
+        ]);
+
+        $pendingCount = 0;
+        $partialCount = 0;
+        $approvedCount = 0;
+        $pendingAmount = 0.0;
+        $submittedAmount = 0.0;
+        $approvedAmount = 0.0;
+
+        foreach ($summaryRows as $row) {
+            $m = $row->computeMetrics();
+            $submittedAmount += $m['submitted_grand_total'];
+            $approvedAmount += $m['approved_grand_total'];
+
+            if ($m['derived_status'] === 'approved') {
+                $approvedCount++;
+            } elseif ($m['derived_status'] === 'partial') {
+                $partialCount++;
+            } else {
+                $pendingCount++;
+                $pendingAmount += $m['submitted_grand_total'];
+            }
+        }
 
         $summary = [
             'total' => $summaryRows->count(),
             'pending' => $pendingCount,
-            'revision' => $revisionCount,
+            'partial' => $partialCount,
             'approved' => $approvedCount,
-            'rejected' => $rejectedCount,
-            'completed' => $approvedCount + $rejectedCount,
-            'pending_amount' => (float) $summaryRows->where('status', 'pending')->sum('grand_total'),
-            'approved_amount' => (float) $summaryRows->where('status', 'approved')->sum('grand_total'),
+            'pending_amount' => round($pendingAmount, 2),
+            'submitted_amount' => round($submittedAmount, 2),
+            'approved_amount' => round($approvedAmount, 2),
         ];
 
         $tab = $request->input('tab');
-        if (!in_array($tab, ['pending', 'revision', 'completed', 'all'], true)) {
-            $tab = ($isSuperAdmin && $pendingCount > 0) ? 'pending' : 'all';
+        if (!in_array($tab, ['pending', 'partial', 'approved', 'all'], true)) {
+            $tab = 'all';
         }
 
         $listQuery = (clone $baseQuery)
@@ -424,11 +571,11 @@ class DireksiRequestController extends Controller
             ->latest('id');
 
         if ($tab === 'pending') {
-            $listQuery->where('status', 'pending');
-        } elseif ($tab === 'revision') {
-            $listQuery->where('status', 'revision');
-        } elseif ($tab === 'completed') {
-            $listQuery->whereIn('status', ['approved', 'rejected']);
+            $listQuery->whereNotIn('status', ['partial', 'approved']);
+        } elseif ($tab === 'partial') {
+            $listQuery->where('status', 'partial');
+        } elseif ($tab === 'approved') {
+            $listQuery->where('status', 'approved');
         }
 
         $search = trim((string) $request->input('search', ''));
@@ -462,7 +609,7 @@ class DireksiRequestController extends Controller
             'requests' => $requests,
             'summary' => $summary,
             'companies' => $companyNames,
-            'isSuperAdmin' => $isSuperAdmin,
+            'viewMode' => $viewMode,
             'filters' => [
                 'tab' => $tab,
                 'search' => $search,
@@ -476,8 +623,8 @@ class DireksiRequestController extends Controller
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if ($denied = $this->checkMenuAccess($user)) {
-            return $denied;
+        if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
         }
 
         $master = $this->loadFormMasterData();
@@ -495,8 +642,8 @@ class DireksiRequestController extends Controller
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if ($denied = $this->checkMenuAccess($user)) {
-            return $denied;
+        if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
         }
 
         $payload = $this->validateAndBuildPayload($request);
@@ -516,30 +663,57 @@ class DireksiRequestController extends Controller
 
         return redirect()
             ->route('direksi.show', $created->id)
-            ->with('success', 'Pengajuan anggaran ke Direksi (' . $created->reference_number . ') berhasil dikirim.');
+            ->with('success', 'Pengajuan anggaran (' . $created->reference_number . ') berhasil dikirim.');
     }
 
     public function show($id)
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if ($denied = $this->checkMenuAccess($user)) {
-            return $denied;
+        $hasPengajuan = $this->userHasToggle($user, self::FEATURE_PENGAJUAN);
+        $hasRiwayat = $this->userHasToggle($user, self::FEATURE_RIWAYAT);
+
+        if (!$hasPengajuan && !$hasRiwayat) {
+            abort(403, 'Akses ditolak: Sub-menu Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $direksi = DireksiRequest::with(['requester:id,name', 'division:id,name', 'approver:id,name'])->findOrFail($id);
-        $this->ensureCanView($user, $direksi);
+        $isOwner = (int) $direksi->requester_id === (int) $user->id;
 
-        $isSuperAdmin = $user->isSuperAdminUser();
-        $canAction = $isSuperAdmin && in_array($direksi->status, ['pending', 'revision'], true);
-        $canModify = $this->canModify($user, $direksi);
+        if (!$hasPengajuan || !$isOwner) {
+            if ($hasRiwayat) {
+                return redirect()->route('direksi.riwayat.show', $direksi->id);
+            }
+            abort(403, 'Anda hanya dapat melihat pengajuan milik Anda sendiri pada sub-menu Pengajuan + Histori.');
+        }
+
+        $canModify = $this->canModifySubmission($user, $direksi);
 
         return Inertia::render('Direksi/Show', [
             'direksiRequest' => $direksi,
-            'isSuperAdmin' => $isSuperAdmin,
-            'canApprove' => $canAction,
+            'viewMode' => 'pengajuan',
+            'canToggleApproval' => false,
             'canEdit' => $canModify,
             'canDelete' => $canModify,
+        ]);
+    }
+
+    public function showRiwayat($id)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
+            abort(403, 'Akses ditolak: Sub-menu Riwayat Pengajuan dinonaktifkan untuk akun Anda.');
+        }
+
+        $direksi = DireksiRequest::with(['requester:id,name', 'division:id,name', 'approver:id,name'])->findOrFail($id);
+
+        return Inertia::render('Direksi/Show', [
+            'direksiRequest' => $direksi,
+            'viewMode' => 'riwayat',
+            'canToggleApproval' => true,
+            'canEdit' => false,
+            'canDelete' => false,
         ]);
     }
 
@@ -547,13 +721,13 @@ class DireksiRequestController extends Controller
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if ($denied = $this->checkMenuAccess($user)) {
-            return $denied;
+        if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
         }
 
-        $direksi = DireksiRequest::with(['approver:id,name'])->findOrFail($id);
-        if (!$this->canModify($user, $direksi)) {
-            abort(403, 'Pengajuan yang sudah diputuskan hanya dapat diubah oleh SUPERADMIN.');
+        $direksi = DireksiRequest::findOrFail($id);
+        if (!$this->canModifySubmission($user, $direksi)) {
+            abort(403, 'Pengajuan tidak dapat diubah karena sudah ada item yang disetujui atau bukan milik Anda.');
         }
 
         $master = $this->loadFormMasterData();
@@ -570,143 +744,289 @@ class DireksiRequestController extends Controller
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if ($denied = $this->checkMenuAccess($user)) {
-            return $denied;
+        if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
         }
 
         $direksi = DireksiRequest::findOrFail($id);
-        if (!$this->canModify($user, $direksi)) {
-            abort(403, 'Pengajuan yang sudah diputuskan hanya dapat diubah oleh SUPERADMIN.');
+        if (!$this->canModifySubmission($user, $direksi)) {
+            abort(403, 'Pengajuan tidak dapat diubah karena sudah ada item yang disetujui atau bukan milik Anda.');
         }
 
         $payload = $this->validateAndBuildPayload($request);
         $logs = is_array($direksi->approval_logs) ? $direksi->approval_logs : [];
-
-        if ($direksi->status === 'revision' && !$user->isSuperAdminUser()) {
-            $payload['status'] = 'pending';
-            $logs[] = [
-                'action' => 'resubmitted',
-                'actor_id' => $user->id,
-                'actor_name' => $user->name,
-                'notes' => 'Pengajuan diperbaiki dan diajukan kembali ke Direksi.',
-                'acted_at' => now()->toIso8601String(),
-            ];
-            $payload['approval_logs'] = $logs;
-            $message = 'Revisi pengajuan berhasil disimpan dan diajukan kembali ke Direksi.';
-        } elseif ($direksi->status === 'revision' && $request->boolean('resubmit')) {
-            $payload['status'] = 'pending';
-            $logs[] = [
-                'action' => 'resubmitted',
-                'actor_id' => $user->id,
-                'actor_name' => $user->name,
-                'notes' => 'Pengajuan diperbaiki dan diajukan kembali ke Direksi.',
-                'acted_at' => now()->toIso8601String(),
-            ];
-            $payload['approval_logs'] = $logs;
-            $message = 'Pengajuan berhasil diperbarui dan diajukan kembali.';
-        } else {
-            $logs[] = [
-                'action' => 'updated',
-                'actor_id' => $user->id,
-                'actor_name' => $user->name,
-                'notes' => 'Data pengajuan diperbarui.',
-                'acted_at' => now()->toIso8601String(),
-            ];
-            $payload['approval_logs'] = $logs;
-            $message = 'Pengajuan Direksi berhasil diperbarui.';
-        }
+        $logs[] = [
+            'action' => 'updated',
+            'actor_id' => $user->id,
+            'actor_name' => $user->name,
+            'notes' => 'Data pengajuan diperbarui.',
+            'acted_at' => now()->toIso8601String(),
+        ];
+        $payload['status'] = 'pending';
+        $payload['approval_logs'] = $logs;
 
         $direksi->update($payload);
 
         return redirect()
             ->route('direksi.show', $direksi->id)
-            ->with('success', $message);
+            ->with('success', 'Pengajuan anggaran berhasil diperbarui.');
     }
 
-    public function approve(Request $request, $id)
-    {
-        return $this->applyDecision($request, $id, 'approved', false, 'Pengajuan Direksi berhasil disetujui.');
-    }
-
-    public function revise(Request $request, $id)
-    {
-        return $this->applyDecision($request, $id, 'revision', true, 'Pengajuan dikembalikan kepada pengaju untuk direvisi.');
-    }
-
-    public function reject(Request $request, $id)
-    {
-        return $this->applyDecision($request, $id, 'rejected', true, 'Pengajuan Direksi ditolak.');
-    }
-
-    private function applyDecision(Request $request, $id, string $newStatus, bool $requireNotes, string $successMessage)
+    public function toggleItem(Request $request, $id)
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if (!$user || !$user->isSuperAdminUser()) {
-            abort(403, 'Hanya SUPERADMIN yang dapat memproses persetujuan Direksi.');
+        if (!$this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
+            abort(403, 'Akses ditolak: Anda tidak memiliki akses persetujuan pada Riwayat Pengajuan.');
         }
 
-        $direksi = DireksiRequest::findOrFail($id);
-        if (!in_array($direksi->status, ['pending', 'revision'], true)) {
-            return redirect()->back()->with('error', 'Pengajuan ini sudah memiliki keputusan akhir dan tidak dapat diproses ulang.');
-        }
-
-        $notes = trim((string) ($request->input('notes') ?? ''));
-        if ($requireNotes && $notes === '') {
-            $label = $newStatus === 'revision' ? 'Catatan revisi wajib diisi.' : 'Alasan penolakan wajib diisi.';
-            return redirect()->back()->with('error', $label);
-        }
-
-        $logs = is_array($direksi->approval_logs) ? $direksi->approval_logs : [];
-        $logs[] = [
-            'action' => $newStatus,
-            'actor_id' => $user->id,
-            'actor_name' => $user->name,
-            'notes' => $notes !== '' ? $notes : null,
-            'acted_at' => now()->toIso8601String(),
-        ];
-
-        $direksi->update([
-            'status' => $newStatus,
-            'approver_id' => $user->id,
-            'approval_notes' => $notes !== '' ? $notes : null,
-            'approved_at' => now(),
-            'approval_logs' => $logs,
+        $validated = $request->validate([
+            'section' => 'required|in:trading_cash,supplier_debt,expedition_debt,operational',
+            'index' => 'required|integer|min:0',
+            'group_index' => 'nullable|integer|min:0',
+            'approved' => 'required|boolean',
         ]);
 
-        return redirect()->back()->with('success', $successMessage);
+        $section = $validated['section'];
+        $index = (int) $validated['index'];
+        $groupIndex = isset($validated['group_index']) ? (int) $validated['group_index'] : null;
+        $newApproved = (bool) $validated['approved'];
+
+        $updated = DB::transaction(function () use ($id, $section, $index, $groupIndex, $newApproved, $user) {
+            $direksi = DireksiRequest::where('id', $id)->lockForUpdate()->firstOrFail();
+            [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups] = $this->normalizeRecordItems($direksi);
+
+            $label = '';
+            $previous = null;
+
+            if ($section === 'trading_cash') {
+                if (!isset($tradingCash[$index])) {
+                    abort(422, 'Baris Trading Cash tidak ditemukan.');
+                }
+                $row = &$tradingCash[$index];
+                $previous = (bool) $row['approved'];
+                $row['approved'] = $newApproved;
+                $name = $row['nama_produk'] ?: ($row['no_pesanan'] ?: 'Baris ' . ($index + 1));
+                $label = '[01 Trading Cash] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['total_pengajuan'] ?? 0)) . ')';
+                unset($row);
+            } elseif ($section === 'supplier_debt') {
+                if (!isset($supplierDebts[$index])) {
+                    abort(422, 'Baris Hutang Penyedia tidak ditemukan.');
+                }
+                $row = &$supplierDebts[$index];
+                $previous = (bool) $row['approved'];
+                $row['approved'] = $newApproved;
+                $name = $row['nama_penyedia'] ?: 'Penyedia ' . ($index + 1);
+                $label = '[02 Hutang Penyedia] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['rencana_realisasi'] ?? 0)) . ')';
+                unset($row);
+            } elseif ($section === 'expedition_debt') {
+                if (!isset($expeditionDebts[$index])) {
+                    abort(422, 'Baris Hutang Ekspedisi tidak ditemukan.');
+                }
+                $row = &$expeditionDebts[$index];
+                $previous = (bool) $row['approved'];
+                $row['approved'] = $newApproved;
+                $name = $row['nama_ekspedisi'] ?: 'Ekspedisi ' . ($index + 1);
+                $label = '[03 Hutang Ekspedisi] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['total_hutang'] ?? 0)) . ')';
+                unset($row);
+            } else {
+                if ($groupIndex === null || !isset($operationalGroups[$groupIndex]['items'][$index])) {
+                    abort(422, 'Baris Operasional tidak ditemukan.');
+                }
+                $groupTitle = $operationalGroups[$groupIndex]['title'] ?: 'OPERASIONAL';
+                $row = &$operationalGroups[$groupIndex]['items'][$index];
+                $previous = (bool) $row['approved'];
+                $row['approved'] = $newApproved;
+                $name = $row['keterangan'] ?: 'Baris ' . ($index + 1);
+                $label = '[04 ' . $groupTitle . '] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['nominal'] ?? 0)) . ')';
+                unset($row);
+            }
+
+            $direksi->trading_cash_items = $tradingCash;
+            $direksi->supplier_debt_items = $supplierDebts;
+            $direksi->expedition_debt_items = $expeditionDebts;
+            $direksi->operational_groups = $operationalGroups;
+
+            $metrics = $direksi->computeMetrics();
+            $direksi->status = $metrics['derived_status'];
+            $direksi->approver_id = $user->id;
+            $direksi->approved_at = $metrics['approved_items'] > 0 ? now() : null;
+
+            if ($previous !== $newApproved) {
+                $logs = is_array($direksi->approval_logs) ? $direksi->approval_logs : [];
+                $logs[] = [
+                    'action' => $newApproved ? 'item_approved' : 'item_unapproved',
+                    'actor_id' => $user->id,
+                    'actor_name' => $user->name,
+                    'notes' => $label . ' -> ' . ($newApproved ? 'ON (Disetujui)' : 'OFF (Belum Disetujui)'),
+                    'acted_at' => now()->toIso8601String(),
+                ];
+                $direksi->approval_logs = $logs;
+            }
+
+            $direksi->save();
+
+            return $direksi->fresh(['requester:id,name', 'division:id,name', 'approver:id,name']);
+        });
+
+        $message = $newApproved ? 'Item disetujui (ON).' : 'Persetujuan item dimatikan (OFF).';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'direksiRequest' => $updated,
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()->back()->with('success', $message);
+    }
+
+    public function toggleAll(Request $request, $id)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
+            abort(403, 'Akses ditolak: Anda tidak memiliki akses persetujuan pada Riwayat Pengajuan.');
+        }
+
+        $validated = $request->validate([
+            'section' => 'required|in:all,trading_cash,supplier_debt,expedition_debt,operational',
+            'approved' => 'required|boolean',
+        ]);
+
+        $section = $validated['section'];
+        $newApproved = (bool) $validated['approved'];
+
+        $sectionLabels = [
+            'all' => 'seluruh seksi',
+            'trading_cash' => 'seksi 01 Trading Cash',
+            'supplier_debt' => 'seksi 02 Hutang Penyedia',
+            'expedition_debt' => 'seksi 03 Hutang Ekspedisi',
+            'operational' => 'seksi 04 Operasional',
+        ];
+
+        $updated = DB::transaction(function () use ($id, $section, $newApproved, $user, $sectionLabels) {
+            $direksi = DireksiRequest::where('id', $id)->lockForUpdate()->firstOrFail();
+            [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups] = $this->normalizeRecordItems($direksi);
+            $changedCount = 0;
+
+            if ($section === 'all' || $section === 'trading_cash') {
+                foreach ($tradingCash as &$row) {
+                    if ((bool) $row['approved'] !== $newApproved) {
+                        $row['approved'] = $newApproved;
+                        $changedCount++;
+                    }
+                }
+                unset($row);
+            }
+
+            if ($section === 'all' || $section === 'supplier_debt') {
+                foreach ($supplierDebts as &$row) {
+                    if ((bool) $row['approved'] !== $newApproved) {
+                        $row['approved'] = $newApproved;
+                        $changedCount++;
+                    }
+                }
+                unset($row);
+            }
+
+            if ($section === 'all' || $section === 'expedition_debt') {
+                foreach ($expeditionDebts as &$row) {
+                    if ((bool) $row['approved'] !== $newApproved) {
+                        $row['approved'] = $newApproved;
+                        $changedCount++;
+                    }
+                }
+                unset($row);
+            }
+
+            if ($section === 'all' || $section === 'operational') {
+                foreach ($operationalGroups as &$group) {
+                    foreach ($group['items'] as &$row) {
+                        if ((bool) $row['approved'] !== $newApproved) {
+                            $row['approved'] = $newApproved;
+                            $changedCount++;
+                        }
+                    }
+                    unset($row);
+                }
+                unset($group);
+            }
+
+            $direksi->trading_cash_items = $tradingCash;
+            $direksi->supplier_debt_items = $supplierDebts;
+            $direksi->expedition_debt_items = $expeditionDebts;
+            $direksi->operational_groups = $operationalGroups;
+
+            $metrics = $direksi->computeMetrics();
+            $direksi->status = $metrics['derived_status'];
+            $direksi->approver_id = $user->id;
+            $direksi->approved_at = $metrics['approved_items'] > 0 ? now() : null;
+
+            if ($changedCount > 0) {
+                $logs = is_array($direksi->approval_logs) ? $direksi->approval_logs : [];
+                $logs[] = [
+                    'action' => $newApproved ? 'all_approved' : 'all_unapproved',
+                    'actor_id' => $user->id,
+                    'actor_name' => $user->name,
+                    'notes' => 'Semua item ' . $sectionLabels[$section] . ' (' . $changedCount . ' diubah) -> ' . ($newApproved ? 'ON (Disetujui)' : 'OFF (Belum Disetujui)'),
+                    'acted_at' => now()->toIso8601String(),
+                ];
+                $direksi->approval_logs = $logs;
+            }
+
+            $direksi->save();
+
+            return $direksi->fresh(['requester:id,name', 'division:id,name', 'approver:id,name']);
+        });
+
+        $message = $newApproved
+            ? 'Semua item ' . $sectionLabels[$section] . ' disetujui (ON).'
+            : 'Semua item ' . $sectionLabels[$section] . ' dimatikan (OFF).';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'direksiRequest' => $updated,
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()->back()->with('success', $message);
     }
 
     public function destroy($id)
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if ($denied = $this->checkMenuAccess($user)) {
-            return $denied;
+        if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
         }
 
         $direksi = DireksiRequest::findOrFail($id);
-        if (!$this->canModify($user, $direksi)) {
-            abort(403, 'Anda tidak memiliki hak akses untuk menghapus pengajuan ini.');
+        if (!$this->canModifySubmission($user, $direksi)) {
+            abort(403, 'Pengajuan tidak dapat dihapus karena sudah ada item yang disetujui atau bukan milik Anda.');
         }
 
         $direksi->delete();
 
         return redirect()
-            ->route('direksi.index')
-            ->with('success', 'Pengajuan Direksi berhasil dihapus.');
+            ->route('direksi.pengajuan')
+            ->with('success', 'Pengajuan anggaran berhasil dihapus.');
     }
 
     public function downloadPdf(Request $request, $id)
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if ($denied = $this->checkMenuAccess($user)) {
-            return $denied;
-        }
+        $hasPengajuan = $this->userHasToggle($user, self::FEATURE_PENGAJUAN);
+        $hasRiwayat = $this->userHasToggle($user, self::FEATURE_RIWAYAT);
 
         $direksi = DireksiRequest::with(['requester:id,name', 'division:id,name', 'approver:id,name'])->findOrFail($id);
-        $this->ensureCanView($user, $direksi);
+        $isOwner = (int) $direksi->requester_id === (int) $user->id;
+
+        if (!$hasRiwayat && !($hasPengajuan && $isOwner)) {
+            abort(403, 'Anda tidak memiliki akses untuk mengunduh PDF pengajuan ini.');
+        }
 
         $company = null;
         $logoSrc = '';
@@ -720,6 +1040,7 @@ class DireksiRequestController extends Controller
 
         $qrUrl = url('/direksi/' . $direksi->id);
         $qrCode = base64_encode(QrCode::format('svg')->size(90)->generate($qrUrl));
+        $metrics = $direksi->computeMetrics();
 
         $paperParam = strtolower((string) $request->query('paper', 'a4'));
         $paper = $paperParam === 'f4' ? [0, 0, 609.4488, 935.433] : $paperParam;
@@ -730,6 +1051,7 @@ class DireksiRequestController extends Controller
         $pdf = Pdf::setOptions(['isRemoteEnabled' => true, 'isHtml5ParserEnabled' => true])
             ->loadView('pdf.direksi_request', [
                 'direksi' => $direksi,
+                'metrics' => $metrics,
                 'company' => $company,
                 'logoSrc' => $logoSrc,
                 'qrCode' => $qrCode,

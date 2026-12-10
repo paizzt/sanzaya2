@@ -1,38 +1,165 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import axios from 'axios';
+import Swal from 'sweetalert2';
 import ExportDropdown from '@/Components/ExportDropdown';
 import {
+    computeDireksiRecordMetrics,
     formatQty,
     formatRupiah,
     getDireksiStatusMeta,
     getLogActionMeta,
+    itemIsApproved,
 } from '@/Utils/direksiFormat';
-import { promptDeleteDireksi, promptDireksiDecision } from '@/Utils/direksiActions';
-import {
-    ArrowLeft,
-    CheckCircle2,
-    Edit,
-    FileText,
-    RotateCcw,
-    Trash2,
-    XCircle,
-} from 'lucide-react';
+import { promptDeleteDireksi } from '@/Utils/direksiActions';
+import { ArrowLeft, Check, Edit, FileText, Trash2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
 dayjs.locale('id');
 
+function normalizeRows(rec) {
+    const status = String(rec?.status || 'pending');
+    return {
+        ...rec,
+        trading_cash_items: (Array.isArray(rec?.trading_cash_items) ? rec.trading_cash_items : []).map(
+            (r) => ({ ...r, approved: itemIsApproved(r, status) })
+        ),
+        supplier_debt_items: (Array.isArray(rec?.supplier_debt_items) ? rec.supplier_debt_items : []).map(
+            (r) => ({ ...r, approved: itemIsApproved(r, status) })
+        ),
+        expedition_debt_items: (
+            Array.isArray(rec?.expedition_debt_items) ? rec.expedition_debt_items : []
+        ).map((r) => ({ ...r, approved: itemIsApproved(r, status) })),
+        operational_groups: (Array.isArray(rec?.operational_groups) ? rec.operational_groups : []).map(
+            (g) => ({
+                ...g,
+                items: (Array.isArray(g?.items) ? g.items : []).map((r) => ({
+                    ...r,
+                    approved: itemIsApproved(r, status),
+                })),
+            })
+        ),
+    };
+}
+
+function applyOptimisticItem(prev, section, index, groupIndex, approved) {
+    const next = normalizeRows(prev);
+    if (section === 'trading_cash' && next.trading_cash_items[index]) {
+        next.trading_cash_items[index] = { ...next.trading_cash_items[index], approved };
+    } else if (section === 'supplier_debt' && next.supplier_debt_items[index]) {
+        next.supplier_debt_items[index] = { ...next.supplier_debt_items[index], approved };
+    } else if (section === 'expedition_debt' && next.expedition_debt_items[index]) {
+        next.expedition_debt_items[index] = { ...next.expedition_debt_items[index], approved };
+    } else if (
+        section === 'operational' &&
+        next.operational_groups[groupIndex]?.items?.[index]
+    ) {
+        next.operational_groups[groupIndex].items[index] = {
+            ...next.operational_groups[groupIndex].items[index],
+            approved,
+        };
+    }
+    const metrics = computeDireksiRecordMetrics(next);
+    next.status = metrics.derived_status;
+    next.metrics = metrics;
+    return next;
+}
+
+function applyOptimisticSection(prev, section, approved) {
+    const next = normalizeRows(prev);
+    if (section === 'all' || section === 'trading_cash') {
+        next.trading_cash_items = next.trading_cash_items.map((r) => ({ ...r, approved }));
+    }
+    if (section === 'all' || section === 'supplier_debt') {
+        next.supplier_debt_items = next.supplier_debt_items.map((r) => ({ ...r, approved }));
+    }
+    if (section === 'all' || section === 'expedition_debt') {
+        next.expedition_debt_items = next.expedition_debt_items.map((r) => ({ ...r, approved }));
+    }
+    if (section === 'all' || section === 'operational') {
+        next.operational_groups = next.operational_groups.map((g) => ({
+            ...g,
+            items: g.items.map((r) => ({ ...r, approved })),
+        }));
+    }
+    const metrics = computeDireksiRecordMetrics(next);
+    next.status = metrics.derived_status;
+    next.metrics = metrics;
+    return next;
+}
+
+function ApprovalSwitch({ checked, disabled = false, onChange, label }) {
+    return (
+        <button
+            type="button"
+            role="switch"
+            aria-checked={checked}
+            aria-label={label}
+            disabled={disabled}
+            onClick={() => onChange(!checked)}
+            className="min-h-[44px] px-1.5 inline-flex items-center justify-center gap-2 rounded-lg cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-wait"
+        >
+            <span
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 ${
+                    checked
+                        ? 'bg-emerald-700 border-emerald-800'
+                        : 'bg-slate-300 border-slate-500'
+                }`}
+            >
+                <span
+                    className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                        checked ? 'translate-x-5' : 'translate-x-1'
+                    }`}
+                />
+            </span>
+            <span
+                className={`text-xs w-7 text-left tabular-nums ${
+                    checked ? 'font-bold text-emerald-700' : 'font-semibold text-slate-700'
+                }`}
+            >
+                {checked ? 'ON' : 'OFF'}
+            </span>
+        </button>
+    );
+}
+
+function ReadOnlyItemBadge({ approved }) {
+    return (
+        <span
+            className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
+                approved ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-800'
+            }`}
+        >
+            {approved ? 'Disetujui' : 'Belum'}
+        </span>
+    );
+}
+
 export default function Show({
     auth,
     direksiRequest,
-    isSuperAdmin = false,
-    canApprove = false,
+    viewMode = 'pengajuan',
+    canToggleApproval = false,
     canEdit = false,
     canDelete = false,
 }) {
     const currentAuth = auth || usePage().props.auth;
-    const [busy, setBusy] = useState(false);
+    const isRiwayat = viewMode === 'riwayat';
+    const backRoute = isRiwayat ? route('direksi.riwayat') : route('direksi.pengajuan');
+
+    const [record, setRecord] = useState(() => normalizeRows(direksiRequest));
+    const [savingCount, setSavingCount] = useState(0);
+    const [lastSavedAt, setLastSavedAt] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+
+    const queueRef = useRef(Promise.resolve());
+    const inFlightRef = useRef(0);
+
+    useEffect(() => {
+        setRecord(normalizeRows(direksiRequest));
+    }, [direksiRequest]);
 
     const canDownloadPdf =
         currentAuth?.can_download_pdf !== undefined
@@ -43,47 +170,94 @@ export default function Show({
                 )
               : true;
 
-    const statusMeta = getDireksiStatusMeta(direksiRequest.status);
-    const tradingCash = Array.isArray(direksiRequest.trading_cash_items)
-        ? direksiRequest.trading_cash_items
-        : [];
-    const supplierDebts = Array.isArray(direksiRequest.supplier_debt_items)
-        ? direksiRequest.supplier_debt_items
-        : [];
-    const expeditionDebts = Array.isArray(direksiRequest.expedition_debt_items)
-        ? direksiRequest.expedition_debt_items
-        : [];
-    const operationalGroups = Array.isArray(direksiRequest.operational_groups)
-        ? direksiRequest.operational_groups
-        : [];
-    const approvalLogs = Array.isArray(direksiRequest.approval_logs)
-        ? direksiRequest.approval_logs
-        : [];
-    const isDeficit = Number(direksiRequest.remaining_balance) < 0;
+    const metrics = useMemo(() => computeDireksiRecordMetrics(record), [record]);
+    const sec = metrics.sections;
+    const statusMeta = getDireksiStatusMeta(metrics.derived_status);
+    const isDeficit = metrics.approved_remaining_balance < 0;
 
-    const callbacks = {
-        onStart: () => setBusy(true),
-        onFinish: () => setBusy(false),
+    const tradingCash = record.trading_cash_items || [];
+    const supplierDebts = record.supplier_debt_items || [];
+    const expeditionDebts = record.expedition_debt_items || [];
+    const operationalGroups = record.operational_groups || [];
+    const approvalLogs = useMemo(() => {
+        const list = Array.isArray(record.approval_logs) ? record.approval_logs : [];
+        return [...list].reverse();
+    }, [record.approval_logs]);
+
+    const enqueueMutation = (requestFn, optimisticUpdater) => {
+        if (!canToggleApproval) return;
+        setRecord((prev) => optimisticUpdater(prev));
+        inFlightRef.current += 1;
+        setSavingCount(inFlightRef.current);
+
+        queueRef.current = queueRef.current
+            .then(async () => {
+                const res = await requestFn();
+                inFlightRef.current = Math.max(0, inFlightRef.current - 1);
+                setSavingCount(inFlightRef.current);
+                if (inFlightRef.current === 0 && res?.data?.direksiRequest) {
+                    setRecord(normalizeRows(res.data.direksiRequest));
+                }
+                setLastSavedAt(dayjs().format('HH:mm:ss'));
+            })
+            .catch((err) => {
+                inFlightRef.current = Math.max(0, inFlightRef.current - 1);
+                setSavingCount(inFlightRef.current);
+                const msg =
+                    err?.response?.data?.message ||
+                    'Gagal menyimpan perubahan persetujuan item. Data akan dimuat ulang.';
+                Swal.fire({ icon: 'error', title: 'Gagal Menyimpan', text: msg });
+                router.reload({ only: ['direksiRequest'], preserveScroll: true });
+            });
     };
+
+    const handleToggleItem = (section, index, approved, groupIndex = null) => {
+        const payload = { section, index, approved };
+        if (groupIndex !== null) {
+            payload.group_index = groupIndex;
+        }
+        enqueueMutation(
+            () => axios.post(route('direksi.riwayat.toggle-item', record.id), payload),
+            (prev) => applyOptimisticItem(prev, section, index, groupIndex, approved)
+        );
+    };
+
+    const handleToggleSection = (section, approved) => {
+        enqueueMutation(
+            () =>
+                axios.post(route('direksi.riwayat.toggle-all', record.id), {
+                    section,
+                    approved,
+                }),
+            (prev) => applyOptimisticSection(prev, section, approved)
+        );
+    };
+
+    const allowModify = canEdit && metrics.approved_items === 0;
+    const allowDelete = canDelete && metrics.approved_items === 0;
 
     return (
         <AuthenticatedLayout
             user={currentAuth.user}
             header={
                 <h2 className="font-semibold text-xl text-slate-900 leading-tight">
-                    Detail Pengajuan Direksi
+                    {isRiwayat ? 'Detail & Persetujuan Item' : 'Detail Pengajuan Anggaran'}
                 </h2>
             }
         >
-            <Head title={`Pengajuan Direksi - ${direksiRequest.reference_number}`} />
+            <Head title={`${record.reference_number} - Direksi`} />
 
             <div className="py-2 space-y-5">
-                {/* Action Header Bar */}
+                {/* Top Action Bar */}
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="flex items-start sm:items-center gap-3 min-w-0">
                         <Link
-                            href={route('direksi.index')}
-                            aria-label="Kembali ke daftar Direksi"
+                            href={backRoute}
+                            aria-label={
+                                isRiwayat
+                                    ? 'Kembali ke Riwayat Pengajuan'
+                                    : 'Kembali ke Pengajuan dan Histori'
+                            }
                             className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
                         >
                             <ArrowLeft className="w-5 h-5" />
@@ -91,19 +265,22 @@ export default function Show({
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                                 <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-                                    {direksiRequest.reference_number}
+                                    {record.reference_number}
                                 </h1>
                                 <span
                                     className={`px-2.5 py-0.5 rounded-md text-xs font-bold ${statusMeta.badgeClass}`}
                                 >
                                     {statusMeta.label}
                                 </span>
+                                <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 tabular-nums">
+                                    {metrics.approved_items}/{metrics.total_items} ON
+                                </span>
                             </div>
                             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                                {direksiRequest.company_name} | Tanggal Anggaran:{' '}
+                                {record.company_name} | Tanggal Anggaran:{' '}
                                 <span className="font-semibold text-slate-800">
-                                    {direksiRequest.budget_date
-                                        ? dayjs(direksiRequest.budget_date).format('DD MMMM YYYY')
+                                    {record.budget_date
+                                        ? dayjs(record.budget_date).format('DD MMMM YYYY')
                                         : '-'}
                                 </span>
                             </p>
@@ -111,22 +288,34 @@ export default function Show({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                        {canEdit && (
+                        {canToggleApproval && (savingCount > 0 || lastSavedAt) && (
+                            <span
+                                role="status"
+                                aria-live="polite"
+                                className="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 tabular-nums"
+                            >
+                                {savingCount > 0 ? (
+                                    <span>Menyimpan...</span>
+                                ) : (
+                                    <>
+                                        <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                        <span>Tersimpan {lastSavedAt}</span>
+                                    </>
+                                )}
+                            </span>
+                        )}
+                        {allowModify && (
                             <Link
-                                href={route('direksi.edit', direksiRequest.id)}
+                                href={route('direksi.edit', record.id)}
                                 className="min-h-[44px] px-4 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                             >
                                 <Edit className="w-4 h-4 text-blue-700" />
-                                <span>
-                                    {direksiRequest.status === 'revision'
-                                        ? 'Perbaiki & Ajukan Ulang'
-                                        : 'Edit Pengajuan'}
-                                </span>
+                                <span>Edit Pengajuan</span>
                             </Link>
                         )}
                         {canDownloadPdf && (
                             <ExportDropdown
-                                pdfRoute={route('direksi.pdf', direksiRequest.id)}
+                                pdfRoute={route('direksi.pdf', record.id)}
                                 defaultOrientation="landscape"
                                 trigger={
                                     <button
@@ -139,11 +328,16 @@ export default function Show({
                                 }
                             />
                         )}
-                        {canDelete && (
+                        {allowDelete && (
                             <button
                                 type="button"
-                                disabled={busy}
-                                onClick={() => promptDeleteDireksi(direksiRequest, callbacks)}
+                                disabled={deleting}
+                                onClick={() =>
+                                    promptDeleteDireksi(record, {
+                                        onStart: () => setDeleting(true),
+                                        onFinish: () => setDeleting(false),
+                                    })
+                                }
                                 className="min-h-[44px] px-3.5 py-2 bg-white hover:bg-red-600 text-red-700 hover:text-white border border-slate-300 hover:border-red-600 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                             >
                                 <Trash2 className="w-4 h-4" />
@@ -153,119 +347,104 @@ export default function Show({
                     </div>
                 </div>
 
-                {/* Superadmin Approval Panel */}
-                {canApprove && isSuperAdmin && (
-                    <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div>
+                {/* Quick Bulk ON/OFF Bar (only in Riwayat Pengajuan mode) */}
+                {canToggleApproval && (
+                    <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="min-w-0">
                             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                                Keputusan Direksi (Superadmin)
+                                Kontrol Persetujuan Per Baris Item
                             </p>
-                            <p className="text-sm sm:text-base font-bold text-white mt-0.5 tabular-nums">
-                                Total kebutuhan anggaran: {formatRupiah(direksiRequest.grand_total)}
+                            <p className="text-sm font-semibold text-white mt-0.5 tabular-nums">
+                                {metrics.approved_items} dari {metrics.total_items} item aktif (ON). Geser switch pada tiap baris untuk mengubah total anggaran secara langsung.
                             </p>
                         </div>
-                        <div className="grid grid-cols-1 sm:flex sm:items-center gap-2">
+                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
                             <button
                                 type="button"
-                                disabled={busy}
-                                onClick={() => promptDireksiDecision(direksiRequest, 'approve', callbacks)}
-                                className="min-h-[44px] px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                                disabled={metrics.approved_items === metrics.total_items}
+                                onClick={() => handleToggleSection('all', true)}
+                                className="min-h-[44px] px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                             >
-                                <CheckCircle2 className="w-4 h-4" />
-                                <span>Setujui</span>
+                                ON Semua
                             </button>
                             <button
                                 type="button"
-                                disabled={busy}
-                                onClick={() => promptDireksiDecision(direksiRequest, 'revise', callbacks)}
-                                className="min-h-[44px] px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                                disabled={metrics.approved_items === 0}
+                                onClick={() => handleToggleSection('all', false)}
+                                className="min-h-[44px] px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-semibold rounded-lg cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                             >
-                                <RotateCcw className="w-4 h-4" />
-                                <span>Minta Revisi</span>
-                            </button>
-                            <button
-                                type="button"
-                                disabled={busy}
-                                onClick={() => promptDireksiDecision(direksiRequest, 'reject', callbacks)}
-                                className="min-h-[44px] px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
-                            >
-                                <XCircle className="w-4 h-4" />
-                                <span>Tolak</span>
+                                OFF Semua
                             </button>
                         </div>
                     </div>
                 )}
 
-                {/* Decision Notes Banner */}
-                {direksiRequest.approval_notes && (
-                    <div
-                        className={`bg-white rounded-2xl p-4 sm:p-5 border-2 ${
-                            direksiRequest.status === 'approved'
-                                ? 'border-emerald-600'
-                                : direksiRequest.status === 'rejected'
-                                  ? 'border-red-600'
-                                  : 'border-amber-600'
-                        }`}
-                    >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                                Catatan Direksi ({direksiRequest.approver?.name || 'Superadmin'})
-                            </p>
-                            {direksiRequest.approved_at && (
-                                <span className="text-xs text-slate-600">
-                                    {dayjs(direksiRequest.approved_at).format('DD MMM YYYY, HH:mm')}
-                                </span>
-                            )}
-                        </div>
-                        <p className="text-sm text-slate-800 mt-1.5 whitespace-pre-line">
-                            {direksiRequest.approval_notes}
-                        </p>
+                {/* Lock Notice for Submitter when >= 1 item is already ON */}
+                {!isRiwayat && metrics.approved_items > 0 && (
+                    <div className="bg-white border border-slate-300 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-800">
+                        Pengajuan ini terkunci dari edit dan hapus karena sudah ada{' '}
+                        <strong className="text-slate-900 tabular-nums">{metrics.approved_items} item</strong>{' '}
+                        yang berstatus <strong className="text-emerald-700">Disetujui (ON)</strong>.
                     </div>
                 )}
 
-                {/* Top Summary: Saldo & Grand Total */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                {/* Live 4-Card Financial Summary */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
                     <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
                             Saldo Saat Ini
                         </span>
-                        <span className="text-xl sm:text-2xl font-black text-slate-900 tabular-nums block mt-1">
-                            {formatRupiah(direksiRequest.current_balance)}
+                        <span className="text-xl font-black text-slate-900 tabular-nums block mt-1">
+                            {formatRupiah(metrics.current_balance)}
                         </span>
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
-                            Grand Total Kebutuhan Anggaran
+                            Total Diajukan
                         </span>
-                        <span className="text-xl sm:text-2xl font-black text-blue-700 tabular-nums block mt-1">
-                            {formatRupiah(direksiRequest.grand_total)}
+                        <span className="text-xl font-black text-slate-800 tabular-nums block mt-1">
+                            {formatRupiah(metrics.submitted_grand_total)}
+                        </span>
+                        <span className="text-xs text-slate-600 mt-0.5 block tabular-nums">
+                            {metrics.total_items} baris item
+                        </span>
+                    </div>
+                    <div className="bg-white border-2 border-blue-600 rounded-2xl p-4 shadow-sm">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
+                            Grand Total Disetujui (ON)
+                        </span>
+                        <span className="text-xl font-black text-blue-700 tabular-nums block mt-1">
+                            {formatRupiah(metrics.approved_grand_total)}
+                        </span>
+                        <span className="text-xs text-slate-600 mt-0.5 block tabular-nums">
+                            {metrics.approved_items} dari {metrics.total_items} item aktif
                         </span>
                     </div>
                     <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
-                            Update Saldo Setelah Pengeluaran
+                            Sisa Saldo (Setelah ON)
                         </span>
                         <span
-                            className={`text-xl sm:text-2xl font-black tabular-nums block mt-1 ${
+                            className={`text-xl font-black tabular-nums block mt-1 ${
                                 isDeficit ? 'text-red-700' : 'text-emerald-700'
                             }`}
                         >
-                            {formatRupiah(direksiRequest.remaining_balance)}
+                            {formatRupiah(metrics.approved_remaining_balance)}
                         </span>
-                        <span className="text-xs text-slate-600 mt-0.5 block">
+                        <span className="text-xs text-slate-600 mt-0.5 block tabular-nums">
                             {isDeficit ? 'Defisit (saldo kurang)' : 'Saldo mencukupi'}
                         </span>
                     </div>
                 </div>
 
-                {/* Requester Metadata */}
+                {/* Metadata Grid */}
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                     <div>
                         <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
                             Diajukan Oleh
                         </span>
                         <span className="block font-semibold text-slate-900 mt-0.5">
-                            {direksiRequest.requester?.name || '-'}
+                            {record.requester?.name || '-'}
                         </span>
                     </div>
                     <div>
@@ -273,7 +452,7 @@ export default function Show({
                             Divisi
                         </span>
                         <span className="block font-semibold text-slate-900 mt-0.5">
-                            {direksiRequest.division?.name || '-'}
+                            {record.division?.name || '-'}
                         </span>
                     </div>
                     <div>
@@ -281,44 +460,44 @@ export default function Show({
                             Tanggal Input
                         </span>
                         <span className="block font-semibold text-slate-900 mt-0.5">
-                            {direksiRequest.created_at
-                                ? dayjs(direksiRequest.created_at).format('DD MMM YYYY, HH:mm')
+                            {record.created_at
+                                ? dayjs(record.created_at).format('DD MMM YYYY, HH:mm')
                                 : '-'}
                         </span>
                     </div>
                     <div>
                         <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                            Diputuskan Oleh
+                            Pembaruan ACC Terakhir
                         </span>
                         <span className="block font-semibold text-slate-900 mt-0.5">
-                            {direksiRequest.approver?.name || 'Belum diputuskan'}
+                            {record.approver?.name
+                                ? `${record.approver.name}${
+                                      record.approved_at
+                                          ? ` (${dayjs(record.approved_at).format('DD MMM, HH:mm')})`
+                                          : ''
+                                  }`
+                                : 'Belum diperiksa'}
                         </span>
                     </div>
-                    {direksiRequest.notes && (
+                    {record.notes && (
                         <div className="sm:col-span-2 lg:col-span-4 pt-3 border-t border-slate-200">
                             <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
                                 Catatan Pengaju
                             </span>
-                            <p className="text-slate-800 mt-1 whitespace-pre-line">{direksiRequest.notes}</p>
+                            <p className="text-slate-800 mt-1 whitespace-pre-line">{record.notes}</p>
                         </div>
                     )}
                 </div>
 
                 {/* 01 TRADING CASH */}
                 <section className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                    <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums">
-                                01
-                            </span>
-                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                                Rencana Pengeluaran Pembayaran Trading Cash ({tradingCash.length})
-                            </h2>
-                        </div>
-                        <span className="text-sm font-bold text-slate-900 tabular-nums">
-                            {formatRupiah(direksiRequest.total_trading_cash)}
-                        </span>
-                    </div>
+                    <SectionHeader
+                        code="01"
+                        title="Rencana Pengeluaran Pembayaran Trading Cash"
+                        stats={sec.trading_cash}
+                        canToggle={canToggleApproval && tradingCash.length > 0}
+                        onToggleAll={(val) => handleToggleSection('trading_cash', val)}
+                    />
 
                     {tradingCash.length === 0 ? (
                         <p className="px-5 py-4 text-xs sm:text-sm text-slate-600">
@@ -331,71 +510,147 @@ export default function Show({
                                     <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                                         <tr>
                                             <th className="px-3 py-2.5 text-center w-10">No</th>
-                                            <th className="px-3 py-2.5">Tgl Pengajuan</th>
-                                            <th className="px-3 py-2.5">No Pesanan / Klikkan</th>
+                                            <th className="px-3 py-2.5">Tgl</th>
+                                            <th className="px-3 py-2.5">No Pesanan</th>
                                             <th className="px-3 py-2.5">Nama Outlet</th>
                                             <th className="px-3 py-2.5">Nama Produk</th>
                                             <th className="px-3 py-2.5 text-right">Qty</th>
                                             <th className="px-3 py-2.5">Satuan</th>
                                             <th className="px-3 py-2.5">Penyedia</th>
-                                            <th className="px-3 py-2.5 text-right">Total Pengajuan</th>
+                                            <th className="px-3 py-2.5 text-right">Total</th>
+                                            <th className="px-3 py-2.5 text-center w-28">
+                                                {canToggleApproval ? 'Approve' : 'Status'}
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-200">
-                                        {tradingCash.map((row, i) => (
-                                            <tr key={i}>
-                                                <td className="px-3 py-2.5 text-center text-slate-600 tabular-nums">{i + 1}</td>
-                                                <td className="px-3 py-2.5 whitespace-nowrap text-slate-700">
-                                                    {row.tanggal_pengajuan
-                                                        ? dayjs(row.tanggal_pengajuan).format('DD MMM YYYY')
-                                                        : '-'}
-                                                </td>
-                                                <td className="px-3 py-2.5 text-slate-800">{row.no_pesanan || '-'}</td>
-                                                <td className="px-3 py-2.5 text-slate-800">{row.nama_outlet || '-'}</td>
-                                                <td className="px-3 py-2.5 font-medium text-slate-900">{row.nama_produk || '-'}</td>
-                                                <td className="px-3 py-2.5 text-right tabular-nums text-slate-800">
-                                                    {formatQty(row.qty)}
-                                                </td>
-                                                <td className="px-3 py-2.5 text-slate-700">{row.satuan || '-'}</td>
-                                                <td className="px-3 py-2.5 text-slate-800">{row.penyedia || '-'}</td>
-                                                <td className="px-3 py-2.5 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-                                                    {formatRupiah(row.total_pengajuan)}
-                                                </td>
-                                            </tr>
-                                        ))}
+                                        {tradingCash.map((row, i) => {
+                                            const isOn = Boolean(row.approved);
+                                            return (
+                                                <tr key={i} className={isOn ? 'bg-white' : 'bg-slate-50'}>
+                                                    <td className="px-3 py-2 text-center text-slate-600 tabular-nums">
+                                                        {i + 1}
+                                                    </td>
+                                                    <td className="px-3 py-2 whitespace-nowrap text-slate-700">
+                                                        {row.tanggal_pengajuan
+                                                            ? dayjs(row.tanggal_pengajuan).format('DD MMM YYYY')
+                                                            : '-'}
+                                                    </td>
+                                                    <td className="px-3 py-2 text-slate-800">{row.no_pesanan || '-'}</td>
+                                                    <td className="px-3 py-2 text-slate-800">{row.nama_outlet || '-'}</td>
+                                                    <td className="px-3 py-2 font-medium text-slate-900">
+                                                        {row.nama_produk || '-'}
+                                                    </td>
+                                                    <td className="px-3 py-2 text-right tabular-nums text-slate-800">
+                                                        {formatQty(row.qty)}
+                                                    </td>
+                                                    <td className="px-3 py-2 text-slate-700">{row.satuan || '-'}</td>
+                                                    <td className="px-3 py-2 text-slate-800">{row.penyedia || '-'}</td>
+                                                    <td
+                                                        className={`px-3 py-2 text-right tabular-nums whitespace-nowrap ${
+                                                            isOn
+                                                                ? 'font-semibold text-slate-900'
+                                                                : 'text-slate-600 line-through'
+                                                        }`}
+                                                    >
+                                                        {formatRupiah(row.total_pengajuan)}
+                                                    </td>
+                                                    <td className="px-3 py-1 text-center">
+                                                        {canToggleApproval ? (
+                                                            <ApprovalSwitch
+                                                                checked={isOn}
+                                                                label={`Approve Trading Cash ${row.nama_produk || i + 1}`}
+                                                                onChange={(val) =>
+                                                                    handleToggleItem('trading_cash', i, val)
+                                                                }
+                                                            />
+                                                        ) : (
+                                                            <ReadOnlyItemBadge approved={isOn} />
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                        <tr className="bg-slate-50 text-xs font-semibold text-slate-700">
+                                            <td colSpan={8} className="px-3 py-2 text-right">
+                                                TOTAL DIAJUKAN
+                                            </td>
+                                            <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.trading_cash.submitted_amount)}
+                                            </td>
+                                            <td></td>
+                                        </tr>
                                         <tr className="bg-slate-100 font-bold">
                                             <td colSpan={8} className="px-3 py-2.5 text-right text-slate-900">
-                                                TOTAL TRADING CASH
+                                                TOTAL DISETUJUI (ON)
                                             </td>
-                                            <td className="px-3 py-2.5 text-right text-slate-900 tabular-nums whitespace-nowrap">
-                                                {formatRupiah(direksiRequest.total_trading_cash)}
+                                            <td className="px-3 py-2.5 text-right text-blue-700 tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.trading_cash.approved_amount)}
+                                            </td>
+                                            <td className="px-3 py-2.5 text-center text-xs text-slate-800 tabular-nums">
+                                                {sec.trading_cash.approved}/{sec.trading_cash.total} ON
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                             <div className="block lg:hidden p-4 space-y-2.5">
-                                {tradingCash.map((row, i) => (
-                                    <div key={i} className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1.5">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <span className="font-bold text-slate-900">
-                                                {i + 1}. {row.nama_produk || '-'}
-                                            </span>
-                                            <span className="font-bold text-slate-900 tabular-nums shrink-0">
-                                                {formatRupiah(row.total_pengajuan)}
-                                            </span>
+                                {tradingCash.map((row, i) => {
+                                    const isOn = Boolean(row.approved);
+                                    return (
+                                        <div
+                                            key={i}
+                                            className={`p-3 border rounded-xl text-xs space-y-2 ${
+                                                isOn
+                                                    ? 'bg-white border-emerald-700'
+                                                    : 'bg-slate-50 border-slate-200'
+                                            }`}
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <span className="font-bold text-slate-900">
+                                                    {i + 1}. {row.nama_produk || '-'}
+                                                </span>
+                                                <span
+                                                    className={`tabular-nums shrink-0 ${
+                                                        isOn
+                                                            ? 'font-bold text-slate-900'
+                                                            : 'text-slate-600 line-through'
+                                                    }`}
+                                                >
+                                                    {formatRupiah(row.total_pengajuan)}
+                                                </span>
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-slate-700">
+                                                <span>
+                                                    Tgl:{' '}
+                                                    {row.tanggal_pengajuan
+                                                        ? dayjs(row.tanggal_pengajuan).format('DD MMM YYYY')
+                                                        : '-'}
+                                                </span>
+                                                <span>No: {row.no_pesanan || '-'}</span>
+                                                <span>Outlet: {row.nama_outlet || '-'}</span>
+                                                <span>Penyedia: {row.penyedia || '-'}</span>
+                                                <span className="col-span-2 tabular-nums">
+                                                    Qty: {formatQty(row.qty)} {row.satuan || ''}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                                                <span className="font-semibold text-slate-700">Persetujuan</span>
+                                                {canToggleApproval ? (
+                                                    <ApprovalSwitch
+                                                        checked={isOn}
+                                                        label={`Approve Trading Cash ${row.nama_produk || i + 1}`}
+                                                        onChange={(val) =>
+                                                            handleToggleItem('trading_cash', i, val)
+                                                        }
+                                                    />
+                                                ) : (
+                                                    <ReadOnlyItemBadge approved={isOn} />
+                                                )}
+                                            </div>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-slate-700">
-                                            <span>Tgl: {row.tanggal_pengajuan ? dayjs(row.tanggal_pengajuan).format('DD MMM YYYY') : '-'}</span>
-                                            <span>No: {row.no_pesanan || '-'}</span>
-                                            <span>Outlet: {row.nama_outlet || '-'}</span>
-                                            <span>Penyedia: {row.penyedia || '-'}</span>
-                                            <span className="col-span-2 tabular-nums">
-                                                Qty: {formatQty(row.qty)} {row.satuan || ''}
-                                            </span>
-                                        </div>
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </>
                     )}
@@ -403,19 +658,13 @@ export default function Show({
 
                 {/* 02 HUTANG PENYEDIA */}
                 <section className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                    <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums">
-                                02
-                            </span>
-                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                                Pembayaran Hutang Penyedia ({supplierDebts.length})
-                            </h2>
-                        </div>
-                        <span className="text-sm font-bold text-slate-900 tabular-nums">
-                            {formatRupiah(direksiRequest.total_supplier_realization)}
-                        </span>
-                    </div>
+                    <SectionHeader
+                        code="02"
+                        title="Pembayaran Hutang Penyedia"
+                        stats={sec.supplier_debt}
+                        canToggle={canToggleApproval && supplierDebts.length > 0}
+                        onToggleAll={(val) => handleToggleSection('supplier_debt', val)}
+                    />
 
                     {supplierDebts.length === 0 ? (
                         <p className="px-5 py-4 text-xs sm:text-sm text-slate-600">
@@ -432,56 +681,132 @@ export default function Show({
                                             <th className="px-4 py-2.5 text-right">Total Hutang</th>
                                             <th className="px-4 py-2.5 text-right">Rencana Realisasi</th>
                                             <th className="px-4 py-2.5">Keterangan</th>
+                                            <th className="px-4 py-2.5 text-center w-28">
+                                                {canToggleApproval ? 'Approve' : 'Status'}
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-200">
-                                        {supplierDebts.map((row, i) => (
-                                            <tr key={i}>
-                                                <td className="px-4 py-2.5 text-center text-slate-600 tabular-nums">{i + 1}</td>
-                                                <td className="px-4 py-2.5 font-medium text-slate-900">{row.nama_penyedia || '-'}</td>
-                                                <td className="px-4 py-2.5 text-right tabular-nums text-slate-700 whitespace-nowrap">
-                                                    {formatRupiah(row.total_hutang)}
-                                                </td>
-                                                <td className="px-4 py-2.5 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-                                                    {formatRupiah(row.rencana_realisasi)}
-                                                </td>
-                                                <td className="px-4 py-2.5 text-slate-700">{row.keterangan || '-'}</td>
-                                            </tr>
-                                        ))}
+                                        {supplierDebts.map((row, i) => {
+                                            const isOn = Boolean(row.approved);
+                                            return (
+                                                <tr key={i} className={isOn ? 'bg-white' : 'bg-slate-50'}>
+                                                    <td className="px-4 py-2 text-center text-slate-600 tabular-nums">
+                                                        {i + 1}
+                                                    </td>
+                                                    <td className="px-4 py-2 font-medium text-slate-900">
+                                                        {row.nama_penyedia || '-'}
+                                                    </td>
+                                                    <td
+                                                        className={`px-4 py-2 text-right tabular-nums whitespace-nowrap ${
+                                                            isOn ? 'text-slate-700' : 'text-slate-600 line-through'
+                                                        }`}
+                                                    >
+                                                        {formatRupiah(row.total_hutang)}
+                                                    </td>
+                                                    <td
+                                                        className={`px-4 py-2 text-right tabular-nums whitespace-nowrap ${
+                                                            isOn
+                                                                ? 'font-semibold text-slate-900'
+                                                                : 'text-slate-600 line-through'
+                                                        }`}
+                                                    >
+                                                        {formatRupiah(row.rencana_realisasi)}
+                                                    </td>
+                                                    <td className="px-4 py-2 text-slate-700">{row.keterangan || '-'}</td>
+                                                    <td className="px-4 py-1 text-center">
+                                                        {canToggleApproval ? (
+                                                            <ApprovalSwitch
+                                                                checked={isOn}
+                                                                label={`Approve Hutang Penyedia ${row.nama_penyedia || i + 1}`}
+                                                                onChange={(val) =>
+                                                                    handleToggleItem('supplier_debt', i, val)
+                                                                }
+                                                            />
+                                                        ) : (
+                                                            <ReadOnlyItemBadge approved={isOn} />
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                        <tr className="bg-slate-50 text-xs font-semibold text-slate-700">
+                                            <td colSpan={2} className="px-4 py-2 text-right">
+                                                TOTAL DIAJUKAN
+                                            </td>
+                                            <td className="px-4 py-2 text-right tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.supplier_debt.submitted_debt)}
+                                            </td>
+                                            <td className="px-4 py-2 text-right tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.supplier_debt.submitted_amount)}
+                                            </td>
+                                            <td colSpan={2}></td>
+                                        </tr>
                                         <tr className="bg-slate-100 font-bold">
                                             <td colSpan={2} className="px-4 py-2.5 text-right text-slate-900">
-                                                TOTAL
+                                                TOTAL DISETUJUI (ON)
                                             </td>
-                                            <td className="px-4 py-2.5 text-right text-slate-900 tabular-nums whitespace-nowrap">
-                                                {formatRupiah(direksiRequest.total_supplier_debt)}
+                                            <td className="px-4 py-2.5 text-right text-slate-800 tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.supplier_debt.approved_debt)}
                                             </td>
-                                            <td className="px-4 py-2.5 text-right text-slate-900 tabular-nums whitespace-nowrap">
-                                                {formatRupiah(direksiRequest.total_supplier_realization)}
+                                            <td className="px-4 py-2.5 text-right text-blue-700 tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.supplier_debt.approved_amount)}
                                             </td>
                                             <td></td>
+                                            <td className="px-4 py-2.5 text-center text-xs text-slate-800 tabular-nums">
+                                                {sec.supplier_debt.approved}/{sec.supplier_debt.total} ON
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                             <div className="block md:hidden p-4 space-y-2.5">
-                                {supplierDebts.map((row, i) => (
-                                    <div key={i} className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1.5">
-                                        <p className="font-bold text-slate-900">
-                                            {i + 1}. {row.nama_penyedia || '-'}
-                                        </p>
-                                        <div className="grid grid-cols-2 gap-2 tabular-nums">
-                                            <div>
-                                                <span className="text-slate-600 block">Total Hutang</span>
-                                                <strong className="text-slate-800">{formatRupiah(row.total_hutang)}</strong>
+                                {supplierDebts.map((row, i) => {
+                                    const isOn = Boolean(row.approved);
+                                    return (
+                                        <div
+                                            key={i}
+                                            className={`p-3 border rounded-xl text-xs space-y-2 ${
+                                                isOn
+                                                    ? 'bg-white border-emerald-700'
+                                                    : 'bg-slate-50 border-slate-200'
+                                            }`}
+                                        >
+                                            <p className="font-bold text-slate-900">
+                                                {i + 1}. {row.nama_penyedia || '-'}
+                                            </p>
+                                            <div className="grid grid-cols-2 gap-2 tabular-nums">
+                                                <div>
+                                                    <span className="text-slate-600 block">Total Hutang</span>
+                                                    <strong className={isOn ? 'text-slate-800' : 'text-slate-600 line-through'}>
+                                                        {formatRupiah(row.total_hutang)}
+                                                    </strong>
+                                                </div>
+                                                <div>
+                                                    <span className="text-slate-600 block">Rencana Realisasi</span>
+                                                    <strong className={isOn ? 'text-slate-900' : 'text-slate-600 line-through'}>
+                                                        {formatRupiah(row.rencana_realisasi)}
+                                                    </strong>
+                                                </div>
                                             </div>
-                                            <div>
-                                                <span className="text-slate-600 block">Rencana Realisasi</span>
-                                                <strong className="text-slate-900">{formatRupiah(row.rencana_realisasi)}</strong>
+                                            {row.keterangan && <p className="text-slate-700">{row.keterangan}</p>}
+                                            <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                                                <span className="font-semibold text-slate-700">Persetujuan</span>
+                                                {canToggleApproval ? (
+                                                    <ApprovalSwitch
+                                                        checked={isOn}
+                                                        label={`Approve Hutang Penyedia ${row.nama_penyedia || i + 1}`}
+                                                        onChange={(val) =>
+                                                            handleToggleItem('supplier_debt', i, val)
+                                                        }
+                                                    />
+                                                ) : (
+                                                    <ReadOnlyItemBadge approved={isOn} />
+                                                )}
                                             </div>
                                         </div>
-                                        {row.keterangan && <p className="text-slate-700">{row.keterangan}</p>}
-                                    </div>
-                                ))}
+                                    );
+                                })}
                             </div>
                         </>
                     )}
@@ -489,73 +814,148 @@ export default function Show({
 
                 {/* 03 HUTANG EKSPEDISI */}
                 <section className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                    <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums">
-                                03
-                            </span>
-                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                                Pembayaran Hutang Ekspedisi ({expeditionDebts.length})
-                            </h2>
-                        </div>
-                        <span className="text-sm font-bold text-slate-900 tabular-nums">
-                            {formatRupiah(direksiRequest.total_expedition_debt)}
-                        </span>
-                    </div>
+                    <SectionHeader
+                        code="03"
+                        title="Pembayaran Hutang Ekspedisi"
+                        stats={sec.expedition_debt}
+                        canToggle={canToggleApproval && expeditionDebts.length > 0}
+                        onToggleAll={(val) => handleToggleSection('expedition_debt', val)}
+                    />
 
                     {expeditionDebts.length === 0 ? (
                         <p className="px-5 py-4 text-xs sm:text-sm text-slate-600">
                             Tidak ada item pada seksi Pembayaran Hutang Ekspedisi.
                         </p>
                     ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs sm:text-sm">
-                                <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                                    <tr>
-                                        <th className="px-4 py-2.5 text-center w-12">No</th>
-                                        <th className="px-4 py-2.5">Nama Ekspedisi</th>
-                                        <th className="px-4 py-2.5 text-right">Total Hutang</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-200">
-                                    {expeditionDebts.map((row, i) => (
-                                        <tr key={i}>
-                                            <td className="px-4 py-2.5 text-center text-slate-600 tabular-nums">{i + 1}</td>
-                                            <td className="px-4 py-2.5 font-medium text-slate-900">{row.nama_ekspedisi || '-'}</td>
-                                            <td className="px-4 py-2.5 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-                                                {formatRupiah(row.total_hutang)}
+                        <>
+                            <div className="hidden md:block overflow-x-auto">
+                                <table className="w-full text-left text-xs sm:text-sm">
+                                    <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                        <tr>
+                                            <th className="px-4 py-2.5 text-center w-12">No</th>
+                                            <th className="px-4 py-2.5">Nama Ekspedisi</th>
+                                            <th className="px-4 py-2.5 text-right">Total Hutang</th>
+                                            <th className="px-4 py-2.5 text-center w-28">
+                                                {canToggleApproval ? 'Approve' : 'Status'}
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-200">
+                                        {expeditionDebts.map((row, i) => {
+                                            const isOn = Boolean(row.approved);
+                                            return (
+                                                <tr key={i} className={isOn ? 'bg-white' : 'bg-slate-50'}>
+                                                    <td className="px-4 py-2 text-center text-slate-600 tabular-nums">
+                                                        {i + 1}
+                                                    </td>
+                                                    <td className="px-4 py-2 font-medium text-slate-900">
+                                                        {row.nama_ekspedisi || '-'}
+                                                    </td>
+                                                    <td
+                                                        className={`px-4 py-2 text-right tabular-nums whitespace-nowrap ${
+                                                            isOn
+                                                                ? 'font-semibold text-slate-900'
+                                                                : 'text-slate-600 line-through'
+                                                        }`}
+                                                    >
+                                                        {formatRupiah(row.total_hutang)}
+                                                    </td>
+                                                    <td className="px-4 py-1 text-center">
+                                                        {canToggleApproval ? (
+                                                            <ApprovalSwitch
+                                                                checked={isOn}
+                                                                label={`Approve Hutang Ekspedisi ${row.nama_ekspedisi || i + 1}`}
+                                                                onChange={(val) =>
+                                                                    handleToggleItem('expedition_debt', i, val)
+                                                                }
+                                                            />
+                                                        ) : (
+                                                            <ReadOnlyItemBadge approved={isOn} />
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                        <tr className="bg-slate-50 text-xs font-semibold text-slate-700">
+                                            <td colSpan={2} className="px-4 py-2 text-right">
+                                                TOTAL DIAJUKAN
+                                            </td>
+                                            <td className="px-4 py-2 text-right tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.expedition_debt.submitted_amount)}
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        <tr className="bg-slate-100 font-bold">
+                                            <td colSpan={2} className="px-4 py-2.5 text-right text-slate-900">
+                                                TOTAL DISETUJUI (ON)
+                                            </td>
+                                            <td className="px-4 py-2.5 text-right text-blue-700 tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.expedition_debt.approved_amount)}
+                                            </td>
+                                            <td className="px-4 py-2.5 text-center text-xs text-slate-800 tabular-nums">
+                                                {sec.expedition_debt.approved}/{sec.expedition_debt.total} ON
                                             </td>
                                         </tr>
-                                    ))}
-                                    <tr className="bg-slate-100 font-bold">
-                                        <td colSpan={2} className="px-4 py-2.5 text-right text-slate-900">
-                                            TOTAL HUTANG EKSPEDISI
-                                        </td>
-                                        <td className="px-4 py-2.5 text-right text-slate-900 tabular-nums whitespace-nowrap">
-                                            {formatRupiah(direksiRequest.total_expedition_debt)}
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div className="block md:hidden p-4 space-y-2.5">
+                                {expeditionDebts.map((row, i) => {
+                                    const isOn = Boolean(row.approved);
+                                    return (
+                                        <div
+                                            key={i}
+                                            className={`p-3 border rounded-xl text-xs space-y-2 ${
+                                                isOn
+                                                    ? 'bg-white border-emerald-700'
+                                                    : 'bg-slate-50 border-slate-200'
+                                            }`}
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <span className="font-bold text-slate-900">
+                                                    {i + 1}. {row.nama_ekspedisi || '-'}
+                                                </span>
+                                                <span
+                                                    className={`tabular-nums shrink-0 ${
+                                                        isOn
+                                                            ? 'font-bold text-slate-900'
+                                                            : 'text-slate-600 line-through'
+                                                    }`}
+                                                >
+                                                    {formatRupiah(row.total_hutang)}
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                                                <span className="font-semibold text-slate-700">Persetujuan</span>
+                                                {canToggleApproval ? (
+                                                    <ApprovalSwitch
+                                                        checked={isOn}
+                                                        label={`Approve Hutang Ekspedisi ${row.nama_ekspedisi || i + 1}`}
+                                                        onChange={(val) =>
+                                                            handleToggleItem('expedition_debt', i, val)
+                                                        }
+                                                    />
+                                                ) : (
+                                                    <ReadOnlyItemBadge approved={isOn} />
+                                                )}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </>
                     )}
                 </section>
 
                 {/* 04 KEBUTUHAN OPERASIONAL */}
                 <section className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                    <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums">
-                                04
-                            </span>
-                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                                Kebutuhan Operasional
-                            </h2>
-                        </div>
-                        <span className="text-sm font-bold text-slate-900 tabular-nums">
-                            {formatRupiah(direksiRequest.total_operational)}
-                        </span>
-                    </div>
+                    <SectionHeader
+                        code="04"
+                        title="Kebutuhan Operasional"
+                        stats={sec.operational}
+                        canToggle={canToggleApproval && sec.operational.total > 0}
+                        onToggleAll={(val) => handleToggleSection('operational', val)}
+                    />
 
                     {operationalGroups.length === 0 ? (
                         <p className="px-5 py-4 text-xs sm:text-sm text-slate-600">
@@ -571,6 +971,9 @@ export default function Show({
                                             <th className="px-4 py-2.5">Keterangan</th>
                                             <th className="px-4 py-2.5 text-right">Nominal</th>
                                             <th className="px-4 py-2.5">Keterangan Tambahan</th>
+                                            <th className="px-4 py-2.5 text-center w-28">
+                                                {canToggleApproval ? 'Approve' : 'Status'}
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-200">
@@ -578,38 +981,77 @@ export default function Show({
                                             <React.Fragment key={gIdx}>
                                                 <tr className="bg-slate-100">
                                                     <td
-                                                        colSpan={4}
+                                                        colSpan={5}
                                                         className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-900"
                                                     >
                                                         {group.title || 'OPERASIONAL'}
                                                     </td>
                                                 </tr>
-                                                {(group.items || []).map((row, rIdx) => (
-                                                    <tr key={rIdx}>
-                                                        <td className="px-4 py-2.5 text-center text-slate-600 tabular-nums">
-                                                            {rIdx + 1}
-                                                        </td>
-                                                        <td className="px-4 py-2.5 font-medium text-slate-900">
-                                                            {row.keterangan || '-'}
-                                                        </td>
-                                                        <td className="px-4 py-2.5 text-right font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-                                                            {formatRupiah(row.nominal)}
-                                                        </td>
-                                                        <td className="px-4 py-2.5 text-slate-700">
-                                                            {row.keterangan_tambahan || '-'}
-                                                        </td>
-                                                    </tr>
-                                                ))}
+                                                {(group.items || []).map((row, rIdx) => {
+                                                    const isOn = Boolean(row.approved);
+                                                    return (
+                                                        <tr key={rIdx} className={isOn ? 'bg-white' : 'bg-slate-50'}>
+                                                            <td className="px-4 py-2 text-center text-slate-600 tabular-nums">
+                                                                {rIdx + 1}
+                                                            </td>
+                                                            <td className="px-4 py-2 font-medium text-slate-900">
+                                                                {row.keterangan || '-'}
+                                                            </td>
+                                                            <td
+                                                                className={`px-4 py-2 text-right tabular-nums whitespace-nowrap ${
+                                                                    isOn
+                                                                        ? 'font-semibold text-slate-900'
+                                                                        : 'text-slate-600 line-through'
+                                                                }`}
+                                                            >
+                                                                {formatRupiah(row.nominal)}
+                                                            </td>
+                                                            <td className="px-4 py-2 text-slate-700">
+                                                                {row.keterangan_tambahan || '-'}
+                                                            </td>
+                                                            <td className="px-4 py-1 text-center">
+                                                                {canToggleApproval ? (
+                                                                    <ApprovalSwitch
+                                                                        checked={isOn}
+                                                                        label={`Approve ${row.keterangan || `Operasional ${rIdx + 1}`}`}
+                                                                        onChange={(val) =>
+                                                                            handleToggleItem(
+                                                                                'operational',
+                                                                                rIdx,
+                                                                                val,
+                                                                                gIdx
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                ) : (
+                                                                    <ReadOnlyItemBadge approved={isOn} />
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
                                             </React.Fragment>
                                         ))}
+                                        <tr className="bg-slate-50 text-xs font-semibold text-slate-700">
+                                            <td colSpan={2} className="px-4 py-2 text-right">
+                                                TOTAL DIAJUKAN
+                                            </td>
+                                            <td className="px-4 py-2 text-right tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.operational.submitted_amount)}
+                                            </td>
+                                            <td colSpan={2}></td>
+                                        </tr>
                                         <tr className="bg-slate-100 font-bold">
                                             <td colSpan={2} className="px-4 py-2.5 text-right text-slate-900">
-                                                TOTAL KEBUTUHAN OPERASIONAL
+                                                TOTAL DISETUJUI (ON)
                                             </td>
-                                            <td className="px-4 py-2.5 text-right text-slate-900 tabular-nums whitespace-nowrap">
-                                                {formatRupiah(direksiRequest.total_operational)}
+                                            <td className="px-4 py-2.5 text-right text-blue-700 tabular-nums whitespace-nowrap">
+                                                {formatRupiah(sec.operational.approved_amount)}
                                             </td>
                                             <td></td>
+                                            <td className="px-4 py-2.5 text-center text-xs text-slate-800 tabular-nums">
+                                                {sec.operational.approved}/{sec.operational.total} ON
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -620,21 +1062,58 @@ export default function Show({
                                         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
                                             {group.title || 'OPERASIONAL'}
                                         </h3>
-                                        {(group.items || []).map((row, rIdx) => (
-                                            <div key={rIdx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-1">
-                                                <div className="flex items-start justify-between gap-2">
-                                                    <span className="font-bold text-slate-900">
-                                                        {rIdx + 1}. {row.keterangan || '-'}
-                                                    </span>
-                                                    <span className="font-bold text-slate-900 tabular-nums shrink-0">
-                                                        {formatRupiah(row.nominal)}
-                                                    </span>
+                                        {(group.items || []).map((row, rIdx) => {
+                                            const isOn = Boolean(row.approved);
+                                            return (
+                                                <div
+                                                    key={rIdx}
+                                                    className={`p-3 border rounded-xl text-xs space-y-2 ${
+                                                        isOn
+                                                            ? 'bg-white border-emerald-700'
+                                                            : 'bg-slate-50 border-slate-200'
+                                                    }`}
+                                                >
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <span className="font-bold text-slate-900">
+                                                            {rIdx + 1}. {row.keterangan || '-'}
+                                                        </span>
+                                                        <span
+                                                            className={`tabular-nums shrink-0 ${
+                                                                isOn
+                                                                    ? 'font-bold text-slate-900'
+                                                                    : 'text-slate-600 line-through'
+                                                            }`}
+                                                        >
+                                                            {formatRupiah(row.nominal)}
+                                                        </span>
+                                                    </div>
+                                                    {row.keterangan_tambahan && (
+                                                        <p className="text-slate-700">{row.keterangan_tambahan}</p>
+                                                    )}
+                                                    <div className="flex items-center justify-between pt-2 border-t border-slate-200">
+                                                        <span className="font-semibold text-slate-700">
+                                                            Persetujuan
+                                                        </span>
+                                                        {canToggleApproval ? (
+                                                            <ApprovalSwitch
+                                                                checked={isOn}
+                                                                label={`Approve ${row.keterangan || `Operasional ${rIdx + 1}`}`}
+                                                                onChange={(val) =>
+                                                                    handleToggleItem(
+                                                                        'operational',
+                                                                        rIdx,
+                                                                        val,
+                                                                        gIdx
+                                                                    )
+                                                                }
+                                                            />
+                                                        ) : (
+                                                            <ReadOnlyItemBadge approved={isOn} />
+                                                        )}
+                                                    </div>
                                                 </div>
-                                                {row.keterangan_tambahan && (
-                                                    <p className="text-slate-700">{row.keterangan_tambahan}</p>
-                                                )}
-                                            </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 ))}
                             </div>
@@ -642,13 +1121,13 @@ export default function Show({
                     )}
                 </section>
 
-                {/* Riwayat Persetujuan Timeline */}
+                {/* Activity Log (newest first) */}
                 {approvalLogs.length > 0 && (
                     <section className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6">
                         <h2 className="text-base font-bold text-slate-900 border-b border-slate-200 pb-2.5 mb-4">
-                            Riwayat Status
+                            Riwayat Aktivitas ({approvalLogs.length})
                         </h2>
-                        <div className="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                        <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 max-h-96 overflow-y-auto pr-1">
                             {approvalLogs.map((log, idx) => {
                                 const meta = getLogActionMeta(log.action);
                                 return (
@@ -657,18 +1136,22 @@ export default function Show({
                                             className={`absolute -left-6 top-1 w-4 h-4 rounded-full border-2 border-white ${meta.dotClass}`}
                                         />
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${meta.badgeClass}`}>
+                                            <span
+                                                className={`px-2 py-0.5 rounded text-[11px] font-bold ${meta.badgeClass}`}
+                                            >
                                                 {meta.label}
                                             </span>
+                                            <span className="text-xs font-semibold text-slate-900">
+                                                {log.actor_name || '-'}
+                                            </span>
                                             <span className="text-xs text-slate-600">
-                                                {log.acted_at ? dayjs(log.acted_at).format('DD MMM YYYY, HH:mm') : '-'}
+                                                {log.acted_at
+                                                    ? dayjs(log.acted_at).format('DD MMM YYYY, HH:mm')
+                                                    : '-'}
                                             </span>
                                         </div>
-                                        <p className="text-sm font-semibold text-slate-900 mt-1">
-                                            {log.actor_name || '-'}
-                                        </p>
                                         {log.notes && (
-                                            <p className="text-xs sm:text-sm text-slate-700 mt-1 p-2.5 bg-slate-50 border border-slate-200 rounded-lg whitespace-pre-line">
+                                            <p className="text-xs text-slate-700 mt-1 p-2 bg-slate-50 border border-slate-200 rounded-lg whitespace-pre-line">
                                                 {log.notes}
                                             </p>
                                         )}
@@ -680,5 +1163,45 @@ export default function Show({
                 )}
             </div>
         </AuthenticatedLayout>
+    );
+}
+
+function SectionHeader({ code, title, stats, canToggle, onToggleAll }) {
+    const allOn = stats.total > 0 && stats.approved === stats.total;
+    return (
+        <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums shrink-0">
+                    {code}
+                </span>
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">{title}</h2>
+                <span className="px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] font-bold text-slate-800 tabular-nums">
+                    {stats.approved}/{stats.total} ON
+                </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <div className="text-left sm:text-right tabular-nums">
+                    <div className="text-sm font-bold text-blue-700">
+                        ACC: {formatRupiah(stats.approved_amount)}
+                    </div>
+                    <div className="text-[11px] text-slate-600">
+                        Diajukan: {formatRupiah(stats.submitted_amount)}
+                    </div>
+                </div>
+                {canToggle && (
+                    <button
+                        type="button"
+                        onClick={() => onToggleAll(!allOn)}
+                        className={`min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                            allOn
+                                ? 'bg-white hover:bg-slate-200 text-slate-800 border border-slate-300'
+                                : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                        }`}
+                    >
+                        {allOn ? 'OFF Semua' : 'ON Semua'}
+                    </button>
+                )}
+            </div>
+        </div>
     );
 }

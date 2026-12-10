@@ -15,7 +15,7 @@ import {
     formatRupiah,
     toNumber,
 } from '@/Utils/direksiFormat';
-import { AlertTriangle, ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -88,7 +88,6 @@ export default function Form({
 }) {
     const currentAuth = auth || usePage().props.auth;
     const isEdit = mode === 'edit' && Boolean(direksiRequest?.id);
-    const isRevision = isEdit && direksiRequest?.status === 'revision';
 
     const buildInitialOperationalGroups = () => {
         const saved = Array.isArray(direksiRequest?.operational_groups)
@@ -149,7 +148,6 @@ export default function Form({
                   }))
                 : [createExpeditionDebtRow()],
         operational_groups: buildInitialOperationalGroups(),
-        resubmit: isRevision,
     });
 
     const totals = useMemo(
@@ -266,8 +264,8 @@ export default function Form({
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                         <Link
-                            href={isEdit ? route('direksi.show', direksiRequest.id) : route('direksi.index')}
-                            aria-label="Kembali ke daftar Direksi"
+                            href={isEdit ? route('direksi.show', direksiRequest.id) : route('direksi.pengajuan')}
+                            aria-label="Kembali ke Pengajuan dan Histori"
                             className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
                         >
                             <ArrowLeft className="w-5 h-5" />
@@ -282,23 +280,6 @@ export default function Form({
                         </div>
                     </div>
                 </div>
-
-                {/* Revision Note Banner */}
-                {isRevision && direksiRequest?.approval_notes && (
-                    <div className="bg-white border-2 border-amber-600 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-amber-700 text-white flex items-center justify-center shrink-0">
-                            <AlertTriangle className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                            <h2 className="text-sm font-bold text-slate-900">
-                                Catatan Revisi dari {direksiRequest.approver?.name || 'Direksi'}
-                            </h2>
-                            <p className="text-sm text-slate-700 mt-1 whitespace-pre-line">
-                                {direksiRequest.approval_notes}
-                            </p>
-                        </div>
-                    </div>
-                )}
 
                 {errors.items && (
                     <div
@@ -1265,7 +1246,7 @@ export default function Form({
 
                     <div className="px-4 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
                         <Link
-                            href={isEdit ? route('direksi.show', direksiRequest.id) : route('direksi.index')}
+                            href={isEdit ? route('direksi.show', direksiRequest.id) : route('direksi.pengajuan')}
                             className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-sm font-semibold inline-flex items-center justify-center"
                         >
                             Batal
@@ -1277,11 +1258,9 @@ export default function Form({
                         >
                             {processing
                                 ? 'Menyimpan Pengajuan...'
-                                : isRevision
-                                  ? 'Simpan & Ajukan Kembali'
-                                  : isEdit
-                                    ? 'Simpan Perubahan'
-                                    : 'Kirim Pengajuan ke Direksi'}
+                                : isEdit
+                                  ? 'Simpan Perubahan'
+                                  : 'Kirim Pengajuan ke Direksi'}
                         </button>
                     </div>
                 </section>
