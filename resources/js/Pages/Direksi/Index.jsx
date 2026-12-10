@@ -191,7 +191,7 @@ export default function Index({
                                     <div
                                         role="tablist"
                                         aria-label="Filter status pengajuan"
-                                        className="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0"
+                                        className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5"
                                     >
                                         {tabs.map((tab) => {
                                             const isActive = activeTab === tab.key;
@@ -202,7 +202,7 @@ export default function Index({
                                                     role="tab"
                                                     aria-selected={isActive}
                                                     onClick={() => handleTabChange(tab.key)}
-                                                    className={`min-h-[44px] lg:min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
+                                                    className={`min-h-[44px] lg:min-h-[40px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-center whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
                                                         isActive
                                                             ? 'bg-blue-600 text-white'
                                                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -532,7 +532,7 @@ export default function Index({
 
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-3.5 sm:p-6 space-y-4">
                     <div className="flex flex-col gap-3">
-                        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
                             {tabs.map((tab) => {
                                 const isActive = activeTab === tab.key;
                                 return (
@@ -540,7 +540,7 @@ export default function Index({
                                         key={tab.key}
                                         type="button"
                                         onClick={() => handleTabChange(tab.key)}
-                                        className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
+                                        className={`min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg text-xs font-semibold text-center whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
                                             isActive
                                                 ? 'bg-blue-600 text-white'
                                                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'

@@ -422,17 +422,20 @@ export default function Show({
                     </div>
                 )}
 
-                {/* Quick-Jump Pills (only when 2+ non-empty sections) */}
+                {/* Quick-Jump Pills (2-column grid on mobile so zero horizontal scroll) */}
                 {activeSectionNav.length >= 2 && (
-                    <nav aria-label="Navigasi seksi" className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    <nav
+                        aria-label="Navigasi seksi"
+                        className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2"
+                    >
                         {activeSectionNav.map((item) => (
                             <a
                                 key={item.id}
                                 href={`#${item.id}`}
-                                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-blue-600 text-xs font-semibold text-slate-800 whitespace-nowrap inline-flex items-center gap-1.5 tabular-nums transition-colors"
+                                className="min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-blue-600 text-xs font-semibold text-slate-800 inline-flex items-center justify-between sm:justify-start gap-2 tabular-nums transition-colors"
                             >
-                                <span>{item.label}</span>
-                                <span className="text-slate-600">
+                                <span className="truncate">{item.label}</span>
+                                <span className="text-slate-600 shrink-0">
                                     {item.stats.approved}/{item.stats.total}
                                 </span>
                             </a>
