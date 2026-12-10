@@ -285,7 +285,7 @@ export default function Show({
         >
             <Head title={`${record.company_name} - ${record.reference_number}`} />
 
-            <div className="max-w-5xl mx-auto py-2 space-y-4 pb-24">
+            <div className="w-full py-2 space-y-4 pb-28">
                 {/* Compact Header Card */}
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 space-y-3">
                     <div className="flex items-start justify-between gap-3">
@@ -372,29 +372,29 @@ export default function Show({
                         </p>
                     )}
 
-                    {/* Clean Compact Totals + Single Bulk Button */}
+                    {/* Clean Compact Totals (untruncated on mobile & full-width on desktop) */}
                     <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="grid grid-cols-3 gap-2 sm:gap-6 flex-1 tabular-nums">
-                            <div className="min-w-0">
-                                <span className="text-[11px] font-semibold text-slate-600 block">Saldo</span>
-                                <span className="text-xs sm:text-base font-bold text-slate-900 block truncate">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-6 flex-1 tabular-nums">
+                            <div className="flex items-center justify-between sm:block gap-2">
+                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">Saldo</span>
+                                <span className="text-sm sm:text-base font-bold text-slate-900 sm:block">
                                     {formatRupiah(metrics.current_balance)}
                                 </span>
                             </div>
-                            <div className="min-w-0">
-                                <span className="text-[11px] font-semibold text-slate-600 block">
+                            <div className="flex items-center justify-between sm:block gap-2">
+                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
                                     Diajukan
                                 </span>
-                                <span className="text-xs sm:text-base font-bold text-slate-800 block truncate">
+                                <span className="text-sm sm:text-base font-bold text-slate-800 sm:block">
                                     {formatRupiah(metrics.submitted_grand_total)}
                                 </span>
                             </div>
-                            <div className="min-w-0">
-                                <span className="text-[11px] font-semibold text-slate-600 block">
+                            <div className="flex items-center justify-between sm:block gap-2">
+                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
                                     Sisa Saldo
                                 </span>
                                 <span
-                                    className={`text-xs sm:text-base font-bold block truncate ${
+                                    className={`text-sm sm:text-base font-bold sm:block ${
                                         isDeficit ? 'text-red-700' : 'text-emerald-700'
                                     }`}
                                 >
@@ -1142,10 +1142,10 @@ export default function Show({
                 {/* Fixed Live Recap Bar (portaled past overflow-x-hidden & above mobile bottom nav) */}
                 {typeof document !== 'undefined' &&
                     createPortal(
-                        <div className="fixed bottom-[74px] left-3 right-3 lg:bottom-4 lg:left-[272px] lg:right-6 z-40 pointer-events-none">
-                            <div className="max-w-5xl mx-auto pointer-events-auto bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-lg px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3">
+                        <div className="fixed bottom-[74px] left-3 right-3 lg:bottom-4 lg:left-[288px] lg:right-8 z-40 pointer-events-none">
+                            <div className="max-w-7xl mx-auto pointer-events-auto bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-lg px-3.5 py-2.5 sm:px-5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
                                 <div className="min-w-0 tabular-nums">
-                                    <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-300">
+                                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
                                         <span>
                                             ACC ({metrics.approved_items}/{metrics.total_items} ON)
                                         </span>
@@ -1165,16 +1165,16 @@ export default function Show({
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-base sm:text-xl font-black text-white truncate">
+                                    <p className="text-sm sm:text-xl font-black text-white whitespace-nowrap">
                                         {formatRupiah(metrics.approved_grand_total)}
                                     </p>
                                 </div>
-                                <div className="text-right min-w-0 tabular-nums shrink-0">
+                                <div className="text-right tabular-nums shrink-0">
                                     <span className="block text-[11px] font-semibold text-slate-300">
                                         Sisa Saldo
                                     </span>
                                     <span
-                                        className={`text-sm sm:text-base font-bold ${
+                                        className={`text-xs sm:text-base font-bold whitespace-nowrap ${
                                             isDeficit ? 'text-red-300' : 'text-emerald-300'
                                         }`}
                                     >

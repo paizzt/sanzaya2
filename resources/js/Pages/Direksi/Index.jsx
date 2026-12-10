@@ -75,6 +75,20 @@ export default function Index({
         setShowFilters(Boolean(filters.company || filters.month));
     }, [viewMode, filters.tab, filters.search, filters.company, filters.month]);
 
+    useEffect(() => {
+        if (!isRiwayat) return;
+        const current = filters.search || '';
+        if (search === current) return;
+        const timer = setTimeout(() => {
+            router.get(
+                route(listRouteName),
+                { tab: activeTab, search, company, month },
+                { preserveState: true, preserveScroll: true, replace: true }
+            );
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [search, isRiwayat]);
+
     const rows = requests?.data || [];
     const activeFilterCount = [company, month].filter(Boolean).length;
     const hasActiveFilters = Boolean(search || company || month);
@@ -137,136 +151,148 @@ export default function Index({
             >
                 <Head title="Riwayat Pengajuan - Direksi" />
 
-                <div className="max-w-5xl mx-auto py-2 space-y-4">
-                    {/* Compact Summary Strip */}
-                    <div className="bg-slate-900 text-white rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-slate-800 grid grid-cols-2 gap-4 items-center">
-                        <div className="min-w-0">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
-                                Belum ACC
-                            </span>
-                            <span className="text-2xl sm:text-3xl font-black text-white tabular-nums block mt-0.5">
-                                {summary?.pending || 0}
-                            </span>
+                <div className="w-full py-2 space-y-4">
+                    {/* Full-Width Compact Summary Strip */}
+                    <div className="bg-slate-900 text-white rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div className="hidden sm:flex items-center gap-3 min-w-0">
+                            <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                                <Landmark className="w-5 h-5 text-white" aria-hidden="true" />
+                            </div>
+                            <h1 className="text-lg font-bold text-white truncate">
+                                Riwayat Pengajuan Direksi
+                            </h1>
                         </div>
-                        <div className="min-w-0 text-right border-l border-slate-700 pl-4">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
-                                Total ACC
-                            </span>
-                            <span className="text-lg sm:text-2xl font-black text-white tabular-nums block mt-1 truncate">
-                                {formatRupiah(summary?.approved_amount || 0)}
-                            </span>
+                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-4 sm:gap-8 tabular-nums">
+                            <div className="min-w-0">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
+                                    Belum ACC
+                                </span>
+                                <span className="text-xl sm:text-2xl font-black text-white block mt-0.5">
+                                    {summary?.pending || 0}
+                                </span>
+                            </div>
+                            <div className="min-w-0 border-l border-slate-700 pl-4 sm:pl-8 text-right sm:text-left">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
+                                    Total ACC
+                                </span>
+                                <span className="text-base sm:text-2xl font-black text-white block mt-0.5 break-words">
+                                    {formatRupiah(summary?.approved_amount || 0)}
+                                </span>
+                            </div>
                         </div>
                     </div>
 
-                    {/* Single Unified Filter + List Surface */}
+                    {/* Unified Filter + List Surface */}
                     <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                         <div className="p-3.5 sm:p-5 border-b border-slate-200 space-y-3">
-                            {/* Single-row Status Tabs (no duplicate KPI cards) */}
-                            <div
-                                role="tablist"
-                                aria-label="Filter status pengajuan"
-                                className="flex items-center gap-1.5 overflow-x-auto"
-                            >
-                                {tabs.map((tab) => {
-                                    const isActive = activeTab === tab.key;
-                                    return (
-                                        <button
-                                            key={tab.key}
-                                            type="button"
-                                            role="tab"
-                                            aria-selected={isActive}
-                                            onClick={() => handleTabChange(tab.key)}
-                                            className={`min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
-                                                isActive
-                                                    ? 'bg-blue-600 text-white'
-                                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                            }`}
-                                        >
-                                            {tab.label} ({tab.count})
-                                        </button>
-                                    );
-                                })}
-                            </div>
-
-                            {/* Clean Search + Optional Filter Drawer */}
-                            <form onSubmit={handleFilterSubmit} className="space-y-2.5">
-                                <div className="flex items-center gap-2">
-                                    <div className="relative flex-1 min-w-0">
-                                        <Search
-                                            className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                                            aria-hidden="true"
-                                        />
-                                        <TextInput
-                                            type="text"
-                                            value={search}
-                                            onChange={(e) => setSearch(e.target.value)}
-                                            placeholder="Cari PT, pengaju, atau nomor..."
-                                            aria-label="Cari pengajuan"
-                                            className="w-full min-h-[44px] pl-9 pr-9 text-sm rounded-xl border-slate-300"
-                                        />
-                                        {search && (
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setSearch('');
-                                                    navigateWithFilters({ search: '' });
-                                                }}
-                                                aria-label="Hapus pencarian"
-                                                className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-600 hover:text-slate-900 rounded-lg cursor-pointer"
-                                            >
-                                                <X className="w-4 h-4" />
-                                            </button>
-                                        )}
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowFilters((v) => !v)}
-                                        aria-expanded={showFilters}
-                                        className={`min-h-[44px] px-3.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 border shrink-0 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                                            activeFilterCount > 0 || showFilters
-                                                ? 'bg-slate-900 text-white border-slate-900'
-                                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                                        }`}
+                            {/* Single-row on Desktop (tabs left, search + filter right), stacked on Mobile */}
+                            <form onSubmit={handleFilterSubmit} className="space-y-3">
+                                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                                    <div
+                                        role="tablist"
+                                        aria-label="Filter status pengajuan"
+                                        className="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0"
                                     >
-                                        <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-                                        <span className="hidden sm:inline">Filter</span>
-                                        {activeFilterCount > 0 && (
-                                            <span className="tabular-nums">({activeFilterCount})</span>
-                                        )}
-                                    </button>
-                                </div>
+                                        {tabs.map((tab) => {
+                                            const isActive = activeTab === tab.key;
+                                            return (
+                                                <button
+                                                    key={tab.key}
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={isActive}
+                                                    onClick={() => handleTabChange(tab.key)}
+                                                    className={`min-h-[44px] lg:min-h-[40px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
+                                                        isActive
+                                                            ? 'bg-blue-600 text-white'
+                                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                                    }`}
+                                                >
+                                                    {tab.label} ({tab.count})
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
 
-                                {showFilters && (
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-                                        <CustomSelect
-                                            value={company}
-                                            onChange={(val) => setCompany(val)}
-                                            options={companyOptions}
-                                        />
-                                        <input
-                                            type="month"
-                                            value={month}
-                                            onChange={(e) => setMonth(e.target.value)}
-                                            aria-label="Filter bulan"
-                                            className="min-h-[44px] px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600"
-                                        />
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                type="submit"
-                                                className="flex-1 min-h-[44px] px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
-                                            >
-                                                Terapkan
-                                            </button>
-                                            {hasActiveFilters && (
+                                    <div className="flex items-center gap-2 w-full lg:w-auto lg:min-w-[360px]">
+                                        <div className="relative flex-1 min-w-0">
+                                            <Search
+                                                className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                                                aria-hidden="true"
+                                            />
+                                            <TextInput
+                                                type="text"
+                                                value={search}
+                                                onChange={(e) => setSearch(e.target.value)}
+                                                placeholder="Cari PT, pengaju, atau nomor..."
+                                                aria-label="Cari pengajuan"
+                                                className="w-full min-h-[44px] lg:min-h-[40px] pl-9 pr-9 text-sm rounded-xl border-slate-300"
+                                            />
+                                            {search && (
                                                 <button
                                                     type="button"
-                                                    onClick={handleResetFilters}
-                                                    className="min-h-[44px] px-3.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                                                    onClick={() => {
+                                                        setSearch('');
+                                                        navigateWithFilters({ search: '' });
+                                                    }}
+                                                    aria-label="Hapus pencarian"
+                                                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-600 hover:text-slate-900 rounded-lg cursor-pointer"
                                                 >
-                                                    Reset
+                                                    <X className="w-4 h-4" />
                                                 </button>
                                             )}
                                         </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowFilters((v) => !v)}
+                                            aria-expanded={showFilters}
+                                            className={`min-h-[44px] lg:min-h-[40px] px-3.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 border shrink-0 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                                activeFilterCount > 0 || showFilters
+                                                    ? 'bg-slate-900 text-white border-slate-900'
+                                                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                                            }`}
+                                        >
+                                            <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+                                            <span className="hidden sm:inline">Filter</span>
+                                            {activeFilterCount > 0 && (
+                                                <span className="tabular-nums">({activeFilterCount})</span>
+                                            )}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {showFilters && (
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center lg:justify-end gap-2 pt-2 border-t border-slate-100">
+                                        <div className="lg:w-64">
+                                            <CustomSelect
+                                                value={company}
+                                                onChange={(val) => {
+                                                    setCompany(val);
+                                                    navigateWithFilters({ company: val });
+                                                }}
+                                                options={companyOptions}
+                                            />
+                                        </div>
+                                        <input
+                                            type="month"
+                                            value={month}
+                                            onChange={(e) => {
+                                                const val = e.target.value;
+                                                setMonth(val);
+                                                navigateWithFilters({ month: val });
+                                            }}
+                                            aria-label="Filter bulan"
+                                            className="min-h-[44px] lg:min-h-[40px] px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600"
+                                        />
+                                        {hasActiveFilters && (
+                                            <button
+                                                type="button"
+                                                onClick={handleResetFilters}
+                                                className="sm:col-span-2 lg:col-span-1 min-h-[44px] lg:min-h-[40px] px-4 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                                            >
+                                                Reset
+                                            </button>
+                                        )}
                                     </div>
                                 )}
                             </form>
