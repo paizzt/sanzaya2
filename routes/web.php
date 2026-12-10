@@ -386,6 +386,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('payment-requests/attachments/{id}', [\App\Http\Controllers\PaymentRequestController::class, 'deleteAttachment'])->name('payment-requests.attachments.destroy');
     Route::get('payment-requests/attachments/{id}/download', [\App\Http\Controllers\PaymentRequestController::class, 'downloadAttachment'])->name('payment-requests.attachments.download');
 
+    // Direksi (Pengajuan Kebutuhan Anggaran & Persetujuan Direksi khusus SUPERADMIN)
+    Route::get('direksi', [\App\Http\Controllers\DireksiRequestController::class, 'index'])->name('direksi.index');
+    Route::get('direksi/create', [\App\Http\Controllers\DireksiRequestController::class, 'create'])->name('direksi.create');
+    Route::post('direksi', [\App\Http\Controllers\DireksiRequestController::class, 'store'])->name('direksi.store');
+    Route::get('direksi/{direksi}', [\App\Http\Controllers\DireksiRequestController::class, 'show'])->name('direksi.show');
+    Route::get('direksi/{direksi}/edit', [\App\Http\Controllers\DireksiRequestController::class, 'edit'])->name('direksi.edit');
+    Route::put('direksi/{direksi}', [\App\Http\Controllers\DireksiRequestController::class, 'update'])->name('direksi.update');
+    Route::delete('direksi/{direksi}', [\App\Http\Controllers\DireksiRequestController::class, 'destroy'])->name('direksi.destroy');
+    Route::post('direksi/{direksi}/approve', [\App\Http\Controllers\DireksiRequestController::class, 'approve'])->name('direksi.approve');
+    Route::post('direksi/{direksi}/revise', [\App\Http\Controllers\DireksiRequestController::class, 'revise'])->name('direksi.revise');
+    Route::post('direksi/{direksi}/reject', [\App\Http\Controllers\DireksiRequestController::class, 'reject'])->name('direksi.reject');
+    Route::get('direksi/{direksi}/pdf', [\App\Http\Controllers\DireksiRequestController::class, 'downloadPdf'])->name('direksi.pdf')->middleware('can.pdf');
+
     // Payment Approvals
     Route::middleware(['can:payment-request.review'])->group(function() {
         Route::get('payment-approvals', [\App\Http\Controllers\PaymentRequestController::class, 'approvals'])->name('payment-approvals.index');

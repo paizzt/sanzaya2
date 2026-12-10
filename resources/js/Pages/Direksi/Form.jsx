@@ -1,0 +1,1308 @@
+import React, { useMemo } from 'react';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import CustomSelect from '@/Components/CustomSelect';
+import InputLabel from '@/Components/InputLabel';
+import InputError from '@/Components/InputError';
+import {
+    computeDireksiTotals,
+    createExpeditionDebtRow,
+    createOperationalGroup,
+    createOperationalRow,
+    createSupplierDebtRow,
+    createTradingCashRow,
+    DEFAULT_OPERATIONAL_GROUPS,
+    formatRupiah,
+    toNumber,
+} from '@/Utils/direksiFormat';
+import { AlertTriangle, ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import dayjs from 'dayjs';
+import 'dayjs/locale/id';
+
+dayjs.locale('id');
+
+function formatDigitsId(raw) {
+    if (raw === null || raw === undefined || raw === '') {
+        return '';
+    }
+    let str = String(raw).trim();
+    if (/^\d+\.\d+$/.test(str)) {
+        str = str.split('.')[0];
+    } else if (str.includes(',')) {
+        str = str.split(',')[0];
+    }
+    const digits = str.replace(/[^0-9]/g, '');
+    if (!digits) {
+        return '';
+    }
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function RupiahField({ value, onChange, placeholder = '0', ariaLabel, id, compact = false }) {
+    const handleChange = (e) => {
+        const digits = e.target.value.split(',')[0].replace(/[^0-9]/g, '');
+        onChange(digits);
+    };
+
+    return (
+        <div className="relative w-full">
+            <span
+                className={`absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-600 font-semibold pointer-events-none select-none ${
+                    compact ? 'text-xs' : 'text-xs sm:text-sm'
+                }`}
+            >
+                Rp
+            </span>
+            <input
+                id={id}
+                type="text"
+                inputMode="numeric"
+                aria-label={ariaLabel}
+                value={formatDigitsId(value)}
+                onChange={handleChange}
+                placeholder={placeholder}
+                className={`w-full text-right tabular-nums bg-white text-slate-900 border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600 ${
+                    compact ? 'pl-8 pr-2.5 py-1.5 text-xs min-h-[36px]' : 'pl-9 pr-3 py-2 text-sm min-h-[44px]'
+                }`}
+            />
+        </div>
+    );
+}
+
+const inputCls =
+    'w-full min-h-[44px] px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600';
+const cellInputCls =
+    'w-full min-h-[36px] px-2.5 py-1.5 text-xs text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600';
+
+export default function Form({
+    auth,
+    mode = 'create',
+    direksiRequest = null,
+    companies = [],
+    providers = [],
+    outlets = [],
+    products = [],
+    defaultCompany = 'PT Sanzaya Medika Pratama',
+    defaultBudgetDate = '',
+    defaultOperationalGroups = DEFAULT_OPERATIONAL_GROUPS,
+}) {
+    const currentAuth = auth || usePage().props.auth;
+    const isEdit = mode === 'edit' && Boolean(direksiRequest?.id);
+    const isRevision = isEdit && direksiRequest?.status === 'revision';
+
+    const buildInitialOperationalGroups = () => {
+        const saved = Array.isArray(direksiRequest?.operational_groups)
+            ? direksiRequest.operational_groups
+            : [];
+        if (saved.length > 0) {
+            return saved.map((g) => ({
+                title: g.title || '',
+                items:
+                    Array.isArray(g.items) && g.items.length > 0
+                        ? g.items.map((r) => ({
+                              keterangan: r.keterangan || '',
+                              nominal: r.nominal ? String(Math.round(Number(r.nominal))) : '',
+                              keterangan_tambahan: r.keterangan_tambahan || '',
+                          }))
+                        : [createOperationalRow()],
+            }));
+        }
+        return (defaultOperationalGroups || DEFAULT_OPERATIONAL_GROUPS).map((title) =>
+            createOperationalGroup(title, true)
+        );
+    };
+
+    const { data, setData, post, put, processing, errors } = useForm({
+        company_name: direksiRequest?.company_name || defaultCompany,
+        budget_date: direksiRequest?.budget_date || defaultBudgetDate || dayjs().format('YYYY-MM-DD'),
+        current_balance: direksiRequest?.current_balance
+            ? String(Math.round(Number(direksiRequest.current_balance)))
+            : '',
+        notes: direksiRequest?.notes || '',
+        trading_cash_items:
+            Array.isArray(direksiRequest?.trading_cash_items) && direksiRequest.trading_cash_items.length > 0
+                ? direksiRequest.trading_cash_items.map((r) => ({
+                      tanggal_pengajuan: r.tanggal_pengajuan || '',
+                      no_pesanan: r.no_pesanan || '',
+                      nama_outlet: r.nama_outlet || '',
+                      nama_produk: r.nama_produk || '',
+                      qty: r.qty !== null && r.qty !== undefined && r.qty !== 0 ? String(r.qty) : '',
+                      satuan: r.satuan || '',
+                      penyedia: r.penyedia || '',
+                      total_pengajuan: r.total_pengajuan ? String(Math.round(Number(r.total_pengajuan))) : '',
+                  }))
+                : [createTradingCashRow(defaultBudgetDate || dayjs().format('YYYY-MM-DD'))],
+        supplier_debt_items:
+            Array.isArray(direksiRequest?.supplier_debt_items) && direksiRequest.supplier_debt_items.length > 0
+                ? direksiRequest.supplier_debt_items.map((r) => ({
+                      nama_penyedia: r.nama_penyedia || '',
+                      total_hutang: r.total_hutang ? String(Math.round(Number(r.total_hutang))) : '',
+                      rencana_realisasi: r.rencana_realisasi ? String(Math.round(Number(r.rencana_realisasi))) : '',
+                      keterangan: r.keterangan || '',
+                  }))
+                : [createSupplierDebtRow()],
+        expedition_debt_items:
+            Array.isArray(direksiRequest?.expedition_debt_items) && direksiRequest.expedition_debt_items.length > 0
+                ? direksiRequest.expedition_debt_items.map((r) => ({
+                      nama_ekspedisi: r.nama_ekspedisi || '',
+                      total_hutang: r.total_hutang ? String(Math.round(Number(r.total_hutang))) : '',
+                  }))
+                : [createExpeditionDebtRow()],
+        operational_groups: buildInitialOperationalGroups(),
+        resubmit: isRevision,
+    });
+
+    const totals = useMemo(
+        () =>
+            computeDireksiTotals({
+                tradingCashItems: data.trading_cash_items,
+                supplierDebtItems: data.supplier_debt_items,
+                expeditionDebtItems: data.expedition_debt_items,
+                operationalGroups: data.operational_groups,
+                currentBalance: data.current_balance,
+            }),
+        [
+            data.trading_cash_items,
+            data.supplier_debt_items,
+            data.expedition_debt_items,
+            data.operational_groups,
+            data.current_balance,
+        ]
+    );
+
+    const companyOptions = useMemo(() => {
+        const list = Array.from(new Set([data.company_name, ...companies].filter(Boolean)));
+        return list.map((name) => ({ value: name, label: name }));
+    }, [companies, data.company_name]);
+
+    const updateArrayRow = (field, index, key, value) => {
+        const next = data[field].map((row, idx) => (idx === index ? { ...row, [key]: value } : row));
+        setData(field, next);
+    };
+
+    const addArrayRow = (field, factory) => {
+        setData(field, [...data[field], factory()]);
+    };
+
+    const removeArrayRow = (field, index, factory) => {
+        const filtered = data[field].filter((_, idx) => idx !== index);
+        setData(field, filtered.length > 0 ? filtered : [factory()]);
+    };
+
+    const updateOpGroupTitle = (gIdx, value) => {
+        const next = data.operational_groups.map((g, idx) => (idx === gIdx ? { ...g, title: value } : g));
+        setData('operational_groups', next);
+    };
+
+    const updateOpRow = (gIdx, rIdx, key, value) => {
+        const next = data.operational_groups.map((g, idx) => {
+            if (idx !== gIdx) return g;
+            return {
+                ...g,
+                items: g.items.map((row, i) => (i === rIdx ? { ...row, [key]: value } : row)),
+            };
+        });
+        setData('operational_groups', next);
+    };
+
+    const addOpRow = (gIdx) => {
+        const next = data.operational_groups.map((g, idx) =>
+            idx === gIdx ? { ...g, items: [...g.items, createOperationalRow()] } : g
+        );
+        setData('operational_groups', next);
+    };
+
+    const removeOpRow = (gIdx, rIdx) => {
+        const next = data.operational_groups.map((g, idx) => {
+            if (idx !== gIdx) return g;
+            const remaining = g.items.filter((_, i) => i !== rIdx);
+            return { ...g, items: remaining.length > 0 ? remaining : [createOperationalRow()] };
+        });
+        setData('operational_groups', next);
+    };
+
+    const addOpGroup = () => {
+        setData('operational_groups', [...data.operational_groups, createOperationalGroup('', true)]);
+    };
+
+    const removeOpGroup = (gIdx) => {
+        const remaining = data.operational_groups.filter((_, idx) => idx !== gIdx);
+        setData(
+            'operational_groups',
+            remaining.length > 0 ? remaining : [createOperationalGroup(DEFAULT_OPERATIONAL_GROUPS[0], true)]
+        );
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (isEdit) {
+            put(route('direksi.update', direksiRequest.id), { preserveScroll: true });
+        } else {
+            post(route('direksi.store'), { preserveScroll: true });
+        }
+    };
+
+    const isDeficit = totals.remainingBalance < 0;
+    const pageTitle = isEdit
+        ? `Edit Pengajuan Direksi - ${direksiRequest.reference_number}`
+        : 'Buat Pengajuan Direksi';
+
+    const quickNavItems = [
+        { href: '#seksi-01', code: '01', label: 'Trading Cash', total: totals.totalTradingCash },
+        { href: '#seksi-02', code: '02', label: 'Hutang Penyedia', total: totals.totalSupplierRealization },
+        { href: '#seksi-03', code: '03', label: 'Hutang Ekspedisi', total: totals.totalExpeditionDebt },
+        { href: '#seksi-04', code: '04', label: 'Operasional', total: totals.totalOperational },
+    ];
+
+    return (
+        <AuthenticatedLayout
+            user={currentAuth.user}
+            header={<h2 className="font-semibold text-xl text-slate-900 leading-tight">{pageTitle}</h2>}
+        >
+            <Head title={pageTitle} />
+
+            <form onSubmit={handleSubmit} className="py-2 space-y-5">
+                {/* Top Header */}
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <Link
+                            href={isEdit ? route('direksi.show', direksiRequest.id) : route('direksi.index')}
+                            aria-label="Kembali ke daftar Direksi"
+                            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
+                        >
+                            <ArrowLeft className="w-5 h-5" />
+                        </Link>
+                        <div className="min-w-0">
+                            <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                                {isEdit ? `Edit ${direksiRequest.reference_number}` : 'Pengajuan Kebutuhan Anggaran'}
+                            </h1>
+                            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                                Isi minimal 1 baris pada salah satu seksi. Semua subtotal dan sisa saldo dihitung otomatis.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Revision Note Banner */}
+                {isRevision && direksiRequest?.approval_notes && (
+                    <div className="bg-white border-2 border-amber-600 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-amber-700 text-white flex items-center justify-center shrink-0">
+                            <AlertTriangle className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="text-sm font-bold text-slate-900">
+                                Catatan Revisi dari {direksiRequest.approver?.name || 'Direksi'}
+                            </h2>
+                            <p className="text-sm text-slate-700 mt-1 whitespace-pre-line">
+                                {direksiRequest.approval_notes}
+                            </p>
+                        </div>
+                    </div>
+                )}
+
+                {errors.items && (
+                    <div
+                        role="alert"
+                        className="bg-white border-2 border-red-600 rounded-xl p-4 text-sm font-semibold text-red-700"
+                    >
+                        {errors.items}
+                    </div>
+                )}
+
+                {/* Metadata Card */}
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-6 space-y-4">
+                    <h2 className="text-base font-bold text-slate-900 border-b border-slate-200 pb-2.5">
+                        Informasi Umum Anggaran
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <InputLabel htmlFor="direksi-company" value="Perusahaan / PT *" className="text-slate-800 mb-1" />
+                            <CustomSelect
+                                value={data.company_name}
+                                onChange={(val) => setData('company_name', val)}
+                                options={companyOptions}
+                                className="w-full"
+                            />
+                            <InputError message={errors.company_name} className="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel htmlFor="direksi-budget-date" value="Tanggal Anggaran *" className="text-slate-800 mb-1" />
+                            <input
+                                id="direksi-budget-date"
+                                type="date"
+                                required
+                                value={data.budget_date}
+                                onChange={(e) => setData('budget_date', e.target.value)}
+                                className={inputCls}
+                            />
+                            <InputError message={errors.budget_date} className="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel htmlFor="direksi-balance" value="Saldo Saat Ini (Rp)" className="text-slate-800 mb-1" />
+                            <RupiahField
+                                id="direksi-balance"
+                                ariaLabel="Saldo saat ini dalam rupiah"
+                                value={data.current_balance}
+                                onChange={(val) => setData('current_balance', val)}
+                            />
+                            <InputError message={errors.current_balance} className="mt-1" />
+                        </div>
+                    </div>
+                    <div>
+                        <InputLabel htmlFor="direksi-notes" value="Catatan Pengaju (Opsional)" className="text-slate-800 mb-1" />
+                        <textarea
+                            id="direksi-notes"
+                            rows="2"
+                            value={data.notes}
+                            onChange={(e) => setData('notes', e.target.value)}
+                            placeholder="Ringkasan urgensi atau informasi tambahan untuk Direksi..."
+                            className="w-full px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600"
+                        />
+                        <InputError message={errors.notes} className="mt-1" />
+                    </div>
+                </div>
+
+                {/* Section Quick Jump Summary */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                    {quickNavItems.map((sec) => (
+                        <a
+                            key={sec.code}
+                            href={sec.href}
+                            className="bg-white border border-slate-200 hover:border-blue-600 rounded-xl p-3 transition-colors block focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        >
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
+                                {sec.code} {sec.label}
+                            </span>
+                            <span className="text-sm sm:text-base font-bold text-slate-900 tabular-nums block mt-0.5 truncate">
+                                {formatRupiah(sec.total)}
+                            </span>
+                        </a>
+                    ))}
+                </div>
+
+                {/* SEKSI 01: TRADING CASH */}
+                <section id="seksi-01" className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden scroll-mt-20">
+                    <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums">
+                                01
+                            </span>
+                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                                Rencana Pengeluaran Pembayaran Trading Cash
+                            </h2>
+                        </div>
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">
+                            {formatRupiah(totals.totalTradingCash)}
+                        </span>
+                    </div>
+
+                    <div className="p-4 sm:p-5 space-y-4">
+                        {/* Desktop Table (xl+) */}
+                        <div className="hidden xl:block overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                        <th className="py-2 pr-2 w-8 text-center">No</th>
+                                        <th className="py-2 px-1.5 w-32">Tgl Pengajuan</th>
+                                        <th className="py-2 px-1.5 w-36">No Pesanan / Klikkan</th>
+                                        <th className="py-2 px-1.5">Nama Outlet</th>
+                                        <th className="py-2 px-1.5">Nama Produk</th>
+                                        <th className="py-2 px-1.5 w-20">Qty</th>
+                                        <th className="py-2 px-1.5 w-24">Satuan</th>
+                                        <th className="py-2 px-1.5">Penyedia</th>
+                                        <th className="py-2 px-1.5 w-40 text-right">Total Pengajuan (Rp)</th>
+                                        <th className="py-2 pl-1.5 w-10"></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-200">
+                                    {data.trading_cash_items.map((row, idx) => (
+                                        <tr key={idx}>
+                                            <td className="py-2 pr-2 text-center text-xs font-semibold text-slate-600 tabular-nums">
+                                                {idx + 1}
+                                            </td>
+                                            <td className="py-2 px-1.5">
+                                                <input
+                                                    type="date"
+                                                    aria-label={`Tanggal pengajuan baris ${idx + 1}`}
+                                                    value={row.tanggal_pengajuan}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'tanggal_pengajuan', e.target.value)
+                                                    }
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5">
+                                                <input
+                                                    type="text"
+                                                    placeholder="No. pesanan"
+                                                    aria-label={`No pesanan baris ${idx + 1}`}
+                                                    value={row.no_pesanan}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'no_pesanan', e.target.value)
+                                                    }
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5">
+                                                <input
+                                                    type="text"
+                                                    list="direksi-outlets"
+                                                    placeholder="Nama outlet"
+                                                    aria-label={`Nama outlet baris ${idx + 1}`}
+                                                    value={row.nama_outlet}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'nama_outlet', e.target.value)
+                                                    }
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5">
+                                                <input
+                                                    type="text"
+                                                    list="direksi-products"
+                                                    placeholder="Nama produk"
+                                                    aria-label={`Nama produk baris ${idx + 1}`}
+                                                    value={row.nama_produk}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'nama_produk', e.target.value)
+                                                    }
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="any"
+                                                    placeholder="0"
+                                                    aria-label={`Qty baris ${idx + 1}`}
+                                                    value={row.qty}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'qty', e.target.value)
+                                                    }
+                                                    className={`${cellInputCls} text-right tabular-nums`}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Box / Pcs"
+                                                    aria-label={`Satuan baris ${idx + 1}`}
+                                                    value={row.satuan}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'satuan', e.target.value)
+                                                    }
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5">
+                                                <input
+                                                    type="text"
+                                                    list="direksi-providers"
+                                                    placeholder="Penyedia"
+                                                    aria-label={`Penyedia baris ${idx + 1}`}
+                                                    value={row.penyedia}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'penyedia', e.target.value)
+                                                    }
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-1.5">
+                                                <RupiahField
+                                                    compact
+                                                    ariaLabel={`Total pengajuan baris ${idx + 1}`}
+                                                    value={row.total_pengajuan}
+                                                    onChange={(val) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'total_pengajuan', val)
+                                                    }
+                                                />
+                                            </td>
+                                            <td className="py-2 pl-1.5 text-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        removeArrayRow('trading_cash_items', idx, () =>
+                                                            createTradingCashRow(data.budget_date)
+                                                        )
+                                                    }
+                                                    aria-label={`Hapus baris Trading Cash ${idx + 1}`}
+                                                    className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-600 hover:text-white border border-slate-300 hover:border-red-600 transition-colors cursor-pointer"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Stacked Cards (phone / tablet / compact laptop < xl) */}
+                        <div className="block xl:hidden space-y-3">
+                            {data.trading_cash_items.map((row, idx) => (
+                                <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                                        <span className="text-xs font-bold text-slate-900">Baris #{idx + 1}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                removeArrayRow('trading_cash_items', idx, () =>
+                                                    createTradingCashRow(data.budget_date)
+                                                )
+                                            }
+                                            className="min-h-[36px] px-2.5 text-xs font-semibold text-red-700 bg-white border border-slate-300 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" /> Hapus
+                                        </button>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                        <div>
+                                            <InputLabel value="Tanggal Pengajuan" className="text-xs text-slate-700 mb-1" />
+                                            <input
+                                                type="date"
+                                                value={row.tanggal_pengajuan}
+                                                onChange={(e) =>
+                                                    updateArrayRow('trading_cash_items', idx, 'tanggal_pengajuan', e.target.value)
+                                                }
+                                                className={inputCls}
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel value="No Pesanan / Klikkan" className="text-xs text-slate-700 mb-1" />
+                                            <input
+                                                type="text"
+                                                placeholder="No. pesanan / klikkan"
+                                                value={row.no_pesanan}
+                                                onChange={(e) =>
+                                                    updateArrayRow('trading_cash_items', idx, 'no_pesanan', e.target.value)
+                                                }
+                                                className={inputCls}
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel value="Nama Outlet" className="text-xs text-slate-700 mb-1" />
+                                            <input
+                                                type="text"
+                                                list="direksi-outlets"
+                                                placeholder="Nama outlet / RS"
+                                                value={row.nama_outlet}
+                                                onChange={(e) =>
+                                                    updateArrayRow('trading_cash_items', idx, 'nama_outlet', e.target.value)
+                                                }
+                                                className={inputCls}
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel value="Penyedia" className="text-xs text-slate-700 mb-1" />
+                                            <input
+                                                type="text"
+                                                list="direksi-providers"
+                                                placeholder="Nama penyedia"
+                                                value={row.penyedia}
+                                                onChange={(e) =>
+                                                    updateArrayRow('trading_cash_items', idx, 'penyedia', e.target.value)
+                                                }
+                                                className={inputCls}
+                                            />
+                                        </div>
+                                        <div className="sm:col-span-2">
+                                            <InputLabel value="Nama Produk" className="text-xs text-slate-700 mb-1" />
+                                            <input
+                                                type="text"
+                                                list="direksi-products"
+                                                placeholder="Nama produk / barang"
+                                                value={row.nama_produk}
+                                                onChange={(e) =>
+                                                    updateArrayRow('trading_cash_items', idx, 'nama_produk', e.target.value)
+                                                }
+                                                className={inputCls}
+                                            />
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <InputLabel value="Qty" className="text-xs text-slate-700 mb-1" />
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="any"
+                                                    placeholder="0"
+                                                    value={row.qty}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'qty', e.target.value)
+                                                    }
+                                                    className={`${inputCls} text-right tabular-nums`}
+                                                />
+                                            </div>
+                                            <div>
+                                                <InputLabel value="Satuan" className="text-xs text-slate-700 mb-1" />
+                                                <input
+                                                    type="text"
+                                                    placeholder="Box / Pcs"
+                                                    value={row.satuan}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('trading_cash_items', idx, 'satuan', e.target.value)
+                                                    }
+                                                    className={inputCls}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <InputLabel value="Total Pengajuan (Rp)" className="text-xs text-slate-700 mb-1" />
+                                            <RupiahField
+                                                value={row.total_pengajuan}
+                                                onChange={(val) =>
+                                                    updateArrayRow('trading_cash_items', idx, 'total_pengajuan', val)
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    addArrayRow('trading_cash_items', () => createTradingCashRow(data.budget_date))
+                                }
+                                className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                                <Plus className="w-4 h-4" /> Tambah Baris Trading Cash
+                            </button>
+                            <div className="text-right text-sm">
+                                <span className="text-slate-600 font-medium mr-2">Total Trading Cash:</span>
+                                <span className="font-bold text-slate-900 tabular-nums">
+                                    {formatRupiah(totals.totalTradingCash)}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* SEKSI 02: PEMBAYARAN HUTANG PENYEDIA */}
+                <section id="seksi-02" className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden scroll-mt-20">
+                    <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums">
+                                02
+                            </span>
+                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                                Pembayaran Hutang Penyedia
+                            </h2>
+                        </div>
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">
+                            Realisasi: {formatRupiah(totals.totalSupplierRealization)}
+                        </span>
+                    </div>
+
+                    <div className="p-4 sm:p-5 space-y-4">
+                        <div className="hidden lg:block overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                        <th className="py-2 pr-2 w-8 text-center">No</th>
+                                        <th className="py-2 px-2">Nama Penyedia</th>
+                                        <th className="py-2 px-2 w-48 text-right">Total Hutang (Rp)</th>
+                                        <th className="py-2 px-2 w-48 text-right">Rencana Realisasi (Rp)</th>
+                                        <th className="py-2 px-2">Keterangan</th>
+                                        <th className="py-2 pl-2 w-10"></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-200">
+                                    {data.supplier_debt_items.map((row, idx) => (
+                                        <tr key={idx}>
+                                            <td className="py-2 pr-2 text-center text-xs font-semibold text-slate-600 tabular-nums">
+                                                {idx + 1}
+                                            </td>
+                                            <td className="py-2 px-2">
+                                                <input
+                                                    type="text"
+                                                    list="direksi-providers"
+                                                    placeholder="Nama penyedia / vendor"
+                                                    value={row.nama_penyedia}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('supplier_debt_items', idx, 'nama_penyedia', e.target.value)
+                                                    }
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-2">
+                                                <RupiahField
+                                                    compact
+                                                    ariaLabel={`Total hutang penyedia baris ${idx + 1}`}
+                                                    value={row.total_hutang}
+                                                    onChange={(val) =>
+                                                        updateArrayRow('supplier_debt_items', idx, 'total_hutang', val)
+                                                    }
+                                                />
+                                            </td>
+                                            <td className="py-2 px-2">
+                                                <RupiahField
+                                                    compact
+                                                    ariaLabel={`Rencana realisasi baris ${idx + 1}`}
+                                                    value={row.rencana_realisasi}
+                                                    onChange={(val) =>
+                                                        updateArrayRow('supplier_debt_items', idx, 'rencana_realisasi', val)
+                                                    }
+                                                />
+                                            </td>
+                                            <td className="py-2 px-2">
+                                                <input
+                                                    type="text"
+                                                    placeholder="No. faktur / jatuh tempo"
+                                                    value={row.keterangan}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('supplier_debt_items', idx, 'keterangan', e.target.value)
+                                                    }
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 pl-2 text-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeArrayRow('supplier_debt_items', idx, createSupplierDebtRow)}
+                                                    aria-label={`Hapus baris hutang penyedia ${idx + 1}`}
+                                                    className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-600 hover:text-white border border-slate-300 hover:border-red-600 transition-colors cursor-pointer"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="block lg:hidden space-y-3">
+                            {data.supplier_debt_items.map((row, idx) => (
+                                <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                                        <span className="text-xs font-bold text-slate-900">Penyedia #{idx + 1}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeArrayRow('supplier_debt_items', idx, createSupplierDebtRow)}
+                                            className="min-h-[36px] px-2.5 text-xs font-semibold text-red-700 bg-white border border-slate-300 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" /> Hapus
+                                        </button>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div className="sm:col-span-2">
+                                            <InputLabel value="Nama Penyedia" className="text-xs text-slate-700 mb-1" />
+                                            <input
+                                                type="text"
+                                                list="direksi-providers"
+                                                placeholder="Nama penyedia / vendor"
+                                                value={row.nama_penyedia}
+                                                onChange={(e) =>
+                                                    updateArrayRow('supplier_debt_items', idx, 'nama_penyedia', e.target.value)
+                                                }
+                                                className={inputCls}
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel value="Total Hutang (Rp)" className="text-xs text-slate-700 mb-1" />
+                                            <RupiahField
+                                                value={row.total_hutang}
+                                                onChange={(val) =>
+                                                    updateArrayRow('supplier_debt_items', idx, 'total_hutang', val)
+                                                }
+                                            />
+                                        </div>
+                                        <div>
+                                            <InputLabel value="Rencana Realisasi (Rp)" className="text-xs text-slate-700 mb-1" />
+                                            <RupiahField
+                                                value={row.rencana_realisasi}
+                                                onChange={(val) =>
+                                                    updateArrayRow('supplier_debt_items', idx, 'rencana_realisasi', val)
+                                                }
+                                            />
+                                        </div>
+                                        <div className="sm:col-span-2">
+                                            <InputLabel value="Keterangan" className="text-xs text-slate-700 mb-1" />
+                                            <input
+                                                type="text"
+                                                placeholder="No. faktur / catatan"
+                                                value={row.keterangan}
+                                                onChange={(e) =>
+                                                    updateArrayRow('supplier_debt_items', idx, 'keterangan', e.target.value)
+                                                }
+                                                className={inputCls}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                            <button
+                                type="button"
+                                onClick={() => addArrayRow('supplier_debt_items', createSupplierDebtRow)}
+                                className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                                <Plus className="w-4 h-4" /> Tambah Baris Hutang Penyedia
+                            </button>
+                            <div className="flex flex-wrap sm:justify-end gap-x-5 gap-y-1 text-xs sm:text-sm tabular-nums">
+                                <span>
+                                    <span className="text-slate-600 mr-1.5">Total Hutang:</span>
+                                    <strong className="text-slate-800">{formatRupiah(totals.totalSupplierDebt)}</strong>
+                                </span>
+                                <span>
+                                    <span className="text-slate-600 mr-1.5">Rencana Realisasi:</span>
+                                    <strong className="text-slate-900">{formatRupiah(totals.totalSupplierRealization)}</strong>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* SEKSI 03: PEMBAYARAN HUTANG EKSPEDISI */}
+                <section id="seksi-03" className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden scroll-mt-20">
+                    <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums">
+                                03
+                            </span>
+                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                                Pembayaran Hutang Ekspedisi
+                            </h2>
+                        </div>
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">
+                            {formatRupiah(totals.totalExpeditionDebt)}
+                        </span>
+                    </div>
+
+                    <div className="p-4 sm:p-5 space-y-4">
+                        <div className="hidden md:block overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                        <th className="py-2 pr-2 w-8 text-center">No</th>
+                                        <th className="py-2 px-2">Nama Ekspedisi</th>
+                                        <th className="py-2 px-2 w-56 text-right">Total Hutang (Rp)</th>
+                                        <th className="py-2 pl-2 w-10"></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-200">
+                                    {data.expedition_debt_items.map((row, idx) => (
+                                        <tr key={idx}>
+                                            <td className="py-2 pr-2 text-center text-xs font-semibold text-slate-600 tabular-nums">
+                                                {idx + 1}
+                                            </td>
+                                            <td className="py-2 px-2">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Nama jasa ekspedisi / kargo"
+                                                    value={row.nama_ekspedisi}
+                                                    onChange={(e) =>
+                                                        updateArrayRow('expedition_debt_items', idx, 'nama_ekspedisi', e.target.value)
+                                                    }
+                                                    className={cellInputCls}
+                                                />
+                                            </td>
+                                            <td className="py-2 px-2">
+                                                <RupiahField
+                                                    compact
+                                                    ariaLabel={`Total hutang ekspedisi baris ${idx + 1}`}
+                                                    value={row.total_hutang}
+                                                    onChange={(val) =>
+                                                        updateArrayRow('expedition_debt_items', idx, 'total_hutang', val)
+                                                    }
+                                                />
+                                            </td>
+                                            <td className="py-2 pl-2 text-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeArrayRow('expedition_debt_items', idx, createExpeditionDebtRow)}
+                                                    aria-label={`Hapus baris ekspedisi ${idx + 1}`}
+                                                    className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-600 hover:text-white border border-slate-300 hover:border-red-600 transition-colors cursor-pointer"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="block md:hidden space-y-3">
+                            {data.expedition_debt_items.map((row, idx) => (
+                                <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                                        <span className="text-xs font-bold text-slate-900">Ekspedisi #{idx + 1}</span>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeArrayRow('expedition_debt_items', idx, createExpeditionDebtRow)}
+                                            className="min-h-[36px] px-2.5 text-xs font-semibold text-red-700 bg-white border border-slate-300 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" /> Hapus
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <InputLabel value="Nama Ekspedisi" className="text-xs text-slate-700 mb-1" />
+                                        <input
+                                            type="text"
+                                            placeholder="Nama jasa ekspedisi / kargo"
+                                            value={row.nama_ekspedisi}
+                                            onChange={(e) =>
+                                                updateArrayRow('expedition_debt_items', idx, 'nama_ekspedisi', e.target.value)
+                                            }
+                                            className={inputCls}
+                                        />
+                                    </div>
+                                    <div>
+                                        <InputLabel value="Total Hutang (Rp)" className="text-xs text-slate-700 mb-1" />
+                                        <RupiahField
+                                            value={row.total_hutang}
+                                            onChange={(val) =>
+                                                updateArrayRow('expedition_debt_items', idx, 'total_hutang', val)
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                            <button
+                                type="button"
+                                onClick={() => addArrayRow('expedition_debt_items', createExpeditionDebtRow)}
+                                className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                                <Plus className="w-4 h-4" /> Tambah Baris Ekspedisi
+                            </button>
+                            <div className="text-right text-sm">
+                                <span className="text-slate-600 font-medium mr-2">Total Hutang Ekspedisi:</span>
+                                <span className="font-bold text-slate-900 tabular-nums">
+                                    {formatRupiah(totals.totalExpeditionDebt)}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* SEKSI 04: KEBUTUHAN OPERASIONAL (DYNAMIC SUB-CATEGORIES) */}
+                <section id="seksi-04" className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden scroll-mt-20">
+                    <div className="px-4 sm:px-6 py-3.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                            <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold tabular-nums">
+                                04
+                            </span>
+                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                                Kebutuhan Operasional
+                            </h2>
+                        </div>
+                        <span className="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">
+                            {formatRupiah(totals.totalOperational)}
+                        </span>
+                    </div>
+
+                    <div className="p-4 sm:p-5 space-y-5">
+                        {data.operational_groups.map((group, gIdx) => {
+                            const groupTotal = (group.items || []).reduce((s, r) => s + toNumber(r.nominal), 0);
+                            return (
+                                <div key={gIdx} className="border border-slate-200 rounded-xl overflow-hidden">
+                                    <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <input
+                                            type="text"
+                                            value={group.title}
+                                            onChange={(e) => updateOpGroupTitle(gIdx, e.target.value)}
+                                            placeholder="Nama sub-kategori operasional (mis. Gaji & Utilitas)"
+                                            aria-label={`Nama sub-kategori operasional ${gIdx + 1}`}
+                                            className="flex-1 min-h-[38px] px-3 py-1.5 text-xs sm:text-sm font-bold uppercase text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600"
+                                        />
+                                        <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                                            <span className="text-xs font-bold text-slate-700 tabular-nums">
+                                                {formatRupiah(groupTotal)}
+                                            </span>
+                                            {data.operational_groups.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeOpGroup(gIdx)}
+                                                    className="min-h-[36px] px-2.5 py-1 text-xs font-semibold text-red-700 bg-white border border-slate-300 hover:bg-red-600 hover:text-white hover:border-red-600 rounded-lg inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" /> Hapus Grup
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="p-3.5 space-y-3 bg-white">
+                                        <div className="hidden lg:block overflow-x-auto">
+                                            <table className="w-full text-left border-collapse">
+                                                <thead>
+                                                    <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                                        <th className="py-2 pr-2 w-8 text-center">No</th>
+                                                        <th className="py-2 px-2">Keterangan</th>
+                                                        <th className="py-2 px-2 w-48 text-right">Nominal (Rp)</th>
+                                                        <th className="py-2 px-2">Keterangan Tambahan</th>
+                                                        <th className="py-2 pl-2 w-10"></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-slate-200">
+                                                    {group.items.map((row, rIdx) => (
+                                                        <tr key={rIdx}>
+                                                            <td className="py-2 pr-2 text-center text-xs font-semibold text-slate-600 tabular-nums">
+                                                                {rIdx + 1}
+                                                            </td>
+                                                            <td className="py-2 px-2">
+                                                                <input
+                                                                    type="text"
+                                                                    placeholder="Uraian kebutuhan operasional"
+                                                                    value={row.keterangan}
+                                                                    onChange={(e) =>
+                                                                        updateOpRow(gIdx, rIdx, 'keterangan', e.target.value)
+                                                                    }
+                                                                    className={cellInputCls}
+                                                                />
+                                                            </td>
+                                                            <td className="py-2 px-2">
+                                                                <RupiahField
+                                                                    compact
+                                                                    ariaLabel={`Nominal operasional grup ${gIdx + 1} baris ${rIdx + 1}`}
+                                                                    value={row.nominal}
+                                                                    onChange={(val) => updateOpRow(gIdx, rIdx, 'nominal', val)}
+                                                                />
+                                                            </td>
+                                                            <td className="py-2 px-2">
+                                                                <input
+                                                                    type="text"
+                                                                    placeholder="Catatan tambahan"
+                                                                    value={row.keterangan_tambahan}
+                                                                    onChange={(e) =>
+                                                                        updateOpRow(
+                                                                            gIdx,
+                                                                            rIdx,
+                                                                            'keterangan_tambahan',
+                                                                            e.target.value
+                                                                        )
+                                                                    }
+                                                                    className={cellInputCls}
+                                                                />
+                                                            </td>
+                                                            <td className="py-2 pl-2 text-center">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => removeOpRow(gIdx, rIdx)}
+                                                                    aria-label={`Hapus baris operasional ${rIdx + 1}`}
+                                                                    className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-red-700 hover:bg-red-600 hover:text-white border border-slate-300 hover:border-red-600 transition-colors cursor-pointer"
+                                                                >
+                                                                    <Trash2 className="w-4 h-4" />
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <div className="block lg:hidden space-y-2.5">
+                                            {group.items.map((row, rIdx) => (
+                                                <div
+                                                    key={rIdx}
+                                                    className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2.5"
+                                                >
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-xs font-bold text-slate-800">Item #{rIdx + 1}</span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => removeOpRow(gIdx, rIdx)}
+                                                            className="min-h-[34px] px-2 text-xs font-semibold text-red-700 bg-white border border-slate-300 rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                                                        >
+                                                            <Trash2 className="w-3.5 h-3.5" /> Hapus
+                                                        </button>
+                                                    </div>
+                                                    <div>
+                                                        <InputLabel value="Keterangan" className="text-xs text-slate-700 mb-1" />
+                                                        <input
+                                                            type="text"
+                                                            placeholder="Uraian kebutuhan operasional"
+                                                            value={row.keterangan}
+                                                            onChange={(e) =>
+                                                                updateOpRow(gIdx, rIdx, 'keterangan', e.target.value)
+                                                            }
+                                                            className={inputCls}
+                                                        />
+                                                    </div>
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                        <div>
+                                                            <InputLabel value="Nominal (Rp)" className="text-xs text-slate-700 mb-1" />
+                                                            <RupiahField
+                                                                value={row.nominal}
+                                                                onChange={(val) => updateOpRow(gIdx, rIdx, 'nominal', val)}
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <InputLabel
+                                                                value="Keterangan Tambahan"
+                                                                className="text-xs text-slate-700 mb-1"
+                                                            />
+                                                            <input
+                                                                type="text"
+                                                                placeholder="Catatan tambahan"
+                                                                value={row.keterangan_tambahan}
+                                                                onChange={(e) =>
+                                                                    updateOpRow(
+                                                                        gIdx,
+                                                                        rIdx,
+                                                                        'keterangan_tambahan',
+                                                                        e.target.value
+                                                                    )
+                                                                }
+                                                                className={inputCls}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => addOpRow(gIdx)}
+                                            className="min-h-[40px] px-3 py-1.5 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                                        >
+                                            <Plus className="w-3.5 h-3.5" /> Tambah Baris
+                                        </button>
+                                    </div>
+                                </div>
+                            );
+                        })}
+
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                            <button
+                                type="button"
+                                onClick={addOpGroup}
+                                className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                                <Plus className="w-4 h-4" /> Tambah Sub-Kategori Operasional
+                            </button>
+                            <div className="text-right text-sm">
+                                <span className="text-slate-600 font-medium mr-2">Total Kebutuhan Operasional:</span>
+                                <span className="font-bold text-slate-900 tabular-nums">
+                                    {formatRupiah(totals.totalOperational)}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* REKAPITULASI KEBUTUHAN DAN SALDO */}
+                <section className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                    <div className="px-5 py-3.5 bg-slate-900 text-white">
+                        <h2 className="text-sm sm:text-base font-bold uppercase tracking-wider">
+                            Rekapitulasi Kebutuhan dan Saldo
+                        </h2>
+                    </div>
+                    <div className="p-4 sm:p-6 divide-y divide-slate-200 text-sm">
+                        <div className="pb-3 space-y-2 text-slate-700">
+                            <div className="flex items-center justify-between gap-4">
+                                <span>01. Total Trading Cash</span>
+                                <span className="font-semibold text-slate-900 tabular-nums">
+                                    {formatRupiah(totals.totalTradingCash)}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4">
+                                <span>
+                                    02. Rencana Realisasi Hutang Penyedia
+                                    <span className="text-xs text-slate-600 block sm:inline sm:ml-1.5">
+                                        (Total hutang: {formatRupiah(totals.totalSupplierDebt)})
+                                    </span>
+                                </span>
+                                <span className="font-semibold text-slate-900 tabular-nums shrink-0">
+                                    {formatRupiah(totals.totalSupplierRealization)}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4">
+                                <span>03. Total Hutang Ekspedisi</span>
+                                <span className="font-semibold text-slate-900 tabular-nums">
+                                    {formatRupiah(totals.totalExpeditionDebt)}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-4">
+                                <span>04. Total Kebutuhan Operasional</span>
+                                <span className="font-semibold text-slate-900 tabular-nums">
+                                    {formatRupiah(totals.totalOperational)}
+                                </span>
+                            </div>
+                        </div>
+                        <div className="py-3 flex items-center justify-between gap-4">
+                            <span className="font-semibold text-slate-700">Saldo Saat Ini</span>
+                            <span className="font-bold text-slate-900 text-base tabular-nums">
+                                {formatRupiah(totals.currentBalance)}
+                            </span>
+                        </div>
+                        <div className="py-3 flex items-center justify-between gap-4">
+                            <span className="font-bold text-slate-900 text-base">
+                                Grand Total Kebutuhan Anggaran
+                            </span>
+                            <span className="font-black text-slate-900 text-lg tabular-nums">
+                                {formatRupiah(totals.grandTotal)}
+                            </span>
+                        </div>
+                        <div className="pt-3 flex items-center justify-between gap-4">
+                            <div>
+                                <span className="font-bold text-slate-900 text-base block">
+                                    Update Saldo Setelah Pengeluaran
+                                </span>
+                                <span className="text-xs text-slate-600">
+                                    Status kecukupan: {isDeficit ? 'Defisit (saldo kurang)' : 'Saldo mencukupi'}
+                                </span>
+                            </div>
+                            <span
+                                className={`font-black text-lg sm:text-xl tabular-nums shrink-0 ${
+                                    isDeficit ? 'text-red-700' : 'text-emerald-700'
+                                }`}
+                            >
+                                {formatRupiah(totals.remainingBalance)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="px-4 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                        <Link
+                            href={isEdit ? route('direksi.show', direksiRequest.id) : route('direksi.index')}
+                            className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-sm font-semibold inline-flex items-center justify-center"
+                        >
+                            Batal
+                        </Link>
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                            {processing
+                                ? 'Menyimpan Pengajuan...'
+                                : isRevision
+                                  ? 'Simpan & Ajukan Kembali'
+                                  : isEdit
+                                    ? 'Simpan Perubahan'
+                                    : 'Kirim Pengajuan ke Direksi'}
+                        </button>
+                    </div>
+                </section>
+
+                {/* Autocomplete Datalists from existing master data */}
+                <datalist id="direksi-outlets">
+                    {outlets.map((name, i) => (
+                        <option key={i} value={name} />
+                    ))}
+                </datalist>
+                <datalist id="direksi-products">
+                    {products.map((name, i) => (
+                        <option key={i} value={name} />
+                    ))}
+                </datalist>
+                <datalist id="direksi-providers">
+                    {providers.map((name, i) => (
+                        <option key={i} value={name} />
+                    ))}
+                </datalist>
+            </form>
+        </AuthenticatedLayout>
+    );
+}

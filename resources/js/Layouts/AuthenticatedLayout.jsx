@@ -21,6 +21,7 @@ import {
     Wallet,
     BookOpen,
     Download,
+    Landmark,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import axios from 'axios';
@@ -286,6 +287,13 @@ export default function Authenticated({ user, header, children }) {
                 { name: 'Persetujuan Pembayaran', href: route('payment-approvals.index'), active: url.startsWith('/payment-approvals'), show: hasFeature('Persetujuan Pembayaran') },
                 { name: 'Persetujuan UC', href: route('requests.uc.approval.index'), active: url.startsWith('/requests/uc-approval'), show: hasFeature('Menu Persetujuan UC') },
             ]
+        },
+        {
+            name: 'Direksi',
+            href: route('direksi.index'),
+            icon: Landmark,
+            active: url.startsWith('/direksi'),
+            show: hasFeature('Menu Direksi'),
         },
         {
             name: 'Logistik', icon: Truck,

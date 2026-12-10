@@ -31,6 +31,7 @@ class FeatureToggle extends Model
             'Data Hutang',
             'Data Piutang',
             'Persetujuan Pembayaran',
+            'Menu Direksi',
             'Laporan Logistik',
             'Surat Pesanan',
             'Data Penyedia',

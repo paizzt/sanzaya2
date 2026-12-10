@@ -106,6 +106,9 @@ const FEATURE_GROUPS = {
         { label: 'Persetujuan Pembayaran', db: 'Persetujuan Pembayaran' },
         { label: 'Persetujuan UC', db: 'Menu Persetujuan UC' },
     ],
+    Direksi: [
+        { label: 'Menu Direksi', db: 'Menu Direksi' },
+    ],
     Logistik: [
         { label: 'Laporan Logistik', db: 'Laporan Logistik' },
         { label: 'Surat Pesanan', db: 'Surat Pesanan' },
