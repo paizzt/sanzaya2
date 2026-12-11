@@ -22,7 +22,6 @@ import {
     FileText,
     Landmark,
     Plus,
-    Scale,
     Search,
     SlidersHorizontal,
     Trash2,
@@ -529,9 +528,8 @@ export default function Index({
                             <Link
                                 href={route('direksi.pembanding.index')}
                                 aria-label="Data Hutang dan CN"
-                                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0"
+                                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0"
                             >
-                                <Scale className="w-4 h-4 text-blue-700 shrink-0" aria-hidden="true" />
                                 <span>Data</span>
                             </Link>
                         )}

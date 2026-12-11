@@ -16,7 +16,6 @@ import {
     ArrowLeft,
     Edit,
     Plus,
-    Scale,
     Search,
     SlidersHorizontal,
     Trash2,
@@ -295,9 +294,6 @@ export default function Pembanding({
                                 <ArrowLeft className="w-5 h-5" />
                             </Link>
                         )}
-                        <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
-                            <Scale className="w-5 h-5 text-white" aria-hidden="true" />
-                        </div>
                         <h1 className="text-lg font-bold text-slate-900 truncate">
                             Daftar Hutang & CN
                         </h1>

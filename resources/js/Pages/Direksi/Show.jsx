@@ -29,7 +29,6 @@ import {
     ChevronUp,
     Edit,
     FileText,
-    Scale,
     Trash2,
     X,
 } from 'lucide-react';
@@ -299,13 +298,12 @@ function ComparisonChip({ count, onClick }) {
                 e.stopPropagation();
                 onClick();
             }}
-            className={`mt-1.5 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
+            className={`mt-1.5 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold border inline-flex items-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
                 count > 0
                     ? 'bg-white border-blue-600 text-blue-700 hover:bg-slate-100'
                     : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
             }`}
         >
-            <Scale className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{count > 0 ? `Pembanding (${count})` : 'Pembanding'}</span>
         </button>
     );
@@ -1799,9 +1797,8 @@ function SectionHeader({
                     <button
                         type="button"
                         onClick={onOpenComparison}
-                        className="min-h-[44px] sm:min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-white hover:bg-slate-200 text-slate-800 border border-slate-300 inline-flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        className="min-h-[44px] sm:min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-white hover:bg-slate-200 text-slate-800 border border-slate-300 inline-flex items-center transition-colors cursor-pointer tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     >
-                        <Scale className="w-3.5 h-3.5 text-blue-700 shrink-0" aria-hidden="true" />
                         <span>Pembanding ({comparisonCount || 0})</span>
                     </button>
                 )}
@@ -2167,9 +2164,8 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                                     href={route('direksi.pembanding.index', {
                                         category: target.category,
                                     })}
-                                    className="min-h-[44px] px-3.5 bg-white hover:bg-slate-100 text-blue-700 border border-blue-600 text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center gap-1.5"
+                                    className="min-h-[44px] px-3.5 bg-white hover:bg-slate-100 text-blue-700 border border-blue-600 text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center"
                                 >
-                                    <Scale className="w-4 h-4" aria-hidden="true" />
                                     <span>Kelola Data Pembanding</span>
                                 </Link>
                             )}
