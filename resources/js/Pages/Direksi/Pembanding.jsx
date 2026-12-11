@@ -699,10 +699,8 @@ export default function Pembanding({
                                             <td className="px-4 py-3.5 font-semibold text-slate-900">
                                                 {group.name}
                                             </td>
-                                            <td className="px-4 py-3.5 text-center whitespace-nowrap tabular-nums">
-                                                <span className="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800">
-                                                    {group.items.length} {isCn ? 'data' : 'inv'}
-                                                </span>
+                                            <td className="px-4 py-3.5 text-center text-slate-700 font-medium whitespace-nowrap tabular-nums">
+                                                {group.items.length} {isCn ? 'data' : 'inv'}
                                             </td>
                                             {isCn ? (
                                                 <>
