@@ -661,6 +661,8 @@ export default function Authenticated({ user, header, children }) {
                         'marketing': 'Form Marketing',
                         'izin': 'Izin/Sakit',
                         'Pemetaan Outlet': 'Pemetaan',
+                        'Pengajuan + Histori': 'Pengajuan Direksi',
+                        'Riwayat Pengajuan Direksi': 'Riwayat Pengajuan',
                     };
                     const prefs = rawPrefs.map(p => keyMap[p] || p);
                     

@@ -44,6 +44,8 @@ export default function UpdatePreferencesForm({ className = '' }) {
         { key: 'Data Hutang', label: 'Data Hutang' },
         { key: 'Data Piutang', label: 'Data Piutang' },
         { key: 'Persetujuan Pembayaran', label: 'Persetujuan Pembayaran' },
+        { key: 'Pengajuan Direksi', label: 'Pengajuan Direksi' },
+        { key: 'Riwayat Pengajuan', label: 'Riwayat Pengajuan (Direksi)' },
         { key: 'Laporan Logistik', label: 'Laporan Logistik' },
         { key: 'Surat Pesanan', label: 'Surat Pesanan' },
         { key: 'Data Penyedia', label: 'Data Penyedia' },
@@ -86,7 +88,9 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                     (opt.key === 'Dashboard' && data.preferences.bottom_nav.includes('dashboard')) ||
                                     (opt.key === 'Ambil Absensi' && data.preferences.bottom_nav.includes('absensi')) ||
                                     (opt.key === 'Form Marketing' && data.preferences.bottom_nav.includes('marketing')) ||
-                                    (opt.key === 'Izin/Sakit' && data.preferences.bottom_nav.includes('izin'));
+                                    (opt.key === 'Izin/Sakit' && data.preferences.bottom_nav.includes('izin')) ||
+                                    (opt.key === 'Pengajuan Direksi' && data.preferences.bottom_nav.includes('Pengajuan + Histori')) ||
+                                    (opt.key === 'Riwayat Pengajuan' && data.preferences.bottom_nav.includes('Riwayat Pengajuan Direksi'));
                                 
                                 const isDisabled = !isChecked && (data.preferences.bottom_nav.length >= 4);
 
@@ -99,7 +103,7 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                             disabled={isDisabled}
                                             onChange={(e) => {
                                                 const current = data.preferences.bottom_nav;
-                                                const currentClean = current.filter(k => !['dashboard', 'absensi', 'marketing', 'izin'].includes(k) || (k === 'dashboard' && opt.key !== 'Dashboard') || (k === 'absensi' && opt.key !== 'Ambil Absensi') || (k === 'marketing' && opt.key !== 'Form Marketing') || (k === 'izin' && opt.key !== 'Izin/Sakit'));
+                                                const currentClean = current.filter(k => !['dashboard', 'absensi', 'marketing', 'izin', 'Pengajuan + Histori', 'Riwayat Pengajuan Direksi'].includes(k) || (k === 'dashboard' && opt.key !== 'Dashboard') || (k === 'absensi' && opt.key !== 'Ambil Absensi') || (k === 'marketing' && opt.key !== 'Form Marketing') || (k === 'izin' && opt.key !== 'Izin/Sakit') || (k === 'Pengajuan + Histori' && opt.key !== 'Pengajuan Direksi') || (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan'));
                                                 
                                                 const updated = e.target.checked 
                                                     ? [...currentClean, opt.key] 
@@ -127,7 +131,9 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                     (opt.key === 'Ambil Absensi' && data.preferences.dashboard.includes('attendance')) ||
                                     (opt.key === 'Form Marketing' && data.preferences.dashboard.includes('marketing')) ||
                                     (opt.key === 'Form UC' && data.preferences.dashboard.includes('uc')) ||
-                                    (opt.key === 'Input BHP' && data.preferences.dashboard.includes('bhp'));
+                                    (opt.key === 'Input BHP' && data.preferences.dashboard.includes('bhp')) ||
+                                    (opt.key === 'Pengajuan Direksi' && data.preferences.dashboard.includes('Pengajuan + Histori')) ||
+                                    (opt.key === 'Riwayat Pengajuan' && data.preferences.dashboard.includes('Riwayat Pengajuan Direksi'));
                                 
                                 const isDisabled = !isChecked && (data.preferences.dashboard.length >= 10);
 
@@ -140,7 +146,7 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                             disabled={isDisabled}
                                             onChange={(e) => {
                                                 const current = data.preferences.dashboard;
-                                                const currentClean = current.filter(k => !['attendance', 'marketing', 'uc', 'bhp'].includes(k) || (k === 'attendance' && opt.key !== 'Ambil Absensi') || (k === 'marketing' && opt.key !== 'Form Marketing') || (k === 'uc' && opt.key !== 'Form UC') || (k === 'bhp' && opt.key !== 'Input BHP'));
+                                                const currentClean = current.filter(k => !['attendance', 'marketing', 'uc', 'bhp', 'Pengajuan + Histori', 'Riwayat Pengajuan Direksi'].includes(k) || (k === 'attendance' && opt.key !== 'Ambil Absensi') || (k === 'marketing' && opt.key !== 'Form Marketing') || (k === 'uc' && opt.key !== 'Form UC') || (k === 'bhp' && opt.key !== 'Input BHP') || (k === 'Pengajuan + Histori' && opt.key !== 'Pengajuan Direksi') || (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan'));
                                                 
                                                 const updated = e.target.checked 
                                                     ? [...currentClean, opt.key] 

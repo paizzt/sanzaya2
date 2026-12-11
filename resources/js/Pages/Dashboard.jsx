@@ -1,6 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, Link } from '@inertiajs/react';
-import { Users, CreditCard, Building, FileText, ClipboardList, Package, Archive, X, LayoutDashboard, Camera, Briefcase, Search, FileSignature, CheckCircle, FileSpreadsheet, Box, Map, Truck, ShieldCheck, FileClock, Bell, User } from 'lucide-react';
+import { Users, CreditCard, Building, FileText, ClipboardList, Package, Archive, X, LayoutDashboard, Camera, Briefcase, Search, FileSignature, CheckCircle, FileSpreadsheet, Box, Map, Truck, ShieldCheck, FileClock, Bell, User, Landmark } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Modal from '@/Components/Modal';
 
@@ -63,6 +63,10 @@ export default function Dashboard({ auth, stats, isAdmin }) {
             'Data Hutang': { title: '', value: 'Data Hutang', icon: FileText, color: 'red', action: () => router.visit(route('payables.index')) },
             'Data Piutang': { title: '', value: 'Data Piutang', icon: FileText, color: 'blue', action: () => router.visit(route('receivables.index')) },
             'Persetujuan Pembayaran': { title: '', value: 'Persetujuan Tagihan', icon: CheckCircle, color: 'red', action: () => router.visit(route('payment-approvals.index')) },
+            'Pengajuan Direksi': { title: '', value: 'Pengajuan Direksi', icon: Landmark, color: 'blue', action: () => router.visit(route('direksi.pengajuan')) },
+            'Pengajuan + Histori': { title: '', value: 'Pengajuan Direksi', icon: Landmark, color: 'blue', action: () => router.visit(route('direksi.pengajuan')) },
+            'Riwayat Pengajuan': { title: '', value: 'Riwayat Pengajuan', icon: Landmark, color: 'blue', action: () => router.visit(route('direksi.riwayat')) },
+            'Riwayat Pengajuan Direksi': { title: '', value: 'Riwayat Pengajuan', icon: Landmark, color: 'blue', action: () => router.visit(route('direksi.riwayat')) },
             'Laporan Logistik': { title: '', value: 'Lap Logistik', icon: Archive, color: 'amber', action: () => router.visit(route('logistic-reports.index')) },
             'Surat Pesanan': { title: '', value: 'Surat Pesanan', icon: FileText, color: 'emerald', action: () => router.visit(route('purchase-orders.index')) },
             'Data Penyedia': { title: '', value: 'Data Penyedia', icon: Building, color: 'blue', action: () => router.visit(route('providers.index')) },
