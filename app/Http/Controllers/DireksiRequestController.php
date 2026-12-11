@@ -26,7 +26,6 @@ class DireksiRequestController extends Controller
 {
     public const FEATURE_PENGAJUAN = 'Pengajuan Direksi';
     public const FEATURE_RIWAYAT = 'Riwayat Pengajuan Direksi';
-    public const FEATURE_PEMBANDING = 'Data Pembanding Direksi';
 
     private function ensureSchemaAndToggle(): void
     {
@@ -143,7 +142,7 @@ class DireksiRequestController extends Controller
                 );
                 $initialDisabled = $legacyRow ? ($legacyRow->disabled_for_users ?? json_encode([])) : json_encode([]);
 
-                foreach ([self::FEATURE_PENGAJUAN, self::FEATURE_RIWAYAT, self::FEATURE_PEMBANDING] as $featureName) {
+                foreach ([self::FEATURE_PENGAJUAN, self::FEATURE_RIWAYAT] as $featureName) {
                     $targetKey = FeatureToggle::normalizeFeatureKey($featureName);
                     $exists = $existing->contains(
                         fn ($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $targetKey
@@ -160,6 +159,11 @@ class DireksiRequestController extends Controller
                 if ($legacyRow) {
                     $legacyRow->delete();
                 }
+
+                $mergedPembandingKey = FeatureToggle::normalizeFeatureKey('Data Pembanding Direksi');
+                $existing
+                    ->filter(fn ($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $mergedPembandingKey)
+                    ->each->delete();
             }
         } catch (\Throwable $e) {
             Log::warning('Direksi toggle auto-check warning: ' . $e->getMessage());
@@ -202,8 +206,7 @@ class DireksiRequestController extends Controller
 
     private function canAccessPembanding($user): bool
     {
-        return $this->userHasToggle($user, self::FEATURE_PEMBANDING)
-            || $this->userHasToggle($user, self::FEATURE_PENGAJUAN);
+        return $this->userHasToggle($user, self::FEATURE_PENGAJUAN);
     }
 
     private function canModifySubmission($user, DireksiRequest $direksi): bool
@@ -691,10 +694,6 @@ class DireksiRequestController extends Controller
 
         if ($this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
             return redirect()->route('direksi.riwayat');
-        }
-
-        if ($this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
-            return redirect()->route('direksi.pembanding.index');
         }
 
         return redirect()
@@ -1344,7 +1343,7 @@ class DireksiRequestController extends Controller
         if (!$this->canAccessPembanding($user)) {
             return redirect()
                 ->route('dashboard')
-                ->with('error', 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
+                ->with('error', 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
         }
 
         $category = $request->input('category') === DireksiComparison::CATEGORY_CN
@@ -1425,7 +1424,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->canAccessPembanding($user)) {
-            abort(403, 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
         }
 
         $validated = $request->validate([
@@ -1496,7 +1495,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->canAccessPembanding($user)) {
-            abort(403, 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
         }
 
         $record = DireksiComparison::findOrFail($comparison);
@@ -1533,7 +1532,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->canAccessPembanding($user)) {
-            abort(403, 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
         }
 
         $record = DireksiComparison::findOrFail($comparison);
