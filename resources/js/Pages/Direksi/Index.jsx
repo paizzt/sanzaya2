@@ -528,13 +528,11 @@ export default function Index({
                         {canManagePembanding && (
                             <Link
                                 href={route('direksi.pembanding.index')}
-                                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0 tabular-nums"
+                                aria-label="Data Hutang dan CN"
+                                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0"
                             >
                                 <Scale className="w-4 h-4 text-blue-700 shrink-0" aria-hidden="true" />
-                                <span>
-                                    Daftar Hutang & CN
-                                    {pembandingCount > 0 ? ` (${pembandingCount})` : ''}
-                                </span>
+                                <span>Data</span>
                             </Link>
                         )}
                         <Link
