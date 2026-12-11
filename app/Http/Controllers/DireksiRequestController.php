@@ -138,14 +138,14 @@ class DireksiRequestController extends Controller
                 $existing = FeatureToggle::all();
                 $legacyKey = FeatureToggle::normalizeFeatureKey('Menu Direksi');
                 $legacyRow = $existing->first(
-                    fn ($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $legacyKey
+                    fn($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $legacyKey
                 );
                 $initialDisabled = $legacyRow ? ($legacyRow->disabled_for_users ?? json_encode([])) : json_encode([]);
 
                 foreach ([self::FEATURE_PENGAJUAN, self::FEATURE_RIWAYAT] as $featureName) {
                     $targetKey = FeatureToggle::normalizeFeatureKey($featureName);
                     $exists = $existing->contains(
-                        fn ($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $targetKey
+                        fn($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $targetKey
                     );
                     if (!$exists) {
                         FeatureToggle::create([
@@ -162,7 +162,7 @@ class DireksiRequestController extends Controller
 
                 $mergedPembandingKey = FeatureToggle::normalizeFeatureKey('Data Pembanding Direksi');
                 $existing
-                    ->filter(fn ($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $mergedPembandingKey)
+                    ->filter(fn($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $mergedPembandingKey)
                     ->each->delete();
             }
         } catch (\Throwable $e) {
@@ -306,17 +306,17 @@ class DireksiRequestController extends Controller
         $status = (string) ($direksi->status ?? 'pending');
 
         $tradingCash = array_values(array_map(
-            fn ($row) => $this->normalizeSectionRow('trading_cash', $row, $status),
+            fn($row) => $this->normalizeSectionRow('trading_cash', $row, $status),
             is_array($direksi->trading_cash_items) ? $direksi->trading_cash_items : []
         ));
 
         $supplierDebts = array_values(array_map(
-            fn ($row) => $this->normalizeSectionRow('supplier_debt', $row, $status),
+            fn($row) => $this->normalizeSectionRow('supplier_debt', $row, $status),
             is_array($direksi->supplier_debt_items) ? $direksi->supplier_debt_items : []
         ));
 
         $expeditionDebts = array_values(array_map(
-            fn ($row) => $this->normalizeSectionRow('expedition_debt', $row, $status),
+            fn($row) => $this->normalizeSectionRow('expedition_debt', $row, $status),
             is_array($direksi->expedition_debt_items) ? $direksi->expedition_debt_items : []
         ));
 
@@ -324,19 +324,19 @@ class DireksiRequestController extends Controller
             $g = is_array($group) ? $group : [];
             $items = is_array($g['items'] ?? null) ? $g['items'] : [];
             $g['items'] = array_values(array_map(
-                fn ($row) => $this->normalizeSectionRow('operational', $row, $status),
+                fn($row) => $this->normalizeSectionRow('operational', $row, $status),
                 $items
             ));
             return $g;
         }, is_array($direksi->operational_groups) ? $direksi->operational_groups : []));
 
         $cnItems = array_values(array_map(
-            fn ($row) => $this->normalizeSectionRow('cn', $row, $status),
+            fn($row) => $this->normalizeSectionRow('cn', $row, $status),
             is_array($direksi->cn_items) ? $direksi->cn_items : []
         ));
 
         $pabrikanItems = array_values(array_map(
-            fn ($row) => $this->normalizeSectionRow('pabrikan', $row, $status),
+            fn($row) => $this->normalizeSectionRow('pabrikan', $row, $status),
             is_array($direksi->pabrikan_items) ? $direksi->pabrikan_items : []
         ));
 
@@ -644,7 +644,7 @@ class DireksiRequestController extends Controller
         $totalSupplierRealization = round(collect($supplierDebts)->sum('rencana_realisasi'), 2);
         $totalExpeditionDebt = round(collect($expeditionDebts)->sum('total_hutang'), 2);
         $totalOperational = round(
-            collect($operationalGroups)->sum(fn ($g) => collect($g['items'])->sum('nominal')),
+            collect($operationalGroups)->sum(fn($g) => collect($g['items'])->sum('nominal')),
             2
         );
         $totalCnInvoice = round(collect($cnItems)->sum('nilai_inv'), 2);
@@ -819,7 +819,7 @@ class DireksiRequestController extends Controller
                 $q->where('reference_number', 'like', "%{$search}%")
                     ->orWhere('company_name', 'like', "%{$search}%")
                     ->orWhere('notes', 'like', "%{$search}%")
-                    ->orWhereHas('requester', fn ($u) => $u->where('name', 'like', "%{$search}%"));
+                    ->orWhereHas('requester', fn($u) => $u->where('name', 'like', "%{$search}%"));
             });
         }
 
@@ -1354,22 +1354,26 @@ class DireksiRequestController extends Controller
 
         $summary = [
             'hutang_count' => 0,
+            'hutang_vendors' => 0,
             'hutang_total' => 0.0,
             'cn_count' => 0,
+            'cn_vendors' => 0,
             'cn_total' => 0.0,
         ];
 
         $aggRows = DireksiComparison::query()
-            ->selectRaw('category, COUNT(*) as cnt, COALESCE(SUM(nilai), 0) as total')
+            ->selectRaw('category, COUNT(*) as cnt, COUNT(DISTINCT LOWER(TRIM(nama_penyedia))) as vendors, COALESCE(SUM(nilai), 0) as total')
             ->groupBy('category')
             ->get();
 
         foreach ($aggRows as $agg) {
             if ($agg->category === DireksiComparison::CATEGORY_CN) {
                 $summary['cn_count'] = (int) $agg->cnt;
+                $summary['cn_vendors'] = (int) $agg->vendors;
                 $summary['cn_total'] = round((float) $agg->total, 2);
             } else {
                 $summary['hutang_count'] = (int) $agg->cnt;
+                $summary['hutang_vendors'] = (int) $agg->vendors;
                 $summary['hutang_total'] = round((float) $agg->total, 2);
             }
         }
@@ -1387,13 +1391,25 @@ class DireksiRequestController extends Controller
             $query->where('nama_penyedia', $vendor);
         }
 
-        $filteredTotal = round((float) (clone $query)->sum('nilai'), 2);
         $comparisons = $query
             ->orderBy('nama_penyedia')
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
-            ->paginate(50)
-            ->withQueryString();
+            ->get(['id', 'category', 'nama_penyedia', 'tanggal', 'no_inv', 'nilai'])
+            ->map(fn ($row) => [
+                'id' => $row->id,
+                'category' => $row->category === DireksiComparison::CATEGORY_CN
+                    ? DireksiComparison::CATEGORY_CN
+                    : DireksiComparison::CATEGORY_HUTANG,
+                'nama_penyedia' => (string) $row->nama_penyedia,
+                'tanggal' => $row->tanggal ? $row->tanggal->format('Y-m-d') : null,
+                'no_inv' => (string) ($row->no_inv ?? ''),
+                'nilai' => round((float) $row->nilai, 2),
+            ])
+            ->values()
+            ->all();
+
+        $filteredTotal = round(array_sum(array_column($comparisons, 'nilai')), 2);
 
         $vendorOptions = DireksiComparison::query()
             ->where('category', $category)

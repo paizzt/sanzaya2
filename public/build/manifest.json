@@ -379,7 +379,7 @@
     ]
   },
   "resources/js/Pages/Direksi/Pembanding.jsx": {
-    "file": "assets/Pembanding-BseiOLl8.js",
+    "file": "assets/Pembanding-BGzlGvwU.js",
     "name": "Pembanding",
     "src": "resources/js/Pages/Direksi/Pembanding.jsx",
     "isDynamicEntry": true,
@@ -389,13 +389,12 @@
       "_Modal-BigKq1Ts.js",
       "_CustomSelect-B66WWp5O.js",
       "_TextInput-D52ysohS.js",
-      "_Pagination-CmAOSVt4.js",
       "_direksiFormat-CKUug3J2.js",
       "_ApplicationLogo-BYo06Ic_.js"
     ]
   },
   "resources/js/Pages/Direksi/Show.jsx": {
-    "file": "assets/Show-CfvnwxWc.js",
+    "file": "assets/Show-i1HrOd-V.js",
     "name": "Show",
     "src": "resources/js/Pages/Direksi/Show.jsx",
     "isDynamicEntry": true,
@@ -1019,7 +1018,7 @@
     ]
   },
   "resources/js/Pages/Sops/Index.jsx": {
-    "file": "assets/Index-BaHnk9ar.js",
+    "file": "assets/Index-Doerty4S.js",
     "name": "Index",
     "src": "resources/js/Pages/Sops/Index.jsx",
     "isDynamicEntry": true,
@@ -1040,7 +1039,7 @@
     ]
   },
   "resources/js/Pages/Sops/Show.jsx": {
-    "file": "assets/Show-QU1QgqLV.js",
+    "file": "assets/Show-xa0By1Wi.js",
     "name": "Show",
     "src": "resources/js/Pages/Sops/Show.jsx",
     "isDynamicEntry": true,
@@ -1228,7 +1227,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-BTCFlYGu.js",
+    "file": "assets/app-AD27M4QS.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -1301,7 +1300,7 @@
       "resources/js/Pages/Welcome.jsx"
     ],
     "css": [
-      "assets/app-CG5XbPGv.css"
+      "assets/app-i3F8w68L.css"
     ]
   },
   "resources/js/assets/logo.png": {

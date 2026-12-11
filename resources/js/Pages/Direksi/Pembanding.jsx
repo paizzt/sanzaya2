@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import Modal from '@/Components/Modal';
 import CustomSelect from '@/Components/CustomSelect';
 import TextInput from '@/Components/TextInput';
-import Pagination from '@/Components/Pagination';
 import Swal from 'sweetalert2';
 import {
     formatDigitsId,
@@ -14,6 +13,7 @@ import {
 } from '@/Utils/direksiFormat';
 import {
     ArrowLeft,
+    ChevronRight,
     Edit,
     Plus,
     Search,
@@ -26,8 +26,10 @@ import 'dayjs/locale/id';
 
 dayjs.locale('id');
 
-const emptyEntryRow = () => ({
-    nama_penyedia: '',
+const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+const emptyEntryRow = (namaPenyedia = '') => ({
+    nama_penyedia: namaPenyedia,
     tanggal: '',
     no_inv: '',
     nilai: '',
@@ -46,8 +48,15 @@ const fireToast = (title) => {
 
 export default function Pembanding({
     auth,
-    comparisons,
-    summary = { hutang_count: 0, hutang_total: 0, cn_count: 0, cn_total: 0 },
+    comparisons = [],
+    summary = {
+        hutang_count: 0,
+        hutang_vendors: 0,
+        hutang_total: 0,
+        cn_count: 0,
+        cn_vendors: 0,
+        cn_total: 0,
+    },
     filteredTotal = 0,
     vendorOptions = [],
     vendorSuggestions = [],
@@ -60,6 +69,9 @@ export default function Pembanding({
     const [search, setSearch] = useState(filters.search || '');
     const [vendor, setVendor] = useState(filters.vendor || '');
     const [showFilters, setShowFilters] = useState(Boolean(filters.vendor));
+
+    const [activeVendorKey, setActiveVendorKey] = useState(null);
+    const returnVendorKeyRef = useRef(null);
 
     const [showAddModal, setShowAddModal] = useState(false);
     const [addCategory, setAddCategory] = useState(category);
@@ -99,9 +111,49 @@ export default function Pembanding({
         return () => clearTimeout(timer);
     }, [search, category]);
 
-    const rows = comparisons?.data || [];
-    const activeCount = category === 'cn' ? summary.cn_count : summary.hutang_count;
-    const activeTotal = category === 'cn' ? summary.cn_total : summary.hutang_total;
+    const rows = Array.isArray(comparisons) ? comparisons : comparisons?.data || [];
+
+    const groupedVendors = useMemo(() => {
+        const map = new Map();
+        rows.forEach((row) => {
+            const name = String(row?.nama_penyedia || '-').trim() || '-';
+            const key = name.toLowerCase();
+            if (!map.has(key)) {
+                map.set(key, {
+                    key,
+                    name,
+                    items: [],
+                    total: 0,
+                    latestDate: null,
+                });
+            }
+            const group = map.get(key);
+            group.items.push(row);
+            group.total = round2(group.total + toNumber(row?.nilai));
+            if (row?.tanggal && (!group.latestDate || row.tanggal > group.latestDate)) {
+                group.latestDate = row.tanggal;
+            }
+        });
+        return Array.from(map.values()).sort((a, b) =>
+            a.name.localeCompare(b.name, 'id', { sensitivity: 'base' })
+        );
+    }, [rows]);
+
+    const activeGroup = useMemo(() => {
+        if (!activeVendorKey) return null;
+        return groupedVendors.find((g) => g.key === activeVendorKey) || null;
+    }, [activeVendorKey, groupedVendors]);
+
+    useEffect(() => {
+        if (activeVendorKey && !activeGroup) {
+            setActiveVendorKey(null);
+        }
+    }, [activeVendorKey, activeGroup]);
+
+    const activeInvoiceCount = category === 'cn' ? summary.cn_count || 0 : summary.hutang_count || 0;
+    const activeVendorCount =
+        category === 'cn' ? summary.cn_vendors || 0 : summary.hutang_vendors || 0;
+    const activeTotal = category === 'cn' ? summary.cn_total || 0 : summary.hutang_total || 0;
     const hasActiveFilters = Boolean(search || vendor);
 
     const selectVendorOptions = useMemo(
@@ -113,7 +165,7 @@ export default function Pembanding({
     );
 
     const batchTotal = useMemo(
-        () => addRows.reduce((sum, r) => sum + toNumber(r.nilai), 0),
+        () => round2(addRows.reduce((sum, r) => sum + toNumber(r.nilai), 0)),
         [addRows]
     );
 
@@ -130,6 +182,8 @@ export default function Pembanding({
     };
 
     const handleSwitchCategory = (nextCat) => {
+        setActiveVendorKey(null);
+        returnVendorKeyRef.current = null;
         setSearch('');
         setVendor('');
         setShowFilters(false);
@@ -142,11 +196,31 @@ export default function Pembanding({
         navigate({ search: '', vendor: '' });
     };
 
-    const openAddModal = () => {
+    const restoreVendorModal = () => {
+        const key = returnVendorKeyRef.current;
+        returnVendorKeyRef.current = null;
+        if (key) {
+            setActiveVendorKey(key);
+        }
+    };
+
+    const openAddModal = (prefillVendor = '') => {
+        if (prefillVendor && activeVendorKey) {
+            returnVendorKeyRef.current = activeVendorKey;
+            setActiveVendorKey(null);
+        } else {
+            returnVendorKeyRef.current = null;
+        }
         setAddCategory(category);
-        setAddRows([emptyEntryRow()]);
+        setAddRows([emptyEntryRow(prefillVendor)]);
         setAddError('');
         setShowAddModal(true);
+    };
+
+    const closeAddModal = () => {
+        if (submittingAdd) return;
+        setShowAddModal(false);
+        restoreVendorModal();
     };
 
     const updateAddRow = (idx, field, value) => {
@@ -157,7 +231,9 @@ export default function Pembanding({
     };
 
     const removeAddRow = (idx) => {
-        setAddRows((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : [emptyEntryRow()]));
+        setAddRows((prev) =>
+            prev.length > 1 ? prev.filter((_, i) => i !== idx) : [emptyEntryRow()]
+        );
     };
 
     const handleSubmitAdd = (e) => {
@@ -189,6 +265,7 @@ export default function Pembanding({
                 onSuccess: () => {
                     setShowAddModal(false);
                     setAddRows([emptyEntryRow()]);
+                    restoreVendorModal();
                     fireToast(`${nonEmpty.length} data pembanding disimpan.`);
                 },
                 onError: (errors) => {
@@ -201,6 +278,10 @@ export default function Pembanding({
     };
 
     const openEditModal = (row) => {
+        if (activeVendorKey) {
+            returnVendorKeyRef.current = activeVendorKey;
+            setActiveVendorKey(null);
+        }
         setEditingRow(row);
         setEditForm({
             category: row.category === 'cn' ? 'cn' : 'hutang',
@@ -210,6 +291,12 @@ export default function Pembanding({
             nilai: toInitialDecimalField(row.nilai),
         });
         setEditError('');
+    };
+
+    const closeEditModal = () => {
+        if (submittingEdit) return;
+        setEditingRow(null);
+        restoreVendorModal();
     };
 
     const handleSubmitEdit = (e) => {
@@ -226,6 +313,7 @@ export default function Pembanding({
             preserveScroll: true,
             onSuccess: () => {
                 setEditingRow(null);
+                restoreVendorModal();
                 fireToast('Data pembanding diperbarui.');
             },
             onError: (errors) => {
@@ -237,9 +325,13 @@ export default function Pembanding({
     };
 
     const handleDelete = (row) => {
+        const prevVendorKey = activeVendorKey;
+        if (prevVendorKey) {
+            setActiveVendorKey(null);
+        }
         Swal.fire({
             icon: 'warning',
-            title: 'Hapus data pembanding?',
+            title: 'Hapus invoice ini?',
             text: `${row.nama_penyedia}${row.no_inv ? ` (${row.no_inv})` : ''}`,
             showCancelButton: true,
             confirmButtonText: 'Hapus',
@@ -247,22 +339,29 @@ export default function Pembanding({
             confirmButtonColor: '#b91c1c',
             cancelButtonColor: '#475569',
         }).then((result) => {
-            if (!result.isConfirmed) return;
+            if (!result.isConfirmed) {
+                if (prevVendorKey) setActiveVendorKey(prevVendorKey);
+                return;
+            }
             setDeletingId(row.id);
             router.delete(route('direksi.pembanding.destroy', row.id), {
                 preserveScroll: true,
-                onSuccess: () => fireToast('Data pembanding dihapus.'),
+                onSuccess: () => {
+                    if (prevVendorKey) setActiveVendorKey(prevVendorKey);
+                    fireToast('Data pembanding dihapus.');
+                },
+                onError: () => {
+                    if (prevVendorKey) setActiveVendorKey(prevVendorKey);
+                },
                 onFinish: () => setDeletingId(null),
             });
         });
     };
 
     const tabs = [
-        { key: 'hutang', label: 'Hutang', count: summary.hutang_count || 0 },
-        { key: 'cn', label: 'CN', count: summary.cn_count || 0 },
+        { key: 'hutang', label: 'Hutang', count: summary.hutang_vendors || 0 },
+        { key: 'cn', label: 'CN', count: summary.cn_vendors || 0 },
     ];
-
-    const rowOffset = comparisons?.from ? comparisons.from - 1 : 0;
 
     return (
         <AuthenticatedLayout
@@ -303,10 +402,13 @@ export default function Pembanding({
                         <div className="grid grid-cols-2 sm:flex sm:items-center gap-4 sm:gap-6 tabular-nums">
                             <div className="min-w-0">
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
-                                    {category === 'cn' ? 'Data CN' : 'Data Hutang'}
+                                    Penyedia
                                 </span>
                                 <span className="text-xl sm:text-2xl font-black text-slate-900 block mt-0.5">
-                                    {activeCount}
+                                    {activeVendorCount}
+                                    <span className="text-xs font-semibold text-slate-600 ml-1.5">
+                                        ({activeInvoiceCount} inv)
+                                    </span>
                                 </span>
                             </div>
                             <div className="min-w-0 border-l border-slate-200 pl-4 sm:pl-6 text-right sm:text-left">
@@ -321,7 +423,7 @@ export default function Pembanding({
 
                         <button
                             type="button"
-                            onClick={openAddModal}
+                            onClick={() => openAddModal('')}
                             className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                         >
                             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -330,7 +432,7 @@ export default function Pembanding({
                     </div>
                 </div>
 
-                {/* Unified Toolbar + Table Card */}
+                {/* Unified Toolbar + Grouped Supplier List */}
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                     <div className="p-3.5 sm:p-5 border-b border-slate-200 space-y-3">
                         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -432,52 +534,42 @@ export default function Pembanding({
                         )}
                     </div>
 
-                    {/* Mobile Stacked List */}
+                    {/* Mobile Stacked List (1 row per supplier) */}
                     <div className="block md:hidden divide-y divide-slate-200">
-                        {rows.length > 0 ? (
+                        {groupedVendors.length > 0 ? (
                             <>
-                                {rows.map((row) => (
-                                    <div key={row.id} className="p-4 space-y-2.5">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div className="min-w-0">
-                                                <p className="text-sm font-bold text-slate-900 leading-snug">
-                                                    {row.nama_penyedia}
-                                                </p>
-                                                <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
-                                                    {row.tanggal
-                                                        ? dayjs(row.tanggal).format('DD MMM YYYY')
-                                                        : '-'}
-                                                    {row.no_inv ? ` · ${row.no_inv}` : ''}
-                                                </p>
-                                            </div>
-                                            <span className="text-sm font-bold text-slate-900 whitespace-nowrap tabular-nums">
-                                                {formatRupiah(row.nilai)}
+                                {groupedVendors.map((group) => (
+                                    <button
+                                        key={group.key}
+                                        type="button"
+                                        onClick={() => setActiveVendorKey(group.key)}
+                                        className="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-bold text-slate-900 leading-snug">
+                                                {group.name}
+                                            </p>
+                                            <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
+                                                {group.items.length} inv
+                                                {group.latestDate
+                                                    ? ` · ${dayjs(group.latestDate).format('DD MMM YYYY')}`
+                                                    : ''}
+                                            </p>
+                                        </div>
+                                        <div className="inline-flex items-center gap-1.5 shrink-0 tabular-nums">
+                                            <span className="text-sm font-bold text-slate-900 whitespace-nowrap">
+                                                {formatRupiah(group.total)}
                                             </span>
+                                            <ChevronRight
+                                                className="w-4 h-4 text-slate-600"
+                                                aria-hidden="true"
+                                            />
                                         </div>
-                                        <div className="flex items-center gap-2 pt-1">
-                                            <button
-                                                type="button"
-                                                onClick={() => openEditModal(row)}
-                                                className="flex-1 min-h-[44px] px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                                            >
-                                                <Edit className="w-4 h-4 text-blue-700" />
-                                                <span>Edit</span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={deletingId === row.id}
-                                                onClick={() => handleDelete(row)}
-                                                aria-label={`Hapus ${row.nama_penyedia}`}
-                                                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center bg-white hover:bg-red-600 text-red-700 hover:text-white border border-slate-300 hover:border-red-600 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
-                                        </div>
-                                    </div>
+                                    </button>
                                 ))}
                                 <div className="px-4 py-3 bg-slate-50 flex items-center justify-between gap-2 tabular-nums">
                                     <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                                        Total
+                                        Total ({rows.length} inv)
                                     </span>
                                     <span className="text-sm font-black text-blue-700">
                                         {formatRupiah(filteredTotal)}
@@ -488,67 +580,69 @@ export default function Pembanding({
                             <EmptyPembandingState
                                 hasActiveFilters={hasActiveFilters}
                                 onReset={handleResetFilters}
-                                onAdd={openAddModal}
+                                onAdd={() => openAddModal('')}
                             />
                         )}
                     </div>
 
-                    {/* Desktop Table */}
+                    {/* Desktop Table (1 row per supplier) */}
                     <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold">
                                 <tr>
                                     <th className="px-4 py-3 w-12 text-center">No</th>
                                     <th className="px-4 py-3">Nama Penyedia</th>
-                                    <th className="px-4 py-3 w-36">Tanggal</th>
-                                    <th className="px-4 py-3">No. Inv</th>
-                                    <th className="px-4 py-3 text-right w-44">Nilai</th>
-                                    <th className="px-4 py-3 text-center w-28">Aksi</th>
+                                    <th className="px-4 py-3 text-center w-28 whitespace-nowrap">
+                                        Invoice
+                                    </th>
+                                    <th className="px-4 py-3 w-36 whitespace-nowrap">
+                                        Tgl Terbaru
+                                    </th>
+                                    <th className="px-4 py-3 text-right w-48 whitespace-nowrap">
+                                        Total Nilai
+                                    </th>
+                                    <th className="px-3 py-3 w-10" />
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-200">
-                                {rows.length > 0 ? (
-                                    rows.map((row, idx) => (
-                                        <tr key={row.id} className="hover:bg-slate-50 transition-colors">
-                                            <td className="px-4 py-3 text-center text-xs text-slate-600 tabular-nums">
-                                                {rowOffset + idx + 1}
+                                {groupedVendors.length > 0 ? (
+                                    groupedVendors.map((group, idx) => (
+                                        <tr
+                                            key={group.key}
+                                            tabIndex={0}
+                                            onClick={() => setActiveVendorKey(group.key)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    setActiveVendorKey(group.key);
+                                                }
+                                            }}
+                                            className="hover:bg-slate-100 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+                                        >
+                                            <td className="px-4 py-3.5 text-center text-xs text-slate-600 tabular-nums">
+                                                {idx + 1}
                                             </td>
-                                            <td className="px-4 py-3 font-semibold text-slate-900">
-                                                {row.nama_penyedia}
+                                            <td className="px-4 py-3.5 font-semibold text-slate-900">
+                                                {group.name}
                                             </td>
-                                            <td className="px-4 py-3 text-slate-700 whitespace-nowrap tabular-nums">
-                                                {row.tanggal
-                                                    ? dayjs(row.tanggal).format('DD MMM YYYY')
+                                            <td className="px-4 py-3.5 text-center whitespace-nowrap tabular-nums">
+                                                <span className="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800">
+                                                    {group.items.length} inv
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3.5 text-slate-700 whitespace-nowrap tabular-nums">
+                                                {group.latestDate
+                                                    ? dayjs(group.latestDate).format('DD MMM YYYY')
                                                     : '-'}
                                             </td>
-                                            <td className="px-4 py-3 text-slate-700 tabular-nums">
-                                                {row.no_inv || '-'}
+                                            <td className="px-4 py-3.5 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                                                {formatRupiah(group.total)}
                                             </td>
-                                            <td className="px-4 py-3 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">
-                                                {formatRupiah(row.nilai)}
-                                            </td>
-                                            <td className="px-4 py-2 text-center whitespace-nowrap">
-                                                <div className="inline-flex items-center gap-1.5">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openEditModal(row)}
-                                                        title="Edit"
-                                                        aria-label={`Edit ${row.nama_penyedia}`}
-                                                        className="p-2 text-blue-700 hover:bg-slate-100 border border-slate-300 rounded-lg cursor-pointer transition-colors"
-                                                    >
-                                                        <Edit className="w-4 h-4" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        disabled={deletingId === row.id}
-                                                        onClick={() => handleDelete(row)}
-                                                        title="Hapus"
-                                                        aria-label={`Hapus ${row.nama_penyedia}`}
-                                                        className="p-2 text-red-700 hover:bg-red-600 hover:text-white border border-slate-300 hover:border-red-600 rounded-lg cursor-pointer transition-colors disabled:opacity-50"
-                                                    >
-                                                        <Trash2 className="w-4 h-4" />
-                                                    </button>
-                                                </div>
+                                            <td className="px-3 py-3.5 text-right text-slate-600">
+                                                <ChevronRight
+                                                    className="w-4 h-4 inline-block"
+                                                    aria-hidden="true"
+                                                />
                                             </td>
                                         </tr>
                                     ))
@@ -558,21 +652,25 @@ export default function Pembanding({
                                             <EmptyPembandingState
                                                 hasActiveFilters={hasActiveFilters}
                                                 onReset={handleResetFilters}
-                                                onAdd={openAddModal}
+                                                onAdd={() => openAddModal('')}
                                             />
                                         </td>
                                     </tr>
                                 )}
                             </tbody>
-                            {rows.length > 0 && (
+                            {groupedVendors.length > 0 && (
                                 <tfoot>
                                     <tr className="bg-slate-50 border-t-2 border-slate-200 tabular-nums">
                                         <td
-                                            colSpan={4}
+                                            colSpan={2}
                                             className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-slate-700"
                                         >
-                                            Total
+                                            Total ({groupedVendors.length} penyedia)
                                         </td>
+                                        <td className="px-4 py-3 text-center text-xs font-bold text-slate-800 whitespace-nowrap">
+                                            {rows.length} inv
+                                        </td>
+                                        <td />
                                         <td className="px-4 py-3 text-right text-sm font-black text-blue-700 whitespace-nowrap">
                                             {formatRupiah(filteredTotal)}
                                         </td>
@@ -582,26 +680,191 @@ export default function Pembanding({
                             )}
                         </table>
                     </div>
-
-                    {comparisons?.links && rows.length > 0 && comparisons.last_page > 1 && (
-                        <div className="px-4 py-3 border-t border-slate-200">
-                            <Pagination
-                                links={comparisons.links}
-                                from={comparisons.from}
-                                to={comparisons.to}
-                                total={comparisons.total}
-                            />
-                        </div>
-                    )}
                 </div>
             </div>
 
-            {/* Modal Tambah Batch */}
+            {/* Modal Detail Per Invoice untuk 1 Penyedia */}
             <Modal
-                show={showAddModal}
-                maxWidth="4xl"
-                onClose={() => !submittingAdd && setShowAddModal(false)}
+                show={Boolean(activeGroup)}
+                maxWidth="3xl"
+                onClose={() => setActiveVendorKey(null)}
             >
+                {activeGroup && (
+                    <div className="p-4 sm:p-6 space-y-4">
+                        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+                            <div className="min-w-0">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 block">
+                                    {category === 'cn' ? 'Data CN' : 'Data Hutang'}
+                                </span>
+                                <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                                    {activeGroup.name}
+                                </h3>
+                                <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
+                                    {activeGroup.items.length} inv · Total{' '}
+                                    <span className="font-bold text-blue-700">
+                                        {formatRupiah(activeGroup.total)}
+                                    </span>
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setActiveVendorKey(null)}
+                                aria-label="Tutup"
+                                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer shrink-0"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <div className="max-h-[54vh] overflow-y-auto border border-slate-200 rounded-xl">
+                            <div className="hidden sm:block overflow-x-auto">
+                                <table className="w-full text-left text-xs sm:text-sm">
+                                    <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600 sticky top-0">
+                                        <tr>
+                                            <th className="px-3.5 py-2.5 w-10 text-center">No</th>
+                                            <th className="px-3.5 py-2.5 whitespace-nowrap">
+                                                Tanggal
+                                            </th>
+                                            <th className="px-3.5 py-2.5">No. Inv</th>
+                                            <th className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                                                Nilai
+                                            </th>
+                                            <th className="px-3.5 py-2.5 text-center w-24">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-200 bg-white">
+                                        {activeGroup.items.map((row, idx) => (
+                                            <tr key={row.id} className="hover:bg-slate-50">
+                                                <td className="px-3.5 py-2.5 text-center text-xs text-slate-600 tabular-nums">
+                                                    {idx + 1}
+                                                </td>
+                                                <td className="px-3.5 py-2.5 text-slate-700 whitespace-nowrap tabular-nums">
+                                                    {row.tanggal
+                                                        ? dayjs(row.tanggal).format('DD MMM YYYY')
+                                                        : '-'}
+                                                </td>
+                                                <td className="px-3.5 py-2.5 text-slate-800 tabular-nums">
+                                                    {row.no_inv || '-'}
+                                                </td>
+                                                <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                                                    {formatRupiah(row.nilai)}
+                                                </td>
+                                                <td className="px-3 py-1.5 text-center whitespace-nowrap">
+                                                    <div className="inline-flex items-center gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openEditModal(row)}
+                                                            title="Edit"
+                                                            aria-label={`Edit ${row.no_inv || idx + 1}`}
+                                                            className="p-1.5 text-blue-700 hover:bg-slate-100 border border-slate-300 rounded-lg cursor-pointer transition-colors"
+                                                        >
+                                                            <Edit className="w-3.5 h-3.5" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={deletingId === row.id}
+                                                            onClick={() => handleDelete(row)}
+                                                            title="Hapus"
+                                                            aria-label={`Hapus ${row.no_inv || idx + 1}`}
+                                                            className="p-1.5 text-red-700 hover:bg-red-600 hover:text-white border border-slate-300 hover:border-red-600 rounded-lg cursor-pointer transition-colors disabled:opacity-50"
+                                                        >
+                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr className="bg-slate-50 border-t border-slate-300 tabular-nums">
+                                            <td
+                                                colSpan={3}
+                                                className="px-3.5 py-2.5 text-right text-xs font-bold uppercase text-slate-700"
+                                            >
+                                                Total
+                                            </td>
+                                            <td className="px-3.5 py-2.5 text-right font-black text-blue-700 whitespace-nowrap">
+                                                {formatRupiah(activeGroup.total)}
+                                            </td>
+                                            <td />
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            <div className="block sm:hidden divide-y divide-slate-200 bg-white">
+                                {activeGroup.items.map((row, idx) => (
+                                    <div key={row.id} className="p-3.5 space-y-2">
+                                        <div className="flex items-start justify-between gap-2">
+                                            <p className="text-xs text-slate-700 tabular-nums min-w-0">
+                                                <span className="font-semibold text-slate-900 block">
+                                                    {row.no_inv || `Invoice ${idx + 1}`}
+                                                </span>
+                                                <span>
+                                                    {row.tanggal
+                                                        ? dayjs(row.tanggal).format('DD MMM YYYY')
+                                                        : '-'}
+                                                </span>
+                                            </p>
+                                            <span className="text-xs font-bold text-slate-900 whitespace-nowrap tabular-nums shrink-0">
+                                                {formatRupiah(row.nilai)}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => openEditModal(row)}
+                                                className="flex-1 min-h-[40px] px-3 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                                            >
+                                                <Edit className="w-3.5 h-3.5 text-blue-700" />
+                                                <span>Edit</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={deletingId === row.id}
+                                                onClick={() => handleDelete(row)}
+                                                aria-label={`Hapus ${row.no_inv || idx + 1}`}
+                                                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center bg-white hover:bg-red-600 text-red-700 hover:text-white border border-slate-300 hover:border-red-600 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                                <div className="px-3.5 py-2.5 bg-slate-50 flex items-center justify-between tabular-nums">
+                                    <span className="text-xs font-bold uppercase text-slate-700">
+                                        Total
+                                    </span>
+                                    <span className="text-sm font-black text-blue-700">
+                                        {formatRupiah(activeGroup.total)}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                            <button
+                                type="button"
+                                onClick={() => openAddModal(activeGroup.name)}
+                                className="min-h-[44px] px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                                <Plus className="w-4 h-4" aria-hidden="true" />
+                                <span>Tambah Invoice</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setActiveVendorKey(null)}
+                                className="min-h-[44px] px-5 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 text-sm font-semibold rounded-xl cursor-pointer"
+                            >
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </Modal>
+
+            {/* Modal Tambah Batch */}
+            <Modal show={showAddModal} maxWidth="4xl" onClose={closeAddModal}>
                 <form onSubmit={handleSubmitAdd} className="p-4 sm:p-6 space-y-4">
                     <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
                         <h3 className="text-base sm:text-lg font-bold text-slate-900">
@@ -609,7 +872,7 @@ export default function Pembanding({
                         </h3>
                         <button
                             type="button"
-                            onClick={() => !submittingAdd && setShowAddModal(false)}
+                            onClick={closeAddModal}
                             aria-label="Tutup modal"
                             className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
                         >
@@ -725,7 +988,12 @@ export default function Pembanding({
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
                         <button
                             type="button"
-                            onClick={() => setAddRows((prev) => [...prev, emptyEntryRow()])}
+                            onClick={() =>
+                                setAddRows((prev) => [
+                                    ...prev,
+                                    emptyEntryRow(prev[prev.length - 1]?.nama_penyedia || ''),
+                                ])
+                            }
                             className="min-h-[44px] sm:min-h-[38px] px-3.5 bg-white hover:bg-slate-100 text-blue-700 border border-blue-600 text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                             <Plus className="w-4 h-4" />
@@ -749,7 +1017,7 @@ export default function Pembanding({
                         <button
                             type="button"
                             disabled={submittingAdd}
-                            onClick={() => setShowAddModal(false)}
+                            onClick={closeAddModal}
                             className="min-h-[44px] px-4 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-xl cursor-pointer disabled:opacity-50"
                         >
                             Batal
@@ -766,11 +1034,7 @@ export default function Pembanding({
             </Modal>
 
             {/* Modal Edit */}
-            <Modal
-                show={Boolean(editingRow)}
-                maxWidth="lg"
-                onClose={() => !submittingEdit && setEditingRow(null)}
-            >
+            <Modal show={Boolean(editingRow)} maxWidth="lg" onClose={closeEditModal}>
                 <form onSubmit={handleSubmitEdit} className="p-4 sm:p-6 space-y-4">
                     <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200">
                         <h3 className="text-base sm:text-lg font-bold text-slate-900">
@@ -778,7 +1042,7 @@ export default function Pembanding({
                         </h3>
                         <button
                             type="button"
-                            onClick={() => !submittingEdit && setEditingRow(null)}
+                            onClick={closeEditModal}
                             aria-label="Tutup modal"
                             className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
                         >
@@ -891,7 +1155,7 @@ export default function Pembanding({
                         <button
                             type="button"
                             disabled={submittingEdit}
-                            onClick={() => setEditingRow(null)}
+                            onClick={closeEditModal}
                             className="min-h-[44px] px-4 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-xl cursor-pointer disabled:opacity-50"
                         >
                             Batal
