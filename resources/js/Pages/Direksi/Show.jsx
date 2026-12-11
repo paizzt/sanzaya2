@@ -1756,7 +1756,7 @@ export default function Show({
             <ComparisonModal
                 target={comparisonTarget}
                 allRows={comparisonTarget?.category === 'cn' ? cnComparisons : hutangComparisons}
-                canManage={canManagePembanding}
+                canManage={!isRiwayat && canManagePembanding}
                 onClose={() => setComparisonTarget(null)}
             />
         </AuthenticatedLayout>

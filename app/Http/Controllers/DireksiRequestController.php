@@ -964,7 +964,7 @@ class DireksiRequestController extends Controller
             'canEdit' => false,
             'canDelete' => false,
             'comparisons' => $this->loadGroupedComparisons(),
-            'canManagePembanding' => $this->canAccessPembanding($user),
+            'canManagePembanding' => false,
         ]);
     }
 
