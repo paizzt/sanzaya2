@@ -39,8 +39,8 @@
             display: inline-block;
         }
         .header-title-cell {
-            background-color: #93c5fd;
-            color: #000000;
+            background-color: #1e40af;
+            color: #ffffff;
             border-top: 0.75pt solid #94a3b8;
             border-bottom: none;
             border-left: 0.75pt solid #94a3b8;
@@ -50,7 +50,7 @@
         }
         .header-status-cell {
             width: 19%;
-            background-color: #93c5fd;
+            background-color: #1e40af;
             border-top: 0.75pt solid #94a3b8;
             border-bottom: none;
             border-left: none;
@@ -62,14 +62,14 @@
         .doc-title {
             font-size: 12px;
             font-weight: bold;
-            color: #000000;
+            color: #ffffff;
             margin: 0;
             letter-spacing: 0.25px;
         }
         .doc-subtitle {
             font-size: 7.4px;
-            font-weight: bold;
-            color: #0f172a;
+            font-weight: normal;
+            color: #ffffff;
             margin: 3px 0 0 0;
         }
         .meta-table td {
@@ -78,8 +78,8 @@
             font-size: 8.2px;
         }
         .meta-label {
-            background-color: #dbeafe;
-            color: #000000;
+            background-color: #2563eb;
+            color: #ffffff;
             font-weight: bold;
             width: 16%;
         }
@@ -90,8 +90,8 @@
             width: 34%;
         }
         .section-bar {
-            background-color: #93c5fd;
-            color: #000000;
+            background-color: #1e40af;
+            color: #ffffff;
             border: 0.75pt solid #94a3b8;
             border-bottom: none;
             font-weight: bold;
@@ -101,8 +101,8 @@
             letter-spacing: 0.2px;
         }
         .data-table th {
-            background-color: #dbeafe;
-            color: #000000;
+            background-color: #2563eb;
+            color: #ffffff;
             border: 0.75pt solid #94a3b8;
             padding: 4px 5px;
             font-size: 7.2px;
@@ -169,7 +169,7 @@
             border-radius: 2px;
         }
         .subcat-row td {
-            background-color: #f1f5f9 !important;
+            background-color: #e2e8f0 !important;
             color: #000000;
             font-weight: bold;
             font-size: 7.8px;
@@ -178,15 +178,15 @@
             border: 0.75pt solid #94a3b8;
         }
         .subtotal-row td {
-            background-color: #dbeafe !important;
-            color: #000000;
+            background-color: #2563eb !important;
+            color: #ffffff;
             font-weight: bold;
             font-size: 8px;
             border: 0.75pt solid #94a3b8;
             padding: 4.5px 6px;
         }
         .subtotal-sub td {
-            background-color: #f1f5f9 !important;
+            background-color: #e2e8f0 !important;
             color: #000000;
             font-weight: bold;
             font-size: 7.5px;
@@ -198,8 +198,8 @@
             page-break-inside: avoid;
         }
         .recap-header {
-            background-color: #93c5fd;
-            color: #000000;
+            background-color: #1e40af;
+            color: #ffffff;
             border: 0.75pt solid #94a3b8;
             border-bottom: none;
             font-weight: bold;
@@ -226,8 +226,8 @@
             white-space: nowrap;
         }
         .recap-grand td {
-            background-color: #93c5fd;
-            color: #000000;
+            background-color: #1e40af;
+            color: #ffffff;
             font-size: 9.2px;
             border: 0.75pt solid #94a3b8;
         }
@@ -236,8 +236,8 @@
             page-break-inside: avoid;
         }
         .sign-table th {
-            background-color: #dbeafe;
-            color: #000000;
+            background-color: #2563eb;
+            color: #ffffff;
             border: 0.75pt solid #94a3b8;
             padding: 5px;
             font-size: 8px;
@@ -294,11 +294,11 @@
         $badgeText = fn ($st) => $st === 'full' ? 'APPROVE' : ($st === 'partial' ? 'SEBAGIAN' : 'BELUM');
         $partialItems = (int) ($m['partial_items'] ?? 0);
         $statusMap = [
-            'approved' => ['APPROVE SEMUA', '#047857'],
-            'partial' => ['APPROVE SEBAGIAN (' . $m['approved_items'] . '/' . $m['total_items'] . ')', '#1d4ed8'],
-            'pending' => ['BELUM APPROVE', '#b45309'],
+            'approved' => ['APPROVE SEMUA', '#047857', '#ffffff'],
+            'partial' => ['APPROVE SEBAGIAN (' . $m['approved_items'] . '/' . $m['total_items'] . ')', '#ffffff', '#1e40af'],
+            'pending' => ['BELUM APPROVE', '#b45309', '#ffffff'],
         ];
-        [$statusLabel, $statusColor] = $statusMap[$m['derived_status']] ?? ['BELUM APPROVE', '#b45309'];
+        [$statusLabel, $statusColor, $statusTextColor] = $statusMap[$m['derived_status']] ?? ['BELUM APPROVE', '#b45309', '#ffffff'];
         $resolvedLogo = !empty($logoSrc) ? $logoSrc : '';
         $tradingCash = is_array($direksi->trading_cash_items) ? $direksi->trading_cash_items : [];
         $supplierDebts = is_array($direksi->supplier_debt_items) ? $direksi->supplier_debt_items : [];
@@ -334,7 +334,7 @@
                 </td>
             @endif
             <td class="header-status-cell">
-                <span class="status-badge" style="background-color: {{ $statusColor }};">{{ $statusLabel }}</span>
+                <span class="status-badge" style="background-color: {{ $statusColor }}; color: {{ $statusTextColor }};">{{ $statusLabel }}</span>
             </td>
         </tr>
     </table>
