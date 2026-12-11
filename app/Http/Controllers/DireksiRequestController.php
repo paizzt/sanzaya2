@@ -712,7 +712,7 @@ class DireksiRequestController extends Controller
             }
             return redirect()
                 ->route('dashboard')
-                ->with('error', 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+                ->with('error', 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         return $this->renderList($request, $user, 'pengajuan');
@@ -871,7 +871,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
-            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $master = $this->loadFormMasterData();
@@ -890,7 +890,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
-            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $payload = $this->validateAndBuildPayload($request);
@@ -931,7 +931,7 @@ class DireksiRequestController extends Controller
             if ($hasRiwayat) {
                 return redirect()->route('direksi.riwayat.show', $direksi->id);
             }
-            abort(403, 'Anda hanya dapat melihat pengajuan milik Anda sendiri pada sub-menu Pengajuan + Histori.');
+            abort(403, 'Anda hanya dapat melihat pengajuan milik Anda sendiri pada sub-menu Pengajuan Direksi.');
         }
 
         $canModify = $this->canModifySubmission($user, $direksi);
@@ -973,7 +973,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
-            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $direksi = DireksiRequest::findOrFail($id);
@@ -996,7 +996,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
-            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $direksi = DireksiRequest::findOrFail($id);
@@ -1343,7 +1343,7 @@ class DireksiRequestController extends Controller
         if (!$this->canAccessPembanding($user)) {
             return redirect()
                 ->route('dashboard')
-                ->with('error', 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+                ->with('error', 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $category = $request->input('category') === DireksiComparison::CATEGORY_CN
@@ -1424,7 +1424,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->canAccessPembanding($user)) {
-            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $validated = $request->validate([
@@ -1495,7 +1495,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->canAccessPembanding($user)) {
-            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $record = DireksiComparison::findOrFail($comparison);
@@ -1532,7 +1532,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->canAccessPembanding($user)) {
-            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $record = DireksiComparison::findOrFail($comparison);
@@ -1546,7 +1546,7 @@ class DireksiRequestController extends Controller
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
         if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
-            abort(403, 'Akses ditolak: Sub-menu Pengajuan + Histori dinonaktifkan untuk akun Anda.');
+            abort(403, 'Akses ditolak: Sub-menu Pengajuan Direksi dinonaktifkan untuk akun Anda.');
         }
 
         $direksi = DireksiRequest::findOrFail($id);

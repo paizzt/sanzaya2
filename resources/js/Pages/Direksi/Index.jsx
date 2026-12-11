@@ -134,7 +134,7 @@ export default function Index({
         { key: 'approved', label: 'Approve', count: summary?.approved || 0 },
     ];
 
-    const pageTitle = isRiwayat ? 'Riwayat Pengajuan' : 'Pengajuan + Histori';
+    const pageTitle = isRiwayat ? 'Riwayat Pengajuan' : 'Pengajuan Direksi';
 
     const deleteCallbacks = {
         onStart: (id) => setBusyId(id),
@@ -505,13 +505,13 @@ export default function Index({
         );
     }
 
-    // Sub-menu: Pengajuan + Histori
+    // Sub-menu: Pengajuan Direksi
     return (
         <AuthenticatedLayout
             user={currentAuth.user}
             header={<h2 className="font-semibold text-xl text-slate-900 leading-tight">{pageTitle}</h2>}
         >
-            <Head title={`${pageTitle} - Direksi`} />
+            <Head title="Pengajuan Direksi" />
 
             <div className="py-2 space-y-5">
                 <div className="bg-white text-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -520,7 +520,7 @@ export default function Index({
                             <Landmark className="w-5 h-5 text-white" aria-hidden="true" />
                         </div>
                         <h1 className="text-lg font-bold text-slate-900 leading-snug truncate">
-                            Pengajuan & Histori Direksi
+                            Pengajuan Direksi
                         </h1>
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0 w-full md:w-auto">

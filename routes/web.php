@@ -386,7 +386,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('payment-requests/attachments/{id}', [\App\Http\Controllers\PaymentRequestController::class, 'deleteAttachment'])->name('payment-requests.attachments.destroy');
     Route::get('payment-requests/attachments/{id}/download', [\App\Http\Controllers\PaymentRequestController::class, 'downloadAttachment'])->name('payment-requests.attachments.download');
 
-    // Direksi (Sub-menu Pengajuan + Histori & Riwayat Pengajuan, dikontrol lewat Feature Toggle)
+    // Direksi (Sub-menu Pengajuan Direksi & Riwayat Pengajuan, dikontrol lewat Feature Toggle)
     Route::get('direksi', [\App\Http\Controllers\DireksiRequestController::class, 'redirectEntry'])->name('direksi.index');
     Route::get('direksi/pengajuan', [\App\Http\Controllers\DireksiRequestController::class, 'pengajuan'])->name('direksi.pengajuan');
     Route::get('direksi/create', [\App\Http\Controllers\DireksiRequestController::class, 'create'])->name('direksi.create');

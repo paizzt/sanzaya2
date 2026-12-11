@@ -294,7 +294,7 @@ export default function Authenticated({ user, header, children }) {
             active: url.startsWith('/direksi'),
             children: [
                 {
-                    name: 'Pengajuan + Histori',
+                    name: 'Pengajuan Direksi',
                     href: route('direksi.pengajuan'),
                     active: url.startsWith('/direksi') && !url.startsWith('/direksi/riwayat'),
                     show: hasFeature('Pengajuan Direksi'),

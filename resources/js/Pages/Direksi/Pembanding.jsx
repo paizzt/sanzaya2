@@ -288,7 +288,7 @@ export default function Pembanding({
                         {canBackToPengajuan && (
                             <Link
                                 href={route('direksi.pengajuan')}
-                                aria-label="Kembali ke Pengajuan + Histori"
+                                aria-label="Kembali ke Pengajuan Direksi"
                                 className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
                             >
                                 <ArrowLeft className="w-5 h-5" />
