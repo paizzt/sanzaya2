@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import Modal from '@/Components/Modal';
 import CustomSelect from '@/Components/CustomSelect';
 import TextInput from '@/Components/TextInput';
@@ -13,6 +13,7 @@ import {
     toNumber,
 } from '@/Utils/direksiFormat';
 import {
+    ArrowLeft,
     Edit,
     Plus,
     Scale,
@@ -51,6 +52,7 @@ export default function Pembanding({
     filteredTotal = 0,
     vendorOptions = [],
     vendorSuggestions = [],
+    canBackToPengajuan = false,
     filters = { category: 'hutang', search: '', vendor: '' },
 }) {
     const currentAuth = auth || usePage().props.auth;
@@ -268,11 +270,11 @@ export default function Pembanding({
             user={currentAuth.user}
             header={
                 <h2 className="font-semibold text-lg sm:text-xl text-slate-900 leading-tight">
-                    Data Pembanding
+                    Daftar Hutang & CN
                 </h2>
             }
         >
-            <Head title="Data Pembanding - Direksi" />
+            <Head title="Daftar Hutang & CN - Direksi" />
 
             <datalist id="pembanding-vendor-list">
                 {vendorSuggestions.map((name) => (
@@ -284,11 +286,20 @@ export default function Pembanding({
                 {/* Clean White Top Bar */}
                 <div className="bg-white text-slate-900 rounded-2xl px-4 py-4 sm:px-6 sm:py-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
+                        {canBackToPengajuan && (
+                            <Link
+                                href={route('direksi.pengajuan')}
+                                aria-label="Kembali ke Pengajuan + Histori"
+                                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
+                            >
+                                <ArrowLeft className="w-5 h-5" />
+                            </Link>
+                        )}
                         <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
                             <Scale className="w-5 h-5 text-white" aria-hidden="true" />
                         </div>
                         <h1 className="text-lg font-bold text-slate-900 truncate">
-                            Data Pembanding Direksi
+                            Daftar Hutang & CN
                         </h1>
                     </div>
 

@@ -22,6 +22,7 @@ import {
     FileText,
     Landmark,
     Plus,
+    Scale,
     Search,
     SlidersHorizontal,
     Trash2,
@@ -44,6 +45,8 @@ export default function Index({
     summary,
     companies = [],
     viewMode = 'pengajuan',
+    canManagePembanding = false,
+    pembandingCount = 0,
     filters = {},
 }) {
     const currentAuth = auth || usePage().props.auth;
@@ -512,7 +515,7 @@ export default function Index({
             <Head title={`${pageTitle} - Direksi`} />
 
             <div className="py-2 space-y-5">
-                <div className="bg-white text-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="bg-white text-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                         <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
                             <Landmark className="w-5 h-5 text-white" aria-hidden="true" />
@@ -521,13 +524,27 @@ export default function Index({
                             Pengajuan & Histori Direksi
                         </h1>
                     </div>
-                    <Link
-                        href={route('direksi.create')}
-                        className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0"
-                    >
-                        <Plus className="w-4 h-4" aria-hidden="true" />
-                        <span>Buat Pengajuan</span>
-                    </Link>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0 w-full md:w-auto">
+                        {canManagePembanding && (
+                            <Link
+                                href={route('direksi.pembanding.index')}
+                                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0 tabular-nums"
+                            >
+                                <Scale className="w-4 h-4 text-blue-700 shrink-0" aria-hidden="true" />
+                                <span>
+                                    Daftar Hutang & CN
+                                    {pembandingCount > 0 ? ` (${pembandingCount})` : ''}
+                                </span>
+                            </Link>
+                        )}
+                        <Link
+                            href={route('direksi.create')}
+                            className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0"
+                        >
+                            <Plus className="w-4 h-4" aria-hidden="true" />
+                            <span>Buat Pengajuan</span>
+                        </Link>
+                    </div>
                 </div>
 
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-3.5 sm:p-6 space-y-4">

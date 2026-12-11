@@ -200,6 +200,12 @@ class DireksiRequestController extends Controller
         }
     }
 
+    private function canAccessPembanding($user): bool
+    {
+        return $this->userHasToggle($user, self::FEATURE_PEMBANDING)
+            || $this->userHasToggle($user, self::FEATURE_PENGAJUAN);
+    }
+
     private function canModifySubmission($user, DireksiRequest $direksi): bool
     {
         if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
@@ -835,11 +841,23 @@ class DireksiRequestController extends Controller
         } catch (\Throwable $e) {
         }
 
+        $pembandingCount = 0;
+        if (!$isRiwayat) {
+            try {
+                if (Schema::hasTable('direksi_comparisons')) {
+                    $pembandingCount = DireksiComparison::count();
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
         return Inertia::render('Direksi/Index', [
             'requests' => $requests,
             'summary' => $summary,
             'companies' => $companyNames,
             'viewMode' => $viewMode,
+            'canManagePembanding' => $this->canAccessPembanding($user),
+            'pembandingCount' => $pembandingCount,
             'filters' => [
                 'tab' => $tab,
                 'search' => $search,
@@ -926,7 +944,7 @@ class DireksiRequestController extends Controller
             'canEdit' => $canModify,
             'canDelete' => $canModify,
             'comparisons' => $this->loadGroupedComparisons(),
-            'canManagePembanding' => $this->userHasToggle($user, self::FEATURE_PEMBANDING),
+            'canManagePembanding' => $this->canAccessPembanding($user),
         ]);
     }
 
@@ -947,7 +965,7 @@ class DireksiRequestController extends Controller
             'canEdit' => false,
             'canDelete' => false,
             'comparisons' => $this->loadGroupedComparisons(),
-            'canManagePembanding' => $this->userHasToggle($user, self::FEATURE_PEMBANDING),
+            'canManagePembanding' => $this->canAccessPembanding($user),
         ]);
     }
 
@@ -1323,7 +1341,7 @@ class DireksiRequestController extends Controller
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if (!$this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
+        if (!$this->canAccessPembanding($user)) {
             return redirect()
                 ->route('dashboard')
                 ->with('error', 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
@@ -1393,6 +1411,7 @@ class DireksiRequestController extends Controller
             'filteredTotal' => $filteredTotal,
             'vendorOptions' => $vendorOptions,
             'vendorSuggestions' => $this->loadComparisonVendorSuggestions(),
+            'canBackToPengajuan' => $this->userHasToggle($user, self::FEATURE_PENGAJUAN),
             'filters' => [
                 'category' => $category,
                 'search' => $search,
@@ -1405,7 +1424,7 @@ class DireksiRequestController extends Controller
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if (!$this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
+        if (!$this->canAccessPembanding($user)) {
             abort(403, 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
         }
 
@@ -1476,7 +1495,7 @@ class DireksiRequestController extends Controller
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if (!$this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
+        if (!$this->canAccessPembanding($user)) {
             abort(403, 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
         }
 
@@ -1513,7 +1532,7 @@ class DireksiRequestController extends Controller
     {
         $this->ensureSchemaAndToggle();
         $user = Auth::user();
-        if (!$this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
+        if (!$this->canAccessPembanding($user)) {
             abort(403, 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
         }
 
