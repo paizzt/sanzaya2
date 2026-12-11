@@ -84,13 +84,34 @@
             text-decoration: line-through;
             color: #64748b;
         }
+        .amt-partial {
+            display: block;
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+        .amt-strike {
+            display: block;
+            text-decoration: line-through;
+            color: #64748b;
+            font-size: 6.8px;
+            font-weight: normal;
+        }
         .acc-on {
             display: inline-block;
             background-color: #047857;
             color: #ffffff;
             font-weight: bold;
-            font-size: 6.8px;
-            padding: 1.5px 5px;
+            font-size: 6.3px;
+            padding: 1.5px 4px;
+            border-radius: 2px;
+        }
+        .acc-partial {
+            display: inline-block;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 6.2px;
+            padding: 1.5px 4px;
             border-radius: 2px;
         }
         .acc-off {
@@ -98,8 +119,8 @@
             background-color: #e2e8f0;
             color: #334155;
             font-weight: bold;
-            font-size: 6.8px;
-            padding: 1.5px 5px;
+            font-size: 6.3px;
+            padding: 1.5px 4px;
             border-radius: 2px;
         }
         .subcat-row td {
@@ -215,13 +236,17 @@
             return ($rounded < 0 ? '-Rp ' : 'Rp ') . number_format($abs, $decimals, ',', '.');
         };
         $fmtDate = fn ($d) => $d ? \Carbon\Carbon::parse($d)->locale('id')->translatedFormat('d M Y') : '-';
-        $isOn = fn ($row) => \App\Models\DireksiRequest::itemIsApproved($row, (string) $direksi->status);
+        $getState = fn ($secKey, $row) => \App\Models\DireksiRequest::itemApprovalState($secKey, $row, (string) $direksi->status);
+        $getApproved = fn ($secKey, $row) => \App\Models\DireksiRequest::itemApprovedAmount($secKey, $row, (string) $direksi->status);
+        $badgeClass = fn ($st) => $st === 'full' ? 'acc-on' : ($st === 'partial' ? 'acc-partial' : 'acc-off');
+        $badgeText = fn ($st) => $st === 'full' ? 'APPROVE' : ($st === 'partial' ? 'SEBAGIAN' : 'BELUM');
+        $partialItems = (int) ($m['partial_items'] ?? 0);
         $statusMap = [
-            'approved' => ['DISETUJUI SEMUA', '#047857'],
-            'partial' => ['SEBAGIAN ACC (' . $m['approved_items'] . '/' . $m['total_items'] . ')', '#2563eb'],
-            'pending' => ['BELUM DISETUJUI', '#b45309'],
+            'approved' => ['APPROVE SEMUA', '#047857'],
+            'partial' => ['APPROVE SEBAGIAN (' . $m['approved_items'] . '/' . $m['total_items'] . ')', '#2563eb'],
+            'pending' => ['BELUM APPROVE', '#b45309'],
         ];
-        [$statusLabel, $statusColor] = $statusMap[$m['derived_status']] ?? ['BELUM DISETUJUI', '#b45309'];
+        [$statusLabel, $statusColor] = $statusMap[$m['derived_status']] ?? ['BELUM APPROVE', '#b45309'];
         $tradingCash = is_array($direksi->trading_cash_items) ? $direksi->trading_cash_items : [];
         $supplierDebts = is_array($direksi->supplier_debt_items) ? $direksi->supplier_debt_items : [];
         $expeditionDebts = is_array($direksi->expedition_debt_items) ? $direksi->expedition_debt_items : [];
@@ -263,8 +288,8 @@
         <tr>
             <td class="meta-label">DIAJUKAN OLEH</td>
             <td class="meta-val">{{ $direksi->requester->name ?? '-' }}{{ $direksi->division?->name ? ' (' . $direksi->division->name . ')' : '' }}</td>
-            <td class="meta-label">ITEM DISETUJUI</td>
-            <td class="meta-val">{{ $m['approved_items'] }} dari {{ $m['total_items'] }} item (ON)</td>
+            <td class="meta-label">ITEM APPROVE</td>
+            <td class="meta-val">{{ $m['approved_items'] }} dari {{ $m['total_items'] }} item{{ $partialItems > 0 ? ' (' . $partialItems . ' sebagian)' : '' }}</td>
         </tr>
         @if(!empty($direksi->notes))
             <tr>
@@ -275,25 +300,28 @@
     </table>
 
     {{-- 01 TRADING CASH --}}
-    <div class="section-bar">01 &nbsp; RENCANA PENGELUARAN PEMBAYARAN TRADING CASH ({{ $sec['trading_cash']['approved'] }}/{{ $sec['trading_cash']['total'] }} ON)</div>
+    <div class="section-bar">01 &nbsp; RENCANA PENGELUARAN PEMBAYARAN TRADING CASH ({{ $sec['trading_cash']['approved'] }}/{{ $sec['trading_cash']['total'] }} APPROVE)</div>
     <table class="data-table">
         <thead>
             <tr>
                 <th style="width: 4%;">NO.</th>
-                <th style="width: 10.5%;">TGL PENGAJUAN</th>
-                <th style="width: 18%;">NAMA OUTLET</th>
-                <th style="width: 24.5%;">NAMA PRODUK</th>
+                <th style="width: 10%;">TGL PENGAJUAN</th>
+                <th style="width: 17.5%;">NAMA OUTLET</th>
+                <th style="width: 23.5%;">NAMA PRODUK</th>
                 <th style="width: 6%;">QTY</th>
                 <th style="width: 7%;">SATUAN</th>
                 <th style="width: 12%;">PENYEDIA</th>
-                <th style="width: 11.5%;">TOTAL (Rp)</th>
-                <th style="width: 6.5%;">ACC</th>
+                <th style="width: 12%;">TOTAL (Rp)</th>
+                <th style="width: 8%;">APPROVE</th>
             </tr>
         </thead>
         <tbody>
             @forelse($tradingCash as $row)
-                @php $approved = $isOn($row); @endphp
-                <tr class="{{ $approved ? '' : 'row-off' }}">
+                @php
+                    $st = $getState('trading_cash', $row);
+                    $appAmt = $getApproved('trading_cash', $row);
+                @endphp
+                <tr class="{{ $st === 'none' ? 'row-off' : '' }}">
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td class="text-center">{{ $fmtDate($row['tanggal_pengajuan'] ?? null) }}</td>
                     <td>{{ ($row['nama_outlet'] ?? '') !== '' ? $row['nama_outlet'] : '-' }}</td>
@@ -301,9 +329,16 @@
                     <td class="text-center">{{ rtrim(rtrim(number_format((float) ($row['qty'] ?? 0), 2, ',', '.'), '0'), ',') }}</td>
                     <td class="text-center">{{ ($row['satuan'] ?? '') !== '' ? $row['satuan'] : '-' }}</td>
                     <td>{{ ($row['penyedia'] ?? '') !== '' ? $row['penyedia'] : '-' }}</td>
-                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['total_pengajuan'] ?? 0) }}</td>
+                    <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
+                        @if($st === 'partial')
+                            <span class="amt-partial">{{ $fmtRp($appAmt) }}</span>
+                            <span class="amt-strike">{{ $fmtRp($row['total_pengajuan'] ?? 0) }}</span>
+                        @else
+                            {{ $fmtRp($row['total_pengajuan'] ?? 0) }}
+                        @endif
+                    </td>
                     <td class="text-center">
-                        <span class="{{ $approved ? 'acc-on' : 'acc-off' }}">{{ $approved ? 'ON' : 'OFF' }}</span>
+                        <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                     </td>
                 </tr>
             @empty
@@ -317,7 +352,7 @@
                 <td></td>
             </tr>
             <tr class="subtotal-row">
-                <td colspan="7" class="text-right">TOTAL DISETUJUI TRADING CASH (ON)</td>
+                <td colspan="7" class="text-right">TOTAL APPROVE TRADING CASH</td>
                 <td class="text-right">{{ $fmtRp($sec['trading_cash']['approved_amount']) }}</td>
                 <td class="text-center">{{ $sec['trading_cash']['approved'] }}/{{ $sec['trading_cash']['total'] }}</td>
             </tr>
@@ -325,29 +360,39 @@
     </table>
 
     {{-- 02 HUTANG PENYEDIA --}}
-    <div class="section-bar">02 &nbsp; PEMBAYARAN HUTANG PENYEDIA ({{ $sec['supplier_debt']['approved'] }}/{{ $sec['supplier_debt']['total'] }} ON)</div>
+    <div class="section-bar">02 &nbsp; PEMBAYARAN HUTANG PENYEDIA ({{ $sec['supplier_debt']['approved'] }}/{{ $sec['supplier_debt']['total'] }} APPROVE)</div>
     <table class="data-table">
         <thead>
             <tr>
                 <th style="width: 4%;">NO.</th>
-                <th style="width: 34%;">NAMA PENYEDIA</th>
+                <th style="width: 33%;">NAMA PENYEDIA</th>
                 <th style="width: 16%;">TOTAL HUTANG (Rp)</th>
                 <th style="width: 16%;">RENCANA REALISASI (Rp)</th>
                 <th style="width: 23%;">KETERANGAN</th>
-                <th style="width: 7%;">ACC</th>
+                <th style="width: 8%;">APPROVE</th>
             </tr>
         </thead>
         <tbody>
             @forelse($supplierDebts as $row)
-                @php $approved = $isOn($row); @endphp
-                <tr class="{{ $approved ? '' : 'row-off' }}">
+                @php
+                    $st = $getState('supplier_debt', $row);
+                    $appAmt = $getApproved('supplier_debt', $row);
+                @endphp
+                <tr class="{{ $st === 'none' ? 'row-off' : '' }}">
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td>{{ ($row['nama_penyedia'] ?? '') !== '' ? $row['nama_penyedia'] : '-' }}</td>
-                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['total_hutang'] ?? 0) }}</td>
-                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['rencana_realisasi'] ?? 0) }}</td>
+                    <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">{{ $fmtRp($row['total_hutang'] ?? 0) }}</td>
+                    <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
+                        @if($st === 'partial')
+                            <span class="amt-partial">{{ $fmtRp($appAmt) }}</span>
+                            <span class="amt-strike">{{ $fmtRp($row['rencana_realisasi'] ?? 0) }}</span>
+                        @else
+                            {{ $fmtRp($row['rencana_realisasi'] ?? 0) }}
+                        @endif
+                    </td>
                     <td>{{ ($row['keterangan'] ?? '') !== '' ? $row['keterangan'] : '-' }}</td>
                     <td class="text-center">
-                        <span class="{{ $approved ? 'acc-on' : 'acc-off' }}">{{ $approved ? 'ON' : 'OFF' }}</span>
+                        <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                     </td>
                 </tr>
             @empty
@@ -362,7 +407,7 @@
                 <td colspan="2"></td>
             </tr>
             <tr class="subtotal-row">
-                <td colspan="2" class="text-right">TOTAL DISETUJUI (ON)</td>
+                <td colspan="2" class="text-right">TOTAL APPROVE</td>
                 <td class="text-right">{{ $fmtRp($sec['supplier_debt']['approved_debt']) }}</td>
                 <td class="text-right">{{ $fmtRp($sec['supplier_debt']['approved_amount']) }}</td>
                 <td></td>
@@ -372,25 +417,35 @@
     </table>
 
     {{-- 03 HUTANG EKSPEDISI --}}
-    <div class="section-bar">03 &nbsp; PEMBAYARAN HUTANG EKSPEDISI ({{ $sec['expedition_debt']['approved'] }}/{{ $sec['expedition_debt']['total'] }} ON)</div>
+    <div class="section-bar">03 &nbsp; PEMBAYARAN HUTANG EKSPEDISI ({{ $sec['expedition_debt']['approved'] }}/{{ $sec['expedition_debt']['total'] }} APPROVE)</div>
     <table class="data-table">
         <thead>
             <tr>
                 <th style="width: 4%;">NO.</th>
-                <th style="width: 67%;">NAMA EKSPEDISI</th>
+                <th style="width: 66%;">NAMA EKSPEDISI</th>
                 <th style="width: 22%;">TOTAL HUTANG (Rp)</th>
-                <th style="width: 7%;">ACC</th>
+                <th style="width: 8%;">APPROVE</th>
             </tr>
         </thead>
         <tbody>
             @forelse($expeditionDebts as $row)
-                @php $approved = $isOn($row); @endphp
-                <tr class="{{ $approved ? '' : 'row-off' }}">
+                @php
+                    $st = $getState('expedition_debt', $row);
+                    $appAmt = $getApproved('expedition_debt', $row);
+                @endphp
+                <tr class="{{ $st === 'none' ? 'row-off' : '' }}">
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td>{{ ($row['nama_ekspedisi'] ?? '') !== '' ? $row['nama_ekspedisi'] : '-' }}</td>
-                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['total_hutang'] ?? 0) }}</td>
+                    <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
+                        @if($st === 'partial')
+                            <span class="amt-partial">{{ $fmtRp($appAmt) }}</span>
+                            <span class="amt-strike">{{ $fmtRp($row['total_hutang'] ?? 0) }}</span>
+                        @else
+                            {{ $fmtRp($row['total_hutang'] ?? 0) }}
+                        @endif
+                    </td>
                     <td class="text-center">
-                        <span class="{{ $approved ? 'acc-on' : 'acc-off' }}">{{ $approved ? 'ON' : 'OFF' }}</span>
+                        <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                     </td>
                 </tr>
             @empty
@@ -404,7 +459,7 @@
                 <td></td>
             </tr>
             <tr class="subtotal-row">
-                <td colspan="2" class="text-right">TOTAL DISETUJUI HUTANG EKSPEDISI (ON)</td>
+                <td colspan="2" class="text-right">TOTAL APPROVE HUTANG EKSPEDISI</td>
                 <td class="text-right">{{ $fmtRp($sec['expedition_debt']['approved_amount']) }}</td>
                 <td class="text-center">{{ $sec['expedition_debt']['approved'] }}/{{ $sec['expedition_debt']['total'] }}</td>
             </tr>
@@ -412,15 +467,15 @@
     </table>
 
     {{-- 04 KEBUTUHAN OPERASIONAL --}}
-    <div class="section-bar">04 &nbsp; KEBUTUHAN OPERASIONAL ({{ $sec['operational']['approved'] }}/{{ $sec['operational']['total'] }} ON)</div>
+    <div class="section-bar">04 &nbsp; KEBUTUHAN OPERASIONAL ({{ $sec['operational']['approved'] }}/{{ $sec['operational']['total'] }} APPROVE)</div>
     <table class="data-table">
         <thead>
             <tr>
                 <th style="width: 4%;">NO.</th>
-                <th style="width: 44%;">KETERANGAN</th>
+                <th style="width: 43%;">KETERANGAN</th>
                 <th style="width: 17%;">NOMINAL (Rp)</th>
                 <th style="width: 28%;">KETERANGAN TAMBAHAN</th>
-                <th style="width: 7%;">ACC</th>
+                <th style="width: 8%;">APPROVE</th>
             </tr>
         </thead>
         <tbody>
@@ -429,14 +484,24 @@
                     <td colspan="5">{{ strtoupper($group['title'] ?? 'OPERASIONAL') }}</td>
                 </tr>
                 @foreach(($group['items'] ?? []) as $row)
-                    @php $approved = $isOn($row); @endphp
-                    <tr class="{{ $approved ? '' : 'row-off' }}">
+                    @php
+                        $st = $getState('operational', $row);
+                        $appAmt = $getApproved('operational', $row);
+                    @endphp
+                    <tr class="{{ $st === 'none' ? 'row-off' : '' }}">
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ ($row['keterangan'] ?? '') !== '' ? $row['keterangan'] : '-' }}</td>
-                        <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['nominal'] ?? 0) }}</td>
+                        <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
+                            @if($st === 'partial')
+                                <span class="amt-partial">{{ $fmtRp($appAmt) }}</span>
+                                <span class="amt-strike">{{ $fmtRp($row['nominal'] ?? 0) }}</span>
+                            @else
+                                {{ $fmtRp($row['nominal'] ?? 0) }}
+                            @endif
+                        </td>
                         <td>{{ ($row['keterangan_tambahan'] ?? '') !== '' ? $row['keterangan_tambahan'] : '-' }}</td>
                         <td class="text-center">
-                            <span class="{{ $approved ? 'acc-on' : 'acc-off' }}">{{ $approved ? 'ON' : 'OFF' }}</span>
+                            <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                         </td>
                     </tr>
                 @endforeach
@@ -451,7 +516,7 @@
                 <td colspan="2"></td>
             </tr>
             <tr class="subtotal-row">
-                <td colspan="2" class="text-right">TOTAL DISETUJUI OPERASIONAL (ON)</td>
+                <td colspan="2" class="text-right">TOTAL APPROVE OPERASIONAL</td>
                 <td class="text-right">{{ $fmtRp($sec['operational']['approved_amount']) }}</td>
                 <td></td>
                 <td class="text-center">{{ $sec['operational']['approved'] }}/{{ $sec['operational']['total'] }}</td>
@@ -460,33 +525,43 @@
     </table>
 
     {{-- 05 PENGAJUAN CN (RENCANA PENGELUARAN PELATIHAN PENGEMBANGAN) --}}
-    <div class="section-bar">05 &nbsp; PENGAJUAN CN - RENCANA PENGELUARAN PELATIHAN PENGEMBANGAN ({{ $sec['cn']['approved'] }}/{{ $sec['cn']['total'] }} ON)</div>
+    <div class="section-bar">05 &nbsp; PENGAJUAN CN - RENCANA PENGELUARAN PELATIHAN PENGEMBANGAN ({{ $sec['cn']['approved'] }}/{{ $sec['cn']['total'] }} APPROVE)</div>
     <table class="data-table">
         <thead>
             <tr>
                 <th style="width: 3.5%;">NO.</th>
-                <th style="width: 19%;">KETERANGAN</th>
+                <th style="width: 18.5%;">KETERANGAN</th>
                 <th style="width: 13%;">NILAI INV (Rp)</th>
                 <th style="width: 9.5%;">TGL BAYAR</th>
                 <th style="width: 13%;">NILAI CN (Rp)</th>
                 <th style="width: 7%;">TF/CASH</th>
-                <th style="width: 28.5%;">KETERANGAN DETAIL</th>
-                <th style="width: 6.5%;">ACC</th>
+                <th style="width: 27.5%;">KETERANGAN DETAIL</th>
+                <th style="width: 8%;">APPROVE</th>
             </tr>
         </thead>
         <tbody>
             @forelse($cnItems as $row)
-                @php $approved = $isOn($row); @endphp
-                <tr class="{{ $approved ? '' : 'row-off' }}">
+                @php
+                    $st = $getState('cn', $row);
+                    $appAmt = $getApproved('cn', $row);
+                @endphp
+                <tr class="{{ $st === 'none' ? 'row-off' : '' }}">
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td>{{ ($row['nama_tujuan'] ?? '') !== '' ? $row['nama_tujuan'] : '-' }}</td>
-                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['nilai_inv'] ?? 0) }}</td>
+                    <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">{{ $fmtRp($row['nilai_inv'] ?? 0) }}</td>
                     <td class="text-center">{{ $fmtDate($row['tanggal_bayar'] ?? null) }}</td>
-                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['nilai_cn'] ?? 0) }}</td>
+                    <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
+                        @if($st === 'partial')
+                            <span class="amt-partial">{{ $fmtRp($appAmt) }}</span>
+                            <span class="amt-strike">{{ $fmtRp($row['nilai_cn'] ?? 0) }}</span>
+                        @else
+                            {{ $fmtRp($row['nilai_cn'] ?? 0) }}
+                        @endif
+                    </td>
                     <td class="text-center">{{ ($row['metode_bayar'] ?? 'TF') === 'CASH' ? 'CASH' : 'TF' }}</td>
                     <td>{{ ($row['keterangan'] ?? '') !== '' ? $row['keterangan'] : '-' }}</td>
                     <td class="text-center">
-                        <span class="{{ $approved ? 'acc-on' : 'acc-off' }}">{{ $approved ? 'ON' : 'OFF' }}</span>
+                        <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                     </td>
                 </tr>
             @empty
@@ -502,7 +577,7 @@
                 <td colspan="3"></td>
             </tr>
             <tr class="subtotal-row">
-                <td colspan="2" class="text-right">GRAND TOTAL DISETUJUI CN (ON)</td>
+                <td colspan="2" class="text-right">GRAND TOTAL APPROVE CN</td>
                 <td class="text-right">{{ $fmtRp($sec['cn']['approved_invoice']) }}</td>
                 <td></td>
                 <td class="text-right">{{ $fmtRp($sec['cn']['approved_amount']) }}</td>
@@ -513,29 +588,50 @@
     </table>
 
     {{-- 06 RENCANA PENGELUARAN PEMBAYARAN PABRIKAN --}}
-    <div class="section-bar">06 &nbsp; RENCANA PENGELUARAN PEMBAYARAN PABRIKAN ({{ $sec['pabrikan']['approved'] }}/{{ $sec['pabrikan']['total'] }} ON)</div>
+    <div class="section-bar">06 &nbsp; RENCANA PENGELUARAN PEMBAYARAN PABRIKAN ({{ $sec['pabrikan']['approved'] }}/{{ $sec['pabrikan']['total'] }} APPROVE)</div>
     <table class="data-table">
         <thead>
             <tr>
                 <th style="width: 4%;">NO.</th>
-                <th style="width: 31%;">PENYEDIA</th>
+                <th style="width: 30%;">PENYEDIA</th>
                 <th style="width: 16.5%;">DP (Rp)</th>
                 <th style="width: 16.5%;">PELUNASAN (Rp)</th>
                 <th style="width: 25%;">KETERANGAN</th>
-                <th style="width: 7%;">ACC</th>
+                <th style="width: 8%;">APPROVE</th>
             </tr>
         </thead>
         <tbody>
             @forelse($pabrikanItems as $row)
-                @php $approved = $isOn($row); @endphp
-                <tr class="{{ $approved ? '' : 'row-off' }}">
+                @php
+                    $st = $getState('pabrikan', $row);
+                    $appAmt = $getApproved('pabrikan', $row);
+                    $dpVal = max(0.0, round((float) ($row['dp'] ?? 0), 2));
+                    $pelVal = max(0.0, round((float) ($row['pelunasan'] ?? 0), 2));
+                    $appDp = min($dpVal, $appAmt);
+                    $appPel = round(max(0.0, $appAmt - $appDp), 2);
+                @endphp
+                <tr class="{{ $st === 'none' ? 'row-off' : '' }}">
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td>{{ ($row['penyedia'] ?? '') !== '' ? $row['penyedia'] : '-' }}</td>
-                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['dp'] ?? 0) }}</td>
-                    <td class="text-right {{ $approved ? '' : 'amt-off' }}">{{ $fmtRp($row['pelunasan'] ?? 0) }}</td>
+                    <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
+                        @if($st === 'partial' && $dpVal > 0.0001 && $appDp + 0.009 < $dpVal)
+                            <span class="amt-partial">{{ $fmtRp($appDp) }}</span>
+                            <span class="amt-strike">{{ $fmtRp($dpVal) }}</span>
+                        @else
+                            {{ $fmtRp($dpVal) }}
+                        @endif
+                    </td>
+                    <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
+                        @if($st === 'partial' && $pelVal > 0.0001 && $appPel + 0.009 < $pelVal)
+                            <span class="amt-partial">{{ $fmtRp($appPel) }}</span>
+                            <span class="amt-strike">{{ $fmtRp($pelVal) }}</span>
+                        @else
+                            {{ $fmtRp($pelVal) }}
+                        @endif
+                    </td>
                     <td>{{ ($row['keterangan'] ?? '') !== '' ? $row['keterangan'] : '-' }}</td>
                     <td class="text-center">
-                        <span class="{{ $approved ? 'acc-on' : 'acc-off' }}">{{ $approved ? 'ON' : 'OFF' }}</span>
+                        <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                     </td>
                 </tr>
             @empty
@@ -551,7 +647,7 @@
                 <td></td>
             </tr>
             <tr class="subtotal-row">
-                <td colspan="2" class="text-right">TOTAL DISETUJUI PABRIKAN (ON)</td>
+                <td colspan="2" class="text-right">TOTAL APPROVE PABRIKAN</td>
                 <td class="text-right">{{ $fmtRp($sec['pabrikan']['approved_dp']) }}</td>
                 <td class="text-right">{{ $fmtRp($sec['pabrikan']['approved_pelunasan']) }}</td>
                 <td class="text-right">Total: {{ $fmtRp($sec['pabrikan']['approved_amount']) }}</td>
@@ -573,11 +669,11 @@
                 <td class="recap-val">{{ $fmtRp($m['submitted_grand_total']) }}</td>
             </tr>
             <tr class="recap-grand">
-                <td class="recap-label">GRAND TOTAL DISETUJUI ({{ $m['approved_items'] }} / {{ $m['total_items'] }} ITEM ON)</td>
+                <td class="recap-label">GRAND TOTAL APPROVE ({{ $m['approved_items'] }} / {{ $m['total_items'] }} ITEM)</td>
                 <td class="recap-val">{{ $fmtRp($m['approved_grand_total']) }}</td>
             </tr>
             <tr>
-                <td class="recap-label">UPDATE SALDO SETELAH PENGELUARAN (DISETUJUI)</td>
+                <td class="recap-label">UPDATE SALDO SETELAH PENGELUARAN (APPROVE)</td>
                 <td class="recap-val" style="color: {{ $m['approved_remaining_balance'] < 0 ? '#b91c1c' : '#047857' }};">
                     {{ $fmtRp($m['approved_remaining_balance']) }}{{ $m['approved_remaining_balance'] < 0 ? ' (DEFISIT)' : '' }}
                 </td>
@@ -599,13 +695,13 @@
             <td style="height: 62px; vertical-align: bottom;">
                 @if($m['approved_items'] > 0)
                     <div style="font-size: 7.4px; font-weight: bold; color: #047857; margin-bottom: 12px;">
-                        {{ $m['derived_status'] === 'approved' ? 'DISETUJUI SEMUA' : 'DISETUJUI SEBAGIAN (' . $m['approved_items'] . '/' . $m['total_items'] . ')' }}
+                        {{ $m['derived_status'] === 'approved' ? 'APPROVE SEMUA' : 'APPROVE SEBAGIAN (' . $m['approved_items'] . '/' . $m['total_items'] . ')' }}
                         {{ $direksi->approved_at ? $direksi->approved_at->format('d/m/Y H:i') : '' }}
                     </div>
                     <div style="font-weight: bold;">{{ $direksi->approver->name ?? 'Direksi' }}</div>
                     <div style="font-size: 7.5px; color: #475569;">Direksi</div>
                 @else
-                    <div style="font-size: 7.5px; color: #475569;">Belum ada item disetujui</div>
+                    <div style="font-size: 7.5px; color: #475569;">Belum ada item di-approve</div>
                 @endif
             </td>
             <td>

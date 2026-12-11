@@ -5,74 +5,138 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
 import ExportDropdown from '@/Components/ExportDropdown';
+import Modal from '@/Components/Modal';
 import {
     computeDireksiRecordMetrics,
+    formatDigitsId,
     formatQty,
     formatRupiah,
     getDireksiStatusMeta,
     getLogActionMeta,
+    itemApprovalState,
+    itemApprovedAmount,
     itemIsApproved,
+    itemSubmittedAmount,
+    matchComparisonRows,
+    toInitialDecimalField,
+    toNumber,
 } from '@/Utils/direksiFormat';
 import { promptDeleteDireksi } from '@/Utils/direksiActions';
-import { ArrowLeft, Check, ChevronDown, ChevronUp, Edit, FileText, Trash2 } from 'lucide-react';
+import {
+    ArrowLeft,
+    Check,
+    ChevronDown,
+    ChevronUp,
+    Edit,
+    FileText,
+    Scale,
+    Trash2,
+    X,
+} from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
 dayjs.locale('id');
+
+const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+
+function normalizeRow(section, row, recordStatus) {
+    const base = row && typeof row === 'object' ? row : {};
+    let approved = itemIsApproved(base, recordStatus);
+    const approvedAmount = itemApprovedAmount(section, base, recordStatus);
+    const submitted = itemSubmittedAmount(section, base);
+    if (approved && submitted > 0.0001 && approvedAmount <= 0.0001) {
+        approved = false;
+    }
+    return {
+        ...base,
+        approved,
+        approved_amount: round2(approvedAmount),
+    };
+}
 
 function normalizeRows(rec) {
     const status = String(rec?.status || 'pending');
     return {
         ...rec,
         trading_cash_items: (Array.isArray(rec?.trading_cash_items) ? rec.trading_cash_items : []).map(
-            (r) => ({ ...r, approved: itemIsApproved(r, status) })
+            (r) => normalizeRow('trading_cash', r, status)
         ),
         supplier_debt_items: (Array.isArray(rec?.supplier_debt_items) ? rec.supplier_debt_items : []).map(
-            (r) => ({ ...r, approved: itemIsApproved(r, status) })
+            (r) => normalizeRow('supplier_debt', r, status)
         ),
         expedition_debt_items: (
             Array.isArray(rec?.expedition_debt_items) ? rec.expedition_debt_items : []
-        ).map((r) => ({ ...r, approved: itemIsApproved(r, status) })),
+        ).map((r) => normalizeRow('expedition_debt', r, status)),
         operational_groups: (Array.isArray(rec?.operational_groups) ? rec.operational_groups : []).map(
             (g) => ({
                 ...g,
-                items: (Array.isArray(g?.items) ? g.items : []).map((r) => ({
-                    ...r,
-                    approved: itemIsApproved(r, status),
-                })),
+                items: (Array.isArray(g?.items) ? g.items : []).map((r) =>
+                    normalizeRow('operational', r, status)
+                ),
             })
         ),
-        cn_items: (Array.isArray(rec?.cn_items) ? rec.cn_items : []).map((r) => ({
-            ...r,
-            approved: itemIsApproved(r, status),
-        })),
-        pabrikan_items: (Array.isArray(rec?.pabrikan_items) ? rec.pabrikan_items : []).map((r) => ({
-            ...r,
-            approved: itemIsApproved(r, status),
-        })),
+        cn_items: (Array.isArray(rec?.cn_items) ? rec.cn_items : []).map((r) =>
+            normalizeRow('cn', r, status)
+        ),
+        pabrikan_items: (Array.isArray(rec?.pabrikan_items) ? rec.pabrikan_items : []).map((r) =>
+            normalizeRow('pabrikan', r, status)
+        ),
     };
 }
 
-function applyOptimisticItem(prev, section, index, groupIndex, approved) {
+function patchRowApproval(section, row, update) {
+    const submitted = itemSubmittedAmount(section, row);
+    if (update.approved_amount !== undefined && update.approved_amount !== null) {
+        const clamped = round2(Math.max(0, Math.min(submitted, toNumber(update.approved_amount))));
+        return {
+            ...row,
+            approved: clamped > 0.0001,
+            approved_amount: clamped,
+        };
+    }
+    const nextApproved = Boolean(update.approved);
+    return {
+        ...row,
+        approved: nextApproved,
+        approved_amount: nextApproved ? submitted : 0,
+    };
+}
+
+function applyOptimisticItem(prev, section, index, groupIndex, update) {
     const next = normalizeRows(prev);
     if (section === 'trading_cash' && next.trading_cash_items[index]) {
-        next.trading_cash_items[index] = { ...next.trading_cash_items[index], approved };
+        next.trading_cash_items[index] = patchRowApproval(
+            'trading_cash',
+            next.trading_cash_items[index],
+            update
+        );
     } else if (section === 'supplier_debt' && next.supplier_debt_items[index]) {
-        next.supplier_debt_items[index] = { ...next.supplier_debt_items[index], approved };
+        next.supplier_debt_items[index] = patchRowApproval(
+            'supplier_debt',
+            next.supplier_debt_items[index],
+            update
+        );
     } else if (section === 'expedition_debt' && next.expedition_debt_items[index]) {
-        next.expedition_debt_items[index] = { ...next.expedition_debt_items[index], approved };
+        next.expedition_debt_items[index] = patchRowApproval(
+            'expedition_debt',
+            next.expedition_debt_items[index],
+            update
+        );
     } else if (section === 'cn' && next.cn_items[index]) {
-        next.cn_items[index] = { ...next.cn_items[index], approved };
+        next.cn_items[index] = patchRowApproval('cn', next.cn_items[index], update);
     } else if (section === 'pabrikan' && next.pabrikan_items[index]) {
-        next.pabrikan_items[index] = { ...next.pabrikan_items[index], approved };
-    } else if (
-        section === 'operational' &&
-        next.operational_groups[groupIndex]?.items?.[index]
-    ) {
-        next.operational_groups[groupIndex].items[index] = {
-            ...next.operational_groups[groupIndex].items[index],
-            approved,
-        };
+        next.pabrikan_items[index] = patchRowApproval(
+            'pabrikan',
+            next.pabrikan_items[index],
+            update
+        );
+    } else if (section === 'operational' && next.operational_groups[groupIndex]?.items?.[index]) {
+        next.operational_groups[groupIndex].items[index] = patchRowApproval(
+            'operational',
+            next.operational_groups[groupIndex].items[index],
+            update
+        );
     }
     const metrics = computeDireksiRecordMetrics(next);
     next.status = metrics.derived_status;
@@ -82,26 +146,27 @@ function applyOptimisticItem(prev, section, index, groupIndex, approved) {
 
 function applyOptimisticSection(prev, section, approved) {
     const next = normalizeRows(prev);
+    const apply = (secKey) => (r) => patchRowApproval(secKey, r, { approved });
     if (section === 'all' || section === 'trading_cash') {
-        next.trading_cash_items = next.trading_cash_items.map((r) => ({ ...r, approved }));
+        next.trading_cash_items = next.trading_cash_items.map(apply('trading_cash'));
     }
     if (section === 'all' || section === 'supplier_debt') {
-        next.supplier_debt_items = next.supplier_debt_items.map((r) => ({ ...r, approved }));
+        next.supplier_debt_items = next.supplier_debt_items.map(apply('supplier_debt'));
     }
     if (section === 'all' || section === 'expedition_debt') {
-        next.expedition_debt_items = next.expedition_debt_items.map((r) => ({ ...r, approved }));
+        next.expedition_debt_items = next.expedition_debt_items.map(apply('expedition_debt'));
     }
     if (section === 'all' || section === 'operational') {
         next.operational_groups = next.operational_groups.map((g) => ({
             ...g,
-            items: g.items.map((r) => ({ ...r, approved })),
+            items: g.items.map(apply('operational')),
         }));
     }
     if (section === 'all' || section === 'cn') {
-        next.cn_items = next.cn_items.map((r) => ({ ...r, approved }));
+        next.cn_items = next.cn_items.map(apply('cn'));
     }
     if (section === 'all' || section === 'pabrikan') {
-        next.pabrikan_items = next.pabrikan_items.map((r) => ({ ...r, approved }));
+        next.pabrikan_items = next.pabrikan_items.map(apply('pabrikan'));
     }
     const metrics = computeDireksiRecordMetrics(next);
     next.status = metrics.derived_status;
@@ -109,55 +174,145 @@ function applyOptimisticSection(prev, section, approved) {
     return next;
 }
 
-function ApprovalSwitch({ checked, disabled = false, onChange, label }) {
+function ItemApprovalControl({
+    state,
+    submittedAmount = 0,
+    disabled = false,
+    onToggleFull,
+    onOpenPartial,
+    label,
+}) {
+    const isFull = state === 'full';
+    const isPartial = state === 'partial';
+
     return (
-        <button
-            type="button"
-            role="switch"
-            aria-checked={checked}
-            aria-label={label}
-            disabled={disabled}
-            onClick={() => onChange(!checked)}
-            className="min-h-[44px] px-1.5 inline-flex items-center justify-center gap-2 rounded-lg cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-wait"
+        <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex flex-col sm:inline-flex sm:flex-row items-end sm:items-center justify-center gap-1.5"
         >
-            <span
-                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 ${
-                    checked
-                        ? 'bg-emerald-700 border-emerald-800'
-                        : 'bg-slate-300 border-slate-500'
-                }`}
+            <button
+                type="button"
+                role="switch"
+                aria-checked={isFull ? 'true' : isPartial ? 'mixed' : 'false'}
+                aria-label={label}
+                disabled={disabled}
+                onClick={() => onToggleFull(!isFull)}
+                className="min-h-[44px] sm:min-h-[38px] px-1.5 inline-flex items-center justify-center gap-2 rounded-lg cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-wait"
             >
                 <span
-                    className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 ${
-                        checked ? 'translate-x-5' : 'translate-x-1'
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 ${
+                        isFull
+                            ? 'bg-emerald-700 border-emerald-800'
+                            : isPartial
+                              ? 'bg-blue-600 border-blue-700'
+                              : 'bg-slate-300 border-slate-500'
                     }`}
-                />
-            </span>
-            <span
-                className={`text-xs w-7 text-left tabular-nums ${
-                    checked ? 'font-bold text-emerald-700' : 'font-semibold text-slate-700'
-                }`}
-            >
-                {checked ? 'ON' : 'OFF'}
-            </span>
-        </button>
+                >
+                    <span
+                        className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+                            isFull ? 'translate-x-5' : isPartial ? 'translate-x-3' : 'translate-x-1'
+                        }`}
+                    />
+                </span>
+                <span
+                    className={`text-xs w-[58px] text-left whitespace-nowrap ${
+                        isFull
+                            ? 'font-bold text-emerald-700'
+                            : isPartial
+                              ? 'font-bold text-blue-700'
+                              : 'font-semibold text-slate-700'
+                    }`}
+                >
+                    {isFull ? 'Approve' : isPartial ? 'Sebagian' : 'Belum'}
+                </span>
+            </button>
+            {submittedAmount > 0.0001 && (
+                <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={onOpenPartial}
+                    className={`min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 ${
+                        isPartial
+                            ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
+                            : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                    }`}
+                >
+                    Sebagian
+                </button>
+            )}
+        </div>
     );
 }
 
-function ReadOnlyItemBadge({ approved }) {
+function ReadOnlyItemBadge({ state }) {
+    if (state === 'full') {
+        return (
+            <span className="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-700 text-white">
+                Approve
+            </span>
+        );
+    }
+    if (state === 'partial') {
+        return (
+            <span className="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-blue-600 text-white">
+                Sebagian
+            </span>
+        );
+    }
     return (
-        <span
-            className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
-                approved ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-800'
-            }`}
-        >
-            {approved ? 'ON' : 'OFF'}
+        <span className="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-800">
+            Belum
         </span>
     );
 }
 
+function AmountDisplay({ submitted, approved, state, className = '' }) {
+    if (state === 'partial') {
+        return (
+            <span className={`inline-block tabular-nums leading-tight ${className}`}>
+                <span className="block font-bold text-blue-700">{formatRupiah(approved)}</span>
+                <span className="block text-[11px] font-normal text-slate-600 line-through">
+                    {formatRupiah(submitted)}
+                </span>
+            </span>
+        );
+    }
+    if (state === 'full') {
+        return (
+            <span className={`font-bold text-slate-900 tabular-nums ${className}`}>
+                {formatRupiah(submitted)}
+            </span>
+        );
+    }
+    return (
+        <span className={`text-slate-600 line-through tabular-nums ${className}`}>
+            {formatRupiah(submitted)}
+        </span>
+    );
+}
+
+function ComparisonChip({ count, onClick }) {
+    return (
+        <button
+            type="button"
+            onClick={(e) => {
+                e.stopPropagation();
+                onClick();
+            }}
+            className={`mt-1.5 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold border inline-flex items-center gap-1 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
+                count > 0
+                    ? 'bg-white border-blue-600 text-blue-700 hover:bg-slate-100'
+                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
+            }`}
+        >
+            <Scale className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{count > 0 ? `Pembanding (${count})` : 'Pembanding'}</span>
+        </button>
+    );
+}
+
 function shortStatusLabel(status) {
-    if (status === 'approved') return 'Disetujui';
+    if (status === 'approved') return 'Approve';
     if (status === 'partial') return 'Sebagian';
     return 'Belum';
 }
@@ -169,6 +324,8 @@ export default function Show({
     canToggleApproval = false,
     canEdit = false,
     canDelete = false,
+    comparisons = { hutang: [], cn: [] },
+    canManagePembanding = false,
 }) {
     const currentAuth = auth || usePage().props.auth;
     const isRiwayat = viewMode === 'riwayat';
@@ -180,12 +337,18 @@ export default function Show({
     const [showLogs, setShowLogs] = useState(false);
     const [deleting, setDeleting] = useState(false);
 
+    const [partialTarget, setPartialTarget] = useState(null);
+    const [comparisonTarget, setComparisonTarget] = useState(null);
+
     const queueRef = useRef(Promise.resolve());
     const inFlightRef = useRef(0);
 
     useEffect(() => {
         setRecord(normalizeRows(direksiRequest));
     }, [direksiRequest]);
+
+    const hutangComparisons = Array.isArray(comparisons?.hutang) ? comparisons.hutang : [];
+    const cnComparisons = Array.isArray(comparisons?.cn) ? comparisons.cn : [];
 
     const canDownloadPdf =
         currentAuth?.can_download_pdf !== undefined
@@ -200,7 +363,7 @@ export default function Show({
     const sec = metrics.sections;
     const statusMeta = getDireksiStatusMeta(metrics.derived_status);
     const isDeficit = metrics.approved_remaining_balance < 0;
-    const allItemsOn = metrics.total_items > 0 && metrics.approved_items === metrics.total_items;
+    const allItemsFull = metrics.total_items > 0 && metrics.full_items === metrics.total_items;
 
     const tradingCash = record.trading_cash_items || [];
     const supplierDebts = record.supplier_debt_items || [];
@@ -243,7 +406,9 @@ export default function Show({
                 inFlightRef.current = Math.max(0, inFlightRef.current - 1);
                 setSavingCount(inFlightRef.current);
                 const msg =
-                    err?.response?.data?.message || 'Gagal menyimpan perubahan persetujuan.';
+                    err?.response?.data?.errors?.approved_amount?.[0] ||
+                    err?.response?.data?.message ||
+                    'Gagal menyimpan perubahan persetujuan.';
                 Swal.fire({ icon: 'error', title: 'Gagal', text: msg });
                 router.reload({ only: ['direksiRequest'], preserveScroll: true });
             });
@@ -256,7 +421,29 @@ export default function Show({
         }
         enqueueMutation(
             () => axios.post(route('direksi.riwayat.toggle-item', record.id), payload),
-            (prev) => applyOptimisticItem(prev, section, index, groupIndex, approved)
+            (prev) => applyOptimisticItem(prev, section, index, groupIndex, { approved })
+        );
+    };
+
+    const handleSavePartial = (amountNumber) => {
+        if (!partialTarget) return;
+        const { section, index, groupIndex = null } = partialTarget;
+        const payload = {
+            section,
+            index,
+            approved: amountNumber > 0.0001,
+            approved_amount: round2(amountNumber),
+        };
+        if (groupIndex !== null) {
+            payload.group_index = groupIndex;
+        }
+        setPartialTarget(null);
+        enqueueMutation(
+            () => axios.post(route('direksi.riwayat.toggle-item', record.id), payload),
+            (prev) =>
+                applyOptimisticItem(prev, section, index, groupIndex, {
+                    approved_amount: round2(amountNumber),
+                })
         );
     };
 
@@ -271,8 +458,61 @@ export default function Show({
         );
     };
 
+    const openHutangComparisonRow = (row) => {
+        setComparisonTarget({
+            category: 'hutang',
+            mode: 'row',
+            title: row.nama_penyedia || 'Hutang Penyedia',
+            targetName: row.nama_penyedia || '',
+            primaryLabel: 'Total Hutang',
+            primaryAmount: toNumber(row.total_hutang),
+            secondaryLabel: 'Realisasi',
+            secondaryAmount: toNumber(row.rencana_realisasi),
+        });
+    };
+
+    const openHutangComparisonSection = () => {
+        setComparisonTarget({
+            category: 'hutang',
+            mode: 'section',
+            title: 'Semua Hutang Penyedia',
+            targetName: '',
+            primaryLabel: 'Total Hutang',
+            primaryAmount: sec.supplier_debt.submitted_debt,
+            secondaryLabel: 'Total Realisasi',
+            secondaryAmount: sec.supplier_debt.submitted_amount,
+        });
+    };
+
+    const openCnComparisonRow = (row) => {
+        setComparisonTarget({
+            category: 'cn',
+            mode: 'row',
+            title: row.nama_tujuan || 'Pengajuan CN',
+            targetName: row.nama_tujuan || '',
+            primaryLabel: 'Nilai Inv',
+            primaryAmount: toNumber(row.nilai_inv),
+            secondaryLabel: 'Nilai CN',
+            secondaryAmount: toNumber(row.nilai_cn),
+        });
+    };
+
+    const openCnComparisonSection = () => {
+        setComparisonTarget({
+            category: 'cn',
+            mode: 'section',
+            title: 'Semua Pengajuan CN',
+            targetName: '',
+            primaryLabel: 'Total Nilai Inv',
+            primaryAmount: sec.cn.submitted_invoice,
+            secondaryLabel: 'Total Nilai CN',
+            secondaryAmount: sec.cn.submitted_amount,
+        });
+    };
+
     const allowModify = canEdit && metrics.approved_items === 0;
     const allowDelete = canDelete && metrics.approved_items === 0;
+    const recStatus = String(record.status || 'pending');
 
     return (
         <AuthenticatedLayout
@@ -286,7 +526,7 @@ export default function Show({
             <Head title={`${record.company_name} - Direksi`} />
 
             <div className="w-full py-2 space-y-4 pb-28">
-                {/* Compact Header Card */}
+                {/* Compact White Header Card */}
                 <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3 min-w-0">
@@ -370,11 +610,13 @@ export default function Show({
                         </p>
                     )}
 
-                    {/* Clean Compact Totals (untruncated on mobile & full-width on desktop) */}
+                    {/* Clean Compact Totals */}
                     <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-6 flex-1 tabular-nums">
                             <div className="flex items-center justify-between sm:block gap-2">
-                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">Saldo</span>
+                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                    Saldo
+                                </span>
                                 <span className="text-sm sm:text-base font-bold text-slate-900 sm:block">
                                     {formatRupiah(metrics.current_balance)}
                                 </span>
@@ -403,14 +645,14 @@ export default function Show({
                         {canToggleApproval && metrics.total_items > 0 && (
                             <button
                                 type="button"
-                                onClick={() => handleToggleSection('all', !allItemsOn)}
+                                onClick={() => handleToggleSection('all', !allItemsFull)}
                                 className={`w-full sm:w-auto min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                                    allItemsOn
+                                    allItemsFull
                                         ? 'bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300'
                                         : 'bg-emerald-700 hover:bg-emerald-800 text-white'
                                 }`}
                             >
-                                {allItemsOn ? 'OFF Semua' : 'ON Semua'}
+                                {allItemsFull ? 'Batalkan Semua' : 'Approve Semua'}
                             </button>
                         )}
                     </div>
@@ -418,11 +660,11 @@ export default function Show({
 
                 {!isRiwayat && metrics.approved_items > 0 && (
                     <div className="bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-800 tabular-nums">
-                        Terkunci ({metrics.approved_items} item sudah ON)
+                        Terkunci ({metrics.approved_items} item sudah Approve)
                     </div>
                 )}
 
-                {/* Quick-Jump Pills (2-column grid on mobile so zero horizontal scroll) */}
+                {/* Quick-Jump Pills (2-column grid on mobile) */}
                 {activeSectionNav.length >= 2 && (
                     <nav
                         aria-label="Navigasi seksi"
@@ -443,7 +685,7 @@ export default function Show({
                     </nav>
                 )}
 
-                {/* 01 TRADING CASH (hidden when empty) */}
+                {/* 01 TRADING CASH */}
                 {tradingCash.length > 0 && (
                     <section
                         id="sec-01"
@@ -465,16 +707,35 @@ export default function Show({
                                         <th className="px-3 py-2.5 text-right">Qty</th>
                                         <th className="px-3 py-2.5">Penyedia</th>
                                         <th className="px-3 py-2.5 text-right">Total</th>
-                                        <th className="px-4 py-2.5 text-center w-28">
-                                            {canToggleApproval ? 'ACC' : 'Status'}
+                                        <th className="px-4 py-2.5 text-center w-48">
+                                            {canToggleApproval ? 'Approve' : 'Status'}
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
                                     {tradingCash.map((row, i) => {
-                                        const isOn = Boolean(row.approved);
+                                        const submitted = itemSubmittedAmount('trading_cash', row);
+                                        const approvedAmt = itemApprovedAmount(
+                                            'trading_cash',
+                                            row,
+                                            recStatus
+                                        );
+                                        const state = itemApprovalState(
+                                            'trading_cash',
+                                            row,
+                                            recStatus
+                                        );
+                                        const itemLabel =
+                                            row.nama_produk ||
+                                            row.nama_outlet ||
+                                            `Trading Cash ${i + 1}`;
                                         return (
-                                            <tr key={i} className={isOn ? 'bg-white' : 'bg-slate-50'}>
+                                            <tr
+                                                key={i}
+                                                className={
+                                                    state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                                }
+                                            >
                                                 <td className="px-4 py-3">
                                                     <div className="font-semibold text-slate-900">
                                                         {row.nama_produk || '-'}
@@ -487,7 +748,9 @@ export default function Show({
                                                 </td>
                                                 <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
                                                     {row.tanggal_pengajuan
-                                                        ? dayjs(row.tanggal_pengajuan).format('DD MMM YYYY')
+                                                        ? dayjs(row.tanggal_pengajuan).format(
+                                                              'DD MMM YYYY'
+                                                          )
                                                         : '-'}
                                                 </td>
                                                 <td className="px-3 py-3 text-right text-xs text-slate-800 whitespace-nowrap tabular-nums">
@@ -496,26 +759,38 @@ export default function Show({
                                                 <td className="px-3 py-3 text-xs text-slate-800">
                                                     {row.penyedia || '-'}
                                                 </td>
-                                                <td
-                                                    className={`px-3 py-3 text-right whitespace-nowrap tabular-nums ${
-                                                        isOn
-                                                            ? 'font-bold text-slate-900'
-                                                            : 'text-slate-600 line-through'
-                                                    }`}
-                                                >
-                                                    {formatRupiah(row.total_pengajuan)}
+                                                <td className="px-3 py-3 text-right whitespace-nowrap">
+                                                    <AmountDisplay
+                                                        submitted={submitted}
+                                                        approved={approvedAmt}
+                                                        state={state}
+                                                    />
                                                 </td>
                                                 <td className="px-4 py-1 text-center">
                                                     {canToggleApproval ? (
-                                                        <ApprovalSwitch
-                                                            checked={isOn}
-                                                            label={`Approve ${row.nama_produk || `Trading Cash ${i + 1}`}`}
-                                                            onChange={(val) =>
-                                                                handleToggleItem('trading_cash', i, val)
+                                                        <ItemApprovalControl
+                                                            state={state}
+                                                            submittedAmount={submitted}
+                                                            label={`Approve ${itemLabel}`}
+                                                            onToggleFull={(val) =>
+                                                                handleToggleItem(
+                                                                    'trading_cash',
+                                                                    i,
+                                                                    val
+                                                                )
+                                                            }
+                                                            onOpenPartial={() =>
+                                                                setPartialTarget({
+                                                                    section: 'trading_cash',
+                                                                    index: i,
+                                                                    title: itemLabel,
+                                                                    submitted,
+                                                                    currentApproved: approvedAmt,
+                                                                })
                                                             }
                                                         />
                                                     ) : (
-                                                        <ReadOnlyItemBadge approved={isOn} />
+                                                        <ReadOnlyItemBadge state={state} />
                                                     )}
                                                 </td>
                                             </tr>
@@ -526,39 +801,64 @@ export default function Show({
                         </div>
                         <div className="block lg:hidden divide-y divide-slate-200">
                             {tradingCash.map((row, i) => {
-                                const isOn = Boolean(row.approved);
+                                const submitted = itemSubmittedAmount('trading_cash', row);
+                                const approvedAmt = itemApprovedAmount(
+                                    'trading_cash',
+                                    row,
+                                    recStatus
+                                );
+                                const state = itemApprovalState('trading_cash', row, recStatus);
+                                const itemLabel =
+                                    row.nama_produk || row.nama_outlet || `Trading Cash ${i + 1}`;
                                 return (
-                                    <div key={i} className={`p-4 flex items-center justify-between gap-3 ${isOn ? 'bg-white' : 'bg-slate-50'}`}>
+                                    <div
+                                        key={i}
+                                        className={`p-4 flex items-center justify-between gap-3 ${
+                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                        }`}
+                                    >
                                         <div className="min-w-0 space-y-0.5">
                                             <p className="text-sm font-bold text-slate-900 leading-snug">
                                                 {row.nama_produk || '-'}
                                             </p>
                                             <p className="text-xs text-slate-600">
-                                                {[row.nama_outlet, row.penyedia, `${formatQty(row.qty)} ${row.satuan || ''}`.trim()]
+                                                {[
+                                                    row.nama_outlet,
+                                                    row.penyedia,
+                                                    `${formatQty(row.qty)} ${row.satuan || ''}`.trim(),
+                                                ]
                                                     .filter(Boolean)
                                                     .join(' · ')}
                                             </p>
-                                            <p
-                                                className={`text-sm tabular-nums pt-0.5 ${
-                                                    isOn
-                                                        ? 'font-bold text-slate-900'
-                                                        : 'text-slate-600 line-through'
-                                                }`}
-                                            >
-                                                {formatRupiah(row.total_pengajuan)}
-                                            </p>
+                                            <div className="text-sm pt-0.5">
+                                                <AmountDisplay
+                                                    submitted={submitted}
+                                                    approved={approvedAmt}
+                                                    state={state}
+                                                />
+                                            </div>
                                         </div>
                                         <div className="shrink-0">
                                             {canToggleApproval ? (
-                                                <ApprovalSwitch
-                                                    checked={isOn}
-                                                    label={`Approve ${row.nama_produk || `Trading Cash ${i + 1}`}`}
-                                                    onChange={(val) =>
+                                                <ItemApprovalControl
+                                                    state={state}
+                                                    submittedAmount={submitted}
+                                                    label={`Approve ${itemLabel}`}
+                                                    onToggleFull={(val) =>
                                                         handleToggleItem('trading_cash', i, val)
+                                                    }
+                                                    onOpenPartial={() =>
+                                                        setPartialTarget({
+                                                            section: 'trading_cash',
+                                                            index: i,
+                                                            title: itemLabel,
+                                                            submitted,
+                                                            currentApproved: approvedAmt,
+                                                        })
                                                     }
                                                 />
                                             ) : (
-                                                <ReadOnlyItemBadge approved={isOn} />
+                                                <ReadOnlyItemBadge state={state} />
                                             )}
                                         </div>
                                     </div>
@@ -580,6 +880,8 @@ export default function Show({
                             stats={sec.supplier_debt}
                             canToggle={canToggleApproval}
                             onToggleAll={(val) => handleToggleSection('supplier_debt', val)}
+                            comparisonCount={hutangComparisons.length}
+                            onOpenComparison={openHutangComparisonSection}
                         />
                         <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-left text-sm">
@@ -588,16 +890,37 @@ export default function Show({
                                         <th className="px-4 py-2.5">Penyedia</th>
                                         <th className="px-3 py-2.5 text-right">Total Hutang</th>
                                         <th className="px-3 py-2.5 text-right">Realisasi</th>
-                                        <th className="px-4 py-2.5 text-center w-28">
-                                            {canToggleApproval ? 'ACC' : 'Status'}
+                                        <th className="px-4 py-2.5 text-center w-48">
+                                            {canToggleApproval ? 'Approve' : 'Status'}
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
                                     {supplierDebts.map((row, i) => {
-                                        const isOn = Boolean(row.approved);
+                                        const submitted = itemSubmittedAmount('supplier_debt', row);
+                                        const approvedAmt = itemApprovedAmount(
+                                            'supplier_debt',
+                                            row,
+                                            recStatus
+                                        );
+                                        const state = itemApprovalState(
+                                            'supplier_debt',
+                                            row,
+                                            recStatus
+                                        );
+                                        const itemLabel = row.nama_penyedia || `Penyedia ${i + 1}`;
+                                        const matchCount = matchComparisonRows(
+                                            hutangComparisons,
+                                            row.nama_penyedia
+                                        ).length;
                                         return (
-                                            <tr key={i} className={isOn ? 'bg-white' : 'bg-slate-50'}>
+                                            <tr
+                                                key={i}
+                                                onClick={() => openHutangComparisonRow(row)}
+                                                className={`cursor-pointer transition-colors hover:bg-slate-100 ${
+                                                    state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                                }`}
+                                            >
                                                 <td className="px-4 py-3">
                                                     <div className="font-semibold text-slate-900">
                                                         {row.nama_penyedia || '-'}
@@ -607,34 +930,55 @@ export default function Show({
                                                             {row.keterangan}
                                                         </div>
                                                     )}
+                                                    <ComparisonChip
+                                                        count={matchCount}
+                                                        onClick={() => openHutangComparisonRow(row)}
+                                                    />
                                                 </td>
                                                 <td
                                                     className={`px-3 py-3 text-right text-xs whitespace-nowrap tabular-nums ${
-                                                        isOn ? 'text-slate-700' : 'text-slate-600 line-through'
+                                                        state !== 'none'
+                                                            ? 'text-slate-700'
+                                                            : 'text-slate-600 line-through'
                                                     }`}
                                                 >
                                                     {formatRupiah(row.total_hutang)}
                                                 </td>
-                                                <td
-                                                    className={`px-3 py-3 text-right whitespace-nowrap tabular-nums ${
-                                                        isOn
-                                                            ? 'font-bold text-slate-900'
-                                                            : 'text-slate-600 line-through'
-                                                    }`}
-                                                >
-                                                    {formatRupiah(row.rencana_realisasi)}
+                                                <td className="px-3 py-3 text-right whitespace-nowrap">
+                                                    <AmountDisplay
+                                                        submitted={submitted}
+                                                        approved={approvedAmt}
+                                                        state={state}
+                                                    />
                                                 </td>
-                                                <td className="px-4 py-1 text-center">
+                                                <td
+                                                    className="px-4 py-1 text-center"
+                                                    onClick={(e) => e.stopPropagation()}
+                                                >
                                                     {canToggleApproval ? (
-                                                        <ApprovalSwitch
-                                                            checked={isOn}
-                                                            label={`Approve ${row.nama_penyedia || `Penyedia ${i + 1}`}`}
-                                                            onChange={(val) =>
-                                                                handleToggleItem('supplier_debt', i, val)
+                                                        <ItemApprovalControl
+                                                            state={state}
+                                                            submittedAmount={submitted}
+                                                            label={`Approve ${itemLabel}`}
+                                                            onToggleFull={(val) =>
+                                                                handleToggleItem(
+                                                                    'supplier_debt',
+                                                                    i,
+                                                                    val
+                                                                )
+                                                            }
+                                                            onOpenPartial={() =>
+                                                                setPartialTarget({
+                                                                    section: 'supplier_debt',
+                                                                    index: i,
+                                                                    title: itemLabel,
+                                                                    submitted,
+                                                                    currentApproved: approvedAmt,
+                                                                })
                                                             }
                                                         />
                                                     ) : (
-                                                        <ReadOnlyItemBadge approved={isOn} />
+                                                        <ReadOnlyItemBadge state={state} />
                                                     )}
                                                 </td>
                                             </tr>
@@ -645,9 +989,26 @@ export default function Show({
                         </div>
                         <div className="block md:hidden divide-y divide-slate-200">
                             {supplierDebts.map((row, i) => {
-                                const isOn = Boolean(row.approved);
+                                const submitted = itemSubmittedAmount('supplier_debt', row);
+                                const approvedAmt = itemApprovedAmount(
+                                    'supplier_debt',
+                                    row,
+                                    recStatus
+                                );
+                                const state = itemApprovalState('supplier_debt', row, recStatus);
+                                const itemLabel = row.nama_penyedia || `Penyedia ${i + 1}`;
+                                const matchCount = matchComparisonRows(
+                                    hutangComparisons,
+                                    row.nama_penyedia
+                                ).length;
                                 return (
-                                    <div key={i} className={`p-4 flex items-center justify-between gap-3 ${isOn ? 'bg-white' : 'bg-slate-50'}`}>
+                                    <div
+                                        key={i}
+                                        onClick={() => openHutangComparisonRow(row)}
+                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 ${
+                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                        }`}
+                                    >
                                         <div className="min-w-0 space-y-0.5">
                                             <p className="text-sm font-bold text-slate-900">
                                                 {row.nama_penyedia || '-'}
@@ -656,27 +1017,42 @@ export default function Show({
                                                 Hutang {formatRupiah(row.total_hutang)}
                                                 {row.keterangan ? ` · ${row.keterangan}` : ''}
                                             </p>
-                                            <p
-                                                className={`text-sm tabular-nums pt-0.5 ${
-                                                    isOn
-                                                        ? 'font-bold text-slate-900'
-                                                        : 'text-slate-600 line-through'
-                                                }`}
-                                            >
-                                                {formatRupiah(row.rencana_realisasi)}
-                                            </p>
+                                            <div className="text-sm pt-0.5">
+                                                <AmountDisplay
+                                                    submitted={submitted}
+                                                    approved={approvedAmt}
+                                                    state={state}
+                                                />
+                                            </div>
+                                            <ComparisonChip
+                                                count={matchCount}
+                                                onClick={() => openHutangComparisonRow(row)}
+                                            />
                                         </div>
-                                        <div className="shrink-0">
+                                        <div
+                                            className="shrink-0"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
                                             {canToggleApproval ? (
-                                                <ApprovalSwitch
-                                                    checked={isOn}
-                                                    label={`Approve ${row.nama_penyedia || `Penyedia ${i + 1}`}`}
-                                                    onChange={(val) =>
+                                                <ItemApprovalControl
+                                                    state={state}
+                                                    submittedAmount={submitted}
+                                                    label={`Approve ${itemLabel}`}
+                                                    onToggleFull={(val) =>
                                                         handleToggleItem('supplier_debt', i, val)
+                                                    }
+                                                    onOpenPartial={() =>
+                                                        setPartialTarget({
+                                                            section: 'supplier_debt',
+                                                            index: i,
+                                                            title: itemLabel,
+                                                            submitted,
+                                                            currentApproved: approvedAmt,
+                                                        })
                                                     }
                                                 />
                                             ) : (
-                                                <ReadOnlyItemBadge approved={isOn} />
+                                                <ReadOnlyItemBadge state={state} />
                                             )}
                                         </div>
                                     </div>
@@ -701,43 +1077,61 @@ export default function Show({
                         />
                         <div className="divide-y divide-slate-200">
                             {expeditionDebts.map((row, i) => {
-                                const isOn = Boolean(row.approved);
+                                const submitted = itemSubmittedAmount('expedition_debt', row);
+                                const approvedAmt = itemApprovedAmount(
+                                    'expedition_debt',
+                                    row,
+                                    recStatus
+                                );
+                                const state = itemApprovalState('expedition_debt', row, recStatus);
+                                const itemLabel = row.nama_ekspedisi || `Ekspedisi ${i + 1}`;
                                 return (
-                                    <div key={i} className={`px-4 py-3 flex items-center justify-between gap-3 ${isOn ? 'bg-white' : 'bg-slate-50'}`}>
+                                    <div
+                                        key={i}
+                                        className={`px-4 py-3 flex items-center justify-between gap-3 ${
+                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                        }`}
+                                    >
                                         <div className="min-w-0">
                                             <p className="text-sm font-semibold text-slate-900">
                                                 {row.nama_ekspedisi || '-'}
                                             </p>
-                                            <p
-                                                className={`text-sm tabular-nums md:hidden mt-0.5 ${
-                                                    isOn
-                                                        ? 'font-bold text-slate-900'
-                                                        : 'text-slate-600 line-through'
-                                                }`}
-                                            >
-                                                {formatRupiah(row.total_hutang)}
-                                            </p>
+                                            <div className="text-sm md:hidden mt-0.5">
+                                                <AmountDisplay
+                                                    submitted={submitted}
+                                                    approved={approvedAmt}
+                                                    state={state}
+                                                />
+                                            </div>
                                         </div>
                                         <div className="flex items-center gap-4 shrink-0">
-                                            <span
-                                                className={`hidden md:inline text-sm tabular-nums whitespace-nowrap ${
-                                                    isOn
-                                                        ? 'font-bold text-slate-900'
-                                                        : 'text-slate-600 line-through'
-                                                }`}
-                                            >
-                                                {formatRupiah(row.total_hutang)}
-                                            </span>
+                                            <div className="hidden md:block text-sm text-right whitespace-nowrap">
+                                                <AmountDisplay
+                                                    submitted={submitted}
+                                                    approved={approvedAmt}
+                                                    state={state}
+                                                />
+                                            </div>
                                             {canToggleApproval ? (
-                                                <ApprovalSwitch
-                                                    checked={isOn}
-                                                    label={`Approve ${row.nama_ekspedisi || `Ekspedisi ${i + 1}`}`}
-                                                    onChange={(val) =>
+                                                <ItemApprovalControl
+                                                    state={state}
+                                                    submittedAmount={submitted}
+                                                    label={`Approve ${itemLabel}`}
+                                                    onToggleFull={(val) =>
                                                         handleToggleItem('expedition_debt', i, val)
+                                                    }
+                                                    onOpenPartial={() =>
+                                                        setPartialTarget({
+                                                            section: 'expedition_debt',
+                                                            index: i,
+                                                            title: itemLabel,
+                                                            submitted,
+                                                            currentApproved: approvedAmt,
+                                                        })
                                                     }
                                                 />
                                             ) : (
-                                                <ReadOnlyItemBadge approved={isOn} />
+                                                <ReadOnlyItemBadge state={state} />
                                             )}
                                         </div>
                                     </div>
@@ -768,12 +1162,29 @@ export default function Show({
                                     </div>
                                     <div className="divide-y divide-slate-200">
                                         {(group.items || []).map((row, rIdx) => {
-                                            const isOn = Boolean(row.approved);
+                                            const submitted = itemSubmittedAmount(
+                                                'operational',
+                                                row
+                                            );
+                                            const approvedAmt = itemApprovedAmount(
+                                                'operational',
+                                                row,
+                                                recStatus
+                                            );
+                                            const state = itemApprovalState(
+                                                'operational',
+                                                row,
+                                                recStatus
+                                            );
+                                            const itemLabel =
+                                                row.keterangan || `Operasional ${rIdx + 1}`;
                                             return (
                                                 <div
                                                     key={rIdx}
                                                     className={`px-4 py-3 flex items-center justify-between gap-3 ${
-                                                        isOn ? 'bg-white' : 'bg-slate-50'
+                                                        state !== 'none'
+                                                            ? 'bg-white'
+                                                            : 'bg-slate-50'
                                                     }`}
                                                 >
                                                     <div className="min-w-0 space-y-0.5">
@@ -785,31 +1196,28 @@ export default function Show({
                                                                 {row.keterangan_tambahan}
                                                             </p>
                                                         )}
-                                                        <p
-                                                            className={`text-sm tabular-nums md:hidden pt-0.5 ${
-                                                                isOn
-                                                                    ? 'font-bold text-slate-900'
-                                                                    : 'text-slate-600 line-through'
-                                                            }`}
-                                                        >
-                                                            {formatRupiah(row.nominal)}
-                                                        </p>
+                                                        <div className="text-sm md:hidden pt-0.5">
+                                                            <AmountDisplay
+                                                                submitted={submitted}
+                                                                approved={approvedAmt}
+                                                                state={state}
+                                                            />
+                                                        </div>
                                                     </div>
                                                     <div className="flex items-center gap-4 shrink-0">
-                                                        <span
-                                                            className={`hidden md:inline text-sm tabular-nums whitespace-nowrap ${
-                                                                isOn
-                                                                    ? 'font-bold text-slate-900'
-                                                                    : 'text-slate-600 line-through'
-                                                            }`}
-                                                        >
-                                                            {formatRupiah(row.nominal)}
-                                                        </span>
+                                                        <div className="hidden md:block text-sm text-right whitespace-nowrap">
+                                                            <AmountDisplay
+                                                                submitted={submitted}
+                                                                approved={approvedAmt}
+                                                                state={state}
+                                                            />
+                                                        </div>
                                                         {canToggleApproval ? (
-                                                            <ApprovalSwitch
-                                                                checked={isOn}
-                                                                label={`Approve ${row.keterangan || `Operasional ${rIdx + 1}`}`}
-                                                                onChange={(val) =>
+                                                            <ItemApprovalControl
+                                                                state={state}
+                                                                submittedAmount={submitted}
+                                                                label={`Approve ${itemLabel}`}
+                                                                onToggleFull={(val) =>
                                                                     handleToggleItem(
                                                                         'operational',
                                                                         rIdx,
@@ -817,9 +1225,20 @@ export default function Show({
                                                                         gIdx
                                                                     )
                                                                 }
+                                                                onOpenPartial={() =>
+                                                                    setPartialTarget({
+                                                                        section: 'operational',
+                                                                        index: rIdx,
+                                                                        groupIndex: gIdx,
+                                                                        title: itemLabel,
+                                                                        submitted,
+                                                                        currentApproved:
+                                                                            approvedAmt,
+                                                                    })
+                                                                }
                                                             />
                                                         ) : (
-                                                            <ReadOnlyItemBadge approved={isOn} />
+                                                            <ReadOnlyItemBadge state={state} />
                                                         )}
                                                     </div>
                                                 </div>
@@ -844,6 +1263,8 @@ export default function Show({
                             stats={sec.cn}
                             canToggle={canToggleApproval}
                             onToggleAll={(val) => handleToggleSection('cn', val)}
+                            comparisonCount={cnComparisons.length}
+                            onOpenComparison={openCnComparisonSection}
                         />
                         <div className="hidden lg:block overflow-x-auto">
                             <table className="w-full text-left text-sm">
@@ -854,17 +1275,34 @@ export default function Show({
                                         <th className="px-3 py-2.5 text-center">Metode</th>
                                         <th className="px-3 py-2.5 text-right">Nilai Inv</th>
                                         <th className="px-3 py-2.5 text-right">Nilai CN</th>
-                                        <th className="px-4 py-2.5 text-center w-28">
-                                            {canToggleApproval ? 'ACC' : 'Status'}
+                                        <th className="px-4 py-2.5 text-center w-48">
+                                            {canToggleApproval ? 'Approve' : 'Status'}
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
                                     {cnItems.map((row, i) => {
-                                        const isOn = Boolean(row.approved);
+                                        const submitted = itemSubmittedAmount('cn', row);
+                                        const approvedAmt = itemApprovedAmount(
+                                            'cn',
+                                            row,
+                                            recStatus
+                                        );
+                                        const state = itemApprovalState('cn', row, recStatus);
                                         const method = row.metode_bayar === 'CASH' ? 'CASH' : 'TF';
+                                        const itemLabel = row.nama_tujuan || `CN ${i + 1}`;
+                                        const matchCount = matchComparisonRows(
+                                            cnComparisons,
+                                            row.nama_tujuan
+                                        ).length;
                                         return (
-                                            <tr key={i} className={isOn ? 'bg-white' : 'bg-slate-50'}>
+                                            <tr
+                                                key={i}
+                                                onClick={() => openCnComparisonRow(row)}
+                                                className={`cursor-pointer transition-colors hover:bg-slate-100 ${
+                                                    state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                                }`}
+                                            >
                                                 <td className="px-4 py-3">
                                                     <div className="font-semibold text-slate-900">
                                                         {row.nama_tujuan || '-'}
@@ -874,10 +1312,16 @@ export default function Show({
                                                             {row.keterangan}
                                                         </div>
                                                     )}
+                                                    <ComparisonChip
+                                                        count={matchCount}
+                                                        onClick={() => openCnComparisonRow(row)}
+                                                    />
                                                 </td>
                                                 <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
                                                     {row.tanggal_bayar
-                                                        ? dayjs(row.tanggal_bayar).format('DD MMM YYYY')
+                                                        ? dayjs(row.tanggal_bayar).format(
+                                                              'DD MMM YYYY'
+                                                          )
                                                         : '-'}
                                                 </td>
                                                 <td className="px-3 py-3 text-center">
@@ -887,29 +1331,44 @@ export default function Show({
                                                 </td>
                                                 <td
                                                     className={`px-3 py-3 text-right text-xs whitespace-nowrap tabular-nums ${
-                                                        isOn ? 'text-slate-700' : 'text-slate-600 line-through'
+                                                        state !== 'none'
+                                                            ? 'text-slate-700'
+                                                            : 'text-slate-600 line-through'
                                                     }`}
                                                 >
                                                     {formatRupiah(row.nilai_inv)}
                                                 </td>
-                                                <td
-                                                    className={`px-3 py-3 text-right whitespace-nowrap tabular-nums ${
-                                                        isOn
-                                                            ? 'font-bold text-slate-900'
-                                                            : 'text-slate-600 line-through'
-                                                    }`}
-                                                >
-                                                    {formatRupiah(row.nilai_cn)}
+                                                <td className="px-3 py-3 text-right whitespace-nowrap">
+                                                    <AmountDisplay
+                                                        submitted={submitted}
+                                                        approved={approvedAmt}
+                                                        state={state}
+                                                    />
                                                 </td>
-                                                <td className="px-4 py-1 text-center">
+                                                <td
+                                                    className="px-4 py-1 text-center"
+                                                    onClick={(e) => e.stopPropagation()}
+                                                >
                                                     {canToggleApproval ? (
-                                                        <ApprovalSwitch
-                                                            checked={isOn}
-                                                            label={`Approve CN ${row.nama_tujuan || i + 1}`}
-                                                            onChange={(val) => handleToggleItem('cn', i, val)}
+                                                        <ItemApprovalControl
+                                                            state={state}
+                                                            submittedAmount={submitted}
+                                                            label={`Approve CN ${itemLabel}`}
+                                                            onToggleFull={(val) =>
+                                                                handleToggleItem('cn', i, val)
+                                                            }
+                                                            onOpenPartial={() =>
+                                                                setPartialTarget({
+                                                                    section: 'cn',
+                                                                    index: i,
+                                                                    title: itemLabel,
+                                                                    submitted,
+                                                                    currentApproved: approvedAmt,
+                                                                })
+                                                            }
                                                         />
                                                     ) : (
-                                                        <ReadOnlyItemBadge approved={isOn} />
+                                                        <ReadOnlyItemBadge state={state} />
                                                     )}
                                                 </td>
                                             </tr>
@@ -920,10 +1379,23 @@ export default function Show({
                         </div>
                         <div className="block lg:hidden divide-y divide-slate-200">
                             {cnItems.map((row, i) => {
-                                const isOn = Boolean(row.approved);
+                                const submitted = itemSubmittedAmount('cn', row);
+                                const approvedAmt = itemApprovedAmount('cn', row, recStatus);
+                                const state = itemApprovalState('cn', row, recStatus);
                                 const method = row.metode_bayar === 'CASH' ? 'CASH' : 'TF';
+                                const itemLabel = row.nama_tujuan || `CN ${i + 1}`;
+                                const matchCount = matchComparisonRows(
+                                    cnComparisons,
+                                    row.nama_tujuan
+                                ).length;
                                 return (
-                                    <div key={i} className={`p-4 flex items-center justify-between gap-3 ${isOn ? 'bg-white' : 'bg-slate-50'}`}>
+                                    <div
+                                        key={i}
+                                        onClick={() => openCnComparisonRow(row)}
+                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 ${
+                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                        }`}
+                                    >
                                         <div className="min-w-0 space-y-0.5">
                                             <p className="text-sm font-bold text-slate-900">
                                                 {row.nama_tujuan || '-'}
@@ -940,25 +1412,42 @@ export default function Show({
                                                     {row.keterangan}
                                                 </p>
                                             )}
-                                            <p
-                                                className={`text-sm tabular-nums pt-0.5 ${
-                                                    isOn
-                                                        ? 'font-bold text-slate-900'
-                                                        : 'text-slate-600 line-through'
-                                                }`}
-                                            >
-                                                {formatRupiah(row.nilai_cn)}
-                                            </p>
+                                            <div className="text-sm pt-0.5">
+                                                <AmountDisplay
+                                                    submitted={submitted}
+                                                    approved={approvedAmt}
+                                                    state={state}
+                                                />
+                                            </div>
+                                            <ComparisonChip
+                                                count={matchCount}
+                                                onClick={() => openCnComparisonRow(row)}
+                                            />
                                         </div>
-                                        <div className="shrink-0">
+                                        <div
+                                            className="shrink-0"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
                                             {canToggleApproval ? (
-                                                <ApprovalSwitch
-                                                    checked={isOn}
-                                                    label={`Approve CN ${row.nama_tujuan || i + 1}`}
-                                                    onChange={(val) => handleToggleItem('cn', i, val)}
+                                                <ItemApprovalControl
+                                                    state={state}
+                                                    submittedAmount={submitted}
+                                                    label={`Approve CN ${itemLabel}`}
+                                                    onToggleFull={(val) =>
+                                                        handleToggleItem('cn', i, val)
+                                                    }
+                                                    onOpenPartial={() =>
+                                                        setPartialTarget({
+                                                            section: 'cn',
+                                                            index: i,
+                                                            title: itemLabel,
+                                                            submitted,
+                                                            currentApproved: approvedAmt,
+                                                        })
+                                                    }
                                                 />
                                             ) : (
-                                                <ReadOnlyItemBadge approved={isOn} />
+                                                <ReadOnlyItemBadge state={state} />
                                             )}
                                         </div>
                                     </div>
@@ -988,16 +1477,52 @@ export default function Show({
                                         <th className="px-4 py-2.5">Penyedia</th>
                                         <th className="px-3 py-2.5 text-right">DP</th>
                                         <th className="px-3 py-2.5 text-right">Pelunasan</th>
-                                        <th className="px-4 py-2.5 text-center w-28">
-                                            {canToggleApproval ? 'ACC' : 'Status'}
+                                        <th className="px-4 py-2.5 text-center w-48">
+                                            {canToggleApproval ? 'Approve' : 'Status'}
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
                                     {pabrikanItems.map((row, i) => {
-                                        const isOn = Boolean(row.approved);
+                                        const dpNum = Math.max(0, round2(toNumber(row.dp)));
+                                        const pelNum = Math.max(0, round2(toNumber(row.pelunasan)));
+                                        const submitted = itemSubmittedAmount('pabrikan', row);
+                                        const approvedAmt = itemApprovedAmount(
+                                            'pabrikan',
+                                            row,
+                                            recStatus
+                                        );
+                                        const state = itemApprovalState('pabrikan', row, recStatus);
+                                        const appDp = Math.min(dpNum, approvedAmt);
+                                        const appPel = round2(Math.max(0, approvedAmt - appDp));
+                                        const dpState =
+                                            state === 'partial'
+                                                ? dpNum <= 0.0001
+                                                    ? 'full'
+                                                    : appDp <= 0.0001
+                                                      ? 'none'
+                                                      : appDp + 0.009 < dpNum
+                                                        ? 'partial'
+                                                        : 'full'
+                                                : state;
+                                        const pelState =
+                                            state === 'partial'
+                                                ? pelNum <= 0.0001
+                                                    ? 'full'
+                                                    : appPel <= 0.0001
+                                                      ? 'none'
+                                                      : appPel + 0.009 < pelNum
+                                                        ? 'partial'
+                                                        : 'full'
+                                                : state;
+                                        const itemLabel = row.penyedia || `Pabrikan ${i + 1}`;
                                         return (
-                                            <tr key={i} className={isOn ? 'bg-white' : 'bg-slate-50'}>
+                                            <tr
+                                                key={i}
+                                                className={
+                                                    state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                                }
+                                            >
                                                 <td className="px-4 py-3">
                                                     <div className="font-semibold text-slate-900">
                                                         {row.penyedia || '-'}
@@ -1008,35 +1533,41 @@ export default function Show({
                                                         </div>
                                                     )}
                                                 </td>
-                                                <td
-                                                    className={`px-3 py-3 text-right whitespace-nowrap tabular-nums ${
-                                                        isOn
-                                                            ? 'font-semibold text-slate-900'
-                                                            : 'text-slate-600 line-through'
-                                                    }`}
-                                                >
-                                                    {formatRupiah(row.dp)}
+                                                <td className="px-3 py-3 text-right whitespace-nowrap">
+                                                    <AmountDisplay
+                                                        submitted={dpNum}
+                                                        approved={appDp}
+                                                        state={dpState}
+                                                    />
                                                 </td>
-                                                <td
-                                                    className={`px-3 py-3 text-right whitespace-nowrap tabular-nums ${
-                                                        isOn
-                                                            ? 'font-bold text-slate-900'
-                                                            : 'text-slate-600 line-through'
-                                                    }`}
-                                                >
-                                                    {formatRupiah(row.pelunasan)}
+                                                <td className="px-3 py-3 text-right whitespace-nowrap">
+                                                    <AmountDisplay
+                                                        submitted={pelNum}
+                                                        approved={appPel}
+                                                        state={pelState}
+                                                    />
                                                 </td>
                                                 <td className="px-4 py-1 text-center">
                                                     {canToggleApproval ? (
-                                                        <ApprovalSwitch
-                                                            checked={isOn}
-                                                            label={`Approve Pabrikan ${row.penyedia || i + 1}`}
-                                                            onChange={(val) =>
+                                                        <ItemApprovalControl
+                                                            state={state}
+                                                            submittedAmount={submitted}
+                                                            label={`Approve Pabrikan ${itemLabel}`}
+                                                            onToggleFull={(val) =>
                                                                 handleToggleItem('pabrikan', i, val)
+                                                            }
+                                                            onOpenPartial={() =>
+                                                                setPartialTarget({
+                                                                    section: 'pabrikan',
+                                                                    index: i,
+                                                                    title: itemLabel,
+                                                                    submitted,
+                                                                    currentApproved: approvedAmt,
+                                                                })
                                                             }
                                                         />
                                                     ) : (
-                                                        <ReadOnlyItemBadge approved={isOn} />
+                                                        <ReadOnlyItemBadge state={state} />
                                                     )}
                                                 </td>
                                             </tr>
@@ -1047,42 +1578,61 @@ export default function Show({
                         </div>
                         <div className="block md:hidden divide-y divide-slate-200">
                             {pabrikanItems.map((row, i) => {
-                                const isOn = Boolean(row.approved);
-                                const dpNum = Number(row.dp) || 0;
-                                const pelNum = Number(row.pelunasan) || 0;
+                                const dpNum = Math.max(0, round2(toNumber(row.dp)));
+                                const pelNum = Math.max(0, round2(toNumber(row.pelunasan)));
+                                const submitted = itemSubmittedAmount('pabrikan', row);
+                                const approvedAmt = itemApprovedAmount('pabrikan', row, recStatus);
+                                const state = itemApprovalState('pabrikan', row, recStatus);
+                                const itemLabel = row.penyedia || `Pabrikan ${i + 1}`;
                                 return (
-                                    <div key={i} className={`p-4 flex items-center justify-between gap-3 ${isOn ? 'bg-white' : 'bg-slate-50'}`}>
+                                    <div
+                                        key={i}
+                                        className={`p-4 flex items-center justify-between gap-3 ${
+                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                        }`}
+                                    >
                                         <div className="min-w-0 space-y-0.5">
                                             <p className="text-sm font-bold text-slate-900">
                                                 {row.penyedia || '-'}
                                             </p>
                                             <p className="text-xs text-slate-600 tabular-nums">
-                                                DP {formatRupiah(dpNum)} · Pelunasan {formatRupiah(pelNum)}
+                                                DP {formatRupiah(dpNum)} · Pelunasan{' '}
+                                                {formatRupiah(pelNum)}
                                             </p>
                                             {row.keterangan && (
-                                                <p className="text-xs text-slate-700">{row.keterangan}</p>
+                                                <p className="text-xs text-slate-700">
+                                                    {row.keterangan}
+                                                </p>
                                             )}
-                                            <p
-                                                className={`text-sm tabular-nums pt-0.5 ${
-                                                    isOn
-                                                        ? 'font-bold text-slate-900'
-                                                        : 'text-slate-600 line-through'
-                                                }`}
-                                            >
-                                                {formatRupiah(dpNum + pelNum)}
-                                            </p>
+                                            <div className="text-sm pt-0.5">
+                                                <AmountDisplay
+                                                    submitted={submitted}
+                                                    approved={approvedAmt}
+                                                    state={state}
+                                                />
+                                            </div>
                                         </div>
                                         <div className="shrink-0">
                                             {canToggleApproval ? (
-                                                <ApprovalSwitch
-                                                    checked={isOn}
-                                                    label={`Approve Pabrikan ${row.penyedia || i + 1}`}
-                                                    onChange={(val) =>
+                                                <ItemApprovalControl
+                                                    state={state}
+                                                    submittedAmount={submitted}
+                                                    label={`Approve Pabrikan ${itemLabel}`}
+                                                    onToggleFull={(val) =>
                                                         handleToggleItem('pabrikan', i, val)
+                                                    }
+                                                    onOpenPartial={() =>
+                                                        setPartialTarget({
+                                                            section: 'pabrikan',
+                                                            index: i,
+                                                            title: itemLabel,
+                                                            submitted,
+                                                            currentApproved: approvedAmt,
+                                                        })
                                                     }
                                                 />
                                             ) : (
-                                                <ReadOnlyItemBadge approved={isOn} />
+                                                <ReadOnlyItemBadge state={state} />
                                             )}
                                         </div>
                                     </div>
@@ -1092,7 +1642,7 @@ export default function Show({
                     </section>
                 )}
 
-                {/* Collapsible Activity Log (1 tap when needed) */}
+                {/* Collapsible Activity Log */}
                 {approvalLogs.length > 0 && (
                     <section className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                         <button
@@ -1115,9 +1665,14 @@ export default function Show({
                                 {approvalLogs.map((log, idx) => {
                                     const meta = getLogActionMeta(log.action);
                                     return (
-                                        <div key={idx} className="text-xs space-y-1 pb-2.5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                                        <div
+                                            key={idx}
+                                            className="text-xs space-y-1 pb-2.5 border-b border-slate-100 last:border-b-0 last:pb-0"
+                                        >
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${meta.badgeClass}`}>
+                                                <span
+                                                    className={`px-2 py-0.5 rounded text-[11px] font-bold ${meta.badgeClass}`}
+                                                >
                                                     {meta.label}
                                                 </span>
                                                 <span className="font-semibold text-slate-900">
@@ -1130,7 +1685,9 @@ export default function Show({
                                                 </span>
                                             </div>
                                             {log.notes && (
-                                                <p className="text-slate-700 whitespace-pre-line">{log.notes}</p>
+                                                <p className="text-slate-700 whitespace-pre-line">
+                                                    {log.notes}
+                                                </p>
                                             )}
                                         </div>
                                     );
@@ -1140,7 +1697,7 @@ export default function Show({
                     </section>
                 )}
 
-                {/* Fixed Live Recap Bar (portaled past overflow-x-hidden & above mobile bottom nav) */}
+                {/* Fixed Live Recap Bar */}
                 {typeof document !== 'undefined' &&
                     createPortal(
                         <div className="fixed bottom-[74px] left-3 right-3 lg:bottom-4 lg:left-[288px] lg:right-8 z-40 pointer-events-none">
@@ -1148,10 +1705,14 @@ export default function Show({
                                 <div className="min-w-0 tabular-nums">
                                     <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
                                         <span>
-                                            ACC ({metrics.approved_items}/{metrics.total_items} ON)
+                                            Approve ({metrics.approved_items}/{metrics.total_items})
                                         </span>
                                         {canToggleApproval && savingCount > 0 && (
-                                            <span role="status" aria-live="polite" className="text-slate-900">
+                                            <span
+                                                role="status"
+                                                aria-live="polite"
+                                                className="text-slate-900"
+                                            >
                                                 · Menyimpan...
                                             </span>
                                         )}
@@ -1187,22 +1748,45 @@ export default function Show({
                         document.body
                     )}
             </div>
+
+            <PartialApproveModal
+                target={partialTarget}
+                onClose={() => setPartialTarget(null)}
+                onSave={handleSavePartial}
+            />
+
+            <ComparisonModal
+                target={comparisonTarget}
+                allRows={comparisonTarget?.category === 'cn' ? cnComparisons : hutangComparisons}
+                canManage={canManagePembanding}
+                onClose={() => setComparisonTarget(null)}
+            />
         </AuthenticatedLayout>
     );
 }
 
-function SectionHeader({ code, title, stats, canToggle, onToggleAll }) {
-    const allOn = stats.total > 0 && stats.approved === stats.total;
+function SectionHeader({
+    code,
+    title,
+    stats,
+    canToggle,
+    onToggleAll,
+    comparisonCount = null,
+    onOpenComparison = null,
+}) {
+    const allFull = stats.total > 0 && stats.full === stats.total;
     return (
-        <div className="px-4 py-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div className="px-4 py-3 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
                 <div className="flex items-center gap-2">
                     <span className="text-xs font-black text-slate-700 tabular-nums">{code}</span>
-                    <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">{title}</h2>
+                    <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                        {title}
+                    </h2>
                 </div>
                 <p className="text-xs font-semibold text-blue-700 tabular-nums mt-0.5">
                     {formatRupiah(stats.approved_amount)}
-                    {stats.approved < stats.total && (
+                    {stats.full < stats.total && (
                         <span className="text-slate-600 font-normal">
                             {' / '}
                             {formatRupiah(stats.submitted_amount)}
@@ -1210,23 +1794,396 @@ function SectionHeader({ code, title, stats, canToggle, onToggleAll }) {
                     )}
                 </p>
             </div>
-            {canToggle ? (
-                <button
-                    type="button"
-                    onClick={() => onToggleAll(!allOn)}
-                    className={`min-h-[44px] sm:min-h-[38px] px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                        allOn
-                            ? 'bg-white hover:bg-slate-200 text-slate-800 border border-slate-300'
-                            : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                    }`}
-                >
-                    {allOn ? 'OFF Semua' : 'ON Semua'}
-                </button>
-            ) : (
-                <span className="text-xs font-bold text-slate-700 tabular-nums shrink-0">
-                    {stats.approved}/{stats.total} ON
-                </span>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+                {onOpenComparison && (
+                    <button
+                        type="button"
+                        onClick={onOpenComparison}
+                        className="min-h-[44px] sm:min-h-[38px] px-3 rounded-xl text-xs font-semibold bg-white hover:bg-slate-200 text-slate-800 border border-slate-300 inline-flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                        <Scale className="w-3.5 h-3.5 text-blue-700 shrink-0" aria-hidden="true" />
+                        <span>Pembanding ({comparisonCount || 0})</span>
+                    </button>
+                )}
+                {canToggle ? (
+                    <button
+                        type="button"
+                        onClick={() => onToggleAll(!allFull)}
+                        className={`min-h-[44px] sm:min-h-[38px] px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                            allFull
+                                ? 'bg-white hover:bg-slate-200 text-slate-800 border border-slate-300'
+                                : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                        }`}
+                    >
+                        {allFull ? 'Batalkan Semua' : 'Approve Semua'}
+                    </button>
+                ) : (
+                    <span className="text-xs font-bold text-slate-700 tabular-nums shrink-0">
+                        {stats.approved}/{stats.total} Approve
+                    </span>
+                )}
+            </div>
         </div>
+    );
+}
+
+function PartialApproveModal({ target, onClose, onSave }) {
+    const [rawValue, setRawValue] = useState('');
+    const [error, setError] = useState('');
+    const inputRef = useRef(null);
+
+    useEffect(() => {
+        if (!target) return;
+        const initial =
+            target.currentApproved > 0 && target.currentApproved + 0.009 < target.submitted
+                ? toInitialDecimalField(target.currentApproved)
+                : '';
+        setRawValue(initial);
+        setError('');
+        const timer = setTimeout(() => inputRef.current?.focus(), 80);
+        return () => clearTimeout(timer);
+    }, [target]);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!target) return;
+        const val = round2(toNumber(rawValue));
+        if (!rawValue.trim() || val <= 0.0001) {
+            setError('Isi nominal lebih dari Rp 0.');
+            return;
+        }
+        if (val > target.submitted + 0.009) {
+            setError(`Maksimal ${formatRupiah(target.submitted)}.`);
+            return;
+        }
+        onSave(Math.min(target.submitted, val));
+    };
+
+    return (
+        <Modal show={Boolean(target)} maxWidth="md" onClose={onClose}>
+            {target && (
+                <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
+                    <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+                        <div className="min-w-0">
+                            <h3 className="text-base font-bold text-slate-900">Approve Sebagian</h3>
+                            <p className="text-xs text-slate-600 mt-0.5 truncate">{target.title}</p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Tutup"
+                            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer shrink-0"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl tabular-nums">
+                        <span className="text-xs font-semibold text-slate-600">Diajukan</span>
+                        <span className="text-sm font-bold text-slate-900">
+                            {formatRupiah(target.submitted)}
+                        </span>
+                    </div>
+
+                    <div>
+                        <label
+                            htmlFor="partial-approve-input"
+                            className="block text-xs font-bold text-slate-700 mb-1.5"
+                        >
+                            Nominal Approve (Rp)
+                        </label>
+                        <div className="relative">
+                            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-600 pointer-events-none">
+                                Rp
+                            </span>
+                            <input
+                                ref={inputRef}
+                                id="partial-approve-input"
+                                type="text"
+                                inputMode="decimal"
+                                value={rawValue}
+                                onChange={(e) => {
+                                    setRawValue(formatDigitsId(e.target.value, true));
+                                    if (error) setError('');
+                                }}
+                                placeholder="0"
+                                className="w-full min-h-[46px] pl-10 pr-3.5 text-base font-bold text-right text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600 tabular-nums"
+                            />
+                        </div>
+                        {error && (
+                            <p className="text-xs font-semibold text-red-700 mt-1.5">{error}</p>
+                        )}
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="min-h-[44px] px-4 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-xl cursor-pointer"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            className="min-h-[44px] px-5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl cursor-pointer"
+                        >
+                            Simpan
+                        </button>
+                    </div>
+                </form>
+            )}
+        </Modal>
+    );
+}
+
+function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
+    const [scope, setScope] = useState('matched');
+
+    useEffect(() => {
+        if (!target) return;
+        setScope(target.mode === 'section' ? 'all' : 'matched');
+    }, [target]);
+
+    const matchedRows = useMemo(() => {
+        if (!target || target.mode === 'section') return allRows;
+        return matchComparisonRows(allRows, target.targetName);
+    }, [target, allRows]);
+
+    const visibleRows = target?.mode === 'section' || scope === 'all' ? allRows : matchedRows;
+    const comparisonTotal = useMemo(
+        () => round2(visibleRows.reduce((sum, r) => sum + toNumber(r.nilai), 0)),
+        [visibleRows]
+    );
+    const diff = target ? round2(comparisonTotal - toNumber(target.primaryAmount)) : 0;
+    const isMatched = Math.abs(diff) < 0.01;
+
+    return (
+        <Modal show={Boolean(target)} maxWidth="3xl" onClose={onClose}>
+            {target && (
+                <div className="p-4 sm:p-6 space-y-4">
+                    <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+                        <div className="min-w-0">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700 block">
+                                {target.category === 'cn'
+                                    ? 'Pembanding CN'
+                                    : 'Pembanding Hutang'}
+                            </span>
+                            <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">
+                                {target.title}
+                            </h3>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Tutup"
+                            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer shrink-0"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </div>
+
+                    {/* Summary Strip */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl tabular-nums">
+                        <div className="flex items-start justify-between sm:block gap-2">
+                            <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                {target.primaryLabel}
+                            </span>
+                            <div className="text-right sm:text-left">
+                                <span className="text-sm font-bold text-slate-900 block">
+                                    {formatRupiah(target.primaryAmount)}
+                                </span>
+                                <span className="text-[11px] text-slate-600 block">
+                                    {target.secondaryLabel}: {formatRupiah(target.secondaryAmount)}
+                                </span>
+                            </div>
+                        </div>
+                        <div className="flex items-center justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+                            <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                Total Pembanding
+                            </span>
+                            <span className="text-sm font-bold text-blue-700 sm:block">
+                                {formatRupiah(comparisonTotal)}
+                            </span>
+                        </div>
+                        <div className="flex items-center justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+                            <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                Selisih
+                            </span>
+                            <span
+                                className={`text-sm font-bold sm:block ${
+                                    isMatched ? 'text-emerald-700' : 'text-amber-700'
+                                }`}
+                            >
+                                {isMatched
+                                    ? 'Cocok'
+                                    : `${diff > 0 ? '+' : ''}${formatRupiah(diff)}`}
+                            </span>
+                        </div>
+                    </div>
+
+                    {target.mode === 'row' && (
+                        <div className="grid grid-cols-2 sm:inline-flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                onClick={() => setScope('matched')}
+                                className={`min-h-[40px] sm:min-h-[36px] px-3.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
+                                    scope === 'matched'
+                                        ? 'bg-blue-600 text-white'
+                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                }`}
+                            >
+                                Terkait ({matchedRows.length})
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setScope('all')}
+                                className={`min-h-[40px] sm:min-h-[36px] px-3.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
+                                    scope === 'all'
+                                        ? 'bg-blue-600 text-white'
+                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                }`}
+                            >
+                                Semua ({allRows.length})
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Rows */}
+                    <div className="max-h-[45vh] overflow-y-auto border border-slate-200 rounded-xl">
+                        {visibleRows.length > 0 ? (
+                            <>
+                                <div className="hidden sm:block overflow-x-auto">
+                                    <table className="w-full text-left text-xs sm:text-sm">
+                                        <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600 sticky top-0">
+                                            <tr>
+                                                <th className="px-3.5 py-2.5">Nama Penyedia</th>
+                                                <th className="px-3 py-2.5 whitespace-nowrap">
+                                                    Tanggal
+                                                </th>
+                                                <th className="px-3 py-2.5">No. Inv</th>
+                                                <th className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                                                    Nilai
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-200 bg-white">
+                                            {visibleRows.map((row) => (
+                                                <tr key={row.id}>
+                                                    <td className="px-3.5 py-2.5 font-semibold text-slate-900">
+                                                        {row.nama_penyedia}
+                                                    </td>
+                                                    <td className="px-3 py-2.5 text-slate-700 whitespace-nowrap tabular-nums">
+                                                        {row.tanggal
+                                                            ? dayjs(row.tanggal).format(
+                                                                  'DD MMM YYYY'
+                                                              )
+                                                            : '-'}
+                                                    </td>
+                                                    <td className="px-3 py-2.5 text-slate-700 tabular-nums">
+                                                        {row.no_inv || '-'}
+                                                    </td>
+                                                    <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                                                        {formatRupiah(row.nilai)}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                        <tfoot>
+                                            <tr className="bg-slate-50 border-t border-slate-300 tabular-nums">
+                                                <td
+                                                    colSpan={3}
+                                                    className="px-3.5 py-2.5 text-right text-xs font-bold uppercase text-slate-700"
+                                                >
+                                                    Total
+                                                </td>
+                                                <td className="px-3.5 py-2.5 text-right font-black text-blue-700 whitespace-nowrap">
+                                                    {formatRupiah(comparisonTotal)}
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+
+                                <div className="block sm:hidden divide-y divide-slate-200 bg-white">
+                                    {visibleRows.map((row) => (
+                                        <div
+                                            key={row.id}
+                                            className="p-3.5 flex items-start justify-between gap-2"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-bold text-slate-900 leading-snug">
+                                                    {row.nama_penyedia}
+                                                </p>
+                                                <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
+                                                    {row.tanggal
+                                                        ? dayjs(row.tanggal).format('DD MMM YYYY')
+                                                        : '-'}
+                                                    {row.no_inv ? ` · ${row.no_inv}` : ''}
+                                                </p>
+                                            </div>
+                                            <span className="text-xs font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                                                {formatRupiah(row.nilai)}
+                                            </span>
+                                        </div>
+                                    ))}
+                                    <div className="px-3.5 py-2.5 bg-slate-50 flex items-center justify-between tabular-nums">
+                                        <span className="text-xs font-bold uppercase text-slate-700">
+                                            Total
+                                        </span>
+                                        <span className="text-sm font-black text-blue-700">
+                                            {formatRupiah(comparisonTotal)}
+                                        </span>
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="py-8 px-4 text-center bg-slate-50 space-y-2.5">
+                                <p className="text-sm font-semibold text-slate-800">
+                                    {target.mode === 'row' &&
+                                    scope === 'matched' &&
+                                    allRows.length > 0
+                                        ? 'Belum ada data pembanding terkait'
+                                        : 'Belum ada data pembanding'}
+                                </p>
+                                {target.mode === 'row' &&
+                                    scope === 'matched' &&
+                                    allRows.length > 0 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setScope('all')}
+                                            className="min-h-[40px] px-4 bg-white hover:bg-slate-100 text-blue-700 border border-blue-600 text-xs font-semibold rounded-xl cursor-pointer tabular-nums"
+                                        >
+                                            Lihat Semua ({allRows.length})
+                                        </button>
+                                    )}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                        <div>
+                            {canManage && (
+                                <Link
+                                    href={route('direksi.pembanding.index', {
+                                        category: target.category,
+                                    })}
+                                    className="min-h-[44px] px-3.5 bg-white hover:bg-slate-100 text-blue-700 border border-blue-600 text-xs sm:text-sm font-semibold rounded-xl inline-flex items-center gap-1.5"
+                                >
+                                    <Scale className="w-4 h-4" aria-hidden="true" />
+                                    <span>Kelola Data Pembanding</span>
+                                </Link>
+                            )}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="min-h-[44px] px-5 bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 text-sm font-semibold rounded-xl cursor-pointer"
+                        >
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            )}
+        </Modal>
     );
 }

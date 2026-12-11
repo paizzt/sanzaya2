@@ -33,7 +33,7 @@ import 'dayjs/locale/id';
 dayjs.locale('id');
 
 function shortStatusLabel(status) {
-    if (status === 'approved') return 'Disetujui';
+    if (status === 'approved') return 'Approve';
     if (status === 'partial') return 'Sebagian';
     return 'Belum';
 }
@@ -129,7 +129,7 @@ export default function Index({
         { key: 'all', label: 'Semua', count: summary?.total || 0 },
         { key: 'pending', label: 'Belum', count: summary?.pending || 0 },
         { key: 'partial', label: 'Sebagian', count: summary?.partial || 0 },
-        { key: 'approved', label: 'Disetujui', count: summary?.approved || 0 },
+        { key: 'approved', label: 'Approve', count: summary?.approved || 0 },
     ];
 
     const pageTitle = isRiwayat ? 'Riwayat Pengajuan' : 'Pengajuan + Histori';
@@ -165,7 +165,7 @@ export default function Index({
                         <div className="grid grid-cols-2 sm:flex sm:items-center gap-4 sm:gap-8 tabular-nums">
                             <div className="min-w-0">
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
-                                    Belum ACC
+                                    Belum Approve
                                 </span>
                                 <span className="text-xl sm:text-2xl font-black text-slate-900 block mt-0.5">
                                     {summary?.pending || 0}
@@ -173,7 +173,7 @@ export default function Index({
                             </div>
                             <div className="min-w-0 border-l border-slate-200 pl-4 sm:pl-8 text-right sm:text-left">
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 block">
-                                    Total ACC
+                                    Total Approve
                                 </span>
                                 <span className="text-base sm:text-2xl font-black text-blue-700 block mt-0.5 break-words">
                                     {formatRupiah(summary?.approved_amount || 0)}
@@ -342,7 +342,7 @@ export default function Index({
                                                                 : m.submitted_grand_total
                                                         )}
                                                     </span>
-                                                    {hasApproved && m.approved_items < m.total_items && (
+                                                    {hasApproved && m.derived_status !== 'approved' && (
                                                         <span className="text-[11px] text-slate-600 block">
                                                             dari {formatRupiah(m.submitted_grand_total)}
                                                         </span>
@@ -350,7 +350,7 @@ export default function Index({
                                                 </div>
                                                 <div className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 tabular-nums shrink-0">
                                                     <span>
-                                                        {m.approved_items}/{m.total_items} ON
+                                                        {m.approved_items}/{m.total_items} Approve
                                                     </span>
                                                     <ChevronRight className="w-4 h-4 text-slate-600" aria-hidden="true" />
                                                 </div>
@@ -422,7 +422,7 @@ export default function Index({
                                                                     : m.submitted_grand_total
                                                             )}
                                                         </div>
-                                                        {hasApproved && m.approved_items < m.total_items && (
+                                                        {hasApproved && m.derived_status !== 'approved' && (
                                                             <div className="text-xs text-slate-600 mt-0.5">
                                                                 dari {formatRupiah(m.submitted_grand_total)}
                                                             </div>
@@ -436,7 +436,7 @@ export default function Index({
                                                                 {shortStatusLabel(m.derived_status)}
                                                             </span>
                                                             <span className="text-xs font-semibold text-slate-700 tabular-nums">
-                                                                {m.approved_items}/{m.total_items} ON
+                                                                {m.approved_items}/{m.total_items} Approve
                                                             </span>
                                                         </div>
                                                     </td>
@@ -620,7 +620,7 @@ export default function Index({
                                 <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
                                     <button
                                         type="submit"
-                                        className="flex-1 lg:flex-none min-h-[44px] lg:min-h-[40px] px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                                        className="flex-1 lg:flex-none min-h-[44px] lg:min-h-[40px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                                     >
                                         Terapkan
                                     </button>
@@ -701,7 +701,7 @@ export default function Index({
                                             </div>
                                             <div className="min-w-0 border-l border-slate-200 pl-2.5">
                                                 <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
-                                                    ACC ({m.approved_items}/{m.total_items})
+                                                    Approve ({m.approved_items}/{m.total_items})
                                                 </span>
                                                 <span className="block text-sm font-black text-blue-700 mt-0.5 truncate">
                                                     {formatRupiah(m.approved_grand_total)}
@@ -771,7 +771,7 @@ export default function Index({
                                 <tr>
                                     <th className="px-4 py-3">Perusahaan & Tanggal</th>
                                     <th className="px-4 py-3 text-right">Diajukan</th>
-                                    <th className="px-4 py-3 text-right">ACC (ON)</th>
+                                    <th className="px-4 py-3 text-right">Approve</th>
                                     <th className="px-4 py-3">Status</th>
                                     <th className="px-4 py-3 text-center">Aksi</th>
                                 </tr>
@@ -816,7 +816,7 @@ export default function Index({
                                                             {shortStatusLabel(m.derived_status)}
                                                         </span>
                                                         <span className="text-xs font-semibold text-slate-700 tabular-nums">
-                                                            {m.approved_items}/{m.total_items} ON
+                                                            {m.approved_items}/{m.total_items} Approve
                                                         </span>
                                                     </div>
                                                 </td>

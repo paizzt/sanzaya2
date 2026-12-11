@@ -296,7 +296,10 @@ export default function Authenticated({ user, header, children }) {
                 {
                     name: 'Pengajuan + Histori',
                     href: route('direksi.pengajuan'),
-                    active: url.startsWith('/direksi') && !url.startsWith('/direksi/riwayat'),
+                    active:
+                        url.startsWith('/direksi') &&
+                        !url.startsWith('/direksi/riwayat') &&
+                        !url.startsWith('/direksi/pembanding'),
                     show: hasFeature('Pengajuan Direksi'),
                 },
                 {
@@ -304,6 +307,12 @@ export default function Authenticated({ user, header, children }) {
                     href: route('direksi.riwayat'),
                     active: url.startsWith('/direksi/riwayat'),
                     show: hasFeature('Riwayat Pengajuan Direksi'),
+                },
+                {
+                    name: 'Data Pembanding',
+                    href: route('direksi.pembanding.index'),
+                    active: url.startsWith('/direksi/pembanding'),
+                    show: hasFeature('Data Pembanding Direksi'),
                 },
             ],
         },

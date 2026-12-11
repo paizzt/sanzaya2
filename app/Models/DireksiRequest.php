@@ -69,114 +69,215 @@ class DireksiRequest extends Model
         return $recordStatus === 'approved';
     }
 
+    public static function itemSubmittedAmount(string $section, $row): float
+    {
+        if (!is_array($row)) {
+            return 0.0;
+        }
+
+        return match ($section) {
+            'trading_cash' => max(0.0, round((float) ($row['total_pengajuan'] ?? 0), 2)),
+            'supplier_debt' => max(0.0, round((float) ($row['rencana_realisasi'] ?? 0), 2)),
+            'expedition_debt' => max(0.0, round((float) ($row['total_hutang'] ?? 0), 2)),
+            'operational' => max(0.0, round((float) ($row['nominal'] ?? 0), 2)),
+            'cn' => max(0.0, round((float) ($row['nilai_cn'] ?? 0), 2)),
+            'pabrikan' => max(0.0, round((float) ($row['dp'] ?? 0) + (float) ($row['pelunasan'] ?? 0), 2)),
+            default => 0.0,
+        };
+    }
+
+    public static function itemApprovedAmount(string $section, $row, string $recordStatus = 'pending'): float
+    {
+        if (!self::itemIsApproved($row, $recordStatus)) {
+            return 0.0;
+        }
+
+        $submitted = self::itemSubmittedAmount($section, $row);
+        if (is_array($row) && array_key_exists('approved_amount', $row) && $row['approved_amount'] !== null && $row['approved_amount'] !== '') {
+            $raw = max(0.0, round((float) $row['approved_amount'], 2));
+            return $submitted > 0 ? min($submitted, $raw) : 0.0;
+        }
+
+        return $submitted;
+    }
+
+    public static function itemApprovalState(string $section, $row, string $recordStatus = 'pending'): string
+    {
+        if (!self::itemIsApproved($row, $recordStatus)) {
+            return 'none';
+        }
+
+        $submitted = self::itemSubmittedAmount($section, $row);
+        if ($submitted <= 0.0001) {
+            return 'full';
+        }
+
+        $approved = self::itemApprovedAmount($section, $row, $recordStatus);
+        if ($approved <= 0.0001) {
+            return 'none';
+        }
+        if ($approved + 0.009 < $submitted) {
+            return 'partial';
+        }
+
+        return 'full';
+    }
+
     public function computeMetrics(): array
     {
         $recordStatus = (string) ($this->status ?? 'pending');
 
         $tcRows = is_array($this->trading_cash_items) ? $this->trading_cash_items : [];
         $tcTotal = count($tcRows);
-        $tcApproved = 0;
+        $tcFull = 0;
+        $tcPartial = 0;
         $tcSubmittedAmt = 0.0;
         $tcApprovedAmt = 0.0;
         foreach ($tcRows as $row) {
-            $amt = (float) ($row['total_pengajuan'] ?? 0);
+            $amt = self::itemSubmittedAmount('trading_cash', $row);
+            $state = self::itemApprovalState('trading_cash', $row, $recordStatus);
             $tcSubmittedAmt += $amt;
-            if (self::itemIsApproved($row, $recordStatus)) {
-                $tcApproved++;
-                $tcApprovedAmt += $amt;
+            if ($state !== 'none') {
+                $tcApprovedAmt += self::itemApprovedAmount('trading_cash', $row, $recordStatus);
+                if ($state === 'full') {
+                    $tcFull++;
+                } else {
+                    $tcPartial++;
+                }
             }
         }
+        $tcApproved = $tcFull + $tcPartial;
 
         $sdRows = is_array($this->supplier_debt_items) ? $this->supplier_debt_items : [];
         $sdTotal = count($sdRows);
-        $sdApproved = 0;
+        $sdFull = 0;
+        $sdPartial = 0;
         $sdSubmittedDebt = 0.0;
         $sdApprovedDebt = 0.0;
         $sdSubmittedReal = 0.0;
         $sdApprovedReal = 0.0;
         foreach ($sdRows as $row) {
-            $debt = (float) ($row['total_hutang'] ?? 0);
-            $real = (float) ($row['rencana_realisasi'] ?? 0);
+            $debt = max(0.0, round((float) ($row['total_hutang'] ?? 0), 2));
+            $real = self::itemSubmittedAmount('supplier_debt', $row);
+            $state = self::itemApprovalState('supplier_debt', $row, $recordStatus);
             $sdSubmittedDebt += $debt;
             $sdSubmittedReal += $real;
-            if (self::itemIsApproved($row, $recordStatus)) {
-                $sdApproved++;
+            if ($state !== 'none') {
                 $sdApprovedDebt += $debt;
-                $sdApprovedReal += $real;
+                $sdApprovedReal += self::itemApprovedAmount('supplier_debt', $row, $recordStatus);
+                if ($state === 'full') {
+                    $sdFull++;
+                } else {
+                    $sdPartial++;
+                }
             }
         }
+        $sdApproved = $sdFull + $sdPartial;
 
         $edRows = is_array($this->expedition_debt_items) ? $this->expedition_debt_items : [];
         $edTotal = count($edRows);
-        $edApproved = 0;
+        $edFull = 0;
+        $edPartial = 0;
         $edSubmittedAmt = 0.0;
         $edApprovedAmt = 0.0;
         foreach ($edRows as $row) {
-            $amt = (float) ($row['total_hutang'] ?? 0);
+            $amt = self::itemSubmittedAmount('expedition_debt', $row);
+            $state = self::itemApprovalState('expedition_debt', $row, $recordStatus);
             $edSubmittedAmt += $amt;
-            if (self::itemIsApproved($row, $recordStatus)) {
-                $edApproved++;
-                $edApprovedAmt += $amt;
+            if ($state !== 'none') {
+                $edApprovedAmt += self::itemApprovedAmount('expedition_debt', $row, $recordStatus);
+                if ($state === 'full') {
+                    $edFull++;
+                } else {
+                    $edPartial++;
+                }
             }
         }
+        $edApproved = $edFull + $edPartial;
 
         $opGroups = is_array($this->operational_groups) ? $this->operational_groups : [];
         $opTotal = 0;
-        $opApproved = 0;
+        $opFull = 0;
+        $opPartial = 0;
         $opSubmittedAmt = 0.0;
         $opApprovedAmt = 0.0;
         foreach ($opGroups as $group) {
             foreach ((array) ($group['items'] ?? []) as $row) {
                 $opTotal++;
-                $amt = (float) ($row['nominal'] ?? 0);
+                $amt = self::itemSubmittedAmount('operational', $row);
+                $state = self::itemApprovalState('operational', $row, $recordStatus);
                 $opSubmittedAmt += $amt;
-                if (self::itemIsApproved($row, $recordStatus)) {
-                    $opApproved++;
-                    $opApprovedAmt += $amt;
+                if ($state !== 'none') {
+                    $opApprovedAmt += self::itemApprovedAmount('operational', $row, $recordStatus);
+                    if ($state === 'full') {
+                        $opFull++;
+                    } else {
+                        $opPartial++;
+                    }
                 }
             }
         }
+        $opApproved = $opFull + $opPartial;
 
         $cnRows = is_array($this->cn_items) ? $this->cn_items : [];
         $cnTotal = count($cnRows);
-        $cnApproved = 0;
+        $cnFull = 0;
+        $cnPartial = 0;
         $cnSubmittedInv = 0.0;
         $cnApprovedInv = 0.0;
         $cnSubmittedAmt = 0.0;
         $cnApprovedAmt = 0.0;
         foreach ($cnRows as $row) {
-            $inv = (float) ($row['nilai_inv'] ?? 0);
-            $cn = (float) ($row['nilai_cn'] ?? 0);
+            $inv = max(0.0, round((float) ($row['nilai_inv'] ?? 0), 2));
+            $cn = self::itemSubmittedAmount('cn', $row);
+            $state = self::itemApprovalState('cn', $row, $recordStatus);
             $cnSubmittedInv += $inv;
             $cnSubmittedAmt += $cn;
-            if (self::itemIsApproved($row, $recordStatus)) {
-                $cnApproved++;
+            if ($state !== 'none') {
                 $cnApprovedInv += $inv;
-                $cnApprovedAmt += $cn;
+                $cnApprovedAmt += self::itemApprovedAmount('cn', $row, $recordStatus);
+                if ($state === 'full') {
+                    $cnFull++;
+                } else {
+                    $cnPartial++;
+                }
             }
         }
+        $cnApproved = $cnFull + $cnPartial;
 
         $pabRows = is_array($this->pabrikan_items) ? $this->pabrikan_items : [];
         $pabTotal = count($pabRows);
-        $pabApproved = 0;
+        $pabFull = 0;
+        $pabPartial = 0;
         $pabSubmittedDp = 0.0;
         $pabApprovedDp = 0.0;
         $pabSubmittedPel = 0.0;
         $pabApprovedPel = 0.0;
         foreach ($pabRows as $row) {
-            $dp = (float) ($row['dp'] ?? 0);
-            $pel = (float) ($row['pelunasan'] ?? 0);
+            $dp = max(0.0, round((float) ($row['dp'] ?? 0), 2));
+            $pel = max(0.0, round((float) ($row['pelunasan'] ?? 0), 2));
+            $state = self::itemApprovalState('pabrikan', $row, $recordStatus);
             $pabSubmittedDp += $dp;
             $pabSubmittedPel += $pel;
-            if (self::itemIsApproved($row, $recordStatus)) {
-                $pabApproved++;
-                $pabApprovedDp += $dp;
-                $pabApprovedPel += $pel;
+            if ($state !== 'none') {
+                $appAmt = self::itemApprovedAmount('pabrikan', $row, $recordStatus);
+                $appDp = min($dp, $appAmt);
+                $appPel = round(max(0.0, $appAmt - $appDp), 2);
+                $pabApprovedDp += $appDp;
+                $pabApprovedPel += $appPel;
+                if ($state === 'full') {
+                    $pabFull++;
+                } else {
+                    $pabPartial++;
+                }
             }
         }
+        $pabApproved = $pabFull + $pabPartial;
 
         $totalItems = $tcTotal + $sdTotal + $edTotal + $opTotal + $cnTotal + $pabTotal;
-        $approvedItems = $tcApproved + $sdApproved + $edApproved + $opApproved + $cnApproved + $pabApproved;
+        $fullItems = $tcFull + $sdFull + $edFull + $opFull + $cnFull + $pabFull;
+        $partialItems = $tcPartial + $sdPartial + $edPartial + $opPartial + $cnPartial + $pabPartial;
+        $approvedItems = $fullItems + $partialItems;
 
         $tcSubmittedAmt = round($tcSubmittedAmt, 2);
         $tcApprovedAmt = round($tcApprovedAmt, 2);
@@ -203,7 +304,7 @@ class DireksiRequest extends Model
         $approvedGrand = round($tcApprovedAmt + $sdApprovedReal + $edApprovedAmt + $opApprovedAmt + $cnApprovedAmt + $pabApprovedAmt, 2);
         $balance = round((float) ($this->current_balance ?? 0), 2);
 
-        if ($totalItems > 0 && $approvedItems === $totalItems) {
+        if ($totalItems > 0 && $fullItems === $totalItems) {
             $derivedStatus = 'approved';
         } elseif ($approvedItems > 0) {
             $derivedStatus = 'partial';
@@ -214,16 +315,22 @@ class DireksiRequest extends Model
         return [
             'total_items' => $totalItems,
             'approved_items' => $approvedItems,
+            'full_items' => $fullItems,
+            'partial_items' => $partialItems,
             'sections' => [
                 'trading_cash' => [
                     'total' => $tcTotal,
                     'approved' => $tcApproved,
+                    'full' => $tcFull,
+                    'partial' => $tcPartial,
                     'submitted_amount' => $tcSubmittedAmt,
                     'approved_amount' => $tcApprovedAmt,
                 ],
                 'supplier_debt' => [
                     'total' => $sdTotal,
                     'approved' => $sdApproved,
+                    'full' => $sdFull,
+                    'partial' => $sdPartial,
                     'submitted_debt' => $sdSubmittedDebt,
                     'approved_debt' => $sdApprovedDebt,
                     'submitted_amount' => $sdSubmittedReal,
@@ -232,18 +339,24 @@ class DireksiRequest extends Model
                 'expedition_debt' => [
                     'total' => $edTotal,
                     'approved' => $edApproved,
+                    'full' => $edFull,
+                    'partial' => $edPartial,
                     'submitted_amount' => $edSubmittedAmt,
                     'approved_amount' => $edApprovedAmt,
                 ],
                 'operational' => [
                     'total' => $opTotal,
                     'approved' => $opApproved,
+                    'full' => $opFull,
+                    'partial' => $opPartial,
                     'submitted_amount' => $opSubmittedAmt,
                     'approved_amount' => $opApprovedAmt,
                 ],
                 'cn' => [
                     'total' => $cnTotal,
                     'approved' => $cnApproved,
+                    'full' => $cnFull,
+                    'partial' => $cnPartial,
                     'submitted_invoice' => $cnSubmittedInv,
                     'approved_invoice' => $cnApprovedInv,
                     'submitted_amount' => $cnSubmittedAmt,
@@ -252,6 +365,8 @@ class DireksiRequest extends Model
                 'pabrikan' => [
                     'total' => $pabTotal,
                     'approved' => $pabApproved,
+                    'full' => $pabFull,
+                    'partial' => $pabPartial,
                     'submitted_dp' => $pabSubmittedDp,
                     'approved_dp' => $pabApprovedDp,
                     'submitted_pelunasan' => $pabSubmittedPel,

@@ -33,6 +33,7 @@ class FeatureToggle extends Model
             'Persetujuan Pembayaran',
             'Pengajuan Direksi',
             'Riwayat Pengajuan Direksi',
+            'Data Pembanding Direksi',
             'Laporan Logistik',
             'Surat Pesanan',
             'Data Penyedia',

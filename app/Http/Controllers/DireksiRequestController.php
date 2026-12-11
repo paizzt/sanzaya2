@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\PdfImageHelper;
 use App\Models\Company;
+use App\Models\DireksiComparison;
 use App\Models\DireksiRequest;
 use App\Models\FeatureToggle;
 use App\Models\Outlet;
@@ -25,6 +26,7 @@ class DireksiRequestController extends Controller
 {
     public const FEATURE_PENGAJUAN = 'Pengajuan Direksi';
     public const FEATURE_RIWAYAT = 'Riwayat Pengajuan Direksi';
+    public const FEATURE_PEMBANDING = 'Data Pembanding Direksi';
 
     private function ensureSchemaAndToggle(): void
     {
@@ -113,6 +115,21 @@ class DireksiRequestController extends Controller
                     });
                 }
             }
+            if (!Schema::hasTable('direksi_comparisons')) {
+                Schema::create('direksi_comparisons', function (Blueprint $table) {
+                    $table->id();
+                    $table->string('category', 20)->default('hutang');
+                    $table->string('nama_penyedia', 255);
+                    $table->date('tanggal')->nullable();
+                    $table->string('no_inv', 120)->nullable();
+                    $table->decimal('nilai', 20, 2)->default(0);
+                    $table->unsignedBigInteger('created_by')->nullable();
+                    $table->timestamps();
+
+                    $table->index(['category', 'nama_penyedia']);
+                    $table->index('tanggal');
+                });
+            }
         } catch (\Throwable $e) {
             Log::warning('Direksi schema auto-check warning: ' . $e->getMessage());
         }
@@ -126,7 +143,7 @@ class DireksiRequestController extends Controller
                 );
                 $initialDisabled = $legacyRow ? ($legacyRow->disabled_for_users ?? json_encode([])) : json_encode([]);
 
-                foreach ([self::FEATURE_PENGAJUAN, self::FEATURE_RIWAYAT] as $featureName) {
+                foreach ([self::FEATURE_PENGAJUAN, self::FEATURE_RIWAYAT, self::FEATURE_PEMBANDING] as $featureName) {
                     $targetKey = FeatureToggle::normalizeFeatureKey($featureName);
                     $exists = $existing->contains(
                         fn ($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $targetKey
@@ -261,52 +278,141 @@ class DireksiRequestController extends Controller
         return $prefix . number_format($abs, $decimals, ',', '.');
     }
 
+    private function normalizeSectionRow(string $section, $row, string $status): array
+    {
+        $item = is_array($row) ? $row : [];
+        $approved = DireksiRequest::itemIsApproved($item, $status);
+        $approvedAmount = DireksiRequest::itemApprovedAmount($section, $item, $status);
+        $submitted = DireksiRequest::itemSubmittedAmount($section, $item);
+        if ($approved && $submitted > 0.0001 && $approvedAmount <= 0.0001) {
+            $approved = false;
+        }
+        $item['approved'] = $approved;
+        $item['approved_amount'] = round($approvedAmount, 2);
+        return $item;
+    }
+
     private function normalizeRecordItems(DireksiRequest $direksi): array
     {
         $status = (string) ($direksi->status ?? 'pending');
 
-        $tradingCash = array_values(array_map(function ($row) use ($status) {
-            $item = is_array($row) ? $row : [];
-            $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
-            return $item;
-        }, is_array($direksi->trading_cash_items) ? $direksi->trading_cash_items : []));
+        $tradingCash = array_values(array_map(
+            fn ($row) => $this->normalizeSectionRow('trading_cash', $row, $status),
+            is_array($direksi->trading_cash_items) ? $direksi->trading_cash_items : []
+        ));
 
-        $supplierDebts = array_values(array_map(function ($row) use ($status) {
-            $item = is_array($row) ? $row : [];
-            $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
-            return $item;
-        }, is_array($direksi->supplier_debt_items) ? $direksi->supplier_debt_items : []));
+        $supplierDebts = array_values(array_map(
+            fn ($row) => $this->normalizeSectionRow('supplier_debt', $row, $status),
+            is_array($direksi->supplier_debt_items) ? $direksi->supplier_debt_items : []
+        ));
 
-        $expeditionDebts = array_values(array_map(function ($row) use ($status) {
-            $item = is_array($row) ? $row : [];
-            $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
-            return $item;
-        }, is_array($direksi->expedition_debt_items) ? $direksi->expedition_debt_items : []));
+        $expeditionDebts = array_values(array_map(
+            fn ($row) => $this->normalizeSectionRow('expedition_debt', $row, $status),
+            is_array($direksi->expedition_debt_items) ? $direksi->expedition_debt_items : []
+        ));
 
         $operationalGroups = array_values(array_map(function ($group) use ($status) {
             $g = is_array($group) ? $group : [];
             $items = is_array($g['items'] ?? null) ? $g['items'] : [];
-            $g['items'] = array_values(array_map(function ($row) use ($status) {
-                $item = is_array($row) ? $row : [];
-                $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
-                return $item;
-            }, $items));
+            $g['items'] = array_values(array_map(
+                fn ($row) => $this->normalizeSectionRow('operational', $row, $status),
+                $items
+            ));
             return $g;
         }, is_array($direksi->operational_groups) ? $direksi->operational_groups : []));
 
-        $cnItems = array_values(array_map(function ($row) use ($status) {
-            $item = is_array($row) ? $row : [];
-            $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
-            return $item;
-        }, is_array($direksi->cn_items) ? $direksi->cn_items : []));
+        $cnItems = array_values(array_map(
+            fn ($row) => $this->normalizeSectionRow('cn', $row, $status),
+            is_array($direksi->cn_items) ? $direksi->cn_items : []
+        ));
 
-        $pabrikanItems = array_values(array_map(function ($row) use ($status) {
-            $item = is_array($row) ? $row : [];
-            $item['approved'] = DireksiRequest::itemIsApproved($item, $status);
-            return $item;
-        }, is_array($direksi->pabrikan_items) ? $direksi->pabrikan_items : []));
+        $pabrikanItems = array_values(array_map(
+            fn ($row) => $this->normalizeSectionRow('pabrikan', $row, $status),
+            is_array($direksi->pabrikan_items) ? $direksi->pabrikan_items : []
+        ));
 
         return [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups, $cnItems, $pabrikanItems];
+    }
+
+    private function loadGroupedComparisons(): array
+    {
+        $grouped = ['hutang' => [], 'cn' => []];
+        try {
+            if (!Schema::hasTable('direksi_comparisons')) {
+                return $grouped;
+            }
+            $rows = DireksiComparison::query()
+                ->orderBy('nama_penyedia')
+                ->orderByDesc('tanggal')
+                ->orderByDesc('id')
+                ->get(['id', 'category', 'nama_penyedia', 'tanggal', 'no_inv', 'nilai']);
+
+            foreach ($rows as $row) {
+                $cat = $row->category === DireksiComparison::CATEGORY_CN
+                    ? DireksiComparison::CATEGORY_CN
+                    : DireksiComparison::CATEGORY_HUTANG;
+                $grouped[$cat][] = [
+                    'id' => $row->id,
+                    'category' => $cat,
+                    'nama_penyedia' => (string) $row->nama_penyedia,
+                    'tanggal' => $row->tanggal ? $row->tanggal->format('Y-m-d') : null,
+                    'no_inv' => (string) ($row->no_inv ?? ''),
+                    'nilai' => round((float) $row->nilai, 2),
+                ];
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Direksi comparisons load warning: ' . $e->getMessage());
+        }
+
+        return $grouped;
+    }
+
+    private function loadComparisonVendorSuggestions(): array
+    {
+        $names = [];
+        try {
+            if (Schema::hasTable('providers') && Schema::hasColumn('providers', 'name')) {
+                $names = array_merge($names, Provider::pluck('name')->all());
+            }
+        } catch (\Throwable $e) {
+        }
+
+        try {
+            if (Schema::hasTable('direksi_comparisons')) {
+                $names = array_merge($names, DireksiComparison::distinct()->pluck('nama_penyedia')->all());
+            }
+        } catch (\Throwable $e) {
+        }
+
+        try {
+            if (Schema::hasTable('direksi_requests')) {
+                $requests = DireksiRequest::latest('id')->limit(100)->get(['supplier_debt_items', 'cn_items']);
+                foreach ($requests as $req) {
+                    foreach ((array) $req->supplier_debt_items as $row) {
+                        if (!empty($row['nama_penyedia'])) {
+                            $names[] = (string) $row['nama_penyedia'];
+                        }
+                    }
+                    foreach ((array) $req->cn_items as $row) {
+                        if (!empty($row['nama_tujuan'])) {
+                            $names[] = (string) $row['nama_tujuan'];
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+        }
+
+        $clean = [];
+        foreach ($names as $name) {
+            $trimmed = trim((string) $name);
+            if ($trimmed !== '') {
+                $clean[mb_strtolower($trimmed)] = $trimmed;
+            }
+        }
+        $values = array_values($clean);
+        sort($values, SORT_NATURAL | SORT_FLAG_CASE);
+        return array_slice($values, 0, 400);
     }
 
     private function loadFormMasterData(): array
@@ -386,6 +492,7 @@ class DireksiRequestController extends Controller
                 'penyedia' => trim((string) ($row['penyedia'] ?? '')),
                 'total_pengajuan' => $this->parseAmount($row['total_pengajuan'] ?? 0),
                 'approved' => false,
+                'approved_amount' => 0.0,
             ];
             $hasContent = $item['nama_outlet'] !== ''
                 || $item['nama_produk'] !== ''
@@ -409,6 +516,7 @@ class DireksiRequestController extends Controller
                 'rencana_realisasi' => $this->parseAmount($row['rencana_realisasi'] ?? 0),
                 'keterangan' => trim((string) ($row['keterangan'] ?? '')),
                 'approved' => false,
+                'approved_amount' => 0.0,
             ];
             $hasContent = $item['nama_penyedia'] !== ''
                 || $item['keterangan'] !== ''
@@ -428,6 +536,7 @@ class DireksiRequestController extends Controller
                 'nama_ekspedisi' => trim((string) ($row['nama_ekspedisi'] ?? '')),
                 'total_hutang' => $this->parseAmount($row['total_hutang'] ?? 0),
                 'approved' => false,
+                'approved_amount' => 0.0,
             ];
             if ($item['nama_ekspedisi'] !== '' || $item['total_hutang'] > 0) {
                 $expeditionDebts[] = $item;
@@ -454,6 +563,7 @@ class DireksiRequestController extends Controller
                     'nominal' => $this->parseAmount($row['nominal'] ?? 0),
                     'keterangan_tambahan' => trim((string) ($row['keterangan_tambahan'] ?? '')),
                     'approved' => false,
+                    'approved_amount' => 0.0,
                 ];
                 if ($item['keterangan'] !== '' || $item['keterangan_tambahan'] !== '' || $item['nominal'] > 0) {
                     $cleanItems[] = $item;
@@ -483,6 +593,7 @@ class DireksiRequestController extends Controller
                 'metode_bayar' => $method,
                 'keterangan' => trim((string) ($row['keterangan'] ?? '')),
                 'approved' => false,
+                'approved_amount' => 0.0,
             ];
             $hasContent = $item['nama_tujuan'] !== ''
                 || $item['keterangan'] !== ''
@@ -505,6 +616,7 @@ class DireksiRequestController extends Controller
                 'pelunasan' => $this->parseAmount($row['pelunasan'] ?? 0),
                 'keterangan' => trim((string) ($row['keterangan'] ?? '')),
                 'approved' => false,
+                'approved_amount' => 0.0,
             ];
             if ($item['penyedia'] !== '' || $item['keterangan'] !== '' || $item['dp'] > 0 || $item['pelunasan'] > 0) {
                 $pabrikanItems[] = $item;
@@ -573,6 +685,10 @@ class DireksiRequestController extends Controller
 
         if ($this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
             return redirect()->route('direksi.riwayat');
+        }
+
+        if ($this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
+            return redirect()->route('direksi.pembanding.index');
         }
 
         return redirect()
@@ -809,6 +925,8 @@ class DireksiRequestController extends Controller
             'canToggleApproval' => false,
             'canEdit' => $canModify,
             'canDelete' => $canModify,
+            'comparisons' => $this->loadGroupedComparisons(),
+            'canManagePembanding' => $this->userHasToggle($user, self::FEATURE_PEMBANDING),
         ]);
     }
 
@@ -828,6 +946,8 @@ class DireksiRequestController extends Controller
             'canToggleApproval' => true,
             'canEdit' => false,
             'canDelete' => false,
+            'comparisons' => $this->loadGroupedComparisons(),
+            'canManagePembanding' => $this->userHasToggle($user, self::FEATURE_PEMBANDING),
         ]);
     }
 
@@ -898,84 +1018,113 @@ class DireksiRequestController extends Controller
             'section' => 'required|in:trading_cash,supplier_debt,expedition_debt,operational,cn,pabrikan',
             'index' => 'required|integer|min:0',
             'group_index' => 'nullable|integer|min:0',
-            'approved' => 'required|boolean',
+            'approved' => 'required_without:approved_amount|boolean',
+            'approved_amount' => 'nullable',
         ]);
 
         $section = $validated['section'];
         $index = (int) $validated['index'];
         $groupIndex = isset($validated['group_index']) ? (int) $validated['group_index'] : null;
-        $newApproved = (bool) $validated['approved'];
+        $rawCustomAmount = $request->input('approved_amount');
+        $hasCustomAmount = $request->has('approved_amount')
+            && $rawCustomAmount !== null
+            && trim((string) $rawCustomAmount) !== '';
 
-        $updated = DB::transaction(function () use ($id, $section, $index, $groupIndex, $newApproved, $user) {
+        if ($hasCustomAmount && preg_match('/^\s*-/', (string) $rawCustomAmount)) {
+            throw ValidationException::withMessages([
+                'approved_amount' => 'Nominal tidak boleh negatif.',
+            ]);
+        }
+
+        $parsedCustomAmount = $hasCustomAmount ? $this->parseAmount($rawCustomAmount) : null;
+        $requestedApproved = isset($validated['approved']) ? (bool) $validated['approved'] : false;
+
+        [$updated, $resultState, $resultAmount] = DB::transaction(function () use (
+            $id,
+            $section,
+            $index,
+            $groupIndex,
+            $hasCustomAmount,
+            $parsedCustomAmount,
+            $requestedApproved,
+            $user
+        ) {
             $direksi = DireksiRequest::where('id', $id)->lockForUpdate()->firstOrFail();
+            $recordStatus = (string) ($direksi->status ?? 'pending');
             [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups, $cnItems, $pabrikanItems] = $this->normalizeRecordItems($direksi);
-
-            $label = '';
-            $previous = null;
 
             if ($section === 'trading_cash') {
                 if (!isset($tradingCash[$index])) {
                     abort(422, 'Baris Trading Cash tidak ditemukan.');
                 }
                 $row = &$tradingCash[$index];
-                $previous = (bool) $row['approved'];
-                $row['approved'] = $newApproved;
                 $name = $row['nama_produk'] ?: ($row['nama_outlet'] ?: 'Baris ' . ($index + 1));
-                $label = '[01 Trading Cash] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['total_pengajuan'] ?? 0)) . ')';
-                unset($row);
+                $sectionTag = '[01 Trading Cash] ';
             } elseif ($section === 'supplier_debt') {
                 if (!isset($supplierDebts[$index])) {
                     abort(422, 'Baris Hutang Penyedia tidak ditemukan.');
                 }
                 $row = &$supplierDebts[$index];
-                $previous = (bool) $row['approved'];
-                $row['approved'] = $newApproved;
                 $name = $row['nama_penyedia'] ?: 'Penyedia ' . ($index + 1);
-                $label = '[02 Hutang Penyedia] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['rencana_realisasi'] ?? 0)) . ')';
-                unset($row);
+                $sectionTag = '[02 Hutang Penyedia] ';
             } elseif ($section === 'expedition_debt') {
                 if (!isset($expeditionDebts[$index])) {
                     abort(422, 'Baris Hutang Ekspedisi tidak ditemukan.');
                 }
                 $row = &$expeditionDebts[$index];
-                $previous = (bool) $row['approved'];
-                $row['approved'] = $newApproved;
                 $name = $row['nama_ekspedisi'] ?: 'Ekspedisi ' . ($index + 1);
-                $label = '[03 Hutang Ekspedisi] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['total_hutang'] ?? 0)) . ')';
-                unset($row);
+                $sectionTag = '[03 Hutang Ekspedisi] ';
             } elseif ($section === 'cn') {
                 if (!isset($cnItems[$index])) {
                     abort(422, 'Baris Pengajuan CN tidak ditemukan.');
                 }
                 $row = &$cnItems[$index];
-                $previous = (bool) $row['approved'];
-                $row['approved'] = $newApproved;
                 $name = $row['nama_tujuan'] ?: 'CN ' . ($index + 1);
-                $label = '[05 Pengajuan CN] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['nilai_cn'] ?? 0)) . ')';
-                unset($row);
+                $sectionTag = '[05 Pengajuan CN] ';
             } elseif ($section === 'pabrikan') {
                 if (!isset($pabrikanItems[$index])) {
                     abort(422, 'Baris Pengeluaran Pabrikan tidak ditemukan.');
                 }
                 $row = &$pabrikanItems[$index];
-                $previous = (bool) $row['approved'];
-                $row['approved'] = $newApproved;
                 $name = $row['penyedia'] ?: 'Pabrikan ' . ($index + 1);
-                $rowTotal = (float) ($row['dp'] ?? 0) + (float) ($row['pelunasan'] ?? 0);
-                $label = '[06 Pabrikan] ' . $name . ' (' . $this->formatRupiahPlain($rowTotal) . ')';
-                unset($row);
+                $sectionTag = '[06 Pabrikan] ';
             } else {
                 if ($groupIndex === null || !isset($operationalGroups[$groupIndex]['items'][$index])) {
                     abort(422, 'Baris Operasional tidak ditemukan.');
                 }
                 $groupTitle = $operationalGroups[$groupIndex]['title'] ?: 'OPERASIONAL';
                 $row = &$operationalGroups[$groupIndex]['items'][$index];
-                $previous = (bool) $row['approved'];
-                $row['approved'] = $newApproved;
                 $name = $row['keterangan'] ?: 'Baris ' . ($index + 1);
-                $label = '[04 ' . $groupTitle . '] ' . $name . ' (' . $this->formatRupiahPlain((float) ($row['nominal'] ?? 0)) . ')';
-                unset($row);
+                $sectionTag = '[04 ' . $groupTitle . '] ';
             }
+
+            $submitted = DireksiRequest::itemSubmittedAmount($section, $row);
+            $prevState = DireksiRequest::itemApprovalState($section, $row, $recordStatus);
+            $prevAmount = DireksiRequest::itemApprovedAmount($section, $row, $recordStatus);
+            $label = $sectionTag . $name . ' (' . $this->formatRupiahPlain($submitted) . ')';
+
+            if ($hasCustomAmount) {
+                if ($submitted <= 0.0001 && $parsedCustomAmount > 0.0001) {
+                    throw ValidationException::withMessages([
+                        'approved_amount' => 'Nominal pengajuan bernilai Rp 0.',
+                    ]);
+                }
+                if ($submitted > 0.0001 && $parsedCustomAmount > $submitted + 0.009) {
+                    throw ValidationException::withMessages([
+                        'approved_amount' => 'Nominal tidak boleh melebihi pengajuan (' . $this->formatRupiahPlain($submitted) . ').',
+                    ]);
+                }
+                $nextAmount = round(min($submitted, $parsedCustomAmount), 2);
+                $nextApproved = $nextAmount > 0.0001;
+            } else {
+                $nextApproved = $requestedApproved;
+                $nextAmount = $nextApproved ? $submitted : 0.0;
+            }
+
+            $row['approved'] = $nextApproved;
+            $row['approved_amount'] = $nextAmount;
+            $nextState = DireksiRequest::itemApprovalState($section, $row, 'pending');
+            unset($row);
 
             $direksi->trading_cash_items = $tradingCash;
             $direksi->supplier_debt_items = $supplierDebts;
@@ -989,13 +1138,25 @@ class DireksiRequestController extends Controller
             $direksi->approver_id = $user->id;
             $direksi->approved_at = $metrics['approved_items'] > 0 ? now() : null;
 
-            if ($previous !== $newApproved) {
+            $changed = ($prevState !== $nextState) || (abs($prevAmount - $nextAmount) > 0.009);
+            if ($changed) {
+                if ($nextState === 'full') {
+                    $logAction = 'item_approved';
+                    $logNote = $label . ' -> Approve';
+                } elseif ($nextState === 'partial') {
+                    $logAction = 'item_partial';
+                    $logNote = $label . ' -> Approve Sebagian: ' . $this->formatRupiahPlain($nextAmount);
+                } else {
+                    $logAction = 'item_unapproved';
+                    $logNote = $label . ' -> Batal Approve';
+                }
+
                 $logs = is_array($direksi->approval_logs) ? $direksi->approval_logs : [];
                 $logs[] = [
-                    'action' => $newApproved ? 'item_approved' : 'item_unapproved',
+                    'action' => $logAction,
                     'actor_id' => $user->id,
                     'actor_name' => $user->name,
-                    'notes' => $label . ' -> ' . ($newApproved ? 'ON (Disetujui)' : 'OFF (Belum Disetujui)'),
+                    'notes' => $logNote,
                     'acted_at' => now()->toIso8601String(),
                 ];
                 $direksi->approval_logs = $logs;
@@ -1003,10 +1164,20 @@ class DireksiRequestController extends Controller
 
             $direksi->save();
 
-            return $direksi->fresh(['requester:id,name', 'division:id,name', 'approver:id,name']);
+            return [
+                $direksi->fresh(['requester:id,name', 'division:id,name', 'approver:id,name']),
+                $nextState,
+                $nextAmount,
+            ];
         });
 
-        $message = $newApproved ? 'Item disetujui (ON).' : 'Persetujuan item dimatikan (OFF).';
+        if ($resultState === 'full') {
+            $message = 'Item berhasil di-approve.';
+        } elseif ($resultState === 'partial') {
+            $message = 'Item di-approve sebagian (' . $this->formatRupiahPlain($resultAmount) . ').';
+        } else {
+            $message = 'Approve item dibatalkan.';
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -1049,32 +1220,34 @@ class DireksiRequestController extends Controller
             [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups, $cnItems, $pabrikanItems] = $this->normalizeRecordItems($direksi);
             $changedCount = 0;
 
+            $applyRow = function (string $secKey, array &$row) use ($newApproved, &$changedCount) {
+                $targetAmt = $newApproved ? DireksiRequest::itemSubmittedAmount($secKey, $row) : 0.0;
+                $curApproved = (bool) ($row['approved'] ?? false);
+                $curAmt = round((float) ($row['approved_amount'] ?? 0), 2);
+                if ($curApproved !== $newApproved || abs($curAmt - $targetAmt) > 0.009) {
+                    $row['approved'] = $newApproved;
+                    $row['approved_amount'] = $targetAmt;
+                    $changedCount++;
+                }
+            };
+
             if ($section === 'all' || $section === 'trading_cash') {
                 foreach ($tradingCash as &$row) {
-                    if ((bool) $row['approved'] !== $newApproved) {
-                        $row['approved'] = $newApproved;
-                        $changedCount++;
-                    }
+                    $applyRow('trading_cash', $row);
                 }
                 unset($row);
             }
 
             if ($section === 'all' || $section === 'supplier_debt') {
                 foreach ($supplierDebts as &$row) {
-                    if ((bool) $row['approved'] !== $newApproved) {
-                        $row['approved'] = $newApproved;
-                        $changedCount++;
-                    }
+                    $applyRow('supplier_debt', $row);
                 }
                 unset($row);
             }
 
             if ($section === 'all' || $section === 'expedition_debt') {
                 foreach ($expeditionDebts as &$row) {
-                    if ((bool) $row['approved'] !== $newApproved) {
-                        $row['approved'] = $newApproved;
-                        $changedCount++;
-                    }
+                    $applyRow('expedition_debt', $row);
                 }
                 unset($row);
             }
@@ -1082,10 +1255,7 @@ class DireksiRequestController extends Controller
             if ($section === 'all' || $section === 'operational') {
                 foreach ($operationalGroups as &$group) {
                     foreach ($group['items'] as &$row) {
-                        if ((bool) $row['approved'] !== $newApproved) {
-                            $row['approved'] = $newApproved;
-                            $changedCount++;
-                        }
+                        $applyRow('operational', $row);
                     }
                     unset($row);
                 }
@@ -1094,20 +1264,14 @@ class DireksiRequestController extends Controller
 
             if ($section === 'all' || $section === 'cn') {
                 foreach ($cnItems as &$row) {
-                    if ((bool) $row['approved'] !== $newApproved) {
-                        $row['approved'] = $newApproved;
-                        $changedCount++;
-                    }
+                    $applyRow('cn', $row);
                 }
                 unset($row);
             }
 
             if ($section === 'all' || $section === 'pabrikan') {
                 foreach ($pabrikanItems as &$row) {
-                    if ((bool) $row['approved'] !== $newApproved) {
-                        $row['approved'] = $newApproved;
-                        $changedCount++;
-                    }
+                    $applyRow('pabrikan', $row);
                 }
                 unset($row);
             }
@@ -1130,7 +1294,7 @@ class DireksiRequestController extends Controller
                     'action' => $newApproved ? 'all_approved' : 'all_unapproved',
                     'actor_id' => $user->id,
                     'actor_name' => $user->name,
-                    'notes' => 'Semua item ' . $sectionLabels[$section] . ' (' . $changedCount . ' diubah) -> ' . ($newApproved ? 'ON (Disetujui)' : 'OFF (Belum Disetujui)'),
+                    'notes' => 'Semua item ' . $sectionLabels[$section] . ' (' . $changedCount . ' diubah) -> ' . ($newApproved ? 'Approve' : 'Batal Approve'),
                     'acted_at' => now()->toIso8601String(),
                 ];
                 $direksi->approval_logs = $logs;
@@ -1142,8 +1306,8 @@ class DireksiRequestController extends Controller
         });
 
         $message = $newApproved
-            ? 'Semua item ' . $sectionLabels[$section] . ' disetujui (ON).'
-            : 'Semua item ' . $sectionLabels[$section] . ' dimatikan (OFF).';
+            ? 'Semua item ' . $sectionLabels[$section] . ' berhasil di-approve.'
+            : 'Approve semua item ' . $sectionLabels[$section] . ' dibatalkan.';
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -1153,6 +1317,210 @@ class DireksiRequestController extends Controller
         }
 
         return redirect()->back()->with('success', $message);
+    }
+
+    public function pembanding(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
+        }
+
+        $category = $request->input('category') === DireksiComparison::CATEGORY_CN
+            ? DireksiComparison::CATEGORY_CN
+            : DireksiComparison::CATEGORY_HUTANG;
+        $search = trim((string) $request->input('search', ''));
+        $vendor = trim((string) $request->input('vendor', ''));
+
+        $summary = [
+            'hutang_count' => 0,
+            'hutang_total' => 0.0,
+            'cn_count' => 0,
+            'cn_total' => 0.0,
+        ];
+
+        $aggRows = DireksiComparison::query()
+            ->selectRaw('category, COUNT(*) as cnt, COALESCE(SUM(nilai), 0) as total')
+            ->groupBy('category')
+            ->get();
+
+        foreach ($aggRows as $agg) {
+            if ($agg->category === DireksiComparison::CATEGORY_CN) {
+                $summary['cn_count'] = (int) $agg->cnt;
+                $summary['cn_total'] = round((float) $agg->total, 2);
+            } else {
+                $summary['hutang_count'] = (int) $agg->cnt;
+                $summary['hutang_total'] = round((float) $agg->total, 2);
+            }
+        }
+
+        $query = DireksiComparison::query()->where('category', $category);
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_penyedia', 'like', "%{$search}%")
+                    ->orWhere('no_inv', 'like', "%{$search}%");
+            });
+        }
+
+        if ($vendor !== '') {
+            $query->where('nama_penyedia', $vendor);
+        }
+
+        $filteredTotal = round((float) (clone $query)->sum('nilai'), 2);
+        $comparisons = $query
+            ->orderBy('nama_penyedia')
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->paginate(50)
+            ->withQueryString();
+
+        $vendorOptions = DireksiComparison::query()
+            ->where('category', $category)
+            ->distinct()
+            ->orderBy('nama_penyedia')
+            ->pluck('nama_penyedia')
+            ->filter()
+            ->values()
+            ->all();
+
+        return Inertia::render('Direksi/Pembanding', [
+            'comparisons' => $comparisons,
+            'summary' => $summary,
+            'filteredTotal' => $filteredTotal,
+            'vendorOptions' => $vendorOptions,
+            'vendorSuggestions' => $this->loadComparisonVendorSuggestions(),
+            'filters' => [
+                'category' => $category,
+                'search' => $search,
+                'vendor' => $vendor,
+            ],
+        ]);
+    }
+
+    public function storePembanding(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
+            abort(403, 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
+        }
+
+        $validated = $request->validate([
+            'category' => 'required|in:hutang,cn',
+            'items' => 'required|array|min:1|max:200',
+        ]);
+
+        $category = $validated['category'];
+        $toInsert = [];
+        $now = now();
+
+        foreach ($validated['items'] as $idx => $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $nama = trim((string) ($row['nama_penyedia'] ?? ''));
+            $tanggalRaw = trim((string) ($row['tanggal'] ?? ''));
+            $noInv = trim((string) ($row['no_inv'] ?? ''));
+            $rawNilai = $row['nilai'] ?? '';
+
+            if (preg_match('/^\s*-/', (string) $rawNilai)) {
+                throw ValidationException::withMessages([
+                    "items.{$idx}.nilai" => 'Nilai pada baris ' . ($idx + 1) . ' tidak boleh negatif.',
+                ]);
+            }
+
+            $nilai = $this->parseAmount($rawNilai);
+            $hasContent = $nama !== '' || $tanggalRaw !== '' || $noInv !== '' || $nilai > 0;
+            if (!$hasContent) {
+                continue;
+            }
+
+            if ($nama === '') {
+                throw ValidationException::withMessages([
+                    "items.{$idx}.nama_penyedia" => 'Nama penyedia wajib diisi pada baris ' . ($idx + 1) . '.',
+                ]);
+            }
+
+            $toInsert[] = [
+                'category' => $category,
+                'nama_penyedia' => mb_substr($nama, 0, 255),
+                'tanggal' => $this->normalizeDateOrNull($tanggalRaw),
+                'no_inv' => $noInv !== '' ? mb_substr($noInv, 0, 120) : null,
+                'nilai' => $nilai,
+                'created_by' => $user->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if (empty($toInsert)) {
+            throw ValidationException::withMessages([
+                'items' => 'Isi minimal 1 baris data pembanding.',
+            ]);
+        }
+
+        DB::transaction(function () use ($toInsert) {
+            DireksiComparison::insert($toInsert);
+        });
+
+        return redirect()
+            ->route('direksi.pembanding.index', ['category' => $category])
+            ->with('success', count($toInsert) . ' data pembanding berhasil disimpan.');
+    }
+
+    public function updatePembanding(Request $request, $comparison)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
+            abort(403, 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
+        }
+
+        $record = DireksiComparison::findOrFail($comparison);
+        $validated = $request->validate([
+            'category' => 'required|in:hutang,cn',
+            'nama_penyedia' => 'required|string|max:255',
+            'tanggal' => 'nullable|date',
+            'no_inv' => 'nullable|string|max:120',
+            'nilai' => 'nullable',
+        ], [
+            'nama_penyedia.required' => 'Nama penyedia wajib diisi.',
+        ]);
+
+        $rawNilai = $request->input('nilai', 0);
+        if (preg_match('/^\s*-/', (string) $rawNilai)) {
+            throw ValidationException::withMessages([
+                'nilai' => 'Nilai tidak boleh negatif.',
+            ]);
+        }
+
+        $record->update([
+            'category' => $validated['category'],
+            'nama_penyedia' => trim($validated['nama_penyedia']),
+            'tanggal' => $this->normalizeDateOrNull($validated['tanggal'] ?? null),
+            'no_inv' => trim((string) ($validated['no_inv'] ?? '')) ?: null,
+            'nilai' => $this->parseAmount($rawNilai),
+        ]);
+
+        return redirect()->back()->with('success', 'Data pembanding berhasil diperbarui.');
+    }
+
+    public function destroyPembanding($comparison)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->userHasToggle($user, self::FEATURE_PEMBANDING)) {
+            abort(403, 'Akses ditolak: Sub-menu Data Pembanding dinonaktifkan untuk akun Anda.');
+        }
+
+        $record = DireksiComparison::findOrFail($comparison);
+        $record->delete();
+
+        return redirect()->back()->with('success', 'Data pembanding berhasil dihapus.');
     }
 
     public function destroy($id)
