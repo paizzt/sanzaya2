@@ -13,6 +13,7 @@ class DireksiComparison extends Model
 
     protected $casts = [
         'tanggal' => 'date:Y-m-d',
+        'nilai_inv' => 'float',
         'nilai' => 'float',
     ];
 }

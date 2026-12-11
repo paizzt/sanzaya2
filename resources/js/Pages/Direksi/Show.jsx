@@ -917,9 +917,8 @@ export default function Show({
                                                         openHutangComparisonRow(row);
                                                     }
                                                 }}
-                                                className={`cursor-pointer transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
-                                                    state !== 'none' ? 'bg-white' : 'bg-slate-50'
-                                                }`}
+                                                className={`cursor-pointer transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                                    }`}
                                             >
                                                 <td className="px-4 py-3">
                                                     <div className="font-semibold text-slate-900">
@@ -1018,9 +1017,8 @@ export default function Show({
                                                 openHutangComparisonRow(row);
                                             }
                                         }}
-                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
-                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
-                                        }`}
+                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                            }`}
                                     >
                                         <div className="min-w-0 space-y-0.5">
                                             <p className="text-sm font-bold text-slate-900">
@@ -1322,9 +1320,8 @@ export default function Show({
                                                         openCnComparisonRow(row);
                                                     }
                                                 }}
-                                                className={`cursor-pointer transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
-                                                    state !== 'none' ? 'bg-white' : 'bg-slate-50'
-                                                }`}
+                                                className={`cursor-pointer transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                                    }`}
                                             >
                                                 <td className="px-4 py-3">
                                                     <div className="font-semibold text-slate-900">
@@ -1426,9 +1423,8 @@ export default function Show({
                                                 openCnComparisonRow(row);
                                             }
                                         }}
-                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
-                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
-                                        }`}
+                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                            }`}
                                     >
                                         <div className="min-w-0 space-y-0.5">
                                             <p className="text-sm font-bold text-slate-900">
@@ -1994,11 +1990,19 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
         });
         return Array.from(map.values());
     }, [visibleRows]);
+    const isCn = target?.category === 'cn';
+    const comparisonInvTotal = useMemo(
+        () => round2(visibleRows.reduce((sum, r) => sum + toNumber(r.nilai_inv), 0)),
+        [visibleRows]
+    );
     const comparisonTotal = useMemo(
         () => round2(visibleRows.reduce((sum, r) => sum + toNumber(r.nilai), 0)),
         [visibleRows]
     );
-    const diff = target ? round2(comparisonTotal - toNumber(target.primaryAmount)) : 0;
+    const comparedSubmitted = target
+        ? toNumber(isCn ? target.secondaryAmount : target.primaryAmount)
+        : 0;
+    const diff = target ? round2(comparisonTotal - comparedSubmitted) : 0;
     const isMatched = Math.abs(diff) < 0.01;
 
     return (
@@ -2030,32 +2034,45 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl tabular-nums">
                         <div className="flex items-start justify-between sm:block gap-2">
                             <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
-                                {target.primaryLabel}
+                                {isCn ? target.secondaryLabel : target.primaryLabel}
                             </span>
                             <div className="text-right sm:text-left">
                                 <span className="text-sm font-bold text-slate-900 block">
-                                    {formatRupiah(target.primaryAmount)}
+                                    {formatRupiah(
+                                        isCn ? target.secondaryAmount : target.primaryAmount
+                                    )}
                                 </span>
                                 <span className="text-[11px] text-slate-600 block">
-                                    {target.secondaryLabel}: {formatRupiah(target.secondaryAmount)}
+                                    {isCn ? target.primaryLabel : target.secondaryLabel}:{' '}
+                                    {formatRupiah(
+                                        isCn ? target.primaryAmount : target.secondaryAmount
+                                    )}
                                 </span>
+                            </div>
+                        </div>
+                        <div className="flex items-start justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+                            <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                {isCn ? 'Pembanding CN' : 'Total Pembanding'}
+                            </span>
+                            <div className="text-right sm:text-left">
+                                <span className="text-sm font-bold text-blue-700 block">
+                                    {formatRupiah(comparisonTotal)}
+                                </span>
+                                {isCn && (
+                                    <span className="text-[11px] text-slate-600 block">
+                                        Nilai INV: {formatRupiah(comparisonInvTotal)}
+                                    </span>
+                                )}
                             </div>
                         </div>
                         <div className="flex items-center justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
                             <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
-                                Total Pembanding
-                            </span>
-                            <span className="text-sm font-bold text-blue-700 sm:block">
-                                {formatRupiah(comparisonTotal)}
-                            </span>
-                        </div>
-                        <div className="flex items-center justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
-                            <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
-                                Selisih
+                                {isCn ? 'Selisih CN' : 'Selisih'}
                             </span>
                             <span
-                                className={`text-sm font-bold sm:block ${isMatched ? 'text-emerald-700' : 'text-amber-700'
-                                    }`}
+                                className={`text-sm font-bold sm:block ${
+                                    isMatched ? 'text-emerald-700' : 'text-amber-700'
+                                }`}
                             >
                                 {isMatched
                                     ? 'Cocok'
@@ -2097,14 +2114,29 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                                     <table className="w-full text-left text-xs sm:text-sm">
                                         <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600 sticky top-0">
                                             <tr>
-                                                <th className="px-3.5 py-2.5">Nama Penyedia</th>
-                                                <th className="px-3 py-2.5 whitespace-nowrap">
-                                                    Tanggal
+                                                <th className="px-3.5 py-2.5">
+                                                    {isCn ? 'Nama Outlet' : 'Nama Penyedia'}
                                                 </th>
-                                                <th className="px-3 py-2.5">No. Inv</th>
-                                                <th className="px-3.5 py-2.5 text-right whitespace-nowrap">
-                                                    Nilai
-                                                </th>
+                                                {isCn ? (
+                                                    <>
+                                                        <th className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                                                            Nilai INV
+                                                        </th>
+                                                        <th className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                                                            Nilai CN
+                                                        </th>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <th className="px-3.5 py-2.5 whitespace-nowrap">
+                                                            Tanggal
+                                                        </th>
+                                                        <th className="px-3.5 py-2.5">No. Inv</th>
+                                                        <th className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                                                            Nilai
+                                                        </th>
+                                                    </>
+                                                )}
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white">
@@ -2119,32 +2151,61 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                                                                 {group.name}
                                                             </td>
                                                         )}
-                                                        <td className="px-3.5 py-2.5 text-slate-700 whitespace-nowrap tabular-nums border-b border-slate-200">
-                                                            {row.tanggal
-                                                                ? dayjs(row.tanggal).format('DD MMM YYYY')
-                                                                : '-'}
-                                                        </td>
-                                                        <td className="px-3.5 py-2.5 text-slate-700 tabular-nums border-b border-slate-200">
-                                                            {row.no_inv || '-'}
-                                                        </td>
-                                                        <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums border-b border-slate-200">
-                                                            {formatRupiah(row.nilai)}
-                                                        </td>
+                                                        {isCn ? (
+                                                            <>
+                                                                <td className="px-3.5 py-2.5 text-right text-slate-800 whitespace-nowrap tabular-nums border-b border-slate-200">
+                                                                    {formatRupiah(row.nilai_inv)}
+                                                                </td>
+                                                                <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums border-b border-slate-200">
+                                                                    {formatRupiah(row.nilai)}
+                                                                </td>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <td className="px-3.5 py-2.5 text-slate-700 whitespace-nowrap tabular-nums border-b border-slate-200">
+                                                                    {row.tanggal
+                                                                        ? dayjs(row.tanggal).format('DD MMM YYYY')
+                                                                        : '-'}
+                                                                </td>
+                                                                <td className="px-3.5 py-2.5 text-slate-700 tabular-nums border-b border-slate-200">
+                                                                    {row.no_inv || '-'}
+                                                                </td>
+                                                                <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums border-b border-slate-200">
+                                                                    {formatRupiah(row.nilai)}
+                                                                </td>
+                                                            </>
+                                                        )}
                                                     </tr>
                                                 ))
                                             )}
                                         </tbody>
                                         <tfoot>
                                             <tr className="bg-slate-50 border-t border-slate-300 tabular-nums">
-                                                <td
-                                                    colSpan={3}
-                                                    className="px-3.5 py-2.5 text-right text-xs font-bold uppercase text-slate-700"
-                                                >
-                                                    Total
-                                                </td>
-                                                <td className="px-3.5 py-2.5 text-right font-black text-blue-700 whitespace-nowrap">
-                                                    {formatRupiah(comparisonTotal)}
-                                                </td>
+                                                {isCn ? (
+                                                    <>
+                                                        <td className="px-3.5 py-2.5 text-right text-xs font-bold uppercase text-slate-700">
+                                                            Total
+                                                        </td>
+                                                        <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap">
+                                                            {formatRupiah(comparisonInvTotal)}
+                                                        </td>
+                                                        <td className="px-3.5 py-2.5 text-right font-black text-blue-700 whitespace-nowrap">
+                                                            {formatRupiah(comparisonTotal)}
+                                                        </td>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <td
+                                                            colSpan={3}
+                                                            className="px-3.5 py-2.5 text-right text-xs font-bold uppercase text-slate-700"
+                                                        >
+                                                            Total
+                                                        </td>
+                                                        <td className="px-3.5 py-2.5 text-right font-black text-blue-700 whitespace-nowrap">
+                                                            {formatRupiah(comparisonTotal)}
+                                                        </td>
+                                                    </>
+                                                )}
                                             </tr>
                                         </tfoot>
                                     </table>
@@ -2160,29 +2221,54 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                                                 {group.items.map((row) => (
                                                     <div
                                                         key={row.id}
-                                                        className="px-3.5 py-2.5 flex items-center justify-between gap-2"
+                                                        className="px-3.5 py-2.5 flex items-center justify-between gap-2 tabular-nums"
                                                     >
-                                                        <p className="text-xs text-slate-700 tabular-nums min-w-0 truncate">
-                                                            {row.tanggal
-                                                                ? dayjs(row.tanggal).format('DD MMM YYYY')
-                                                                : '-'}
-                                                            {row.no_inv ? ` · ${row.no_inv}` : ''}
-                                                        </p>
-                                                        <span className="text-xs font-bold text-slate-900 whitespace-nowrap tabular-nums shrink-0">
-                                                            {formatRupiah(row.nilai)}
-                                                        </span>
+                                                        {isCn ? (
+                                                            <>
+                                                                <span className="text-xs text-slate-700 whitespace-nowrap">
+                                                                    INV {formatRupiah(row.nilai_inv)}
+                                                                </span>
+                                                                <span className="text-xs font-bold text-slate-900 whitespace-nowrap">
+                                                                    {formatRupiah(row.nilai)}
+                                                                </span>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <p className="text-xs text-slate-700 min-w-0 truncate">
+                                                                    {row.tanggal
+                                                                        ? dayjs(row.tanggal).format('DD MMM YYYY')
+                                                                        : '-'}
+                                                                    {row.no_inv ? ` · ${row.no_inv}` : ''}
+                                                                </p>
+                                                                <span className="text-xs font-bold text-slate-900 whitespace-nowrap shrink-0">
+                                                                    {formatRupiah(row.nilai)}
+                                                                </span>
+                                                            </>
+                                                        )}
                                                     </div>
                                                 ))}
                                             </div>
                                         </div>
                                     ))}
-                                    <div className="px-3.5 py-2.5 bg-slate-50 flex items-center justify-between tabular-nums">
-                                        <span className="text-xs font-bold uppercase text-slate-700">
-                                            Total
-                                        </span>
-                                        <span className="text-sm font-black text-blue-700">
-                                            {formatRupiah(comparisonTotal)}
-                                        </span>
+                                    <div className="px-3.5 py-2.5 bg-slate-50 space-y-1 tabular-nums">
+                                        {isCn && (
+                                            <div className="flex items-center justify-between text-xs">
+                                                <span className="font-semibold text-slate-600">
+                                                    Total INV
+                                                </span>
+                                                <span className="font-bold text-slate-900">
+                                                    {formatRupiah(comparisonInvTotal)}
+                                                </span>
+                                            </div>
+                                        )}
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-xs font-bold uppercase text-slate-700">
+                                                {isCn ? 'Total CN' : 'Total'}
+                                            </span>
+                                            <span className="text-sm font-black text-blue-700">
+                                                {formatRupiah(comparisonTotal)}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </>
