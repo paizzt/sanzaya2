@@ -26,7 +26,8 @@
         .header-logo-cell {
             width: 21%;
             background-color: #ffffff;
-            border: 1.5px solid #1d4ed8;
+            border: 0.75pt solid #94a3b8;
+            border-bottom: none;
             padding: 6px 10px;
             text-align: center;
             vertical-align: middle;
@@ -38,20 +39,22 @@
             display: inline-block;
         }
         .header-title-cell {
-            background-color: #60a5fa;
+            background-color: #93c5fd;
             color: #000000;
-            border-top: 1.5px solid #1d4ed8;
-            border-bottom: 1.5px solid #1d4ed8;
-            border-left: 1.5px solid #1d4ed8;
+            border-top: 0.75pt solid #94a3b8;
+            border-bottom: none;
+            border-left: 0.75pt solid #94a3b8;
+            border-right: none;
             padding: 9px 12px;
             vertical-align: middle;
         }
         .header-status-cell {
             width: 19%;
-            background-color: #60a5fa;
-            border-top: 1.5px solid #1d4ed8;
-            border-bottom: 1.5px solid #1d4ed8;
-            border-right: 1.5px solid #1d4ed8;
+            background-color: #93c5fd;
+            border-top: 0.75pt solid #94a3b8;
+            border-bottom: none;
+            border-left: none;
+            border-right: 0.75pt solid #94a3b8;
             padding: 9px 12px;
             text-align: right;
             vertical-align: middle;
@@ -70,12 +73,12 @@
             margin: 3px 0 0 0;
         }
         .meta-table td {
-            border: 1px solid #1d4ed8;
+            border: 0.75pt solid #94a3b8;
             padding: 4.5px 8px;
             font-size: 8.2px;
         }
         .meta-label {
-            background-color: #93c5fd;
+            background-color: #dbeafe;
             color: #000000;
             font-weight: bold;
             width: 16%;
@@ -87,9 +90,9 @@
             width: 34%;
         }
         .section-bar {
-            background-color: #60a5fa;
+            background-color: #93c5fd;
             color: #000000;
-            border: 1px solid #1d4ed8;
+            border: 0.75pt solid #94a3b8;
             border-bottom: none;
             font-weight: bold;
             font-size: 8.2px;
@@ -98,9 +101,9 @@
             letter-spacing: 0.2px;
         }
         .data-table th {
-            background-color: #93c5fd;
+            background-color: #dbeafe;
             color: #000000;
-            border: 1px solid #1d4ed8;
+            border: 0.75pt solid #94a3b8;
             padding: 4px 5px;
             font-size: 7.2px;
             font-weight: bold;
@@ -109,7 +112,7 @@
         }
         .data-table td {
             background-color: #ffffff;
-            border: 1px solid #475569;
+            border: 0.75pt solid #94a3b8;
             padding: 3.8px 5px;
             font-size: 7.8px;
             color: #000000;
@@ -139,53 +142,55 @@
             display: inline-block;
             background-color: #047857;
             color: #ffffff;
+            border: none;
             font-weight: bold;
             font-size: 6.3px;
-            padding: 1.5px 4px;
+            padding: 1.5px 5px;
             border-radius: 2px;
         }
         .acc-partial {
             display: inline-block;
             background-color: #1d4ed8;
             color: #ffffff;
+            border: none;
             font-weight: bold;
             font-size: 6.2px;
-            padding: 1.5px 4px;
+            padding: 1.5px 5px;
             border-radius: 2px;
         }
         .acc-off {
             display: inline-block;
             background-color: #e2e8f0;
-            color: #000000;
-            border: 1px solid #475569;
+            color: #0f172a;
+            border: none;
             font-weight: bold;
             font-size: 6.3px;
-            padding: 1px 4px;
+            padding: 1.5px 5px;
             border-radius: 2px;
         }
         .subcat-row td {
-            background-color: #e2e8f0 !important;
+            background-color: #f1f5f9 !important;
             color: #000000;
             font-weight: bold;
             font-size: 7.8px;
             padding: 4px 6px;
             text-align: left;
-            border: 1px solid #475569;
+            border: 0.75pt solid #94a3b8;
         }
         .subtotal-row td {
-            background-color: #93c5fd !important;
+            background-color: #dbeafe !important;
             color: #000000;
             font-weight: bold;
             font-size: 8px;
-            border: 1px solid #1d4ed8;
+            border: 0.75pt solid #94a3b8;
             padding: 4.5px 6px;
         }
         .subtotal-sub td {
-            background-color: #e2e8f0 !important;
+            background-color: #f1f5f9 !important;
             color: #000000;
             font-weight: bold;
             font-size: 7.5px;
-            border: 1px solid #475569;
+            border: 0.75pt solid #94a3b8;
             padding: 3.5px 6px;
         }
         .recap-box {
@@ -193,9 +198,9 @@
             page-break-inside: avoid;
         }
         .recap-header {
-            background-color: #60a5fa;
+            background-color: #93c5fd;
             color: #000000;
-            border: 1px solid #1d4ed8;
+            border: 0.75pt solid #94a3b8;
             border-bottom: none;
             font-weight: bold;
             font-size: 8.5px;
@@ -203,7 +208,7 @@
             letter-spacing: 0.2px;
         }
         .recap-table td {
-            border: 1px solid #1d4ed8;
+            border: 0.75pt solid #94a3b8;
             padding: 5px 8px;
             font-size: 8.5px;
             color: #000000;
@@ -221,27 +226,26 @@
             white-space: nowrap;
         }
         .recap-grand td {
-            background-color: #60a5fa;
+            background-color: #93c5fd;
             color: #000000;
             font-size: 9.2px;
-            border-top: 1.5px solid #1d4ed8;
-            border-bottom: 1.5px solid #1d4ed8;
+            border: 0.75pt solid #94a3b8;
         }
         .sign-table {
             margin-top: 16px;
             page-break-inside: avoid;
         }
         .sign-table th {
-            background-color: #93c5fd;
+            background-color: #dbeafe;
             color: #000000;
-            border: 1px solid #1d4ed8;
+            border: 0.75pt solid #94a3b8;
             padding: 5px;
             font-size: 8px;
             text-align: center;
         }
         .sign-table td {
             background-color: #ffffff;
-            border: 1px solid #475569;
+            border: 0.75pt solid #94a3b8;
             padding: 8px 6px;
             text-align: center;
             vertical-align: middle;
@@ -251,11 +255,11 @@
         .muted { color: #334155; font-style: italic; }
         .status-badge {
             display: inline-block;
-            padding: 3px 8px;
+            padding: 3.5px 9px;
             font-size: 7.4px;
             font-weight: bold;
             color: #ffffff;
-            border: 1px solid #ffffff;
+            border: none;
             border-radius: 3px;
         }
         .footer {
@@ -263,7 +267,7 @@
             bottom: -1.1cm;
             left: 0;
             right: 0;
-            border-top: 1px solid #cbd5e1;
+            border-top: 0.75pt solid #94a3b8;
             padding-top: 4px;
             font-size: 7.4px;
             color: #475569;
