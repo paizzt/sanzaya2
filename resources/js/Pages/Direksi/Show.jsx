@@ -199,28 +199,25 @@ function ItemApprovalControl({
                 className="min-h-[44px] sm:min-h-[38px] px-1.5 inline-flex items-center justify-center gap-2 rounded-lg cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-wait"
             >
                 <span
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 ${
-                        isFull
-                            ? 'bg-emerald-700 border-emerald-800'
-                            : isPartial
-                              ? 'bg-blue-600 border-blue-700'
-                              : 'bg-slate-300 border-slate-500'
-                    }`}
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors duration-150 ${isFull
+                        ? 'bg-emerald-700 border-emerald-800'
+                        : isPartial
+                            ? 'bg-blue-600 border-blue-700'
+                            : 'bg-slate-300 border-slate-500'
+                        }`}
                 >
                     <span
-                        className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 ${
-                            isFull ? 'translate-x-5' : isPartial ? 'translate-x-3' : 'translate-x-1'
-                        }`}
+                        className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-150 ${isFull ? 'translate-x-5' : isPartial ? 'translate-x-3' : 'translate-x-1'
+                            }`}
                     />
                 </span>
                 <span
-                    className={`text-xs w-[58px] text-left whitespace-nowrap ${
-                        isFull
-                            ? 'font-bold text-emerald-700'
-                            : isPartial
-                              ? 'font-bold text-blue-700'
-                              : 'font-semibold text-slate-700'
-                    }`}
+                    className={`text-xs w-[58px] text-left whitespace-nowrap ${isFull
+                        ? 'font-bold text-emerald-700'
+                        : isPartial
+                            ? 'font-bold text-blue-700'
+                            : 'font-semibold text-slate-700'
+                        }`}
                 >
                     {isFull ? 'Approve' : isPartial ? 'Sebagian' : 'Belum'}
                 </span>
@@ -230,11 +227,10 @@ function ItemApprovalControl({
                     type="button"
                     disabled={disabled}
                     onClick={onOpenPartial}
-                    className={`min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 ${
-                        isPartial
-                            ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
-                            : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
-                    }`}
+                    className={`min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 ${isPartial
+                        ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
+                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                        }`}
                 >
                     Sebagian
                 </button>
@@ -298,11 +294,10 @@ function ComparisonChip({ count, onClick }) {
                 e.stopPropagation();
                 onClick();
             }}
-            className={`mt-1.5 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold border inline-flex items-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
-                count > 0
-                    ? 'bg-white border-blue-600 text-blue-700 hover:bg-slate-100'
-                    : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
-            }`}
+            className={`mt-1.5 min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold border inline-flex items-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${count > 0
+                ? 'bg-white border-blue-600 text-blue-700 hover:bg-slate-100'
+                : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
+                }`}
         >
             <span>{count > 0 ? `Pembanding (${count})` : 'Pembanding'}</span>
         </button>
@@ -352,10 +347,10 @@ export default function Show({
         currentAuth?.can_download_pdf !== undefined
             ? Boolean(currentAuth.can_download_pdf)
             : currentAuth?.active_feature_names
-              ? currentAuth.active_feature_names.some(
+                ? currentAuth.active_feature_names.some(
                     (n) => typeof n === 'string' && n.toLowerCase().trim() === 'unduh pdf'
                 )
-              : true;
+                : true;
 
     const metrics = useMemo(() => computeDireksiRecordMetrics(record), [record]);
     const sec = metrics.sections;
@@ -632,9 +627,8 @@ export default function Show({
                                     Sisa Saldo
                                 </span>
                                 <span
-                                    className={`text-sm sm:text-base font-bold sm:block ${
-                                        isDeficit ? 'text-red-700' : 'text-emerald-700'
-                                    }`}
+                                    className={`text-sm sm:text-base font-bold sm:block ${isDeficit ? 'text-red-700' : 'text-emerald-700'
+                                        }`}
                                 >
                                     {formatRupiah(metrics.approved_remaining_balance)}
                                 </span>
@@ -644,11 +638,10 @@ export default function Show({
                             <button
                                 type="button"
                                 onClick={() => handleToggleSection('all', !allItemsFull)}
-                                className={`w-full sm:w-auto min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                                    allItemsFull
-                                        ? 'bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300'
-                                        : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                                }`}
+                                className={`w-full sm:w-auto min-h-[44px] px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${allItemsFull
+                                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300'
+                                    : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                                    }`}
                             >
                                 {allItemsFull ? 'Batalkan Semua' : 'Approve Semua'}
                             </button>
@@ -747,8 +740,8 @@ export default function Show({
                                                 <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
                                                     {row.tanggal_pengajuan
                                                         ? dayjs(row.tanggal_pengajuan).format(
-                                                              'DD MMM YYYY'
-                                                          )
+                                                            'DD MMM YYYY'
+                                                        )
                                                         : '-'}
                                                 </td>
                                                 <td className="px-3 py-3 text-right text-xs text-slate-800 whitespace-nowrap tabular-nums">
@@ -811,9 +804,8 @@ export default function Show({
                                 return (
                                     <div
                                         key={i}
-                                        className={`p-4 flex items-center justify-between gap-3 ${
-                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
-                                        }`}
+                                        className={`p-4 flex items-center justify-between gap-3 ${state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                            }`}
                                     >
                                         <div className="min-w-0 space-y-0.5">
                                             <p className="text-sm font-bold text-slate-900 leading-snug">
@@ -948,11 +940,10 @@ export default function Show({
                                                     )}
                                                 </td>
                                                 <td
-                                                    className={`px-3 py-3 text-right text-xs whitespace-nowrap tabular-nums ${
-                                                        state !== 'none'
-                                                            ? 'text-slate-700'
-                                                            : 'text-slate-600 line-through'
-                                                    }`}
+                                                    className={`px-3 py-3 text-right text-xs whitespace-nowrap tabular-nums ${state !== 'none'
+                                                        ? 'text-slate-700'
+                                                        : 'text-slate-600 line-through'
+                                                        }`}
                                                 >
                                                     {formatRupiah(row.total_hutang)}
                                                 </td>
@@ -1112,9 +1103,8 @@ export default function Show({
                                 return (
                                     <div
                                         key={i}
-                                        className={`px-4 py-3 flex items-center justify-between gap-3 ${
-                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
-                                        }`}
+                                        className={`px-4 py-3 flex items-center justify-between gap-3 ${state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                            }`}
                                     >
                                         <div className="min-w-0">
                                             <p className="text-sm font-semibold text-slate-900">
@@ -1205,11 +1195,10 @@ export default function Show({
                                             return (
                                                 <div
                                                     key={rIdx}
-                                                    className={`px-4 py-3 flex items-center justify-between gap-3 ${
-                                                        state !== 'none'
-                                                            ? 'bg-white'
-                                                            : 'bg-slate-50'
-                                                    }`}
+                                                    className={`px-4 py-3 flex items-center justify-between gap-3 ${state !== 'none'
+                                                        ? 'bg-white'
+                                                        : 'bg-slate-50'
+                                                        }`}
                                                 >
                                                     <div className="min-w-0 space-y-0.5">
                                                         <p className="text-sm font-semibold text-slate-900">
@@ -1356,8 +1345,8 @@ export default function Show({
                                                 <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
                                                     {row.tanggal_bayar
                                                         ? dayjs(row.tanggal_bayar).format(
-                                                              'DD MMM YYYY'
-                                                          )
+                                                            'DD MMM YYYY'
+                                                        )
                                                         : '-'}
                                                 </td>
                                                 <td className="px-3 py-3 text-center">
@@ -1366,11 +1355,10 @@ export default function Show({
                                                     </span>
                                                 </td>
                                                 <td
-                                                    className={`px-3 py-3 text-right text-xs whitespace-nowrap tabular-nums ${
-                                                        state !== 'none'
-                                                            ? 'text-slate-700'
-                                                            : 'text-slate-600 line-through'
-                                                    }`}
+                                                    className={`px-3 py-3 text-right text-xs whitespace-nowrap tabular-nums ${state !== 'none'
+                                                        ? 'text-slate-700'
+                                                        : 'text-slate-600 line-through'
+                                                        }`}
                                                 >
                                                     {formatRupiah(row.nilai_inv)}
                                                 </td>
@@ -1548,20 +1536,20 @@ export default function Show({
                                                 ? dpNum <= 0.0001
                                                     ? 'full'
                                                     : appDp <= 0.0001
-                                                      ? 'none'
-                                                      : appDp + 0.009 < dpNum
-                                                        ? 'partial'
-                                                        : 'full'
+                                                        ? 'none'
+                                                        : appDp + 0.009 < dpNum
+                                                            ? 'partial'
+                                                            : 'full'
                                                 : state;
                                         const pelState =
                                             state === 'partial'
                                                 ? pelNum <= 0.0001
                                                     ? 'full'
                                                     : appPel <= 0.0001
-                                                      ? 'none'
-                                                      : appPel + 0.009 < pelNum
-                                                        ? 'partial'
-                                                        : 'full'
+                                                        ? 'none'
+                                                        : appPel + 0.009 < pelNum
+                                                            ? 'partial'
+                                                            : 'full'
                                                 : state;
                                         const itemLabel = row.penyedia || `Pabrikan ${i + 1}`;
                                         return (
@@ -1635,9 +1623,8 @@ export default function Show({
                                 return (
                                     <div
                                         key={i}
-                                        className={`p-4 flex items-center justify-between gap-3 ${
-                                            state !== 'none' ? 'bg-white' : 'bg-slate-50'
-                                        }`}
+                                        className={`p-4 flex items-center justify-between gap-3 ${state !== 'none' ? 'bg-white' : 'bg-slate-50'
+                                            }`}
                                     >
                                         <div className="min-w-0 space-y-0.5">
                                             <p className="text-sm font-bold text-slate-900">
@@ -1784,9 +1771,8 @@ export default function Show({
                                         Sisa Saldo
                                     </span>
                                     <span
-                                        className={`text-xs sm:text-base font-bold whitespace-nowrap ${
-                                            isDeficit ? 'text-red-700' : 'text-emerald-700'
-                                        }`}
+                                        className={`text-xs sm:text-base font-bold whitespace-nowrap ${isDeficit ? 'text-red-700' : 'text-emerald-700'
+                                            }`}
                                     >
                                         {formatRupiah(metrics.approved_remaining_balance)}
                                     </span>
@@ -1856,11 +1842,10 @@ function SectionHeader({
                     <button
                         type="button"
                         onClick={() => onToggleAll(!allFull)}
-                        className={`min-h-[44px] sm:min-h-[38px] px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                            allFull
-                                ? 'bg-white hover:bg-slate-200 text-slate-800 border border-slate-300'
-                                : 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                        }`}
+                        className={`min-h-[44px] sm:min-h-[38px] px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${allFull
+                            ? 'bg-white hover:bg-slate-200 text-slate-800 border border-slate-300'
+                            : 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                            }`}
                     >
                         {allFull ? 'Batalkan Semua' : 'Approve Semua'}
                     </button>
@@ -1997,6 +1982,18 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
     }, [target, allRows]);
 
     const visibleRows = target?.mode === 'section' || scope === 'all' ? allRows : matchedRows;
+    const groupedRows = useMemo(() => {
+        const map = new Map();
+        visibleRows.forEach((row) => {
+            const label = String(row?.nama_penyedia || '-').trim() || '-';
+            const key = label.toLowerCase();
+            if (!map.has(key)) {
+                map.set(key, { key, name: label, items: [] });
+            }
+            map.get(key).items.push(row);
+        });
+        return Array.from(map.values());
+    }, [visibleRows]);
     const comparisonTotal = useMemo(
         () => round2(visibleRows.reduce((sum, r) => sum + toNumber(r.nilai), 0)),
         [visibleRows]
@@ -2057,9 +2054,8 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                                 Selisih
                             </span>
                             <span
-                                className={`text-sm font-bold sm:block ${
-                                    isMatched ? 'text-emerald-700' : 'text-amber-700'
-                                }`}
+                                className={`text-sm font-bold sm:block ${isMatched ? 'text-emerald-700' : 'text-amber-700'
+                                    }`}
                             >
                                 {isMatched
                                     ? 'Cocok'
@@ -2073,22 +2069,20 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                             <button
                                 type="button"
                                 onClick={() => setScope('matched')}
-                                className={`min-h-[40px] sm:min-h-[36px] px-3.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
-                                    scope === 'matched'
-                                        ? 'bg-blue-600 text-white'
-                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                }`}
+                                className={`min-h-[40px] sm:min-h-[36px] px-3.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer tabular-nums ${scope === 'matched'
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                    }`}
                             >
                                 Terkait ({matchedRows.length})
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setScope('all')}
-                                className={`min-h-[40px] sm:min-h-[36px] px-3.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
-                                    scope === 'all'
-                                        ? 'bg-blue-600 text-white'
-                                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                }`}
+                                className={`min-h-[40px] sm:min-h-[36px] px-3.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer tabular-nums ${scope === 'all'
+                                    ? 'bg-blue-600 text-white'
+                                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                    }`}
                             >
                                 Semua ({allRows.length})
                             </button>
@@ -2113,27 +2107,32 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                                                 </th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-slate-200 bg-white">
-                                            {visibleRows.map((row) => (
-                                                <tr key={row.id}>
-                                                    <td className="px-3.5 py-2.5 font-semibold text-slate-900">
-                                                        {row.nama_penyedia}
-                                                    </td>
-                                                    <td className="px-3 py-2.5 text-slate-700 whitespace-nowrap tabular-nums">
-                                                        {row.tanggal
-                                                            ? dayjs(row.tanggal).format(
-                                                                  'DD MMM YYYY'
-                                                              )
-                                                            : '-'}
-                                                    </td>
-                                                    <td className="px-3 py-2.5 text-slate-700 tabular-nums">
-                                                        {row.no_inv || '-'}
-                                                    </td>
-                                                    <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">
-                                                        {formatRupiah(row.nilai)}
-                                                    </td>
-                                                </tr>
-                                            ))}
+                                        <tbody className="bg-white">
+                                            {groupedRows.map((group) =>
+                                                group.items.map((row, idx) => (
+                                                    <tr key={row.id}>
+                                                        {idx === 0 && (
+                                                            <td
+                                                                rowSpan={group.items.length}
+                                                                className="px-3.5 py-2.5 font-semibold text-slate-900 align-top border-b border-r border-slate-200 bg-white"
+                                                            >
+                                                                {group.name}
+                                                            </td>
+                                                        )}
+                                                        <td className="px-3.5 py-2.5 text-slate-700 whitespace-nowrap tabular-nums border-b border-slate-200">
+                                                            {row.tanggal
+                                                                ? dayjs(row.tanggal).format('DD MMM YYYY')
+                                                                : '-'}
+                                                        </td>
+                                                        <td className="px-3.5 py-2.5 text-slate-700 tabular-nums border-b border-slate-200">
+                                                            {row.no_inv || '-'}
+                                                        </td>
+                                                        <td className="px-3.5 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums border-b border-slate-200">
+                                                            {formatRupiah(row.nilai)}
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                            )}
                                         </tbody>
                                         <tfoot>
                                             <tr className="bg-slate-50 border-t border-slate-300 tabular-nums">
@@ -2152,25 +2151,29 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                                 </div>
 
                                 <div className="block sm:hidden divide-y divide-slate-200 bg-white">
-                                    {visibleRows.map((row) => (
-                                        <div
-                                            key={row.id}
-                                            className="p-3.5 flex items-start justify-between gap-2"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="text-sm font-bold text-slate-900 leading-snug">
-                                                    {row.nama_penyedia}
-                                                </p>
-                                                <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
-                                                    {row.tanggal
-                                                        ? dayjs(row.tanggal).format('DD MMM YYYY')
-                                                        : '-'}
-                                                    {row.no_inv ? ` · ${row.no_inv}` : ''}
-                                                </p>
+                                    {groupedRows.map((group) => (
+                                        <div key={group.key}>
+                                            <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-900">
+                                                {group.name}
                                             </div>
-                                            <span className="text-xs font-bold text-slate-900 whitespace-nowrap tabular-nums">
-                                                {formatRupiah(row.nilai)}
-                                            </span>
+                                            <div className="divide-y divide-slate-200">
+                                                {group.items.map((row) => (
+                                                    <div
+                                                        key={row.id}
+                                                        className="px-3.5 py-2.5 flex items-center justify-between gap-2"
+                                                    >
+                                                        <p className="text-xs text-slate-700 tabular-nums min-w-0 truncate">
+                                                            {row.tanggal
+                                                                ? dayjs(row.tanggal).format('DD MMM YYYY')
+                                                                : '-'}
+                                                            {row.no_inv ? ` · ${row.no_inv}` : ''}
+                                                        </p>
+                                                        <span className="text-xs font-bold text-slate-900 whitespace-nowrap tabular-nums shrink-0">
+                                                            {formatRupiah(row.nilai)}
+                                                        </span>
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </div>
                                     ))}
                                     <div className="px-3.5 py-2.5 bg-slate-50 flex items-center justify-between tabular-nums">
@@ -2187,8 +2190,8 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                             <div className="py-8 px-4 text-center bg-slate-50 space-y-2.5">
                                 <p className="text-sm font-semibold text-slate-800">
                                     {target.mode === 'row' &&
-                                    scope === 'matched' &&
-                                    allRows.length > 0
+                                        scope === 'matched' &&
+                                        allRows.length > 0
                                         ? 'Belum ada data pembanding terkait'
                                         : 'Belum ada data pembanding'}
                                 </p>
