@@ -1561,6 +1561,45 @@ class DireksiRequestController extends Controller
             ->with('success', 'Pengajuan anggaran berhasil dihapus.');
     }
 
+    private function flattenLogoToSolidWhite(string $dataUri): string
+    {
+        if ($dataUri === '' || !str_starts_with($dataUri, 'data:image/') || !function_exists('imagecreatefromstring')) {
+            return $dataUri;
+        }
+
+        $commaPos = strpos($dataUri, ',');
+        if ($commaPos === false) {
+            return $dataUri;
+        }
+
+        $raw = base64_decode(substr($dataUri, $commaPos + 1), true);
+        if ($raw === false || $raw === '') {
+            return $dataUri;
+        }
+
+        $src = @imagecreatefromstring($raw);
+        if ($src === false) {
+            return $dataUri;
+        }
+
+        $w = imagesx($src);
+        $h = imagesy($src);
+        $dst = imagecreatetruecolor($w, $h);
+        $white = imagecolorallocate($dst, 255, 255, 255);
+        imagealphablending($dst, true);
+        imagesavealpha($dst, false);
+        imagefilledrectangle($dst, 0, 0, $w, $h, $white);
+        imagecopy($dst, $src, 0, 0, 0, 0, $w, $h);
+
+        ob_start();
+        imagepng($dst, null, 6);
+        $out = ob_get_clean();
+        imagedestroy($src);
+        imagedestroy($dst);
+
+        return !empty($out) ? 'data:image/png;base64,' . base64_encode($out) : $dataUri;
+    }
+
     public function downloadPdf(Request $request, $id)
     {
         $this->ensureSchemaAndToggle();
@@ -1578,12 +1617,17 @@ class DireksiRequestController extends Controller
         $company = null;
         $logoSrc = '';
         try {
-            $company = Company::where('name', $direksi->company_name)->first();
+            $company = Company::whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim((string) $direksi->company_name))])->first();
             if ($company && !empty($company->logo)) {
-                $logoSrc = PdfImageHelper::toPdfSrc($company->logo, 360);
+                $logoSrc = PdfImageHelper::toPdfSrc($company->logo, 400);
             }
         } catch (\Throwable $e) {
         }
+
+        if ($logoSrc === '' && is_file(public_path('img/logo.png'))) {
+            $logoSrc = PdfImageHelper::toPdfSrc(public_path('img/logo.png'), 400);
+        }
+        $logoSrc = $this->flattenLogoToSolidWhite($logoSrc);
 
         $qrUrl = url('/direksi/' . $direksi->id);
         $qrCode = base64_encode(QrCode::format('svg')->size(90)->generate($qrUrl));

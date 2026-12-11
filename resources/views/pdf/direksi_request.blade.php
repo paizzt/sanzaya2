@@ -10,7 +10,8 @@
         body {
             font-family: DejaVu Sans, Arial, Helvetica, sans-serif;
             font-size: 8.2px;
-            color: #0f172a;
+            color: #000000;
+            background-color: #ffffff;
             margin: 0;
             padding: 0;
         }
@@ -18,45 +19,77 @@
             width: 100%;
             border-collapse: collapse;
         }
-        .doc-banner {
-            background-color: #bfdbfe;
-            color: #0f172a;
-            border: 1px solid #93c5fd;
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .header-logo-cell {
+            width: 21%;
+            background-color: #ffffff;
+            border: 1.5px solid #1d4ed8;
+            padding: 6px 10px;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .header-logo-img {
+            max-height: 38px;
+            max-width: 150px;
+            background-color: #ffffff;
+            display: inline-block;
+        }
+        .header-title-cell {
+            background-color: #60a5fa;
+            color: #000000;
+            border-top: 1.5px solid #1d4ed8;
+            border-bottom: 1.5px solid #1d4ed8;
+            border-left: 1.5px solid #1d4ed8;
             padding: 9px 12px;
+            vertical-align: middle;
+        }
+        .header-status-cell {
+            width: 19%;
+            background-color: #60a5fa;
+            border-top: 1.5px solid #1d4ed8;
+            border-bottom: 1.5px solid #1d4ed8;
+            border-right: 1.5px solid #1d4ed8;
+            padding: 9px 12px;
+            text-align: right;
+            vertical-align: middle;
         }
         .doc-title {
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: bold;
-            color: #0f172a;
+            color: #000000;
             margin: 0;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.25px;
         }
         .doc-subtitle {
-            font-size: 7.8px;
-            color: #1e293b;
-            margin: 2px 0 0 0;
+            font-size: 7.4px;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 3px 0 0 0;
         }
         .meta-table td {
-            border: 1px solid #93c5fd;
+            border: 1px solid #1d4ed8;
             padding: 4.5px 8px;
             font-size: 8.2px;
         }
         .meta-label {
-            background-color: #dbeafe;
-            color: #0f172a;
+            background-color: #93c5fd;
+            color: #000000;
             font-weight: bold;
             width: 16%;
         }
         .meta-val {
             background-color: #ffffff;
-            color: #0f172a;
+            color: #000000;
             font-weight: bold;
             width: 34%;
         }
         .section-bar {
-            background-color: #bfdbfe;
-            color: #0f172a;
-            border: 1px solid #93c5fd;
+            background-color: #60a5fa;
+            color: #000000;
+            border: 1px solid #1d4ed8;
             border-bottom: none;
             font-weight: bold;
             font-size: 8.2px;
@@ -65,9 +98,9 @@
             letter-spacing: 0.2px;
         }
         .data-table th {
-            background-color: #dbeafe;
-            color: #0f172a;
-            border: 1px solid #93c5fd;
+            background-color: #93c5fd;
+            color: #000000;
+            border: 1px solid #1d4ed8;
             padding: 4px 5px;
             font-size: 7.2px;
             font-weight: bold;
@@ -75,19 +108,20 @@
             text-align: center;
         }
         .data-table td {
-            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            border: 1px solid #475569;
             padding: 3.8px 5px;
             font-size: 7.8px;
-            color: #0f172a;
+            color: #000000;
             vertical-align: top;
         }
         .data-table tr.row-off td {
-            background-color: #f8fafc;
-            color: #334155;
+            background-color: #ffffff;
+            color: #1e293b;
         }
         .amt-off {
             text-decoration: line-through;
-            color: #64748b;
+            color: #334155;
         }
         .amt-partial {
             display: block;
@@ -97,7 +131,7 @@
         .amt-strike {
             display: block;
             text-decoration: line-through;
-            color: #64748b;
+            color: #334155;
             font-size: 6.8px;
             font-weight: normal;
         }
@@ -112,7 +146,7 @@
         }
         .acc-partial {
             display: inline-block;
-            background-color: #2563eb;
+            background-color: #1d4ed8;
             color: #ffffff;
             font-weight: bold;
             font-size: 6.2px;
@@ -122,35 +156,36 @@
         .acc-off {
             display: inline-block;
             background-color: #e2e8f0;
-            color: #334155;
+            color: #000000;
+            border: 1px solid #475569;
             font-weight: bold;
             font-size: 6.3px;
-            padding: 1.5px 4px;
+            padding: 1px 4px;
             border-radius: 2px;
         }
         .subcat-row td {
-            background-color: #f1f5f9 !important;
-            color: #0f172a;
+            background-color: #e2e8f0 !important;
+            color: #000000;
             font-weight: bold;
             font-size: 7.8px;
             padding: 4px 6px;
             text-align: left;
-            border: 1px solid #94a3b8;
+            border: 1px solid #475569;
         }
         .subtotal-row td {
-            background-color: #dbeafe !important;
-            color: #0f172a;
+            background-color: #93c5fd !important;
+            color: #000000;
             font-weight: bold;
             font-size: 8px;
-            border: 1px solid #93c5fd;
+            border: 1px solid #1d4ed8;
             padding: 4.5px 6px;
         }
         .subtotal-sub td {
-            background-color: #f8fafc !important;
-            color: #0f172a;
+            background-color: #e2e8f0 !important;
+            color: #000000;
             font-weight: bold;
             font-size: 7.5px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #475569;
             padding: 3.5px 6px;
         }
         .recap-box {
@@ -158,9 +193,9 @@
             page-break-inside: avoid;
         }
         .recap-header {
-            background-color: #bfdbfe;
-            color: #0f172a;
-            border: 1px solid #93c5fd;
+            background-color: #60a5fa;
+            color: #000000;
+            border: 1px solid #1d4ed8;
             border-bottom: none;
             font-weight: bold;
             font-size: 8.5px;
@@ -168,56 +203,59 @@
             letter-spacing: 0.2px;
         }
         .recap-table td {
-            border: 1px solid #93c5fd;
+            border: 1px solid #1d4ed8;
             padding: 5px 8px;
             font-size: 8.5px;
-            color: #0f172a;
+            color: #000000;
         }
         .recap-label {
             font-weight: bold;
-            background-color: #f8fafc;
+            background-color: #ffffff;
             width: 72%;
         }
         .recap-val {
             text-align: right;
             font-weight: bold;
+            background-color: #ffffff;
             width: 28%;
             white-space: nowrap;
         }
         .recap-grand td {
-            background-color: #dbeafe;
-            color: #0f172a;
+            background-color: #60a5fa;
+            color: #000000;
             font-size: 9.2px;
-            border-top: 1.5px solid #2563eb;
-            border-bottom: 1.5px solid #2563eb;
+            border-top: 1.5px solid #1d4ed8;
+            border-bottom: 1.5px solid #1d4ed8;
         }
         .sign-table {
             margin-top: 16px;
             page-break-inside: avoid;
         }
         .sign-table th {
-            background-color: #dbeafe;
-            color: #0f172a;
-            border: 1px solid #93c5fd;
+            background-color: #93c5fd;
+            color: #000000;
+            border: 1px solid #1d4ed8;
             padding: 5px;
             font-size: 8px;
             text-align: center;
         }
         .sign-table td {
-            border: 1px solid #94a3b8;
+            background-color: #ffffff;
+            border: 1px solid #475569;
             padding: 8px 6px;
             text-align: center;
             vertical-align: middle;
         }
         .text-right { text-align: right !important; white-space: nowrap; }
         .text-center { text-align: center !important; }
-        .muted { color: #64748b; font-style: italic; }
+        .muted { color: #334155; font-style: italic; }
         .status-badge {
             display: inline-block;
-            padding: 2.5px 7px;
+            padding: 3px 8px;
             font-size: 7.4px;
             font-weight: bold;
             color: #ffffff;
+            border: 1px solid #ffffff;
             border-radius: 3px;
         }
         .footer {
@@ -253,10 +291,11 @@
         $partialItems = (int) ($m['partial_items'] ?? 0);
         $statusMap = [
             'approved' => ['APPROVE SEMUA', '#047857'],
-            'partial' => ['APPROVE SEBAGIAN (' . $m['approved_items'] . '/' . $m['total_items'] . ')', '#2563eb'],
+            'partial' => ['APPROVE SEBAGIAN (' . $m['approved_items'] . '/' . $m['total_items'] . ')', '#1d4ed8'],
             'pending' => ['BELUM APPROVE', '#b45309'],
         ];
         [$statusLabel, $statusColor] = $statusMap[$m['derived_status']] ?? ['BELUM APPROVE', '#b45309'];
+        $resolvedLogo = !empty($logoSrc) ? $logoSrc : '';
         $tradingCash = is_array($direksi->trading_cash_items) ? $direksi->trading_cash_items : [];
         $supplierDebts = is_array($direksi->supplier_debt_items) ? $direksi->supplier_debt_items : [];
         $expeditionDebts = is_array($direksi->expedition_debt_items) ? $direksi->expedition_debt_items : [];
@@ -274,19 +313,27 @@
         </table>
     </div>
 
-    <div class="doc-banner">
-        <table>
-            <tr>
-                <td style="width: 75%; vertical-align: middle;">
+    <table class="header-table">
+        <tr>
+            @if(!empty($resolvedLogo))
+                <td class="header-logo-cell">
+                    <img src="{{ $resolvedLogo }}" class="header-logo-img" alt="Logo {{ $direksi->company_name }}" />
+                </td>
+                <td class="header-title-cell" style="width: 60%; border-left: none;">
                     <p class="doc-title">PENGAJUAN KEBUTUHAN ANGGARAN | {{ strtoupper($direksi->company_name) }}</p>
                     <p class="doc-subtitle">TRADING CASH / HUTANG PENYEDIA / EKSPEDISI / OPERASIONAL / PENGAJUAN CN / PABRIKAN</p>
                 </td>
-                <td style="width: 25%; text-align: right; vertical-align: middle;">
-                    <span class="status-badge" style="background-color: {{ $statusColor }};">{{ $statusLabel }}</span>
+            @else
+                <td class="header-title-cell" style="width: 81%;">
+                    <p class="doc-title">PENGAJUAN KEBUTUHAN ANGGARAN | {{ strtoupper($direksi->company_name) }}</p>
+                    <p class="doc-subtitle">TRADING CASH / HUTANG PENYEDIA / EKSPEDISI / OPERASIONAL / PENGAJUAN CN / PABRIKAN</p>
                 </td>
-            </tr>
-        </table>
-    </div>
+            @endif
+            <td class="header-status-cell">
+                <span class="status-badge" style="background-color: {{ $statusColor }};">{{ $statusLabel }}</span>
+            </td>
+        </tr>
+    </table>
 
     <table class="meta-table">
         <tr>
