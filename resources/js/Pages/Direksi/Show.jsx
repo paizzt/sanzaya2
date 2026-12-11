@@ -878,8 +878,8 @@ export default function Show({
                             stats={sec.supplier_debt}
                             canToggle={canToggleApproval}
                             onToggleAll={(val) => handleToggleSection('supplier_debt', val)}
-                            comparisonCount={hutangComparisons.length}
-                            onOpenComparison={openHutangComparisonSection}
+                            comparisonCount={isRiwayat ? null : hutangComparisons.length}
+                            onOpenComparison={isRiwayat ? null : openHutangComparisonSection}
                         />
                         <div className="hidden md:block overflow-x-auto">
                             <table className="w-full text-left text-sm">
@@ -914,8 +914,18 @@ export default function Show({
                                         return (
                                             <tr
                                                 key={i}
+                                                tabIndex={0}
                                                 onClick={() => openHutangComparisonRow(row)}
-                                                className={`cursor-pointer transition-colors hover:bg-slate-100 ${
+                                                onKeyDown={(e) => {
+                                                    if (
+                                                        e.target === e.currentTarget &&
+                                                        (e.key === 'Enter' || e.key === ' ')
+                                                    ) {
+                                                        e.preventDefault();
+                                                        openHutangComparisonRow(row);
+                                                    }
+                                                }}
+                                                className={`cursor-pointer transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
                                                     state !== 'none' ? 'bg-white' : 'bg-slate-50'
                                                 }`}
                                             >
@@ -928,10 +938,14 @@ export default function Show({
                                                             {row.keterangan}
                                                         </div>
                                                     )}
-                                                    <ComparisonChip
-                                                        count={matchCount}
-                                                        onClick={() => openHutangComparisonRow(row)}
-                                                    />
+                                                    {!isRiwayat && (
+                                                        <ComparisonChip
+                                                            count={matchCount}
+                                                            onClick={() =>
+                                                                openHutangComparisonRow(row)
+                                                            }
+                                                        />
+                                                    )}
                                                 </td>
                                                 <td
                                                     className={`px-3 py-3 text-right text-xs whitespace-nowrap tabular-nums ${
@@ -1002,8 +1016,18 @@ export default function Show({
                                 return (
                                     <div
                                         key={i}
+                                        tabIndex={0}
                                         onClick={() => openHutangComparisonRow(row)}
-                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 ${
+                                        onKeyDown={(e) => {
+                                            if (
+                                                e.target === e.currentTarget &&
+                                                (e.key === 'Enter' || e.key === ' ')
+                                            ) {
+                                                e.preventDefault();
+                                                openHutangComparisonRow(row);
+                                            }
+                                        }}
+                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
                                             state !== 'none' ? 'bg-white' : 'bg-slate-50'
                                         }`}
                                     >
@@ -1022,10 +1046,12 @@ export default function Show({
                                                     state={state}
                                                 />
                                             </div>
-                                            <ComparisonChip
-                                                count={matchCount}
-                                                onClick={() => openHutangComparisonRow(row)}
-                                            />
+                                            {!isRiwayat && (
+                                                <ComparisonChip
+                                                    count={matchCount}
+                                                    onClick={() => openHutangComparisonRow(row)}
+                                                />
+                                            )}
                                         </div>
                                         <div
                                             className="shrink-0"
@@ -1261,8 +1287,8 @@ export default function Show({
                             stats={sec.cn}
                             canToggle={canToggleApproval}
                             onToggleAll={(val) => handleToggleSection('cn', val)}
-                            comparisonCount={cnComparisons.length}
-                            onOpenComparison={openCnComparisonSection}
+                            comparisonCount={isRiwayat ? null : cnComparisons.length}
+                            onOpenComparison={isRiwayat ? null : openCnComparisonSection}
                         />
                         <div className="hidden lg:block overflow-x-auto">
                             <table className="w-full text-left text-sm">
@@ -1296,8 +1322,18 @@ export default function Show({
                                         return (
                                             <tr
                                                 key={i}
+                                                tabIndex={0}
                                                 onClick={() => openCnComparisonRow(row)}
-                                                className={`cursor-pointer transition-colors hover:bg-slate-100 ${
+                                                onKeyDown={(e) => {
+                                                    if (
+                                                        e.target === e.currentTarget &&
+                                                        (e.key === 'Enter' || e.key === ' ')
+                                                    ) {
+                                                        e.preventDefault();
+                                                        openCnComparisonRow(row);
+                                                    }
+                                                }}
+                                                className={`cursor-pointer transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
                                                     state !== 'none' ? 'bg-white' : 'bg-slate-50'
                                                 }`}
                                             >
@@ -1310,10 +1346,12 @@ export default function Show({
                                                             {row.keterangan}
                                                         </div>
                                                     )}
-                                                    <ComparisonChip
-                                                        count={matchCount}
-                                                        onClick={() => openCnComparisonRow(row)}
-                                                    />
+                                                    {!isRiwayat && (
+                                                        <ComparisonChip
+                                                            count={matchCount}
+                                                            onClick={() => openCnComparisonRow(row)}
+                                                        />
+                                                    )}
                                                 </td>
                                                 <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
                                                     {row.tanggal_bayar
@@ -1389,8 +1427,18 @@ export default function Show({
                                 return (
                                     <div
                                         key={i}
+                                        tabIndex={0}
                                         onClick={() => openCnComparisonRow(row)}
-                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 ${
+                                        onKeyDown={(e) => {
+                                            if (
+                                                e.target === e.currentTarget &&
+                                                (e.key === 'Enter' || e.key === ' ')
+                                            ) {
+                                                e.preventDefault();
+                                                openCnComparisonRow(row);
+                                            }
+                                        }}
+                                        className={`p-4 flex items-center justify-between gap-3 cursor-pointer active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 ${
                                             state !== 'none' ? 'bg-white' : 'bg-slate-50'
                                         }`}
                                     >
@@ -1417,10 +1465,12 @@ export default function Show({
                                                     state={state}
                                                 />
                                             </div>
-                                            <ComparisonChip
-                                                count={matchCount}
-                                                onClick={() => openCnComparisonRow(row)}
-                                            />
+                                            {!isRiwayat && (
+                                                <ComparisonChip
+                                                    count={matchCount}
+                                                    onClick={() => openCnComparisonRow(row)}
+                                                />
+                                            )}
                                         </div>
                                         <div
                                             className="shrink-0"
