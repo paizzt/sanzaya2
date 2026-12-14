@@ -224,6 +224,31 @@ export const matchComparisonRows = (rows = [], targetName = '') => {
     });
 };
 
+export const sumComparisonRows = (rows = [], field = 'nilai') => {
+    if (!Array.isArray(rows) || rows.length === 0) {
+        return 0;
+    }
+    return round2(rows.reduce((sum, row) => sum + Math.max(0, round2(toNumber(row?.[field]))), 0));
+};
+
+export const resolveSupplierDebtFromComparisons = (row, hutangComparisons = []) => {
+    const matched = matchComparisonRows(hutangComparisons, row?.nama_penyedia || '');
+    if (matched.length > 0) {
+        return {
+            matched,
+            count: matched.length,
+            totalHutang: sumComparisonRows(matched, 'nilai'),
+            fromComparison: true,
+        };
+    }
+    return {
+        matched: [],
+        count: 0,
+        totalHutang: Math.max(0, round2(toNumber(row?.total_hutang))),
+        fromComparison: false,
+    };
+};
+
 export const computeDireksiTotals = ({
     tradingCashItems = [],
     supplierDebtItems = [],

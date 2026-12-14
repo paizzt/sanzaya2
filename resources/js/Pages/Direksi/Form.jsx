@@ -15,6 +15,7 @@ import {
     createTradingCashRow,
     DEFAULT_OPERATIONAL_GROUPS,
     formatRupiah,
+    resolveSupplierDebtFromComparisons,
     toNumber,
 } from '@/Utils/direksiFormat';
 import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
@@ -131,6 +132,7 @@ export default function Form({
     providers = [],
     outlets = [],
     products = [],
+    hutangComparisons = [],
     defaultCompany = 'PT Sanzaya Medika Pratama',
     defaultBudgetDate = '',
     defaultOperationalGroups = DEFAULT_OPERATIONAL_GROUPS,
@@ -181,12 +183,15 @@ export default function Form({
                 : [createTradingCashRow(defaultBudgetDate || dayjs().format('YYYY-MM-DD'))],
         supplier_debt_items:
             Array.isArray(direksiRequest?.supplier_debt_items) && direksiRequest.supplier_debt_items.length > 0
-                ? direksiRequest.supplier_debt_items.map((r) => ({
-                      nama_penyedia: r.nama_penyedia || '',
-                      total_hutang: r.total_hutang ? String(Math.round(Number(r.total_hutang))) : '',
-                      rencana_realisasi: r.rencana_realisasi ? String(Math.round(Number(r.rencana_realisasi))) : '',
-                      keterangan: r.keterangan || '',
-                  }))
+                ? direksiRequest.supplier_debt_items.map((r) => {
+                      const resolved = resolveSupplierDebtFromComparisons(r, hutangComparisons);
+                      return {
+                          nama_penyedia: r.nama_penyedia || '',
+                          total_hutang: toInitialDecimalField(resolved.totalHutang),
+                          rencana_realisasi: toInitialDecimalField(r.rencana_realisasi),
+                          keterangan: r.keterangan || '',
+                      };
+                  })
                 : [createSupplierDebtRow()],
         expedition_debt_items:
             Array.isArray(direksiRequest?.expedition_debt_items) && direksiRequest.expedition_debt_items.length > 0
@@ -218,11 +223,22 @@ export default function Form({
                 : [createPabrikanRow()],
     });
 
+    const resolvedSupplierDebtItems = useMemo(
+        () =>
+            data.supplier_debt_items.map((row) => {
+                const resolved = resolveSupplierDebtFromComparisons(row, hutangComparisons);
+                return resolved.fromComparison
+                    ? { ...row, total_hutang: resolved.totalHutang }
+                    : row;
+            }),
+        [data.supplier_debt_items, hutangComparisons]
+    );
+
     const totals = useMemo(
         () =>
             computeDireksiTotals({
                 tradingCashItems: data.trading_cash_items,
-                supplierDebtItems: data.supplier_debt_items,
+                supplierDebtItems: resolvedSupplierDebtItems,
                 expeditionDebtItems: data.expedition_debt_items,
                 operationalGroups: data.operational_groups,
                 cnItems: data.cn_items,
@@ -231,7 +247,7 @@ export default function Form({
             }),
         [
             data.trading_cash_items,
-            data.supplier_debt_items,
+            resolvedSupplierDebtItems,
             data.expedition_debt_items,
             data.operational_groups,
             data.cn_items,
@@ -248,6 +264,29 @@ export default function Form({
     const updateArrayRow = (field, index, key, value) => {
         const next = data[field].map((row, idx) => (idx === index ? { ...row, [key]: value } : row));
         setData(field, next);
+    };
+
+    const updateSupplierDebtName = (index, value) => {
+        const nextResolved = resolveSupplierDebtFromComparisons(
+            { nama_penyedia: value },
+            hutangComparisons
+        );
+        const next = data.supplier_debt_items.map((row, idx) => {
+            if (idx !== index) return row;
+            const prevResolved = resolveSupplierDebtFromComparisons(row, hutangComparisons);
+            let nextTotal = row.total_hutang;
+            if (nextResolved.fromComparison) {
+                nextTotal = toInitialDecimalField(nextResolved.totalHutang);
+            } else if (prevResolved.fromComparison) {
+                nextTotal = '';
+            }
+            return {
+                ...row,
+                nama_penyedia: value,
+                total_hutang: nextTotal,
+            };
+        });
+        setData('supplier_debt_items', next);
     };
 
     const addArrayRow = (field, factory) => {
@@ -734,7 +773,12 @@ export default function Form({
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
-                                    {data.supplier_debt_items.map((row, idx) => (
+                                    {data.supplier_debt_items.map((row, idx) => {
+                                        const debtMatch = resolveSupplierDebtFromComparisons(
+                                            row,
+                                            hutangComparisons
+                                        );
+                                        return (
                                         <tr key={idx}>
                                             <td className="py-2 pr-2 text-center text-xs font-semibold text-slate-600 tabular-nums">
                                                 {idx + 1}
@@ -746,24 +790,37 @@ export default function Form({
                                                     placeholder="Nama penyedia / vendor"
                                                     value={row.nama_penyedia}
                                                     onChange={(e) =>
-                                                        updateArrayRow('supplier_debt_items', idx, 'nama_penyedia', e.target.value)
+                                                        updateSupplierDebtName(idx, e.target.value)
                                                     }
                                                     className={cellInputCls}
                                                 />
                                             </td>
                                             <td className="py-2 px-2">
-                                                <RupiahField
-                                                    compact
-                                                    ariaLabel={`Total hutang penyedia baris ${idx + 1}`}
-                                                    value={row.total_hutang}
-                                                    onChange={(val) =>
-                                                        updateArrayRow('supplier_debt_items', idx, 'total_hutang', val)
-                                                    }
-                                                />
+                                                {debtMatch.fromComparison ? (
+                                                    <div className="w-full min-h-[36px] px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-right tabular-nums">
+                                                        <div className="text-xs font-semibold text-slate-900">
+                                                            {formatRupiah(debtMatch.totalHutang)}
+                                                        </div>
+                                                        <div className="text-[10px] text-slate-600">
+                                                            Otomatis ({debtMatch.count} inv)
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <RupiahField
+                                                        compact
+                                                        allowDecimal
+                                                        ariaLabel={`Total hutang penyedia baris ${idx + 1}`}
+                                                        value={row.total_hutang}
+                                                        onChange={(val) =>
+                                                            updateArrayRow('supplier_debt_items', idx, 'total_hutang', val)
+                                                        }
+                                                    />
+                                                )}
                                             </td>
                                             <td className="py-2 px-2">
                                                 <RupiahField
                                                     compact
+                                                    allowDecimal
                                                     ariaLabel={`Rencana realisasi baris ${idx + 1}`}
                                                     value={row.rencana_realisasi}
                                                     onChange={(val) =>
@@ -793,13 +850,19 @@ export default function Form({
                                                 </button>
                                             </td>
                                         </tr>
-                                    ))}
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
 
                         <div className="block lg:hidden space-y-3">
-                            {data.supplier_debt_items.map((row, idx) => (
+                            {data.supplier_debt_items.map((row, idx) => {
+                                const debtMatch = resolveSupplierDebtFromComparisons(
+                                    row,
+                                    hutangComparisons
+                                );
+                                return (
                                 <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                                     <div className="flex items-center justify-between border-b border-slate-200 pb-2">
                                         <span className="text-xs font-bold text-slate-900">Penyedia #{idx + 1}</span>
@@ -820,23 +883,36 @@ export default function Form({
                                                 placeholder="Nama penyedia / vendor"
                                                 value={row.nama_penyedia}
                                                 onChange={(e) =>
-                                                    updateArrayRow('supplier_debt_items', idx, 'nama_penyedia', e.target.value)
+                                                    updateSupplierDebtName(idx, e.target.value)
                                                 }
                                                 className={inputCls}
                                             />
                                         </div>
                                         <div>
                                             <InputLabel value="Total Hutang (Rp)" className="text-xs text-slate-700 mb-1" />
-                                            <RupiahField
-                                                value={row.total_hutang}
-                                                onChange={(val) =>
-                                                    updateArrayRow('supplier_debt_items', idx, 'total_hutang', val)
-                                                }
-                                            />
+                                            {debtMatch.fromComparison ? (
+                                                <div className="w-full min-h-[44px] px-3 py-2 bg-white border border-slate-200 rounded-lg flex items-center justify-between gap-2 tabular-nums">
+                                                    <span className="text-[11px] text-slate-600">
+                                                        Otomatis ({debtMatch.count} inv)
+                                                    </span>
+                                                    <span className="text-sm font-semibold text-slate-900">
+                                                        {formatRupiah(debtMatch.totalHutang)}
+                                                    </span>
+                                                </div>
+                                            ) : (
+                                                <RupiahField
+                                                    allowDecimal
+                                                    value={row.total_hutang}
+                                                    onChange={(val) =>
+                                                        updateArrayRow('supplier_debt_items', idx, 'total_hutang', val)
+                                                    }
+                                                />
+                                            )}
                                         </div>
                                         <div>
                                             <InputLabel value="Rencana Realisasi (Rp)" className="text-xs text-slate-700 mb-1" />
                                             <RupiahField
+                                                allowDecimal
                                                 value={row.rencana_realisasi}
                                                 onChange={(val) =>
                                                     updateArrayRow('supplier_debt_items', idx, 'rencana_realisasi', val)
@@ -857,7 +933,8 @@ export default function Form({
                                         </div>
                                     </div>
                                 </div>
-                            ))}
+                                );
+                            })}
                         </div>
 
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-200">

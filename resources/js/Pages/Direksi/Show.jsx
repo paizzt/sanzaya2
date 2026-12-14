@@ -18,6 +18,7 @@ import {
     itemIsApproved,
     itemSubmittedAmount,
     matchComparisonRows,
+    resolveSupplierDebtFromComparisons,
     toInitialDecimalField,
     toNumber,
 } from '@/Utils/direksiFormat';
@@ -343,6 +344,20 @@ export default function Show({
     const hutangComparisons = Array.isArray(comparisons?.hutang) ? comparisons.hutang : [];
     const cnComparisons = Array.isArray(comparisons?.cn) ? comparisons.cn : [];
 
+    const resolvedRecord = useMemo(() => {
+        const rawDebts = Array.isArray(record.supplier_debt_items) ? record.supplier_debt_items : [];
+        if (rawDebts.length === 0 || hutangComparisons.length === 0) {
+            return record;
+        }
+        return {
+            ...record,
+            supplier_debt_items: rawDebts.map((row) => ({
+                ...row,
+                total_hutang: resolveSupplierDebtFromComparisons(row, hutangComparisons).totalHutang,
+            })),
+        };
+    }, [record, hutangComparisons]);
+
     const canDownloadPdf =
         currentAuth?.can_download_pdf !== undefined
             ? Boolean(currentAuth.can_download_pdf)
@@ -352,18 +367,18 @@ export default function Show({
                 )
                 : true;
 
-    const metrics = useMemo(() => computeDireksiRecordMetrics(record), [record]);
+    const metrics = useMemo(() => computeDireksiRecordMetrics(resolvedRecord), [resolvedRecord]);
     const sec = metrics.sections;
     const statusMeta = getDireksiStatusMeta(metrics.derived_status);
     const isDeficit = metrics.approved_remaining_balance < 0;
     const allItemsFull = metrics.total_items > 0 && metrics.full_items === metrics.total_items;
 
-    const tradingCash = record.trading_cash_items || [];
-    const supplierDebts = record.supplier_debt_items || [];
-    const expeditionDebts = record.expedition_debt_items || [];
-    const operationalGroups = record.operational_groups || [];
-    const cnItems = record.cn_items || [];
-    const pabrikanItems = record.pabrikan_items || [];
+    const tradingCash = resolvedRecord.trading_cash_items || [];
+    const supplierDebts = resolvedRecord.supplier_debt_items || [];
+    const expeditionDebts = resolvedRecord.expedition_debt_items || [];
+    const operationalGroups = resolvedRecord.operational_groups || [];
+    const cnItems = resolvedRecord.cn_items || [];
+    const pabrikanItems = resolvedRecord.pabrikan_items || [];
 
     const activeSectionNav = [
         { id: 'sec-01', code: '01', label: 'Trading Cash', stats: sec.trading_cash },
@@ -2031,55 +2046,82 @@ function ComparisonModal({ target, allRows = [], canManage = false, onClose }) {
                     </div>
 
                     {/* Summary Strip */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl tabular-nums">
-                        <div className="flex items-start justify-between sm:block gap-2">
-                            <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
-                                {isCn ? target.secondaryLabel : target.primaryLabel}
-                            </span>
-                            <div className="text-right sm:text-left">
-                                <span className="text-sm font-bold text-slate-900 block">
-                                    {formatRupiah(
-                                        isCn ? target.secondaryAmount : target.primaryAmount
-                                    )}
+                    {isCn ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl tabular-nums">
+                            <div className="flex items-start justify-between sm:block gap-2">
+                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                    {target.secondaryLabel}
                                 </span>
-                                <span className="text-[11px] text-slate-600 block">
-                                    {isCn ? target.primaryLabel : target.secondaryLabel}:{' '}
-                                    {formatRupiah(
-                                        isCn ? target.primaryAmount : target.secondaryAmount
-                                    )}
-                                </span>
+                                <div className="text-right sm:text-left">
+                                    <span className="text-sm font-bold text-slate-900 block">
+                                        {formatRupiah(target.secondaryAmount)}
+                                    </span>
+                                    <span className="text-[11px] text-slate-600 block">
+                                        {target.primaryLabel}: {formatRupiah(target.primaryAmount)}
+                                    </span>
+                                </div>
                             </div>
-                        </div>
-                        <div className="flex items-start justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
-                            <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
-                                {isCn ? 'Pembanding CN' : 'Total Pembanding'}
-                            </span>
-                            <div className="text-right sm:text-left">
-                                <span className="text-sm font-bold text-blue-700 block">
-                                    {formatRupiah(comparisonTotal)}
+                            <div className="flex items-start justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                    Pembanding CN
                                 </span>
-                                {isCn && (
+                                <div className="text-right sm:text-left">
+                                    <span className="text-sm font-bold text-blue-700 block">
+                                        {formatRupiah(comparisonTotal)}
+                                    </span>
                                     <span className="text-[11px] text-slate-600 block">
                                         Nilai INV: {formatRupiah(comparisonInvTotal)}
                                     </span>
-                                )}
+                                </div>
+                            </div>
+                            <div className="flex items-center justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                    Selisih CN
+                                </span>
+                                <span
+                                    className={`text-sm font-bold sm:block ${
+                                        isMatched ? 'text-emerald-700' : 'text-amber-700'
+                                    }`}
+                                >
+                                    {isMatched
+                                        ? 'Cocok'
+                                        : `${diff > 0 ? '+' : ''}${formatRupiah(diff)}`}
+                                </span>
                             </div>
                         </div>
-                        <div className="flex items-center justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
-                            <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
-                                {isCn ? 'Selisih CN' : 'Selisih'}
-                            </span>
-                            <span
-                                className={`text-sm font-bold sm:block ${
-                                    isMatched ? 'text-emerald-700' : 'text-amber-700'
-                                }`}
-                            >
-                                {isMatched
-                                    ? 'Cocok'
-                                    : `${diff > 0 ? '+' : ''}${formatRupiah(diff)}`}
-                            </span>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 p-3.5 bg-slate-50 border border-slate-200 rounded-xl tabular-nums">
+                            <div className="flex items-center justify-between sm:block gap-2">
+                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                    Total Pengajuan
+                                </span>
+                                <span className="text-sm font-bold text-slate-900 sm:block">
+                                    {formatRupiah(target.secondaryAmount)}
+                                </span>
+                            </div>
+                            <div className="flex items-start justify-between sm:block gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+                                <span className="text-xs sm:text-[11px] font-semibold text-slate-600">
+                                    Total Hutang
+                                </span>
+                                <div className="text-right sm:text-left">
+                                    <span className="text-sm font-bold text-blue-700 block">
+                                        {formatRupiah(
+                                            visibleRows.length > 0
+                                                ? comparisonTotal
+                                                : scope === 'matched'
+                                                    ? target.primaryAmount
+                                                    : 0
+                                        )}
+                                    </span>
+                                    <span className="text-[11px] text-slate-600 block">
+                                        {visibleRows.length > 0
+                                            ? `${visibleRows.length} inv`
+                                            : 'Belum ada rincian inv'}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    )}
 
                     {target.mode === 'row' && (
                         <div className="grid grid-cols-2 sm:inline-flex items-center gap-1.5">

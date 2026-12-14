@@ -387,6 +387,68 @@ class DireksiRequestController extends Controller
         return $grouped;
     }
 
+    private function normalizeVendorName(string $name): string
+    {
+        $s = mb_strtolower(trim($name));
+        $s = preg_replace('/[.,\-_\/()]/', ' ', $s) ?? $s;
+        $s = trim(preg_replace('/\s+/', ' ', $s) ?? $s);
+        $prev = '';
+        while ($s !== $prev) {
+            $prev = $s;
+            $s = trim(preg_replace('/^(pt|cv|ud|rsud|rsup|rs|klinik|apotek|toko|fa)\s+/', '', $s) ?? $s);
+        }
+        return $s;
+    }
+
+    private function matchComparisonRows(array $rows, string $targetName): array
+    {
+        $target = $this->normalizeVendorName($targetName);
+        if ($target === '' || empty($rows)) {
+            return [];
+        }
+
+        $matched = [];
+        foreach ($rows as $row) {
+            $candidate = $this->normalizeVendorName((string) ($row['nama_penyedia'] ?? ''));
+            if ($candidate === '') {
+                continue;
+            }
+            if ($candidate === $target) {
+                $matched[] = $row;
+                continue;
+            }
+            if (mb_strlen($target) >= 4 && mb_strlen($candidate) >= 4) {
+                if (str_contains($candidate, $target) || str_contains($target, $candidate)) {
+                    $matched[] = $row;
+                }
+            }
+        }
+
+        return $matched;
+    }
+
+    private function syncSupplierDebtsWithComparisons(array $supplierDebts, array $hutangComparisons): array
+    {
+        if (empty($supplierDebts) || empty($hutangComparisons)) {
+            return $supplierDebts;
+        }
+
+        return array_values(array_map(function ($row) use ($hutangComparisons) {
+            if (!is_array($row)) {
+                return $row;
+            }
+            $matched = $this->matchComparisonRows($hutangComparisons, (string) ($row['nama_penyedia'] ?? ''));
+            if (!empty($matched)) {
+                $sum = 0.0;
+                foreach ($matched as $comp) {
+                    $sum += max(0.0, round((float) ($comp['nilai'] ?? 0), 2));
+                }
+                $row['total_hutang'] = round($sum, 2);
+            }
+            return $row;
+        }, $supplierDebts));
+    }
+
     private function loadComparisonOutletSuggestions(): array
     {
         $names = [];
@@ -495,12 +557,37 @@ class DireksiRequestController extends Controller
             $companies = ['PT Sanzaya Medika Pratama'];
         }
 
+        $hutangComparisons = $this->loadGroupedComparisons()['hutang'] ?? [];
+
         $providers = [];
         try {
             if (Schema::hasTable('providers') && Schema::hasColumn('providers', 'name')) {
                 $providers = Provider::orderBy('name')->pluck('name')->filter()->unique()->values()->take(300)->all();
             }
         } catch (\Throwable $e) {
+        }
+
+        if (!empty($hutangComparisons)) {
+            $seen = [];
+            $mergedProviders = [];
+            foreach ($providers as $name) {
+                $clean = trim((string) $name);
+                $key = mb_strtolower($clean);
+                if ($clean !== '' && !isset($seen[$key])) {
+                    $seen[$key] = true;
+                    $mergedProviders[] = $clean;
+                }
+            }
+            foreach ($hutangComparisons as $row) {
+                $clean = trim((string) ($row['nama_penyedia'] ?? ''));
+                $key = mb_strtolower($clean);
+                if ($clean !== '' && !isset($seen[$key])) {
+                    $seen[$key] = true;
+                    $mergedProviders[] = $clean;
+                }
+            }
+            natcasesort($mergedProviders);
+            $providers = array_values($mergedProviders);
         }
 
         $outlets = [];
@@ -524,6 +611,7 @@ class DireksiRequestController extends Controller
             'providers' => $providers,
             'outlets' => $outlets,
             'products' => $products,
+            'hutangComparisons' => $hutangComparisons,
             'defaultOperationalGroups' => DireksiRequest::DEFAULT_OPERATIONAL_GROUPS,
         ];
     }
@@ -594,6 +682,11 @@ class DireksiRequestController extends Controller
             if ($hasContent) {
                 $supplierDebts[] = $item;
             }
+        }
+
+        if (!empty($supplierDebts)) {
+            $hutangComparisons = $this->loadGroupedComparisons()['hutang'] ?? [];
+            $supplierDebts = $this->syncSupplierDebtsWithComparisons($supplierDebts, $hutangComparisons);
         }
 
         $expeditionDebts = [];
@@ -1468,7 +1561,7 @@ class DireksiRequestController extends Controller
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
             ->get($cols)
-            ->map(fn ($row) => [
+            ->map(fn($row) => [
                 'id' => $row->id,
                 'category' => $row->category === DireksiComparison::CATEGORY_CN
                     ? DireksiComparison::CATEGORY_CN
@@ -1752,7 +1845,13 @@ class DireksiRequestController extends Controller
 
         $qrUrl = url('/direksi/' . $direksi->id);
         $qrCode = base64_encode(QrCode::format('svg')->size(90)->generate($qrUrl));
-        $metrics = $direksi->computeMetrics();
+        $pdfDireksi = clone $direksi;
+        $hutangComparisons = $this->loadGroupedComparisons()['hutang'] ?? [];
+        $pdfDireksi->supplier_debt_items = $this->syncSupplierDebtsWithComparisons(
+            is_array($direksi->supplier_debt_items) ? $direksi->supplier_debt_items : [],
+            $hutangComparisons
+        );
+        $metrics = $pdfDireksi->computeMetrics();
 
         $paperParam = strtolower((string) $request->query('paper', 'a4'));
         $paper = $paperParam === 'f4' ? [0, 0, 609.4488, 935.433] : $paperParam;
@@ -1762,7 +1861,7 @@ class DireksiRequestController extends Controller
 
         $pdf = Pdf::setOptions(['isRemoteEnabled' => true, 'isHtml5ParserEnabled' => true])
             ->loadView('pdf.direksi_request', [
-                'direksi' => $direksi,
+                'direksi' => $pdfDireksi,
                 'metrics' => $metrics,
                 'company' => $company,
                 'logoSrc' => $logoSrc,
