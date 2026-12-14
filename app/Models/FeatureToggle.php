@@ -32,6 +32,8 @@ class FeatureToggle extends Model
             'Data Piutang',
             'Persetujuan Pembayaran',
             'Pengajuan Direksi',
+            'Purchase Direksi',
+            'Marketing Support Direksi',
             'Riwayat Pengajuan Direksi',
             'Laporan Logistik',
             'Surat Pesanan',
@@ -280,16 +282,27 @@ class FeatureToggle extends Model
                 return;
             }
             self::deduplicateFeatures();
-            $existing = self::pluck('name')
-                ->map(fn($n) => self::normalizeFeatureKey((string)$n))
+            $existingRows = self::all(['name', 'disabled_for_users']);
+            $existing = $existingRows
+                ->map(fn($row) => self::normalizeFeatureKey((string)$row->name))
                 ->toArray();
 
+            $pengajuanKey = self::normalizeFeatureKey('Pengajuan Direksi');
+            $pengajuanRow = $existingRows->first(
+                fn($row) => self::normalizeFeatureKey((string)$row->name) === $pengajuanKey
+            );
+            $inheritedDireksiDisabled = $pengajuanRow ? ($pengajuanRow->disabled_for_users ?? json_encode([])) : json_encode([]);
+
             foreach (self::allFeatureNames() as $name) {
-                if (!in_array(self::normalizeFeatureKey($name), $existing, true)) {
+                $norm = self::normalizeFeatureKey($name);
+                if (!in_array($norm, $existing, true)) {
+                    $disabled = in_array($name, ['Purchase Direksi', 'Marketing Support Direksi'], true)
+                        ? $inheritedDireksiDisabled
+                        : json_encode([]);
                     self::create([
                         'name' => $name,
                         'is_active' => true,
-                        'disabled_for_users' => json_encode([]),
+                        'disabled_for_users' => $disabled,
                     ]);
                 }
             }

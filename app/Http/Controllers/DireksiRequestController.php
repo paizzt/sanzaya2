@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\PdfImageHelper;
 use App\Models\Company;
 use App\Models\DireksiComparison;
+use App\Models\DireksiDraftItem;
 use App\Models\DireksiRequest;
 use App\Models\FeatureToggle;
 use App\Models\Outlet;
@@ -25,6 +26,8 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 class DireksiRequestController extends Controller
 {
     public const FEATURE_PENGAJUAN = 'Pengajuan Direksi';
+    public const FEATURE_PURCHASE = 'Purchase Direksi';
+    public const FEATURE_MARKETING_SUPPORT = 'Marketing Support Direksi';
     public const FEATURE_RIWAYAT = 'Riwayat Pengajuan Direksi';
 
     private function ensureSchemaAndToggle(): void
@@ -134,6 +137,28 @@ class DireksiRequestController extends Controller
                     $table->decimal('nilai_inv', 20, 2)->default(0)->after('no_inv');
                 });
             }
+            if (!Schema::hasTable('direksi_draft_items')) {
+                Schema::create('direksi_draft_items', function (Blueprint $table) {
+                    $table->id();
+                    $table->string('source', 30);
+                    $table->string('section', 30);
+                    $table->string('company_name')->default('PT Sanzaya Medika Pratama');
+                    $table->date('draft_date')->nullable();
+                    $table->longText('payload');
+                    $table->decimal('amount', 20, 2)->default(0);
+                    $table->string('status', 20)->default('draft');
+                    $table->unsignedBigInteger('direksi_request_id')->nullable();
+                    $table->unsignedBigInteger('created_by')->nullable();
+                    $table->unsignedBigInteger('updated_by')->nullable();
+                    $table->timestamp('submitted_at')->nullable();
+                    $table->timestamps();
+
+                    $table->index(['source', 'status']);
+                    $table->index(['section', 'status']);
+                    $table->index('direksi_request_id');
+                    $table->index('created_by');
+                });
+            }
         } catch (\Throwable $e) {
             Log::warning('Direksi schema auto-check warning: ' . $e->getMessage());
         }
@@ -145,18 +170,28 @@ class DireksiRequestController extends Controller
                 $legacyRow = $existing->first(
                     fn($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $legacyKey
                 );
+                $pengajuanKey = FeatureToggle::normalizeFeatureKey(self::FEATURE_PENGAJUAN);
+                $pengajuanRow = $existing->first(
+                    fn($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $pengajuanKey
+                );
                 $initialDisabled = $legacyRow ? ($legacyRow->disabled_for_users ?? json_encode([])) : json_encode([]);
+                $draftToggleDisabled = $pengajuanRow
+                    ? ($pengajuanRow->disabled_for_users ?? json_encode([]))
+                    : $initialDisabled;
 
-                foreach ([self::FEATURE_PENGAJUAN, self::FEATURE_RIWAYAT] as $featureName) {
+                foreach ([self::FEATURE_PENGAJUAN, self::FEATURE_PURCHASE, self::FEATURE_MARKETING_SUPPORT, self::FEATURE_RIWAYAT] as $featureName) {
                     $targetKey = FeatureToggle::normalizeFeatureKey($featureName);
                     $exists = $existing->contains(
                         fn($row) => FeatureToggle::normalizeFeatureKey((string) $row->name) === $targetKey
                     );
                     if (!$exists) {
+                        $disabled = in_array($featureName, [self::FEATURE_PURCHASE, self::FEATURE_MARKETING_SUPPORT], true)
+                            ? $draftToggleDisabled
+                            : $initialDisabled;
                         FeatureToggle::create([
                             'name' => $featureName,
                             'is_active' => true,
-                            'disabled_for_users' => $initialDisabled,
+                            'disabled_for_users' => $disabled,
                         ]);
                     }
                 }
@@ -212,6 +247,16 @@ class DireksiRequestController extends Controller
     private function canAccessPembanding($user): bool
     {
         return $this->userHasToggle($user, self::FEATURE_PENGAJUAN);
+    }
+
+    private function canAccessPurchase($user): bool
+    {
+        return $this->userHasToggle($user, self::FEATURE_PURCHASE);
+    }
+
+    private function canAccessMarketingSupport($user): bool
+    {
+        return $this->userHasToggle($user, self::FEATURE_MARKETING_SUPPORT);
     }
 
     private function canModifySubmission($user, DireksiRequest $direksi): bool
@@ -652,6 +697,12 @@ class DireksiRequestController extends Controller
                 'approved' => false,
                 'approved_amount' => 0.0,
             ];
+            $draftId = isset($row['draft_item_id']) && is_numeric($row['draft_item_id']) && (int) $row['draft_item_id'] > 0
+                ? (int) $row['draft_item_id']
+                : null;
+            if ($draftId !== null) {
+                $item['draft_item_id'] = $draftId;
+            }
             $hasContent = $item['nama_outlet'] !== ''
                 || $item['nama_produk'] !== ''
                 || $item['penyedia'] !== ''
@@ -676,6 +727,12 @@ class DireksiRequestController extends Controller
                 'approved' => false,
                 'approved_amount' => 0.0,
             ];
+            $draftId = isset($row['draft_item_id']) && is_numeric($row['draft_item_id']) && (int) $row['draft_item_id'] > 0
+                ? (int) $row['draft_item_id']
+                : null;
+            if ($draftId !== null) {
+                $item['draft_item_id'] = $draftId;
+            }
             $hasContent = $item['nama_penyedia'] !== ''
                 || $item['keterangan'] !== ''
                 || $item['total_hutang'] > 0
@@ -758,6 +815,12 @@ class DireksiRequestController extends Controller
                 'approved' => false,
                 'approved_amount' => 0.0,
             ];
+            $draftId = isset($row['draft_item_id']) && is_numeric($row['draft_item_id']) && (int) $row['draft_item_id'] > 0
+                ? (int) $row['draft_item_id']
+                : null;
+            if ($draftId !== null) {
+                $item['draft_item_id'] = $draftId;
+            }
             $hasContent = $item['nama_tujuan'] !== ''
                 || $item['keterangan'] !== ''
                 || $item['tanggal_bayar'] !== null
@@ -837,6 +900,285 @@ class DireksiRequestController extends Controller
         ];
     }
 
+    private function normalizeDraftRow(string $section, array $row, array $hutangComparisons = []): array
+    {
+        if ($section === DireksiDraftItem::SECTION_TRADING_CASH) {
+            $payload = [
+                'tanggal_pengajuan' => $this->normalizeDateOrNull($row['tanggal_pengajuan'] ?? null),
+                'nama_outlet' => trim((string) ($row['nama_outlet'] ?? '')),
+                'nama_produk' => trim((string) ($row['nama_produk'] ?? '')),
+                'qty' => $this->parseQuantity($row['qty'] ?? 0),
+                'satuan' => trim((string) ($row['satuan'] ?? '')),
+                'penyedia' => trim((string) ($row['penyedia'] ?? '')),
+                'total_pengajuan' => $this->parseAmount($row['total_pengajuan'] ?? 0),
+            ];
+            $hasContent = $payload['nama_outlet'] !== ''
+                || $payload['nama_produk'] !== ''
+                || $payload['penyedia'] !== ''
+                || $payload['satuan'] !== ''
+                || $payload['qty'] > 0
+                || $payload['total_pengajuan'] > 0;
+
+            return [
+                'payload' => $payload,
+                'amount' => $payload['total_pengajuan'],
+                'draft_date' => $payload['tanggal_pengajuan'] ?? now()->format('Y-m-d'),
+                'hasContent' => $hasContent,
+            ];
+        }
+
+        if ($section === DireksiDraftItem::SECTION_SUPPLIER_DEBT) {
+            $payload = [
+                'nama_penyedia' => trim((string) ($row['nama_penyedia'] ?? '')),
+                'total_hutang' => $this->parseAmount($row['total_hutang'] ?? 0),
+                'rencana_realisasi' => $this->parseAmount($row['rencana_realisasi'] ?? 0),
+                'keterangan' => trim((string) ($row['keterangan'] ?? '')),
+            ];
+            if ($payload['nama_penyedia'] !== '' && !empty($hutangComparisons)) {
+                $synced = $this->syncSupplierDebtsWithComparisons([$payload], $hutangComparisons);
+                $payload = $synced[0] ?? $payload;
+            }
+            $hasContent = $payload['nama_penyedia'] !== ''
+                || $payload['keterangan'] !== ''
+                || $payload['total_hutang'] > 0
+                || $payload['rencana_realisasi'] > 0;
+
+            return [
+                'payload' => $payload,
+                'amount' => $payload['rencana_realisasi'],
+                'draft_date' => $this->normalizeDateOrNull($row['draft_date'] ?? null) ?? now()->format('Y-m-d'),
+                'hasContent' => $hasContent,
+            ];
+        }
+
+        $methodRaw = strtoupper(trim((string) ($row['metode_bayar'] ?? 'TF')));
+        $method = in_array($methodRaw, ['TF', 'CASH'], true) ? $methodRaw : 'TF';
+        $payload = [
+            'nama_tujuan' => trim((string) ($row['nama_tujuan'] ?? '')),
+            'nilai_inv' => $this->parseAmount($row['nilai_inv'] ?? 0),
+            'tanggal_bayar' => $this->normalizeDateOrNull($row['tanggal_bayar'] ?? null),
+            'nilai_cn' => $this->parseAmount($row['nilai_cn'] ?? 0),
+            'metode_bayar' => $method,
+            'keterangan' => trim((string) ($row['keterangan'] ?? '')),
+        ];
+        $hasContent = $payload['nama_tujuan'] !== ''
+            || $payload['keterangan'] !== ''
+            || $payload['tanggal_bayar'] !== null
+            || $payload['nilai_inv'] > 0
+            || $payload['nilai_cn'] > 0;
+
+        return [
+            'payload' => $payload,
+            'amount' => $payload['nilai_cn'],
+            'draft_date' => $payload['tanggal_bayar'] ?? now()->format('Y-m-d'),
+            'hasContent' => $hasContent,
+        ];
+    }
+
+    private function serializeDraftItem(DireksiDraftItem $item, array $hutangComparisons = []): array
+    {
+        $payload = is_array($item->payload) ? $item->payload : [];
+        if ($item->section === DireksiDraftItem::SECTION_SUPPLIER_DEBT && !empty($hutangComparisons)) {
+            $synced = $this->syncSupplierDebtsWithComparisons([$payload], $hutangComparisons);
+            $payload = $synced[0] ?? $payload;
+        }
+
+        $req = $item->relationLoaded('direksiRequest') ? $item->direksiRequest : null;
+        $creator = $item->relationLoaded('creator') ? $item->creator : null;
+
+        return [
+            'id' => (int) $item->id,
+            'source' => (string) $item->source,
+            'section' => (string) $item->section,
+            'company_name' => (string) ($item->company_name ?: 'PT Sanzaya Medika Pratama'),
+            'draft_date' => $item->draft_date ? $item->draft_date->format('Y-m-d') : null,
+            'payload' => $payload,
+            'amount' => round((float) $item->amount, 2),
+            'status' => (string) ($item->status ?: DireksiDraftItem::STATUS_DRAFT),
+            'direksi_request_id' => $item->direksi_request_id ? (int) $item->direksi_request_id : null,
+            'direksi_request' => $req ? [
+                'id' => (int) $req->id,
+                'company_name' => (string) $req->company_name,
+                'budget_date' => $req->budget_date ? $req->budget_date->format('Y-m-d') : null,
+                'status' => (string) $req->status,
+            ] : null,
+            'creator_name' => $creator ? (string) $creator->name : '-',
+            'created_at' => $item->created_at?->toIso8601String(),
+            'submitted_at' => $item->submitted_at?->toIso8601String(),
+        ];
+    }
+
+    private function loadAvailableDraftItems(?int $attachedToDireksiId = null, array $hutangComparisons = []): array
+    {
+        try {
+            if (!Schema::hasTable('direksi_draft_items')) {
+                return [];
+            }
+
+            $query = DireksiDraftItem::query()
+                ->with(['creator:id,name'])
+                ->where(function ($q) use ($attachedToDireksiId) {
+                    $q->where('status', DireksiDraftItem::STATUS_DRAFT);
+                    if ($attachedToDireksiId !== null) {
+                        $q->orWhere('direksi_request_id', $attachedToDireksiId);
+                    }
+                })
+                ->orderByRaw("CASE WHEN status = 'draft' THEN 0 ELSE 1 END")
+                ->orderByDesc('draft_date')
+                ->orderByDesc('id');
+
+            return $query->get()
+                ->map(fn($item) => $this->serializeDraftItem($item, $hutangComparisons))
+                ->values()
+                ->all();
+        } catch (\Throwable $e) {
+            Log::warning('Direksi draft items load warning: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    private function loadPendingDraftCounts(): array
+    {
+        $counts = [
+            'purchase' => 0,
+            'marketing_support' => 0,
+            'total' => 0,
+        ];
+
+        try {
+            if (!Schema::hasTable('direksi_draft_items')) {
+                return $counts;
+            }
+
+            $rows = DireksiDraftItem::query()
+                ->selectRaw('source, COUNT(*) as cnt')
+                ->where('status', DireksiDraftItem::STATUS_DRAFT)
+                ->groupBy('source')
+                ->get();
+
+            foreach ($rows as $row) {
+                if ($row->source === DireksiDraftItem::SOURCE_PURCHASE) {
+                    $counts['purchase'] = (int) $row->cnt;
+                } elseif ($row->source === DireksiDraftItem::SOURCE_MARKETING_SUPPORT) {
+                    $counts['marketing_support'] = (int) $row->cnt;
+                }
+            }
+            $counts['total'] = $counts['purchase'] + $counts['marketing_support'];
+        } catch (\Throwable $e) {
+            Log::warning('Direksi draft counts warning: ' . $e->getMessage());
+        }
+
+        return $counts;
+    }
+
+    private function extractDraftItemIdsBySection(array $payload): array
+    {
+        $map = [
+            DireksiDraftItem::SECTION_TRADING_CASH => [],
+            DireksiDraftItem::SECTION_SUPPLIER_DEBT => [],
+            DireksiDraftItem::SECTION_CN => [],
+        ];
+
+        $sectionKeys = [
+            DireksiDraftItem::SECTION_TRADING_CASH => 'trading_cash_items',
+            DireksiDraftItem::SECTION_SUPPLIER_DEBT => 'supplier_debt_items',
+            DireksiDraftItem::SECTION_CN => 'cn_items',
+        ];
+
+        foreach ($sectionKeys as $section => $field) {
+            foreach ((array) ($payload[$field] ?? []) as $row) {
+                if (!is_array($row)) {
+                    continue;
+                }
+                if (isset($row['draft_item_id']) && is_numeric($row['draft_item_id']) && (int) $row['draft_item_id'] > 0) {
+                    $map[$section][] = (int) $row['draft_item_id'];
+                }
+            }
+            $map[$section] = array_values(array_unique($map[$section]));
+        }
+
+        return $map;
+    }
+
+    private function syncLinkedDraftItems(DireksiRequest $direksi, array $payload, $user, bool $isUpdate = false): void
+    {
+        if (!Schema::hasTable('direksi_draft_items')) {
+            return;
+        }
+
+        $bySection = $this->extractDraftItemIdsBySection($payload);
+        $expectedSectionById = [];
+        foreach ($bySection as $section => $ids) {
+            foreach ($ids as $draftId) {
+                $expectedSectionById[$draftId] = $section;
+            }
+        }
+        $requestedIds = array_keys($expectedSectionById);
+
+        $existingAttached = $isUpdate
+            ? DireksiDraftItem::where('direksi_request_id', $direksi->id)->lockForUpdate()->get()->keyBy('id')
+            : collect();
+
+        $lockedRequested = !empty($requestedIds)
+            ? DireksiDraftItem::whereIn('id', $requestedIds)->lockForUpdate()->get()->keyBy('id')
+            : collect();
+
+        foreach ($expectedSectionById as $draftId => $expectedSection) {
+            $draft = $lockedRequested->get($draftId);
+            if (!$draft) {
+                throw ValidationException::withMessages([
+                    'items' => 'Sebagian item draft yang dipilih sudah dihapus. Muat ulang halaman lalu periksa kembali.',
+                ]);
+            }
+            if ((string) $draft->section !== $expectedSection) {
+                throw ValidationException::withMessages([
+                    'items' => 'Item draft tidak sesuai dengan seksi pengajuan.',
+                ]);
+            }
+            $alreadyUsedElsewhere = $draft->status === DireksiDraftItem::STATUS_SUBMITTED
+                && (int) ($draft->direksi_request_id ?? 0) !== (int) $direksi->id;
+            if ($alreadyUsedElsewhere) {
+                throw ValidationException::withMessages([
+                    'items' => 'Sebagian item draft yang dipilih sudah dikirim pada pengajuan lain. Muat ulang halaman lalu pilih ulang.',
+                ]);
+            }
+        }
+
+        if ($isUpdate && $existingAttached->isNotEmpty()) {
+            $releaseIds = $existingAttached->keys()
+                ->filter(fn($id) => !in_array((int) $id, $requestedIds, true))
+                ->values()
+                ->all();
+
+            if (!empty($releaseIds)) {
+                DireksiDraftItem::whereIn('id', $releaseIds)->update([
+                    'status' => DireksiDraftItem::STATUS_DRAFT,
+                    'direksi_request_id' => null,
+                    'submitted_at' => null,
+                    'updated_by' => $user->id,
+                    'updated_at' => now(),
+                ]);
+            }
+        }
+
+        if (!empty($requestedIds)) {
+            $now = now();
+            foreach ($requestedIds as $draftId) {
+                $draft = $lockedRequested->get($draftId);
+                if (!$draft) {
+                    continue;
+                }
+                $draft->status = DireksiDraftItem::STATUS_SUBMITTED;
+                $draft->direksi_request_id = $direksi->id;
+                if (!$draft->submitted_at) {
+                    $draft->submitted_at = $now;
+                }
+                $draft->updated_by = $user->id;
+                $draft->save();
+            }
+        }
+    }
+
     public function redirectEntry()
     {
         $this->ensureSchemaAndToggle();
@@ -844,6 +1186,14 @@ class DireksiRequestController extends Controller
 
         if ($this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
             return redirect()->route('direksi.pengajuan');
+        }
+
+        if ($this->userHasToggle($user, self::FEATURE_PURCHASE)) {
+            return redirect()->route('direksi.purchase.index');
+        }
+
+        if ($this->userHasToggle($user, self::FEATURE_MARKETING_SUPPORT)) {
+            return redirect()->route('direksi.marketing-support.index');
         }
 
         if ($this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
@@ -861,6 +1211,12 @@ class DireksiRequestController extends Controller
         $user = Auth::user();
 
         if (!$this->userHasToggle($user, self::FEATURE_PENGAJUAN)) {
+            if ($this->userHasToggle($user, self::FEATURE_PURCHASE)) {
+                return redirect()->route('direksi.purchase.index');
+            }
+            if ($this->userHasToggle($user, self::FEATURE_MARKETING_SUPPORT)) {
+                return redirect()->route('direksi.marketing-support.index');
+            }
             if ($this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
                 return redirect()->route('direksi.riwayat');
             }
@@ -995,6 +1351,7 @@ class DireksiRequestController extends Controller
         }
 
         $pembandingCount = 0;
+        $draftCounts = ['purchase' => 0, 'marketing_support' => 0, 'total' => 0];
         if (!$isRiwayat) {
             try {
                 if (Schema::hasTable('direksi_comparisons')) {
@@ -1002,6 +1359,7 @@ class DireksiRequestController extends Controller
                 }
             } catch (\Throwable $e) {
             }
+            $draftCounts = $this->loadPendingDraftCounts();
         }
 
         return Inertia::render('Direksi/Index', [
@@ -1010,7 +1368,10 @@ class DireksiRequestController extends Controller
             'companies' => $companyNames,
             'viewMode' => $viewMode,
             'canManagePembanding' => $this->canAccessPembanding($user),
+            'canAccessPurchase' => $this->canAccessPurchase($user),
+            'canAccessMarketingSupport' => $this->canAccessMarketingSupport($user),
             'pembandingCount' => $pembandingCount,
+            'draftCounts' => $draftCounts,
             'filters' => [
                 'tab' => $tab,
                 'search' => $search,
@@ -1030,10 +1391,14 @@ class DireksiRequestController extends Controller
 
         $master = $this->loadFormMasterData();
         $defaultCompany = $user->company?->name ?? ($master['companies'][0] ?? 'PT Sanzaya Medika Pratama');
+        $draftItems = $this->loadAvailableDraftItems(null, $master['hutangComparisons'] ?? []);
 
         return Inertia::render('Direksi/Form', array_merge($master, [
             'mode' => 'create',
             'direksiRequest' => null,
+            'draftItems' => $draftItems,
+            'canAccessPurchase' => $this->canAccessPurchase($user),
+            'canAccessMarketingSupport' => $this->canAccessMarketingSupport($user),
             'defaultCompany' => $defaultCompany,
             'defaultBudgetDate' => now()->format('Y-m-d'),
         ]));
@@ -1060,7 +1425,11 @@ class DireksiRequestController extends Controller
             'acted_at' => now()->toIso8601String(),
         ]];
 
-        $created = DireksiRequest::create($payload);
+        $created = DB::transaction(function () use ($payload, $user) {
+            $created = DireksiRequest::create($payload);
+            $this->syncLinkedDraftItems($created, $payload, $user, false);
+            return $created;
+        });
 
         return redirect()
             ->route('direksi.show', $created->id)
@@ -1136,10 +1505,14 @@ class DireksiRequestController extends Controller
         }
 
         $master = $this->loadFormMasterData();
+        $draftItems = $this->loadAvailableDraftItems($direksi->id, $master['hutangComparisons'] ?? []);
 
         return Inertia::render('Direksi/Form', array_merge($master, [
             'mode' => 'edit',
             'direksiRequest' => $direksi,
+            'draftItems' => $draftItems,
+            'canAccessPurchase' => $this->canAccessPurchase($user),
+            'canAccessMarketingSupport' => $this->canAccessMarketingSupport($user),
             'defaultCompany' => $direksi->company_name,
             'defaultBudgetDate' => $direksi->budget_date?->format('Y-m-d') ?? now()->format('Y-m-d'),
         ]));
@@ -1159,18 +1532,26 @@ class DireksiRequestController extends Controller
         }
 
         $payload = $this->validateAndBuildPayload($request);
-        $logs = is_array($direksi->approval_logs) ? $direksi->approval_logs : [];
-        $logs[] = [
-            'action' => 'updated',
-            'actor_id' => $user->id,
-            'actor_name' => $user->name,
-            'notes' => 'Data pengajuan diperbarui.',
-            'acted_at' => now()->toIso8601String(),
-        ];
-        $payload['status'] = 'pending';
-        $payload['approval_logs'] = $logs;
 
-        $direksi->update($payload);
+        DB::transaction(function () use ($id, $payload, $user) {
+            $locked = DireksiRequest::where('id', $id)->lockForUpdate()->firstOrFail();
+            if (!$this->canModifySubmission($user, $locked)) {
+                abort(403, 'Pengajuan tidak dapat diubah karena sudah ada item yang disetujui atau bukan milik Anda.');
+            }
+            $logs = is_array($locked->approval_logs) ? $locked->approval_logs : [];
+            $logs[] = [
+                'action' => 'updated',
+                'actor_id' => $user->id,
+                'actor_name' => $user->name,
+                'notes' => 'Data pengajuan diperbarui.',
+                'acted_at' => now()->toIso8601String(),
+            ];
+            $payload['status'] = 'pending';
+            $payload['approval_logs'] = $logs;
+
+            $this->syncLinkedDraftItems($locked, $payload, $user, true);
+            $locked->update($payload);
+        });
 
         return redirect()
             ->route('direksi.show', $direksi->id)
@@ -1931,6 +2312,379 @@ class DireksiRequestController extends Controller
         return redirect()->back()->with('success', 'Data pembanding berhasil dihapus.');
     }
 
+    public function purchase(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessPurchase($user)) {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Akses ditolak: Sub-menu Purchase dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->renderDraftPool($request, $user, DireksiDraftItem::SOURCE_PURCHASE);
+    }
+
+    public function storePurchase(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessPurchase($user)) {
+            abort(403, 'Akses ditolak: Sub-menu Purchase dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->storeDraftPool($request, $user, DireksiDraftItem::SOURCE_PURCHASE);
+    }
+
+    public function updatePurchase(Request $request, $draftItem)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessPurchase($user)) {
+            abort(403, 'Akses ditolak: Sub-menu Purchase dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->updateDraftPool($request, $user, $draftItem, DireksiDraftItem::SOURCE_PURCHASE);
+    }
+
+    public function destroyPurchase($draftItem)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessPurchase($user)) {
+            abort(403, 'Akses ditolak: Sub-menu Purchase dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->destroyDraftPool($draftItem, DireksiDraftItem::SOURCE_PURCHASE);
+    }
+
+    public function marketingSupport(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessMarketingSupport($user)) {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Akses ditolak: Sub-menu Marketing Support dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->renderDraftPool($request, $user, DireksiDraftItem::SOURCE_MARKETING_SUPPORT);
+    }
+
+    public function storeMarketingSupport(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessMarketingSupport($user)) {
+            abort(403, 'Akses ditolak: Sub-menu Marketing Support dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->storeDraftPool($request, $user, DireksiDraftItem::SOURCE_MARKETING_SUPPORT);
+    }
+
+    public function updateMarketingSupport(Request $request, $draftItem)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessMarketingSupport($user)) {
+            abort(403, 'Akses ditolak: Sub-menu Marketing Support dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->updateDraftPool($request, $user, $draftItem, DireksiDraftItem::SOURCE_MARKETING_SUPPORT);
+    }
+
+    public function destroyMarketingSupport($draftItem)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessMarketingSupport($user)) {
+            abort(403, 'Akses ditolak: Sub-menu Marketing Support dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->destroyDraftPool($draftItem, DireksiDraftItem::SOURCE_MARKETING_SUPPORT);
+    }
+
+    private function renderDraftPool(Request $request, $user, string $source)
+    {
+        $isPurchase = $source === DireksiDraftItem::SOURCE_PURCHASE;
+        $allowedSections = DireksiDraftItem::allowedSectionsForSource($source);
+
+        $status = $request->input('status');
+        if (!in_array($status, [DireksiDraftItem::STATUS_DRAFT, DireksiDraftItem::STATUS_SUBMITTED, 'all'], true)) {
+            $status = DireksiDraftItem::STATUS_DRAFT;
+        }
+
+        $section = $request->input('section');
+        if (!$isPurchase) {
+            $section = DireksiDraftItem::SECTION_CN;
+        } elseif (!in_array($section, array_merge(['all'], $allowedSections), true)) {
+            $section = 'all';
+        }
+
+        $search = trim((string) $request->input('search', ''));
+
+        $master = $this->loadFormMasterData();
+        $hutangComparisons = $isPurchase ? ($master['hutangComparisons'] ?? []) : [];
+
+        $allSourceRows = DireksiDraftItem::query()
+            ->where('source', $source)
+            ->get(['id', 'section', 'status', 'amount']);
+
+        $summary = [
+            'draft_count' => 0,
+            'submitted_count' => 0,
+            'total_count' => $allSourceRows->count(),
+            'draft_amount' => 0.0,
+            'submitted_amount' => 0.0,
+            'trading_cash_draft_count' => 0,
+            'supplier_debt_draft_count' => 0,
+            'cn_draft_count' => 0,
+        ];
+
+        foreach ($allSourceRows as $r) {
+            $amt = round((float) $r->amount, 2);
+            if ($r->status === DireksiDraftItem::STATUS_SUBMITTED) {
+                $summary['submitted_count']++;
+                $summary['submitted_amount'] += $amt;
+            } else {
+                $summary['draft_count']++;
+                $summary['draft_amount'] += $amt;
+                if ($r->section === DireksiDraftItem::SECTION_TRADING_CASH) {
+                    $summary['trading_cash_draft_count']++;
+                } elseif ($r->section === DireksiDraftItem::SECTION_SUPPLIER_DEBT) {
+                    $summary['supplier_debt_draft_count']++;
+                } elseif ($r->section === DireksiDraftItem::SECTION_CN) {
+                    $summary['cn_draft_count']++;
+                }
+            }
+        }
+        $summary['draft_amount'] = round($summary['draft_amount'], 2);
+        $summary['submitted_amount'] = round($summary['submitted_amount'], 2);
+
+        $query = DireksiDraftItem::query()
+            ->with([
+                'creator:id,name',
+                'direksiRequest:id,company_name,budget_date,status',
+            ])
+            ->where('source', $source);
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($section !== 'all' && in_array($section, $allowedSections, true)) {
+            $query->where('section', $section);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('payload', 'like', "%{$search}%")
+                    ->orWhere('company_name', 'like', "%{$search}%")
+                    ->orWhereHas('creator', fn($u) => $u->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        $items = $query
+            ->orderByRaw("CASE WHEN status = 'draft' THEN 0 ELSE 1 END")
+            ->orderByDesc('draft_date')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn($item) => $this->serializeDraftItem($item, $hutangComparisons))
+            ->values()
+            ->all();
+
+        $defaultCompany = $user->company?->name ?? ($master['companies'][0] ?? 'PT Sanzaya Medika Pratama');
+
+        return Inertia::render('Direksi/DraftPool', [
+            'source' => $source,
+            'items' => $items,
+            'summary' => $summary,
+            'companies' => $master['companies'] ?? ['PT Sanzaya Medika Pratama'],
+            'providers' => $isPurchase ? ($master['providers'] ?? []) : [],
+            'outlets' => $master['outlets'] ?? [],
+            'products' => $isPurchase ? ($master['products'] ?? []) : [],
+            'hutangComparisons' => $hutangComparisons,
+            'defaultCompany' => $defaultCompany,
+            'defaultDate' => now()->format('Y-m-d'),
+            'canBackToPengajuan' => $this->userHasToggle($user, self::FEATURE_PENGAJUAN),
+            'filters' => [
+                'status' => $status,
+                'section' => $section,
+                'search' => $search,
+            ],
+        ]);
+    }
+
+    private function validateDraftNumericNonNegative(string $section, array $row, string $errorPrefix): void
+    {
+        $fields = match ($section) {
+            DireksiDraftItem::SECTION_TRADING_CASH => ['qty' => 'Qty', 'total_pengajuan' => 'Total pengajuan'],
+            DireksiDraftItem::SECTION_SUPPLIER_DEBT => ['total_hutang' => 'Total hutang', 'rencana_realisasi' => 'Rencana realisasi'],
+            default => ['nilai_inv' => 'Nilai INV', 'nilai_cn' => 'Nilai CN'],
+        };
+
+        foreach ($fields as $key => $label) {
+            if (isset($row[$key]) && preg_match('/^\s*-/', (string) $row[$key])) {
+                throw ValidationException::withMessages([
+                    $errorPrefix . $key => $label . ' tidak boleh negatif.',
+                ]);
+            }
+        }
+    }
+
+    private function storeDraftPool(Request $request, $user, string $source)
+    {
+        $allowedSections = DireksiDraftItem::allowedSectionsForSource($source);
+        $validated = $request->validate([
+            'section' => 'required|in:' . implode(',', $allowedSections),
+            'company_name' => 'nullable|string|max:255',
+            'items' => 'required|array|min:1|max:200',
+        ]);
+
+        $section = $validated['section'];
+        $companyName = trim((string) ($validated['company_name'] ?? '')) ?: ($user->company?->name ?? 'PT Sanzaya Medika Pratama');
+        $hutangComparisons = $section === DireksiDraftItem::SECTION_SUPPLIER_DEBT
+            ? ($this->loadGroupedComparisons()['hutang'] ?? [])
+            : [];
+
+        $toInsert = [];
+        $now = now();
+
+        foreach ($validated['items'] as $idx => $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $this->validateDraftNumericNonNegative($section, $row, "items.{$idx}.");
+            $norm = $this->normalizeDraftRow($section, $row, $hutangComparisons);
+            if (!$norm['hasContent']) {
+                continue;
+            }
+
+            if ($section === DireksiDraftItem::SECTION_TRADING_CASH) {
+                if ($norm['payload']['nama_produk'] === '' && $norm['payload']['nama_outlet'] === '') {
+                    throw ValidationException::withMessages([
+                        "items.{$idx}.nama_produk" => 'Nama produk atau outlet wajib diisi pada baris ' . ($idx + 1) . '.',
+                    ]);
+                }
+            } elseif ($section === DireksiDraftItem::SECTION_SUPPLIER_DEBT) {
+                if ($norm['payload']['nama_penyedia'] === '') {
+                    throw ValidationException::withMessages([
+                        "items.{$idx}.nama_penyedia" => 'Nama penyedia wajib diisi pada baris ' . ($idx + 1) . '.',
+                    ]);
+                }
+            } else {
+                if ($norm['payload']['nama_tujuan'] === '') {
+                    throw ValidationException::withMessages([
+                        "items.{$idx}.nama_tujuan" => 'Nama outlet / tujuan CN wajib diisi pada baris ' . ($idx + 1) . '.',
+                    ]);
+                }
+            }
+
+            $toInsert[] = [
+                'source' => $source,
+                'section' => $section,
+                'company_name' => mb_substr($companyName, 0, 255),
+                'draft_date' => $norm['draft_date'],
+                'payload' => json_encode($norm['payload'], JSON_UNESCAPED_UNICODE),
+                'amount' => $norm['amount'],
+                'status' => DireksiDraftItem::STATUS_DRAFT,
+                'direksi_request_id' => null,
+                'created_by' => $user->id,
+                'updated_by' => $user->id,
+                'submitted_at' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if (empty($toInsert)) {
+            throw ValidationException::withMessages([
+                'items' => 'Isi minimal 1 baris data draft.',
+            ]);
+        }
+
+        DB::transaction(function () use ($toInsert) {
+            DireksiDraftItem::insert($toInsert);
+        });
+
+        $routeName = $source === DireksiDraftItem::SOURCE_PURCHASE
+            ? 'direksi.purchase.index'
+            : 'direksi.marketing-support.index';
+
+        return redirect()
+            ->route($routeName, ['status' => DireksiDraftItem::STATUS_DRAFT])
+            ->with('success', count($toInsert) . ' item draft berhasil disimpan.');
+    }
+
+    private function updateDraftPool(Request $request, $user, $draftItem, string $source)
+    {
+        $record = DireksiDraftItem::findOrFail($draftItem);
+        if ((string) $record->source !== $source) {
+            abort(403, 'Item draft tidak termasuk dalam menu ini.');
+        }
+        if ((string) $record->status !== DireksiDraftItem::STATUS_DRAFT) {
+            abort(422, 'Item sudah dikirim ke Direksi sehingga tidak dapat diubah.');
+        }
+
+        $section = (string) $record->section;
+        $rawRow = is_array($request->input('payload')) ? $request->input('payload') : $request->all();
+        $this->validateDraftNumericNonNegative($section, $rawRow, 'payload.');
+
+        $hutangComparisons = $section === DireksiDraftItem::SECTION_SUPPLIER_DEBT
+            ? ($this->loadGroupedComparisons()['hutang'] ?? [])
+            : [];
+
+        $norm = $this->normalizeDraftRow($section, $rawRow, $hutangComparisons);
+        if (!$norm['hasContent']) {
+            throw ValidationException::withMessages([
+                'payload' => 'Data item draft tidak boleh kosong.',
+            ]);
+        }
+
+        if ($section === DireksiDraftItem::SECTION_TRADING_CASH && $norm['payload']['nama_produk'] === '' && $norm['payload']['nama_outlet'] === '') {
+            throw ValidationException::withMessages([
+                'payload.nama_produk' => 'Nama produk atau outlet wajib diisi.',
+            ]);
+        }
+        if ($section === DireksiDraftItem::SECTION_SUPPLIER_DEBT && $norm['payload']['nama_penyedia'] === '') {
+            throw ValidationException::withMessages([
+                'payload.nama_penyedia' => 'Nama penyedia wajib diisi.',
+            ]);
+        }
+        if ($section === DireksiDraftItem::SECTION_CN && $norm['payload']['nama_tujuan'] === '') {
+            throw ValidationException::withMessages([
+                'payload.nama_tujuan' => 'Nama outlet / tujuan CN wajib diisi.',
+            ]);
+        }
+
+        $companyName = trim((string) ($request->input('company_name') ?? '')) ?: $record->company_name;
+
+        $record->update([
+            'company_name' => mb_substr($companyName, 0, 255),
+            'draft_date' => $norm['draft_date'],
+            'payload' => $norm['payload'],
+            'amount' => $norm['amount'],
+            'updated_by' => $user->id,
+        ]);
+
+        return redirect()->back()->with('success', 'Item draft berhasil diperbarui.');
+    }
+
+    private function destroyDraftPool($draftItem, string $source)
+    {
+        $record = DireksiDraftItem::findOrFail($draftItem);
+        if ((string) $record->source !== $source) {
+            abort(403, 'Item draft tidak termasuk dalam menu ini.');
+        }
+        if ((string) $record->status !== DireksiDraftItem::STATUS_DRAFT) {
+            abort(422, 'Item sudah dikirim ke Direksi sehingga tidak dapat dihapus.');
+        }
+
+        $record->delete();
+
+        return redirect()->back()->with('success', 'Item draft berhasil dihapus.');
+    }
+
     public function destroy($id)
     {
         $this->ensureSchemaAndToggle();
@@ -1944,7 +2698,18 @@ class DireksiRequestController extends Controller
             abort(403, 'Pengajuan tidak dapat dihapus karena sudah ada item yang disetujui atau bukan milik Anda.');
         }
 
-        $direksi->delete();
+        DB::transaction(function () use ($direksi, $user) {
+            if (Schema::hasTable('direksi_draft_items')) {
+                DireksiDraftItem::where('direksi_request_id', $direksi->id)->update([
+                    'status' => DireksiDraftItem::STATUS_DRAFT,
+                    'direksi_request_id' => null,
+                    'submitted_at' => null,
+                    'updated_by' => $user->id,
+                    'updated_at' => now(),
+                ]);
+            }
+            $direksi->delete();
+        });
 
         return redirect()
             ->route('direksi.pengajuan')

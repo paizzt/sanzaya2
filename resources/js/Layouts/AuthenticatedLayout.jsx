@@ -296,8 +296,24 @@ export default function Authenticated({ user, header, children }) {
                 {
                     name: 'Pengajuan Direksi',
                     href: route('direksi.pengajuan'),
-                    active: url.startsWith('/direksi') && !url.startsWith('/direksi/riwayat'),
+                    active:
+                        url.startsWith('/direksi') &&
+                        !url.startsWith('/direksi/riwayat') &&
+                        !url.startsWith('/direksi/purchase') &&
+                        !url.startsWith('/direksi/marketing-support'),
                     show: hasFeature('Pengajuan Direksi'),
+                },
+                {
+                    name: 'Purchase',
+                    href: route('direksi.purchase.index'),
+                    active: url.startsWith('/direksi/purchase'),
+                    show: hasFeature('Purchase Direksi'),
+                },
+                {
+                    name: 'Marketing Support',
+                    href: route('direksi.marketing-support.index'),
+                    active: url.startsWith('/direksi/marketing-support'),
+                    show: hasFeature('Marketing Support Direksi'),
                 },
                 {
                     name: 'Riwayat Pengajuan',
@@ -662,6 +678,8 @@ export default function Authenticated({ user, header, children }) {
                         'izin': 'Izin/Sakit',
                         'Pemetaan Outlet': 'Pemetaan',
                         'Pengajuan + Histori': 'Pengajuan Direksi',
+                        'Purchase Direksi': 'Purchase',
+                        'Marketing Support Direksi': 'Marketing Support',
                         'Riwayat Pengajuan Direksi': 'Riwayat Pengajuan',
                     };
                     const prefs = rawPrefs.map(p => keyMap[p] || p);

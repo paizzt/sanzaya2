@@ -55,6 +55,8 @@ const MENU_PREFERENCE_OPTIONS = [
     { key: 'Data Piutang', label: 'Data Piutang' },
     { key: 'Persetujuan Pembayaran', label: 'Persetujuan Pembayaran' },
     { key: 'Pengajuan Direksi', label: 'Pengajuan Direksi' },
+    { key: 'Purchase', label: 'Purchase (Direksi)' },
+    { key: 'Marketing Support', label: 'Marketing Support (Direksi)' },
     { key: 'Riwayat Pengajuan', label: 'Riwayat Pengajuan (Direksi)' },
     { key: 'Laporan Logistik', label: 'Laporan Logistik' },
     { key: 'Surat Pesanan', label: 'Surat Pesanan' },
@@ -110,6 +112,8 @@ const FEATURE_GROUPS = {
     ],
     Direksi: [
         { label: 'Pengajuan Direksi', db: 'Pengajuan Direksi' },
+        { label: 'Purchase', db: 'Purchase Direksi' },
+        { label: 'Marketing Support', db: 'Marketing Support Direksi' },
         { label: 'Riwayat Pengajuan', db: 'Riwayat Pengajuan Direksi' },
     ],
     Logistik: [

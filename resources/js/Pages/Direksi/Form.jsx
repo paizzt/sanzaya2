@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import CustomSelect from '@/Components/CustomSelect';
@@ -14,11 +14,12 @@ import {
     createSupplierDebtRow,
     createTradingCashRow,
     DEFAULT_OPERATIONAL_GROUPS,
+    formatQty,
     formatRupiah,
     resolveSupplierDebtFromComparisons,
     toNumber,
 } from '@/Utils/direksiFormat';
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -124,10 +125,72 @@ const inputCls =
 const cellInputCls =
     'w-full min-h-[36px] px-2.5 py-1.5 text-xs text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600';
 
+const isBlankTradingCashRow = (row) =>
+    !row?.draft_item_id &&
+    !String(row?.nama_outlet || '').trim() &&
+    !String(row?.nama_produk || '').trim() &&
+    !String(row?.penyedia || '').trim() &&
+    !String(row?.satuan || '').trim() &&
+    !String(row?.qty || '').trim() &&
+    !String(row?.total_pengajuan || '').trim();
+
+const isBlankSupplierDebtRow = (row) =>
+    !row?.draft_item_id &&
+    !String(row?.nama_penyedia || '').trim() &&
+    !String(row?.total_hutang || '').trim() &&
+    !String(row?.rencana_realisasi || '').trim() &&
+    !String(row?.keterangan || '').trim();
+
+const isBlankCnRow = (row) =>
+    !row?.draft_item_id &&
+    !String(row?.nama_tujuan || '').trim() &&
+    !String(row?.nilai_inv || '').trim() &&
+    !String(row?.nilai_cn || '').trim() &&
+    !String(row?.keterangan || '').trim();
+
+function draftToFormRow(draft, hutangComparisons, fallbackDate) {
+    const p = draft?.payload || {};
+    const draftId = Number(draft.id);
+    if (draft.section === 'trading_cash') {
+        return {
+            draft_item_id: draftId,
+            tanggal_pengajuan: p.tanggal_pengajuan || draft.draft_date || fallbackDate || '',
+            nama_outlet: p.nama_outlet || '',
+            nama_produk: p.nama_produk || '',
+            qty: p.qty !== null && p.qty !== undefined && Number(p.qty) !== 0 ? String(p.qty) : '',
+            satuan: p.satuan || '',
+            penyedia: p.penyedia || '',
+            total_pengajuan: p.total_pengajuan ? String(Math.round(Number(p.total_pengajuan))) : '',
+        };
+    }
+    if (draft.section === 'supplier_debt') {
+        const resolved = resolveSupplierDebtFromComparisons(p, hutangComparisons);
+        return {
+            draft_item_id: draftId,
+            nama_penyedia: p.nama_penyedia || '',
+            total_hutang: toInitialDecimalField(resolved.totalHutang),
+            rencana_realisasi: toInitialDecimalField(p.rencana_realisasi),
+            keterangan: p.keterangan || '',
+        };
+    }
+    return {
+        draft_item_id: draftId,
+        nama_tujuan: p.nama_tujuan || '',
+        nilai_inv: toInitialDecimalField(p.nilai_inv),
+        tanggal_bayar: p.tanggal_bayar || draft.draft_date || '',
+        nilai_cn: toInitialDecimalField(p.nilai_cn),
+        metode_bayar: p.metode_bayar === 'CASH' ? 'CASH' : 'TF',
+        keterangan: p.keterangan || '',
+    };
+}
+
 export default function Form({
     auth,
     mode = 'create',
     direksiRequest = null,
+    draftItems = [],
+    canAccessPurchase = false,
+    canAccessMarketingSupport = false,
     companies = [],
     providers = [],
     outlets = [],
@@ -139,6 +202,8 @@ export default function Form({
 }) {
     const currentAuth = auth || usePage().props.auth;
     const isEdit = mode === 'edit' && Boolean(direksiRequest?.id);
+    const [draftFilter, setDraftFilter] = useState('all');
+    const [showDraftPicker, setShowDraftPicker] = useState(draftItems.length > 0);
 
     const buildInitialOperationalGroups = () => {
         const saved = Array.isArray(direksiRequest?.operational_groups)
@@ -172,6 +237,7 @@ export default function Form({
         trading_cash_items:
             Array.isArray(direksiRequest?.trading_cash_items) && direksiRequest.trading_cash_items.length > 0
                 ? direksiRequest.trading_cash_items.map((r) => ({
+                      draft_item_id: r.draft_item_id ? Number(r.draft_item_id) : null,
                       tanggal_pengajuan: r.tanggal_pengajuan || '',
                       nama_outlet: r.nama_outlet || '',
                       nama_produk: r.nama_produk || '',
@@ -186,6 +252,7 @@ export default function Form({
                 ? direksiRequest.supplier_debt_items.map((r) => {
                       const resolved = resolveSupplierDebtFromComparisons(r, hutangComparisons);
                       return {
+                          draft_item_id: r.draft_item_id ? Number(r.draft_item_id) : null,
                           nama_penyedia: r.nama_penyedia || '',
                           total_hutang: toInitialDecimalField(resolved.totalHutang),
                           rencana_realisasi: toInitialDecimalField(r.rencana_realisasi),
@@ -204,6 +271,7 @@ export default function Form({
         cn_items:
             Array.isArray(direksiRequest?.cn_items) && direksiRequest.cn_items.length > 0
                 ? direksiRequest.cn_items.map((r) => ({
+                      draft_item_id: r.draft_item_id ? Number(r.draft_item_id) : null,
                       nama_tujuan: r.nama_tujuan || '',
                       nilai_inv: toInitialDecimalField(r.nilai_inv),
                       tanggal_bayar: r.tanggal_bayar || '',
@@ -260,6 +328,117 @@ export default function Form({
         const list = Array.from(new Set([data.company_name, ...companies].filter(Boolean)));
         return list.map((name) => ({ value: name, label: name }));
     }, [companies, data.company_name]);
+
+    const selectedDraftIds = useMemo(() => {
+        const ids = new Set();
+        (data.trading_cash_items || []).forEach((r) => {
+            if (r?.draft_item_id) ids.add(Number(r.draft_item_id));
+        });
+        (data.supplier_debt_items || []).forEach((r) => {
+            if (r?.draft_item_id) ids.add(Number(r.draft_item_id));
+        });
+        (data.cn_items || []).forEach((r) => {
+            if (r?.draft_item_id) ids.add(Number(r.draft_item_id));
+        });
+        return ids;
+    }, [data.trading_cash_items, data.supplier_debt_items, data.cn_items]);
+
+    const draftBuckets = useMemo(() => {
+        const tc = [];
+        const sd = [];
+        const cn = [];
+        (draftItems || []).forEach((item) => {
+            if (item.section === 'trading_cash') tc.push(item);
+            else if (item.section === 'supplier_debt') sd.push(item);
+            else if (item.section === 'cn') cn.push(item);
+        });
+        return { tc, sd, cn };
+    }, [draftItems]);
+
+    const visibleDrafts = useMemo(() => {
+        if (draftFilter === 'trading_cash') return draftBuckets.tc;
+        if (draftFilter === 'supplier_debt') return draftBuckets.sd;
+        if (draftFilter === 'cn') return draftBuckets.cn;
+        return draftItems || [];
+    }, [draftFilter, draftBuckets, draftItems]);
+
+    const selectedDraftSummary = useMemo(() => {
+        let count = 0;
+        let amount = 0;
+        (draftItems || []).forEach((item) => {
+            if (selectedDraftIds.has(Number(item.id))) {
+                count += 1;
+                amount += toNumber(item.amount);
+            }
+        });
+        return { count, amount: Math.round(amount * 100) / 100 };
+    }, [draftItems, selectedDraftIds]);
+
+    const applyDraftSelectionBatch = (targetItems, shouldSelect) => {
+        if (!Array.isArray(targetItems) || targetItems.length === 0) return;
+
+        setData((prev) => {
+            let nextTc = [...(prev.trading_cash_items || [])];
+            let nextSd = [...(prev.supplier_debt_items || [])];
+            let nextCn = [...(prev.cn_items || [])];
+
+            const tcAdds = [];
+            const sdAdds = [];
+            const cnAdds = [];
+            const removeIds = new Set();
+
+            targetItems.forEach((draft) => {
+                const id = Number(draft.id);
+                if (shouldSelect) {
+                    if (draft.section === 'trading_cash' && !nextTc.some((r) => Number(r?.draft_item_id) === id)) {
+                        tcAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
+                    } else if (draft.section === 'supplier_debt' && !nextSd.some((r) => Number(r?.draft_item_id) === id)) {
+                        sdAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
+                    } else if (draft.section === 'cn' && !nextCn.some((r) => Number(r?.draft_item_id) === id)) {
+                        cnAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
+                    }
+                } else {
+                    removeIds.add(id);
+                }
+            });
+
+            if (shouldSelect) {
+                if (tcAdds.length > 0) {
+                    const nonBlank = nextTc.filter((r) => !isBlankTradingCashRow(r));
+                    nextTc = [...nonBlank, ...tcAdds];
+                }
+                if (sdAdds.length > 0) {
+                    const nonBlank = nextSd.filter((r) => !isBlankSupplierDebtRow(r));
+                    nextSd = [...nonBlank, ...sdAdds];
+                }
+                if (cnAdds.length > 0) {
+                    const nonBlank = nextCn.filter((r) => !isBlankCnRow(r));
+                    nextCn = [...nonBlank, ...cnAdds];
+                }
+            } else if (removeIds.size > 0) {
+                nextTc = nextTc.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
+                if (nextTc.length === 0) nextTc = [createTradingCashRow(prev.budget_date)];
+
+                nextSd = nextSd.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
+                if (nextSd.length === 0) nextSd = [createSupplierDebtRow()];
+
+                nextCn = nextCn.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
+                if (nextCn.length === 0) nextCn = [createCnRow()];
+            }
+
+            return {
+                ...prev,
+                trading_cash_items: nextTc,
+                supplier_debt_items: nextSd,
+                cn_items: nextCn,
+            };
+        });
+    };
+
+    const toggleDraftItem = (draft) => {
+        const isChecked = selectedDraftIds.has(Number(draft.id));
+        applyDraftSelectionBatch([draft], !isChecked);
+    };
 
     const updateArrayRow = (field, index, key, value) => {
         const next = data[field].map((row, idx) => (idx === index ? { ...row, [key]: value } : row));
@@ -448,6 +627,224 @@ export default function Form({
                         <InputError message={errors.notes} className="mt-1" />
                     </div>
                 </div>
+
+                {/* Draft Purchase & Marketing Support Picker */}
+                <section className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                    <div className="px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0">
+                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                                Draft Purchase & Marketing Support
+                            </h2>
+                            <span className="px-2 py-0.5 rounded-md bg-slate-200 text-slate-800 text-xs font-bold tabular-nums">
+                                {draftItems.length} item
+                            </span>
+                            {selectedDraftSummary.count > 0 && (
+                                <span className="text-xs sm:text-sm font-bold text-blue-700 tabular-nums">
+                                    {selectedDraftSummary.count} dipilih ({formatRupiah(selectedDraftSummary.amount)})
+                                </span>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                            {draftItems.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowDraftPicker((v) => !v)}
+                                    aria-expanded={showDraftPicker}
+                                    className="min-h-[40px] px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                    <span>{showDraftPicker ? 'Tutup' : 'Pilih Draft'}</span>
+                                    {showDraftPicker ? (
+                                        <ChevronUp className="w-4 h-4" />
+                                    ) : (
+                                        <ChevronDown className="w-4 h-4" />
+                                    )}
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {draftItems.length === 0 ? (
+                        <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p className="text-xs sm:text-sm text-slate-600">
+                                Belum ada draft sementara dari Purchase atau Marketing Support.
+                            </p>
+                            {(canAccessPurchase || canAccessMarketingSupport) && (
+                                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                    {canAccessPurchase && (
+                                        <Link
+                                            href={route('direksi.purchase.index')}
+                                            className="min-h-[40px] px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center"
+                                        >
+                                            Input Purchase
+                                        </Link>
+                                    )}
+                                    {canAccessMarketingSupport && (
+                                        <Link
+                                            href={route('direksi.marketing-support.index')}
+                                            className="min-h-[40px] px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-xs font-semibold inline-flex items-center"
+                                        >
+                                            Input Marketing Support
+                                        </Link>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        showDraftPicker && (
+                            <div className="p-4 sm:p-5 space-y-3">
+                                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+                                    <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
+                                        {[
+                                            { key: 'all', label: `Semua (${draftItems.length})` },
+                                            {
+                                                key: 'trading_cash',
+                                                label: `Purchase: Trading Cash (${draftBuckets.tc.length})`,
+                                            },
+                                            {
+                                                key: 'supplier_debt',
+                                                label: `Purchase: Hutang (${draftBuckets.sd.length})`,
+                                            },
+                                            {
+                                                key: 'cn',
+                                                label: `Marketing: CN (${draftBuckets.cn.length})`,
+                                            },
+                                        ].map((tab) => {
+                                            const active = draftFilter === tab.key;
+                                            return (
+                                                <button
+                                                    key={tab.key}
+                                                    type="button"
+                                                    onClick={() => setDraftFilter(tab.key)}
+                                                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer tabular-nums ${
+                                                        active
+                                                            ? 'bg-blue-600 text-white'
+                                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                                    }`}
+                                                >
+                                                    {tab.label}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {visibleDrafts.length > 0 && (
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => applyDraftSelectionBatch(visibleDrafts, true)}
+                                                className="flex-1 sm:flex-none min-h-[40px] px-3 py-1.5 bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"
+                                            >
+                                                Centang Semua
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => applyDraftSelectionBatch(visibleDrafts, false)}
+                                                className="flex-1 sm:flex-none min-h-[40px] px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"
+                                            >
+                                                Batal Pilih
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {visibleDrafts.length === 0 ? (
+                                    <div className="py-6 px-4 text-center bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs font-semibold text-slate-600">
+                                        Tidak ada item draft pada kategori ini.
+                                    </div>
+                                ) : (
+                                    <div className="max-h-[420px] overflow-y-auto space-y-2 pr-0.5">
+                                        {visibleDrafts.map((draft) => {
+                                            const isChecked = selectedDraftIds.has(Number(draft.id));
+                                            const p = draft.payload || {};
+                                            let sectionLabel = '05 CN';
+                                            let sourceLabel = 'Marketing Support';
+                                            let title = p.nama_tujuan || '-';
+                                            let subDetail = [
+                                                p.nilai_inv ? `INV ${formatRupiah(p.nilai_inv)}` : null,
+                                                p.metode_bayar === 'CASH' ? 'CASH' : 'TF',
+                                                p.keterangan || null,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' · ');
+
+                                            if (draft.section === 'trading_cash') {
+                                                sectionLabel = '01 Trading Cash';
+                                                sourceLabel = 'Purchase';
+                                                title = p.nama_produk || p.nama_outlet || '-';
+                                                subDetail = [
+                                                    p.nama_outlet && p.nama_produk ? p.nama_outlet : null,
+                                                    p.penyedia || null,
+                                                    Number(p.qty) > 0
+                                                        ? `${formatQty(p.qty)} ${p.satuan || ''}`.trim()
+                                                        : null,
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(' · ');
+                                            } else if (draft.section === 'supplier_debt') {
+                                                sectionLabel = '02 Hutang Penyedia';
+                                                sourceLabel = 'Purchase';
+                                                title = p.nama_penyedia || '-';
+                                                const debt = resolveSupplierDebtFromComparisons(
+                                                    p,
+                                                    hutangComparisons
+                                                );
+                                                subDetail = [
+                                                    debt.totalHutang > 0
+                                                        ? `Hutang ${formatRupiah(debt.totalHutang)}`
+                                                        : null,
+                                                    p.keterangan || null,
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(' · ');
+                                            }
+
+                                            return (
+                                                <label
+                                                    key={draft.id}
+                                                    className={`flex items-start gap-3 p-3 rounded-xl border transition-colors cursor-pointer ${
+                                                        isChecked
+                                                            ? 'bg-blue-50/70 border-blue-400'
+                                                            : 'bg-white border-slate-200 hover:bg-slate-50'
+                                                    }`}
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={isChecked}
+                                                        onChange={() => toggleDraftItem(draft)}
+                                                        className="mt-0.5 w-5 h-5 rounded border-slate-400 text-blue-600 focus:ring-blue-600 shrink-0 cursor-pointer"
+                                                    />
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                                                <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold whitespace-nowrap">
+                                                                    {sectionLabel}
+                                                                </span>
+                                                                <span className="text-[11px] font-semibold text-slate-600">
+                                                                    {sourceLabel} · {draft.creator_name}
+                                                                </span>
+                                                            </div>
+                                                            <span className="text-sm font-black text-slate-900 tabular-nums shrink-0">
+                                                                {formatRupiah(draft.amount)}
+                                                            </span>
+                                                        </div>
+                                                        <p className="text-sm font-bold text-slate-900 mt-1 break-words">
+                                                            {title}
+                                                        </p>
+                                                        {subDetail && (
+                                                            <p className="text-xs text-slate-600 mt-0.5 break-words tabular-nums">
+                                                                {subDetail}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        )
+                    )}
+                </section>
 
                 {/* Section Quick Jump Summary */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">

@@ -45,6 +45,8 @@ export default function UpdatePreferencesForm({ className = '' }) {
         { key: 'Data Piutang', label: 'Data Piutang' },
         { key: 'Persetujuan Pembayaran', label: 'Persetujuan Pembayaran' },
         { key: 'Pengajuan Direksi', label: 'Pengajuan Direksi' },
+        { key: 'Purchase', label: 'Purchase (Direksi)' },
+        { key: 'Marketing Support', label: 'Marketing Support (Direksi)' },
         { key: 'Riwayat Pengajuan', label: 'Riwayat Pengajuan (Direksi)' },
         { key: 'Laporan Logistik', label: 'Laporan Logistik' },
         { key: 'Surat Pesanan', label: 'Surat Pesanan' },
@@ -90,6 +92,8 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                     (opt.key === 'Form Marketing' && data.preferences.bottom_nav.includes('marketing')) ||
                                     (opt.key === 'Izin/Sakit' && data.preferences.bottom_nav.includes('izin')) ||
                                     (opt.key === 'Pengajuan Direksi' && data.preferences.bottom_nav.includes('Pengajuan + Histori')) ||
+                                    (opt.key === 'Purchase' && data.preferences.bottom_nav.includes('Purchase Direksi')) ||
+                                    (opt.key === 'Marketing Support' && data.preferences.bottom_nav.includes('Marketing Support Direksi')) ||
                                     (opt.key === 'Riwayat Pengajuan' && data.preferences.bottom_nav.includes('Riwayat Pengajuan Direksi'));
                                 
                                 const isDisabled = !isChecked && (data.preferences.bottom_nav.length >= 4);
@@ -103,7 +107,7 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                             disabled={isDisabled}
                                             onChange={(e) => {
                                                 const current = data.preferences.bottom_nav;
-                                                const currentClean = current.filter(k => !['dashboard', 'absensi', 'marketing', 'izin', 'Pengajuan + Histori', 'Riwayat Pengajuan Direksi'].includes(k) || (k === 'dashboard' && opt.key !== 'Dashboard') || (k === 'absensi' && opt.key !== 'Ambil Absensi') || (k === 'marketing' && opt.key !== 'Form Marketing') || (k === 'izin' && opt.key !== 'Izin/Sakit') || (k === 'Pengajuan + Histori' && opt.key !== 'Pengajuan Direksi') || (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan'));
+                                                const currentClean = current.filter(k => !['dashboard', 'absensi', 'marketing', 'izin', 'Pengajuan + Histori', 'Purchase Direksi', 'Marketing Support Direksi', 'Riwayat Pengajuan Direksi'].includes(k) || (k === 'dashboard' && opt.key !== 'Dashboard') || (k === 'absensi' && opt.key !== 'Ambil Absensi') || (k === 'marketing' && opt.key !== 'Form Marketing') || (k === 'izin' && opt.key !== 'Izin/Sakit') || (k === 'Pengajuan + Histori' && opt.key !== 'Pengajuan Direksi') || (k === 'Purchase Direksi' && opt.key !== 'Purchase') || (k === 'Marketing Support Direksi' && opt.key !== 'Marketing Support') || (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan'));
                                                 
                                                 const updated = e.target.checked 
                                                     ? [...currentClean, opt.key] 
@@ -133,6 +137,8 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                     (opt.key === 'Form UC' && data.preferences.dashboard.includes('uc')) ||
                                     (opt.key === 'Input BHP' && data.preferences.dashboard.includes('bhp')) ||
                                     (opt.key === 'Pengajuan Direksi' && data.preferences.dashboard.includes('Pengajuan + Histori')) ||
+                                    (opt.key === 'Purchase' && data.preferences.dashboard.includes('Purchase Direksi')) ||
+                                    (opt.key === 'Marketing Support' && data.preferences.dashboard.includes('Marketing Support Direksi')) ||
                                     (opt.key === 'Riwayat Pengajuan' && data.preferences.dashboard.includes('Riwayat Pengajuan Direksi'));
                                 
                                 const isDisabled = !isChecked && (data.preferences.dashboard.length >= 10);
@@ -146,7 +152,7 @@ export default function UpdatePreferencesForm({ className = '' }) {
                                             disabled={isDisabled}
                                             onChange={(e) => {
                                                 const current = data.preferences.dashboard;
-                                                const currentClean = current.filter(k => !['attendance', 'marketing', 'uc', 'bhp', 'Pengajuan + Histori', 'Riwayat Pengajuan Direksi'].includes(k) || (k === 'attendance' && opt.key !== 'Ambil Absensi') || (k === 'marketing' && opt.key !== 'Form Marketing') || (k === 'uc' && opt.key !== 'Form UC') || (k === 'bhp' && opt.key !== 'Input BHP') || (k === 'Pengajuan + Histori' && opt.key !== 'Pengajuan Direksi') || (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan'));
+                                                const currentClean = current.filter(k => !['attendance', 'marketing', 'uc', 'bhp', 'Pengajuan + Histori', 'Purchase Direksi', 'Marketing Support Direksi', 'Riwayat Pengajuan Direksi'].includes(k) || (k === 'attendance' && opt.key !== 'Ambil Absensi') || (k === 'marketing' && opt.key !== 'Form Marketing') || (k === 'uc' && opt.key !== 'Form UC') || (k === 'bhp' && opt.key !== 'Input BHP') || (k === 'Pengajuan + Histori' && opt.key !== 'Pengajuan Direksi') || (k === 'Purchase Direksi' && opt.key !== 'Purchase') || (k === 'Marketing Support Direksi' && opt.key !== 'Marketing Support') || (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan'));
                                                 
                                                 const updated = e.target.checked 
                                                     ? [...currentClean, opt.key] 

@@ -45,7 +45,10 @@ export default function Index({
     companies = [],
     viewMode = 'pengajuan',
     canManagePembanding = false,
+    canAccessPurchase = false,
+    canAccessMarketingSupport = false,
     pembandingCount = 0,
+    draftCounts = { purchase: 0, marketing_support: 0, total: 0 },
     filters = {},
 }) {
     const currentAuth = auth || usePage().props.auth;
@@ -533,19 +536,51 @@ export default function Index({
                             Pengajuan Direksi
                         </h1>
                     </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0 w-full md:w-auto">
-                        {canManagePembanding && (
-                            <Link
-                                href={route('direksi.pembanding.index')}
-                                aria-label="Data Hutang dan CN"
-                                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0"
-                            >
-                                <span>Data</span>
-                            </Link>
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-2 shrink-0 w-full md:w-auto">
+                        {(canAccessPurchase || canAccessMarketingSupport || canManagePembanding) && (
+                            <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
+                                {canAccessPurchase && (
+                                    <Link
+                                        href={route('direksi.purchase.index')}
+                                        aria-label="Menu Draft Purchase"
+                                        className="min-h-[44px] px-3.5 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 whitespace-nowrap tabular-nums"
+                                    >
+                                        <span>Purchase</span>
+                                        {(draftCounts?.purchase || 0) > 0 && (
+                                            <span className="text-xs font-bold text-blue-700">
+                                                ({draftCounts.purchase})
+                                            </span>
+                                        )}
+                                    </Link>
+                                )}
+                                {canAccessMarketingSupport && (
+                                    <Link
+                                        href={route('direksi.marketing-support.index')}
+                                        aria-label="Menu Draft Marketing Support"
+                                        className="min-h-[44px] px-3.5 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 whitespace-nowrap tabular-nums"
+                                    >
+                                        <span>Marketing Support</span>
+                                        {(draftCounts?.marketing_support || 0) > 0 && (
+                                            <span className="text-xs font-bold text-blue-700">
+                                                ({draftCounts.marketing_support})
+                                            </span>
+                                        )}
+                                    </Link>
+                                )}
+                                {canManagePembanding && (
+                                    <Link
+                                        href={route('direksi.pembanding.index')}
+                                        aria-label="Data Hutang dan CN"
+                                        className="min-h-[44px] px-3.5 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 whitespace-nowrap"
+                                    >
+                                        <span>Data</span>
+                                    </Link>
+                                )}
+                            </div>
                         )}
                         <Link
                             href={route('direksi.create')}
-                            className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0"
+                            className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0 whitespace-nowrap"
                         >
                             <Plus className="w-4 h-4" aria-hidden="true" />
                             <span>Buat Pengajuan</span>
