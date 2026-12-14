@@ -333,12 +333,27 @@ export default function Show({
 
     const [partialTarget, setPartialTarget] = useState(null);
     const [comparisonTarget, setComparisonTarget] = useState(null);
+    const [approvalNotes, setApprovalNotes] = useState(() => String(direksiRequest?.approval_notes || ''));
+    const [savingNotes, setSavingNotes] = useState(false);
+    const [notesSavedAt, setNotesSavedAt] = useState(null);
+    const lastSyncedRecordIdRef = useRef(direksiRequest?.id);
+    const lastServerNotesRef = useRef(String(direksiRequest?.approval_notes || ''));
 
     const queueRef = useRef(Promise.resolve());
     const inFlightRef = useRef(0);
 
     useEffect(() => {
         setRecord(normalizeRows(direksiRequest));
+        const serverNotes = String(direksiRequest?.approval_notes || '');
+        if (
+            lastSyncedRecordIdRef.current !== direksiRequest?.id ||
+            lastServerNotesRef.current !== serverNotes
+        ) {
+            lastSyncedRecordIdRef.current = direksiRequest?.id;
+            lastServerNotesRef.current = serverNotes;
+            setApprovalNotes(serverNotes);
+            setNotesSavedAt(null);
+        }
     }, [direksiRequest]);
 
     const hutangComparisons = Array.isArray(comparisons?.hutang) ? comparisons.hutang : [];
@@ -464,6 +479,46 @@ export default function Show({
                 }),
             (prev) => applyOptimisticSection(prev, section, approved)
         );
+    };
+
+    const savedNotesNormalized = String(record.approval_notes || '').trim();
+    const isNotesDirty = approvalNotes.trim() !== savedNotesNormalized;
+
+    const handleSaveNotes = async (e) => {
+        if (e) e.preventDefault();
+        if (!canToggleApproval || savingNotes || !isNotesDirty) return;
+
+        setSavingNotes(true);
+        try {
+            const res = await axios.post(route('direksi.riwayat.notes', record.id), {
+                approval_notes: approvalNotes.trim(),
+            });
+            if (res?.data?.direksiRequest) {
+                const updated = normalizeRows(res.data.direksiRequest);
+                const nextServerNotes = String(updated.approval_notes || '');
+                lastServerNotesRef.current = nextServerNotes;
+                setApprovalNotes(nextServerNotes);
+                setRecord((prev) => ({
+                    ...prev,
+                    approval_notes: updated.approval_notes,
+                    approval_logs: updated.approval_logs,
+                }));
+            } else {
+                const trimmed = approvalNotes.trim();
+                lastServerNotesRef.current = trimmed;
+                setApprovalNotes(trimmed);
+                setRecord((prev) => ({ ...prev, approval_notes: trimmed || null }));
+            }
+            setNotesSavedAt(dayjs().format('HH:mm'));
+        } catch (err) {
+            const msg =
+                err?.response?.data?.errors?.approval_notes?.[0] ||
+                err?.response?.data?.message ||
+                'Gagal menyimpan keterangan Direksi.';
+            Swal.fire({ icon: 'error', title: 'Gagal', text: msg });
+        } finally {
+            setSavingNotes(false);
+        }
     };
 
     const openHutangComparisonRow = (row) => {
@@ -668,6 +723,78 @@ export default function Show({
                     <div className="bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-xs font-semibold text-slate-800 tabular-nums">
                         Terkunci ({metrics.approved_items} item sudah Approve)
                     </div>
+                )}
+
+                {/* Keterangan Direksi */}
+                {canToggleApproval ? (
+                    <form
+                        onSubmit={handleSaveNotes}
+                        className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 space-y-2.5"
+                    >
+                        <div className="flex items-center justify-between gap-2">
+                            <label
+                                htmlFor="direksi-approval-notes"
+                                className="text-xs sm:text-sm font-bold text-slate-900"
+                            >
+                                Keterangan Direksi
+                            </label>
+                            <div className="text-[11px] font-semibold tabular-nums">
+                                {savingNotes ? (
+                                    <span role="status" aria-live="polite" className="text-slate-700">
+                                        Menyimpan...
+                                    </span>
+                                ) : isNotesDirty ? (
+                                    <span className="text-amber-700">Belum disimpan</span>
+                                ) : notesSavedAt ? (
+                                    <span
+                                        role="status"
+                                        aria-live="polite"
+                                        className="inline-flex items-center gap-1 text-emerald-700"
+                                    >
+                                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                        Tersimpan {notesSavedAt}
+                                    </span>
+                                ) : null}
+                            </div>
+                        </div>
+                        <textarea
+                            id="direksi-approval-notes"
+                            rows={2}
+                            maxLength={3000}
+                            value={approvalNotes}
+                            onChange={(e) => {
+                                setApprovalNotes(e.target.value);
+                                if (notesSavedAt) setNotesSavedAt(null);
+                            }}
+                            onKeyDown={(e) => {
+                                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                                    handleSaveNotes(e);
+                                }
+                            }}
+                            placeholder="Tulis keterangan atau arahan Direksi..."
+                            className="w-full px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600 resize-y"
+                        />
+                        <div className="flex items-center justify-end">
+                            <button
+                                type="submit"
+                                disabled={savingNotes || !isNotesDirty}
+                                className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-600 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                            >
+                                {savingNotes ? 'Menyimpan...' : 'Simpan Keterangan'}
+                            </button>
+                        </div>
+                    </form>
+                ) : (
+                    record.approval_notes && (
+                        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 space-y-1">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
+                                Keterangan Direksi
+                            </p>
+                            <p className="text-xs sm:text-sm text-slate-900 whitespace-pre-line">
+                                {record.approval_notes}
+                            </p>
+                        </div>
+                    )
                 )}
 
                 {/* Quick-Jump Pills (2-column grid on mobile) */}

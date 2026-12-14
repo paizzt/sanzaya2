@@ -395,6 +395,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('direksi/riwayat/{direksi}', [\App\Http\Controllers\DireksiRequestController::class, 'showRiwayat'])->name('direksi.riwayat.show');
     Route::post('direksi/riwayat/{direksi}/toggle-item', [\App\Http\Controllers\DireksiRequestController::class, 'toggleItem'])->name('direksi.riwayat.toggle-item');
     Route::post('direksi/riwayat/{direksi}/toggle-all', [\App\Http\Controllers\DireksiRequestController::class, 'toggleAll'])->name('direksi.riwayat.toggle-all');
+    Route::post('direksi/riwayat/{direksi}/notes', [\App\Http\Controllers\DireksiRequestController::class, 'updateNotes'])->name('direksi.riwayat.notes');
     Route::get('direksi/pembanding', [\App\Http\Controllers\DireksiRequestController::class, 'pembanding'])->name('direksi.pembanding.index');
     Route::post('direksi/pembanding', [\App\Http\Controllers\DireksiRequestController::class, 'storePembanding'])->name('direksi.pembanding.store');
     Route::put('direksi/pembanding/{comparison}', [\App\Http\Controllers\DireksiRequestController::class, 'updatePembanding'])->name('direksi.pembanding.update');

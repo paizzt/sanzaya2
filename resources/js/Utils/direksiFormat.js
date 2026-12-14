@@ -627,6 +627,8 @@ export const getLogActionMeta = (action) => {
         case 'item_unapproved':
         case 'all_unapproved':
             return { label: 'Batal Approve', badgeClass: 'bg-slate-700 text-white', dotClass: 'bg-slate-600' };
+        case 'notes_updated':
+            return { label: 'Keterangan', badgeClass: 'bg-blue-600 text-white', dotClass: 'bg-blue-600' };
         case 'updated':
             return { label: 'Diperbarui', badgeClass: 'bg-slate-700 text-white', dotClass: 'bg-slate-600' };
         case 'submitted':

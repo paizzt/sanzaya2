@@ -354,7 +354,13 @@
         @if(!empty($direksi->notes))
             <tr>
                 <td class="meta-label">CATATAN PENGAJU</td>
-                <td colspan="3" style="background-color: #ffffff; color: #000000;">{{ $direksi->notes }}</td>
+                <td colspan="3" style="background-color: #ffffff; color: #000000;">{!! nl2br(e($direksi->notes)) !!}</td>
+            </tr>
+        @endif
+        @if(!empty($direksi->approval_notes))
+            <tr>
+                <td class="meta-label">KETERANGAN DIREKSI</td>
+                <td colspan="3" style="background-color: #ffffff; color: #000000;">{!! nl2br(e($direksi->approval_notes)) !!}</td>
             </tr>
         @endif
     </table>

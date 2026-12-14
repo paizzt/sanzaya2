@@ -331,6 +331,11 @@ export default function Index({
                                                 {' · '}
                                                 {rec.requester?.name || '-'}
                                             </p>
+                                            {rec.approval_notes && (
+                                                <p className="text-xs text-slate-700 mt-1.5 truncate">
+                                                    Ket: {rec.approval_notes}
+                                                </p>
+                                            )}
                                             <div className="flex items-end justify-between gap-2 mt-3">
                                                 <div className="min-w-0 tabular-nums">
                                                     <span
@@ -408,6 +413,11 @@ export default function Index({
                                                                 ? dayjs(rec.budget_date).format('DD MMM YYYY')
                                                                 : '-'}
                                                         </div>
+                                                        {rec.approval_notes && (
+                                                            <div className="text-xs text-slate-700 mt-1 max-w-md truncate">
+                                                                Ket: {rec.approval_notes}
+                                                            </div>
+                                                        )}
                                                     </td>
                                                     <td className="px-4 py-4 text-slate-800 font-medium whitespace-nowrap">
                                                         {rec.requester?.name || '-'}

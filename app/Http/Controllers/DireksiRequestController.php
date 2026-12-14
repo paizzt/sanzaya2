@@ -1489,6 +1489,59 @@ class DireksiRequestController extends Controller
         return redirect()->back()->with('success', $message);
     }
 
+    public function updateNotes(Request $request, $id)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
+            abort(403, 'Akses ditolak: Anda tidak memiliki akses keterangan pada Riwayat Pengajuan.');
+        }
+
+        $validated = $request->validate([
+            'approval_notes' => 'nullable|string|max:3000',
+        ], [
+            'approval_notes.max' => 'Keterangan Direksi maksimal 3000 karakter.',
+        ]);
+
+        $nextNotes = trim((string) ($validated['approval_notes'] ?? ''));
+
+        $updated = DB::transaction(function () use ($id, $user, $nextNotes) {
+            $direksi = DireksiRequest::lockForUpdate()->findOrFail($id);
+            $prevNotes = trim((string) ($direksi->approval_notes ?? ''));
+
+            $direksi->approval_notes = $nextNotes !== '' ? $nextNotes : null;
+
+            if ($nextNotes !== $prevNotes) {
+                $logs = is_array($direksi->approval_logs) ? $direksi->approval_logs : [];
+                $logs[] = [
+                    'action' => 'notes_updated',
+                    'actor_id' => $user->id,
+                    'actor_name' => $user->name,
+                    'notes' => $nextNotes !== '' ? $nextNotes : 'Keterangan Direksi dihapus.',
+                    'acted_at' => now()->toIso8601String(),
+                ];
+                $direksi->approval_logs = $logs;
+            }
+
+            $direksi->save();
+
+            return $direksi->fresh(['requester:id,name', 'division:id,name', 'approver:id,name']);
+        });
+
+        $message = $nextNotes !== ''
+            ? 'Keterangan Direksi berhasil disimpan.'
+            : 'Keterangan Direksi berhasil dikosongkan.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'direksiRequest' => $updated,
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()->back()->with('success', $message);
+    }
+
     public function pembanding(Request $request)
     {
         $this->ensureSchemaAndToggle();
