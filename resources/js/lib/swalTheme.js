@@ -87,6 +87,10 @@ export function initSwalTheme() {
         const iconType = typeof raw.icon === 'string' ? raw.icon.toLowerCase() : '';
         const confirmTone = resolveConfirmTone(raw);
         const hasRichContent = Boolean(raw.input || (typeof raw.html === 'string' && raw.html.length > 90));
+        const hasToastTitle = Boolean(raw.title || raw.titleText);
+        const hasToastBody = Boolean(raw.text || raw.html);
+        const isSingleLineToast =
+            isToast && ((hasToastTitle && !hasToastBody) || (!hasToastTitle && hasToastBody));
         const userCustomClass = raw.customClass && typeof raw.customClass === 'object' ? raw.customClass : {};
 
         // Strip legacy inline color props so buttonsStyling: false governs semantic classes cleanly
@@ -107,6 +111,7 @@ export function initSwalTheme() {
             ),
             popup: mergeClass(
                 isToast ? 'sanzaya-swal-toast' : 'sanzaya-swal-popup',
+                isSingleLineToast ? 'sanzaya-swal-toast--single' : '',
                 !isToast && hasRichContent ? 'sanzaya-swal-popup--wide' : '',
                 iconType ? `sanzaya-swal-tone--${iconType}` : '',
                 userCustomClass.popup
