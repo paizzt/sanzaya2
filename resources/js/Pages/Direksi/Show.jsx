@@ -52,6 +52,7 @@ function normalizeRow(section, row, recordStatus) {
         ...base,
         approved,
         approved_amount: round2(approvedAmount),
+        keterangan_direksi: String(base.keterangan_direksi || '').trim(),
     };
 }
 
@@ -87,10 +88,15 @@ function normalizeRows(rec) {
 
 function patchRowApproval(section, row, update) {
     const submitted = itemSubmittedAmount(section, row);
+    const notePatch =
+        update.keterangan_direksi !== undefined
+            ? { keterangan_direksi: String(update.keterangan_direksi || '').trim() }
+            : {};
     if (update.approved_amount !== undefined && update.approved_amount !== null) {
         const clamped = round2(Math.max(0, Math.min(submitted, toNumber(update.approved_amount))));
         return {
             ...row,
+            ...notePatch,
             approved: clamped > 0.0001,
             approved_amount: clamped,
         };
@@ -98,9 +104,47 @@ function patchRowApproval(section, row, update) {
     const nextApproved = Boolean(update.approved);
     return {
         ...row,
+        ...notePatch,
         approved: nextApproved,
         approved_amount: nextApproved ? submitted : 0,
     };
+}
+
+function applyOptimisticItemNote(prev, section, index, groupIndex, noteText) {
+    const next = normalizeRows(prev);
+    const clean = String(noteText || '').trim();
+    if (section === 'trading_cash' && next.trading_cash_items[index]) {
+        next.trading_cash_items[index] = {
+            ...next.trading_cash_items[index],
+            keterangan_direksi: clean,
+        };
+    } else if (section === 'supplier_debt' && next.supplier_debt_items[index]) {
+        next.supplier_debt_items[index] = {
+            ...next.supplier_debt_items[index],
+            keterangan_direksi: clean,
+        };
+    } else if (section === 'expedition_debt' && next.expedition_debt_items[index]) {
+        next.expedition_debt_items[index] = {
+            ...next.expedition_debt_items[index],
+            keterangan_direksi: clean,
+        };
+    } else if (section === 'cn' && next.cn_items[index]) {
+        next.cn_items[index] = {
+            ...next.cn_items[index],
+            keterangan_direksi: clean,
+        };
+    } else if (section === 'pabrikan' && next.pabrikan_items[index]) {
+        next.pabrikan_items[index] = {
+            ...next.pabrikan_items[index],
+            keterangan_direksi: clean,
+        };
+    } else if (section === 'operational' && next.operational_groups[groupIndex]?.items?.[index]) {
+        next.operational_groups[groupIndex].items[index] = {
+            ...next.operational_groups[groupIndex].items[index],
+            keterangan_direksi: clean,
+        };
+    }
+    return next;
 }
 
 function applyOptimisticItem(prev, section, index, groupIndex, update) {
@@ -180,6 +224,8 @@ function ItemApprovalControl({
     disabled = false,
     onToggleFull,
     onOpenPartial,
+    hasNote = false,
+    onOpenNote = null,
     label,
 }) {
     const isFull = state === 'full';
@@ -223,19 +269,61 @@ function ItemApprovalControl({
                     {isFull ? 'Approve' : isPartial ? 'Sebagian' : 'Belum'}
                 </span>
             </button>
-            {submittedAmount > 0.0001 && (
-                <button
-                    type="button"
-                    disabled={disabled}
-                    onClick={onOpenPartial}
-                    className={`min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 ${isPartial
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
-                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
-                        }`}
-                >
-                    Sebagian
-                </button>
-            )}
+            <div className="inline-flex items-center gap-1.5">
+                {submittedAmount > 0.0001 && (
+                    <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={onOpenPartial}
+                        className={`min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 ${isPartial
+                            ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'
+                            : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                            }`}
+                    >
+                        Sebagian
+                    </button>
+                )}
+                {onOpenNote && (
+                    <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={onOpenNote}
+                        aria-label={hasNote ? `Edit keterangan ${label}` : `Isi keterangan ${label}`}
+                        className={`min-h-[36px] sm:min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-60 ${hasNote
+                            ? 'bg-white hover:bg-slate-100 text-blue-700 border-blue-600'
+                            : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                            }`}
+                    >
+                        Ket.
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function ItemDirectorNote({ note, canEdit = false, onEdit = null }) {
+    const clean = String(note || '').trim();
+    if (!clean) return null;
+    if (canEdit && onEdit) {
+        return (
+            <button
+                type="button"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit();
+                }}
+                className="mt-1.5 block max-w-full text-left px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs text-slate-900 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            >
+                <span className="font-bold text-blue-700">Ket. Direksi:</span>{' '}
+                <span className="whitespace-pre-line break-words">{clean}</span>
+            </button>
+        );
+    }
+    return (
+        <div className="mt-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-900">
+            <span className="font-bold text-blue-700">Ket. Direksi:</span>{' '}
+            <span className="whitespace-pre-line break-words">{clean}</span>
         </div>
     );
 }
@@ -332,6 +420,7 @@ export default function Show({
     const [deleting, setDeleting] = useState(false);
 
     const [partialTarget, setPartialTarget] = useState(null);
+    const [noteTarget, setNoteTarget] = useState(null);
     const [comparisonTarget, setComparisonTarget] = useState(null);
     const [approvalNotes, setApprovalNotes] = useState(() => String(direksiRequest?.approval_notes || ''));
     const [savingNotes, setSavingNotes] = useState(false);
@@ -430,6 +519,7 @@ export default function Show({
                 setSavingCount(inFlightRef.current);
                 const msg =
                     err?.response?.data?.errors?.approved_amount?.[0] ||
+                    err?.response?.data?.errors?.keterangan_direksi?.[0] ||
                     err?.response?.data?.message ||
                     'Gagal menyimpan perubahan persetujuan.';
                 Swal.fire({ icon: 'error', title: 'Gagal', text: msg });
@@ -448,14 +538,16 @@ export default function Show({
         );
     };
 
-    const handleSavePartial = (amountNumber) => {
+    const handleSavePartial = (amountNumber, noteText = '') => {
         if (!partialTarget) return;
         const { section, index, groupIndex = null } = partialTarget;
+        const cleanNote = String(noteText || '').trim();
         const payload = {
             section,
             index,
             approved: amountNumber > 0.0001,
             approved_amount: round2(amountNumber),
+            keterangan_direksi: cleanNote,
         };
         if (groupIndex !== null) {
             payload.group_index = groupIndex;
@@ -466,7 +558,27 @@ export default function Show({
             (prev) =>
                 applyOptimisticItem(prev, section, index, groupIndex, {
                     approved_amount: round2(amountNumber),
+                    keterangan_direksi: cleanNote,
                 })
+        );
+    };
+
+    const handleSaveItemNote = (noteText) => {
+        if (!noteTarget) return;
+        const { section, index, groupIndex = null } = noteTarget;
+        const cleanNote = String(noteText || '').trim();
+        const payload = {
+            section,
+            index,
+            keterangan_direksi: cleanNote,
+        };
+        if (groupIndex !== null) {
+            payload.group_index = groupIndex;
+        }
+        setNoteTarget(null);
+        enqueueMutation(
+            () => axios.post(route('direksi.riwayat.item-note', record.id), payload),
+            (prev) => applyOptimisticItemNote(prev, section, index, groupIndex, cleanNote)
         );
     };
 
@@ -840,7 +952,7 @@ export default function Show({
                                         <th className="px-3 py-2.5 text-right">Qty</th>
                                         <th className="px-3 py-2.5">Penyedia</th>
                                         <th className="px-3 py-2.5 text-right">Total</th>
-                                        <th className="px-4 py-2.5 text-center w-48">
+                                        <th className="px-4 py-2.5 text-center w-60">
                                             {canToggleApproval ? 'Approve' : 'Status'}
                                         </th>
                                     </tr>
@@ -862,6 +974,13 @@ export default function Show({
                                             row.nama_produk ||
                                             row.nama_outlet ||
                                             `Trading Cash ${i + 1}`;
+                                        const openNote = () =>
+                                            setNoteTarget({
+                                                section: 'trading_cash',
+                                                index: i,
+                                                title: itemLabel,
+                                                currentNote: row.keterangan_direksi || '',
+                                            });
                                         return (
                                             <tr
                                                 key={i}
@@ -878,6 +997,11 @@ export default function Show({
                                                             {row.nama_outlet}
                                                         </div>
                                                     )}
+                                                    <ItemDirectorNote
+                                                        note={row.keterangan_direksi}
+                                                        canEdit={canToggleApproval}
+                                                        onEdit={openNote}
+                                                    />
                                                 </td>
                                                 <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
                                                     {row.tanggal_pengajuan
@@ -905,6 +1029,8 @@ export default function Show({
                                                             state={state}
                                                             submittedAmount={submitted}
                                                             label={`Approve ${itemLabel}`}
+                                                            hasNote={Boolean(row.keterangan_direksi)}
+                                                            onOpenNote={openNote}
                                                             onToggleFull={(val) =>
                                                                 handleToggleItem(
                                                                     'trading_cash',
@@ -919,6 +1045,8 @@ export default function Show({
                                                                     title: itemLabel,
                                                                     submitted,
                                                                     currentApproved: approvedAmt,
+                                                                    currentNote:
+                                                                        row.keterangan_direksi || '',
                                                                 })
                                                             }
                                                         />
@@ -943,6 +1071,13 @@ export default function Show({
                                 const state = itemApprovalState('trading_cash', row, recStatus);
                                 const itemLabel =
                                     row.nama_produk || row.nama_outlet || `Trading Cash ${i + 1}`;
+                                const openNote = () =>
+                                    setNoteTarget({
+                                        section: 'trading_cash',
+                                        index: i,
+                                        title: itemLabel,
+                                        currentNote: row.keterangan_direksi || '',
+                                    });
                                 return (
                                     <div
                                         key={i}
@@ -969,6 +1104,11 @@ export default function Show({
                                                     state={state}
                                                 />
                                             </div>
+                                            <ItemDirectorNote
+                                                note={row.keterangan_direksi}
+                                                canEdit={canToggleApproval}
+                                                onEdit={openNote}
+                                            />
                                         </div>
                                         <div className="shrink-0">
                                             {canToggleApproval ? (
@@ -976,6 +1116,8 @@ export default function Show({
                                                     state={state}
                                                     submittedAmount={submitted}
                                                     label={`Approve ${itemLabel}`}
+                                                    hasNote={Boolean(row.keterangan_direksi)}
+                                                    onOpenNote={openNote}
                                                     onToggleFull={(val) =>
                                                         handleToggleItem('trading_cash', i, val)
                                                     }
@@ -986,6 +1128,8 @@ export default function Show({
                                                             title: itemLabel,
                                                             submitted,
                                                             currentApproved: approvedAmt,
+                                                            currentNote:
+                                                                row.keterangan_direksi || '',
                                                         })
                                                     }
                                                 />
@@ -1022,7 +1166,7 @@ export default function Show({
                                         <th className="px-4 py-2.5">Penyedia</th>
                                         <th className="px-3 py-2.5 text-right">Total Hutang</th>
                                         <th className="px-3 py-2.5 text-right">Realisasi</th>
-                                        <th className="px-4 py-2.5 text-center w-48">
+                                        <th className="px-4 py-2.5 text-center w-60">
                                             {canToggleApproval ? 'Approve' : 'Status'}
                                         </th>
                                     </tr>
@@ -1045,6 +1189,13 @@ export default function Show({
                                             hutangComparisons,
                                             row.nama_penyedia
                                         ).length;
+                                        const openNote = () =>
+                                            setNoteTarget({
+                                                section: 'supplier_debt',
+                                                index: i,
+                                                title: itemLabel,
+                                                currentNote: row.keterangan_direksi || '',
+                                            });
                                         return (
                                             <tr
                                                 key={i}
@@ -1071,6 +1222,11 @@ export default function Show({
                                                             {row.keterangan}
                                                         </div>
                                                     )}
+                                                    <ItemDirectorNote
+                                                        note={row.keterangan_direksi}
+                                                        canEdit={canToggleApproval}
+                                                        onEdit={openNote}
+                                                    />
                                                     {!isRiwayat && (
                                                         <ComparisonChip
                                                             count={matchCount}
@@ -1104,6 +1260,8 @@ export default function Show({
                                                             state={state}
                                                             submittedAmount={submitted}
                                                             label={`Approve ${itemLabel}`}
+                                                            hasNote={Boolean(row.keterangan_direksi)}
+                                                            onOpenNote={openNote}
                                                             onToggleFull={(val) =>
                                                                 handleToggleItem(
                                                                     'supplier_debt',
@@ -1118,6 +1276,8 @@ export default function Show({
                                                                     title: itemLabel,
                                                                     submitted,
                                                                     currentApproved: approvedAmt,
+                                                                    currentNote:
+                                                                        row.keterangan_direksi || '',
                                                                 })
                                                             }
                                                         />
@@ -1145,6 +1305,13 @@ export default function Show({
                                     hutangComparisons,
                                     row.nama_penyedia
                                 ).length;
+                                const openNote = () =>
+                                    setNoteTarget({
+                                        section: 'supplier_debt',
+                                        index: i,
+                                        title: itemLabel,
+                                        currentNote: row.keterangan_direksi || '',
+                                    });
                                 return (
                                     <div
                                         key={i}
@@ -1177,6 +1344,11 @@ export default function Show({
                                                     state={state}
                                                 />
                                             </div>
+                                            <ItemDirectorNote
+                                                note={row.keterangan_direksi}
+                                                canEdit={canToggleApproval}
+                                                onEdit={openNote}
+                                            />
                                             {!isRiwayat && (
                                                 <ComparisonChip
                                                     count={matchCount}
@@ -1193,6 +1365,8 @@ export default function Show({
                                                     state={state}
                                                     submittedAmount={submitted}
                                                     label={`Approve ${itemLabel}`}
+                                                    hasNote={Boolean(row.keterangan_direksi)}
+                                                    onOpenNote={openNote}
                                                     onToggleFull={(val) =>
                                                         handleToggleItem('supplier_debt', i, val)
                                                     }
@@ -1203,6 +1377,8 @@ export default function Show({
                                                             title: itemLabel,
                                                             submitted,
                                                             currentApproved: approvedAmt,
+                                                            currentNote:
+                                                                row.keterangan_direksi || '',
                                                         })
                                                     }
                                                 />
@@ -1240,6 +1416,13 @@ export default function Show({
                                 );
                                 const state = itemApprovalState('expedition_debt', row, recStatus);
                                 const itemLabel = row.nama_ekspedisi || `Ekspedisi ${i + 1}`;
+                                const openNote = () =>
+                                    setNoteTarget({
+                                        section: 'expedition_debt',
+                                        index: i,
+                                        title: itemLabel,
+                                        currentNote: row.keterangan_direksi || '',
+                                    });
                                 return (
                                     <div
                                         key={i}
@@ -1257,6 +1440,11 @@ export default function Show({
                                                     state={state}
                                                 />
                                             </div>
+                                            <ItemDirectorNote
+                                                note={row.keterangan_direksi}
+                                                canEdit={canToggleApproval}
+                                                onEdit={openNote}
+                                            />
                                         </div>
                                         <div className="flex items-center gap-4 shrink-0">
                                             <div className="hidden md:block text-sm text-right whitespace-nowrap">
@@ -1271,6 +1459,8 @@ export default function Show({
                                                     state={state}
                                                     submittedAmount={submitted}
                                                     label={`Approve ${itemLabel}`}
+                                                    hasNote={Boolean(row.keterangan_direksi)}
+                                                    onOpenNote={openNote}
                                                     onToggleFull={(val) =>
                                                         handleToggleItem('expedition_debt', i, val)
                                                     }
@@ -1281,6 +1471,8 @@ export default function Show({
                                                             title: itemLabel,
                                                             submitted,
                                                             currentApproved: approvedAmt,
+                                                            currentNote:
+                                                                row.keterangan_direksi || '',
                                                         })
                                                     }
                                                 />
@@ -1332,6 +1524,14 @@ export default function Show({
                                             );
                                             const itemLabel =
                                                 row.keterangan || `Operasional ${rIdx + 1}`;
+                                            const openNote = () =>
+                                                setNoteTarget({
+                                                    section: 'operational',
+                                                    index: rIdx,
+                                                    groupIndex: gIdx,
+                                                    title: itemLabel,
+                                                    currentNote: row.keterangan_direksi || '',
+                                                });
                                             return (
                                                 <div
                                                     key={rIdx}
@@ -1356,6 +1556,11 @@ export default function Show({
                                                                 state={state}
                                                             />
                                                         </div>
+                                                        <ItemDirectorNote
+                                                            note={row.keterangan_direksi}
+                                                            canEdit={canToggleApproval}
+                                                            onEdit={openNote}
+                                                        />
                                                     </div>
                                                     <div className="flex items-center gap-4 shrink-0">
                                                         <div className="hidden md:block text-sm text-right whitespace-nowrap">
@@ -1370,6 +1575,10 @@ export default function Show({
                                                                 state={state}
                                                                 submittedAmount={submitted}
                                                                 label={`Approve ${itemLabel}`}
+                                                                hasNote={Boolean(
+                                                                    row.keterangan_direksi
+                                                                )}
+                                                                onOpenNote={openNote}
                                                                 onToggleFull={(val) =>
                                                                     handleToggleItem(
                                                                         'operational',
@@ -1387,6 +1596,9 @@ export default function Show({
                                                                         submitted,
                                                                         currentApproved:
                                                                             approvedAmt,
+                                                                        currentNote:
+                                                                            row.keterangan_direksi ||
+                                                                            '',
                                                                     })
                                                                 }
                                                             />
@@ -1428,7 +1640,7 @@ export default function Show({
                                         <th className="px-3 py-2.5 text-center">Metode</th>
                                         <th className="px-3 py-2.5 text-right">Nilai Inv</th>
                                         <th className="px-3 py-2.5 text-right">Nilai CN</th>
-                                        <th className="px-4 py-2.5 text-center w-48">
+                                        <th className="px-4 py-2.5 text-center w-60">
                                             {canToggleApproval ? 'Approve' : 'Status'}
                                         </th>
                                     </tr>
@@ -1448,6 +1660,13 @@ export default function Show({
                                             cnComparisons,
                                             row.nama_tujuan
                                         ).length;
+                                        const openNote = () =>
+                                            setNoteTarget({
+                                                section: 'cn',
+                                                index: i,
+                                                title: itemLabel,
+                                                currentNote: row.keterangan_direksi || '',
+                                            });
                                         return (
                                             <tr
                                                 key={i}
@@ -1474,6 +1693,11 @@ export default function Show({
                                                             {row.keterangan}
                                                         </div>
                                                     )}
+                                                    <ItemDirectorNote
+                                                        note={row.keterangan_direksi}
+                                                        canEdit={canToggleApproval}
+                                                        onEdit={openNote}
+                                                    />
                                                     {!isRiwayat && (
                                                         <ComparisonChip
                                                             count={matchCount}
@@ -1517,6 +1741,8 @@ export default function Show({
                                                             state={state}
                                                             submittedAmount={submitted}
                                                             label={`Approve CN ${itemLabel}`}
+                                                            hasNote={Boolean(row.keterangan_direksi)}
+                                                            onOpenNote={openNote}
                                                             onToggleFull={(val) =>
                                                                 handleToggleItem('cn', i, val)
                                                             }
@@ -1527,6 +1753,8 @@ export default function Show({
                                                                     title: itemLabel,
                                                                     submitted,
                                                                     currentApproved: approvedAmt,
+                                                                    currentNote:
+                                                                        row.keterangan_direksi || '',
                                                                 })
                                                             }
                                                         />
@@ -1551,6 +1779,13 @@ export default function Show({
                                     cnComparisons,
                                     row.nama_tujuan
                                 ).length;
+                                const openNote = () =>
+                                    setNoteTarget({
+                                        section: 'cn',
+                                        index: i,
+                                        title: itemLabel,
+                                        currentNote: row.keterangan_direksi || '',
+                                    });
                                 return (
                                     <div
                                         key={i}
@@ -1591,6 +1826,11 @@ export default function Show({
                                                     state={state}
                                                 />
                                             </div>
+                                            <ItemDirectorNote
+                                                note={row.keterangan_direksi}
+                                                canEdit={canToggleApproval}
+                                                onEdit={openNote}
+                                            />
                                             {!isRiwayat && (
                                                 <ComparisonChip
                                                     count={matchCount}
@@ -1607,6 +1847,8 @@ export default function Show({
                                                     state={state}
                                                     submittedAmount={submitted}
                                                     label={`Approve CN ${itemLabel}`}
+                                                    hasNote={Boolean(row.keterangan_direksi)}
+                                                    onOpenNote={openNote}
                                                     onToggleFull={(val) =>
                                                         handleToggleItem('cn', i, val)
                                                     }
@@ -1617,6 +1859,8 @@ export default function Show({
                                                             title: itemLabel,
                                                             submitted,
                                                             currentApproved: approvedAmt,
+                                                            currentNote:
+                                                                row.keterangan_direksi || '',
                                                         })
                                                     }
                                                 />
@@ -1651,7 +1895,7 @@ export default function Show({
                                         <th className="px-4 py-2.5">Penyedia</th>
                                         <th className="px-3 py-2.5 text-right">DP</th>
                                         <th className="px-3 py-2.5 text-right">Pelunasan</th>
-                                        <th className="px-4 py-2.5 text-center w-48">
+                                        <th className="px-4 py-2.5 text-center w-60">
                                             {canToggleApproval ? 'Approve' : 'Status'}
                                         </th>
                                     </tr>
@@ -1690,6 +1934,13 @@ export default function Show({
                                                             : 'full'
                                                 : state;
                                         const itemLabel = row.penyedia || `Pabrikan ${i + 1}`;
+                                        const openNote = () =>
+                                            setNoteTarget({
+                                                section: 'pabrikan',
+                                                index: i,
+                                                title: itemLabel,
+                                                currentNote: row.keterangan_direksi || '',
+                                            });
                                         return (
                                             <tr
                                                 key={i}
@@ -1706,6 +1957,11 @@ export default function Show({
                                                             {row.keterangan}
                                                         </div>
                                                     )}
+                                                    <ItemDirectorNote
+                                                        note={row.keterangan_direksi}
+                                                        canEdit={canToggleApproval}
+                                                        onEdit={openNote}
+                                                    />
                                                 </td>
                                                 <td className="px-3 py-3 text-right whitespace-nowrap">
                                                     <AmountDisplay
@@ -1727,6 +1983,8 @@ export default function Show({
                                                             state={state}
                                                             submittedAmount={submitted}
                                                             label={`Approve Pabrikan ${itemLabel}`}
+                                                            hasNote={Boolean(row.keterangan_direksi)}
+                                                            onOpenNote={openNote}
                                                             onToggleFull={(val) =>
                                                                 handleToggleItem('pabrikan', i, val)
                                                             }
@@ -1737,6 +1995,8 @@ export default function Show({
                                                                     title: itemLabel,
                                                                     submitted,
                                                                     currentApproved: approvedAmt,
+                                                                    currentNote:
+                                                                        row.keterangan_direksi || '',
                                                                 })
                                                             }
                                                         />
@@ -1758,6 +2018,13 @@ export default function Show({
                                 const approvedAmt = itemApprovedAmount('pabrikan', row, recStatus);
                                 const state = itemApprovalState('pabrikan', row, recStatus);
                                 const itemLabel = row.penyedia || `Pabrikan ${i + 1}`;
+                                const openNote = () =>
+                                    setNoteTarget({
+                                        section: 'pabrikan',
+                                        index: i,
+                                        title: itemLabel,
+                                        currentNote: row.keterangan_direksi || '',
+                                    });
                                 return (
                                     <div
                                         key={i}
@@ -1784,6 +2051,11 @@ export default function Show({
                                                     state={state}
                                                 />
                                             </div>
+                                            <ItemDirectorNote
+                                                note={row.keterangan_direksi}
+                                                canEdit={canToggleApproval}
+                                                onEdit={openNote}
+                                            />
                                         </div>
                                         <div className="shrink-0">
                                             {canToggleApproval ? (
@@ -1791,6 +2063,8 @@ export default function Show({
                                                     state={state}
                                                     submittedAmount={submitted}
                                                     label={`Approve Pabrikan ${itemLabel}`}
+                                                    hasNote={Boolean(row.keterangan_direksi)}
+                                                    onOpenNote={openNote}
                                                     onToggleFull={(val) =>
                                                         handleToggleItem('pabrikan', i, val)
                                                     }
@@ -1801,6 +2075,8 @@ export default function Show({
                                                             title: itemLabel,
                                                             submitted,
                                                             currentApproved: approvedAmt,
+                                                            currentNote:
+                                                                row.keterangan_direksi || '',
                                                         })
                                                     }
                                                 />
@@ -1927,6 +2203,12 @@ export default function Show({
                 onSave={handleSavePartial}
             />
 
+            <ItemNoteModal
+                target={noteTarget}
+                onClose={() => setNoteTarget(null)}
+                onSave={handleSaveItemNote}
+            />
+
             <ComparisonModal
                 target={comparisonTarget}
                 allRows={comparisonTarget?.category === 'cn' ? cnComparisons : hutangComparisons}
@@ -1999,6 +2281,7 @@ function SectionHeader({
 
 function PartialApproveModal({ target, onClose, onSave }) {
     const [rawValue, setRawValue] = useState('');
+    const [noteText, setNoteText] = useState('');
     const [error, setError] = useState('');
     const inputRef = useRef(null);
 
@@ -2009,6 +2292,7 @@ function PartialApproveModal({ target, onClose, onSave }) {
                 ? toInitialDecimalField(target.currentApproved)
                 : '';
         setRawValue(initial);
+        setNoteText(String(target.currentNote || ''));
         setError('');
         const timer = setTimeout(() => inputRef.current?.focus(), 80);
         return () => clearTimeout(timer);
@@ -2026,7 +2310,7 @@ function PartialApproveModal({ target, onClose, onSave }) {
             setError(`Maksimal ${formatRupiah(target.submitted)}.`);
             return;
         }
-        onSave(Math.min(target.submitted, val));
+        onSave(Math.min(target.submitted, val), noteText);
     };
 
     return (
@@ -2085,6 +2369,24 @@ function PartialApproveModal({ target, onClose, onSave }) {
                         )}
                     </div>
 
+                    <div>
+                        <label
+                            htmlFor="partial-approve-note"
+                            className="block text-xs font-bold text-slate-700 mb-1.5"
+                        >
+                            Keterangan Direksi (Opsional)
+                        </label>
+                        <input
+                            id="partial-approve-note"
+                            type="text"
+                            maxLength={500}
+                            value={noteText}
+                            onChange={(e) => setNoteText(e.target.value)}
+                            placeholder="Contoh: Transfer bertahap minggu ini"
+                            className="w-full min-h-[44px] px-3.5 text-sm text-slate-900 placeholder:text-slate-500 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600"
+                        />
+                    </div>
+
                     <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
                         <button
                             type="button"
@@ -2099,6 +2401,102 @@ function PartialApproveModal({ target, onClose, onSave }) {
                         >
                             Simpan
                         </button>
+                    </div>
+                </form>
+            )}
+        </Modal>
+    );
+}
+
+function ItemNoteModal({ target, onClose, onSave }) {
+    const [noteText, setNoteText] = useState('');
+    const textareaRef = useRef(null);
+
+    useEffect(() => {
+        if (!target) return;
+        setNoteText(String(target.currentNote || ''));
+        const timer = setTimeout(() => textareaRef.current?.focus(), 80);
+        return () => clearTimeout(timer);
+    }, [target]);
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!target) return;
+        onSave(noteText);
+    };
+
+    const hasExisting = Boolean(String(target?.currentNote || '').trim());
+
+    return (
+        <Modal show={Boolean(target)} maxWidth="md" onClose={onClose}>
+            {target && (
+                <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
+                    <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+                        <div className="min-w-0">
+                            <h3 className="text-base font-bold text-slate-900">Keterangan Item</h3>
+                            <p className="text-xs text-slate-600 mt-0.5 truncate">{target.title}</p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Tutup"
+                            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer shrink-0"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </div>
+
+                    <div>
+                        <label
+                            htmlFor="item-director-note-input"
+                            className="block text-xs font-bold text-slate-700 mb-1.5"
+                        >
+                            Keterangan Direksi
+                        </label>
+                        <textarea
+                            ref={textareaRef}
+                            id="item-director-note-input"
+                            rows={3}
+                            maxLength={500}
+                            value={noteText}
+                            onChange={(e) => setNoteText(e.target.value)}
+                            onKeyDown={(e) => {
+                                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                                    handleSubmit(e);
+                                }
+                            }}
+                            placeholder="Tulis keterangan untuk item ini..."
+                            className="w-full px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600 resize-y"
+                        />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+                        <div>
+                            {hasExisting && (
+                                <button
+                                    type="button"
+                                    onClick={() => onSave('')}
+                                    className="min-h-[44px] px-3.5 bg-white hover:bg-red-50 text-red-700 border border-slate-300 hover:border-red-300 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer"
+                                >
+                                    Hapus
+                                </button>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className="min-h-[44px] px-4 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-semibold rounded-xl cursor-pointer"
+                            >
+                                Batal
+                            </button>
+                            <button
+                                type="submit"
+                                className="min-h-[44px] px-5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl cursor-pointer"
+                            >
+                                Simpan
+                            </button>
+                        </div>
                     </div>
                 </form>
             )}

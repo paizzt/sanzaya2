@@ -251,6 +251,7 @@
         .text-right { text-align: right !important; white-space: nowrap; }
         .text-center { text-align: center !important; }
         .muted { color: #475569; font-style: italic; }
+        .dir-note { color: #1d4ed8; font-weight: bold; font-size: 7.2px; margin-top: 2px; }
         .status-badge {
             display: inline-block;
             padding: 3.5px 9px;
@@ -391,7 +392,12 @@
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td class="text-center">{{ $fmtDate($row['tanggal_pengajuan'] ?? null) }}</td>
                     <td>{{ ($row['nama_outlet'] ?? '') !== '' ? $row['nama_outlet'] : '-' }}</td>
-                    <td>{{ ($row['nama_produk'] ?? '') !== '' ? $row['nama_produk'] : '-' }}</td>
+                    <td>
+                        {{ ($row['nama_produk'] ?? '') !== '' ? $row['nama_produk'] : '-' }}
+                        @if(!empty($row['keterangan_direksi']))
+                            <div class="dir-note">Ket. Direksi: {{ $row['keterangan_direksi'] }}</div>
+                        @endif
+                    </td>
                     <td class="text-center">{{ rtrim(rtrim(number_format((float) ($row['qty'] ?? 0), 2, ',', '.'), '0'), ',') }}</td>
                     <td class="text-center">{{ ($row['satuan'] ?? '') !== '' ? $row['satuan'] : '-' }}</td>
                     <td>{{ ($row['penyedia'] ?? '') !== '' ? $row['penyedia'] : '-' }}</td>
@@ -456,7 +462,18 @@
                             {{ $fmtRp($row['rencana_realisasi'] ?? 0) }}
                         @endif
                     </td>
-                    <td>{{ ($row['keterangan'] ?? '') !== '' ? $row['keterangan'] : '-' }}</td>
+                    <td>
+                        @if(($row['keterangan'] ?? '') !== '' || !empty($row['keterangan_direksi']))
+                            @if(($row['keterangan'] ?? '') !== '')
+                                <div>{{ $row['keterangan'] }}</div>
+                            @endif
+                            @if(!empty($row['keterangan_direksi']))
+                                <div class="dir-note">Ket. Direksi: {{ $row['keterangan_direksi'] }}</div>
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </td>
                     <td class="text-center">
                         <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                     </td>
@@ -501,7 +518,12 @@
                 @endphp
                 <tr class="{{ $st === 'none' ? 'row-off' : '' }}">
                     <td class="text-center">{{ $loop->iteration }}</td>
-                    <td>{{ ($row['nama_ekspedisi'] ?? '') !== '' ? $row['nama_ekspedisi'] : '-' }}</td>
+                    <td>
+                        {{ ($row['nama_ekspedisi'] ?? '') !== '' ? $row['nama_ekspedisi'] : '-' }}
+                        @if(!empty($row['keterangan_direksi']))
+                            <div class="dir-note">Ket. Direksi: {{ $row['keterangan_direksi'] }}</div>
+                        @endif
+                    </td>
                     <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
                         @if($st === 'partial')
                             <span class="amt-partial">{{ $fmtRp($appAmt) }}</span>
@@ -565,7 +587,18 @@
                                 {{ $fmtRp($row['nominal'] ?? 0) }}
                             @endif
                         </td>
-                        <td>{{ ($row['keterangan_tambahan'] ?? '') !== '' ? $row['keterangan_tambahan'] : '-' }}</td>
+                        <td>
+                            @if(($row['keterangan_tambahan'] ?? '') !== '' || !empty($row['keterangan_direksi']))
+                                @if(($row['keterangan_tambahan'] ?? '') !== '')
+                                    <div>{{ $row['keterangan_tambahan'] }}</div>
+                                @endif
+                                @if(!empty($row['keterangan_direksi']))
+                                    <div class="dir-note">Ket. Direksi: {{ $row['keterangan_direksi'] }}</div>
+                                @endif
+                            @else
+                                -
+                            @endif
+                        </td>
                         <td class="text-center">
                             <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                         </td>
@@ -625,7 +658,18 @@
                         @endif
                     </td>
                     <td class="text-center">{{ ($row['metode_bayar'] ?? 'TF') === 'CASH' ? 'CASH' : 'TF' }}</td>
-                    <td>{{ ($row['keterangan'] ?? '') !== '' ? $row['keterangan'] : '-' }}</td>
+                    <td>
+                        @if(($row['keterangan'] ?? '') !== '' || !empty($row['keterangan_direksi']))
+                            @if(($row['keterangan'] ?? '') !== '')
+                                <div>{{ $row['keterangan'] }}</div>
+                            @endif
+                            @if(!empty($row['keterangan_direksi']))
+                                <div class="dir-note">Ket. Direksi: {{ $row['keterangan_direksi'] }}</div>
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </td>
                     <td class="text-center">
                         <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                     </td>
@@ -695,7 +739,18 @@
                             {{ $fmtRp($pelVal) }}
                         @endif
                     </td>
-                    <td>{{ ($row['keterangan'] ?? '') !== '' ? $row['keterangan'] : '-' }}</td>
+                    <td>
+                        @if(($row['keterangan'] ?? '') !== '' || !empty($row['keterangan_direksi']))
+                            @if(($row['keterangan'] ?? '') !== '')
+                                <div>{{ $row['keterangan'] }}</div>
+                            @endif
+                            @if(!empty($row['keterangan_direksi']))
+                                <div class="dir-note">Ket. Direksi: {{ $row['keterangan_direksi'] }}</div>
+                            @endif
+                        @else
+                            -
+                        @endif
+                    </td>
                     <td class="text-center">
                         <span class="{{ $badgeClass($st) }}">{{ $badgeText($st) }}</span>
                     </td>

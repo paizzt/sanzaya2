@@ -303,6 +303,7 @@ class DireksiRequestController extends Controller
         }
         $item['approved'] = $approved;
         $item['approved_amount'] = round($approvedAmount, 2);
+        $item['keterangan_direksi'] = trim((string) ($item['keterangan_direksi'] ?? ''));
         return $item;
     }
 
@@ -1190,6 +1191,7 @@ class DireksiRequestController extends Controller
             'group_index' => 'nullable|integer|min:0',
             'approved' => 'required_without:approved_amount|boolean',
             'approved_amount' => 'nullable',
+            'keterangan_direksi' => 'nullable|string|max:500',
         ]);
 
         $section = $validated['section'];
@@ -1199,6 +1201,8 @@ class DireksiRequestController extends Controller
         $hasCustomAmount = $request->has('approved_amount')
             && $rawCustomAmount !== null
             && trim((string) $rawCustomAmount) !== '';
+        $hasItemNote = $request->has('keterangan_direksi');
+        $incomingItemNote = $hasItemNote ? trim((string) ($validated['keterangan_direksi'] ?? '')) : null;
 
         if ($hasCustomAmount && preg_match('/^\s*-/', (string) $rawCustomAmount)) {
             throw ValidationException::withMessages([
@@ -1217,6 +1221,8 @@ class DireksiRequestController extends Controller
             $hasCustomAmount,
             $parsedCustomAmount,
             $requestedApproved,
+            $hasItemNote,
+            $incomingItemNote,
             $user
         ) {
             $direksi = DireksiRequest::where('id', $id)->lockForUpdate()->firstOrFail();
@@ -1291,8 +1297,13 @@ class DireksiRequestController extends Controller
                 $nextAmount = $nextApproved ? $submitted : 0.0;
             }
 
+            $prevNote = trim((string) ($row['keterangan_direksi'] ?? ''));
             $row['approved'] = $nextApproved;
             $row['approved_amount'] = $nextAmount;
+            if ($hasItemNote) {
+                $row['keterangan_direksi'] = $incomingItemNote ?? '';
+            }
+            $nextNote = trim((string) ($row['keterangan_direksi'] ?? ''));
             $nextState = DireksiRequest::itemApprovalState($section, $row, 'pending');
             unset($row);
 
@@ -1308,17 +1319,26 @@ class DireksiRequestController extends Controller
             $direksi->approver_id = $user->id;
             $direksi->approved_at = $metrics['approved_items'] > 0 ? now() : null;
 
-            $changed = ($prevState !== $nextState) || (abs($prevAmount - $nextAmount) > 0.009);
-            if ($changed) {
-                if ($nextState === 'full') {
-                    $logAction = 'item_approved';
-                    $logNote = $label . ' -> Approve';
-                } elseif ($nextState === 'partial') {
-                    $logAction = 'item_partial';
-                    $logNote = $label . ' -> Approve Sebagian: ' . $this->formatRupiahPlain($nextAmount);
+            $approvalChanged = ($prevState !== $nextState) || (abs($prevAmount - $nextAmount) > 0.009);
+            $noteChanged = $hasItemNote && ($prevNote !== $nextNote);
+            if ($approvalChanged || $noteChanged) {
+                if ($approvalChanged) {
+                    if ($nextState === 'full') {
+                        $logAction = 'item_approved';
+                        $logNote = $label . ' -> Approve';
+                    } elseif ($nextState === 'partial') {
+                        $logAction = 'item_partial';
+                        $logNote = $label . ' -> Approve Sebagian: ' . $this->formatRupiahPlain($nextAmount);
+                    } else {
+                        $logAction = 'item_unapproved';
+                        $logNote = $label . ' -> Batal Approve';
+                    }
+                    if ($noteChanged && $nextNote !== '') {
+                        $logNote .= ' | Ket: ' . $nextNote;
+                    }
                 } else {
-                    $logAction = 'item_unapproved';
-                    $logNote = $label . ' -> Batal Approve';
+                    $logAction = 'notes_updated';
+                    $logNote = $label . ' -> Ket: ' . ($nextNote !== '' ? $nextNote : 'dihapus');
                 }
 
                 $logs = is_array($direksi->approval_logs) ? $direksi->approval_logs : [];
@@ -1531,6 +1551,119 @@ class DireksiRequestController extends Controller
         $message = $nextNotes !== ''
             ? 'Keterangan Direksi berhasil disimpan.'
             : 'Keterangan Direksi berhasil dikosongkan.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'direksiRequest' => $updated,
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()->back()->with('success', $message);
+    }
+
+    public function updateItemNote(Request $request, $id)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->userHasToggle($user, self::FEATURE_RIWAYAT)) {
+            abort(403, 'Akses ditolak: Anda tidak memiliki akses keterangan pada Riwayat Pengajuan.');
+        }
+
+        $validated = $request->validate([
+            'section' => 'required|in:trading_cash,supplier_debt,expedition_debt,operational,cn,pabrikan',
+            'index' => 'required|integer|min:0',
+            'group_index' => 'nullable|integer|min:0',
+            'keterangan_direksi' => 'nullable|string|max:500',
+        ], [
+            'keterangan_direksi.max' => 'Keterangan item maksimal 500 karakter.',
+        ]);
+
+        $section = $validated['section'];
+        $index = (int) $validated['index'];
+        $groupIndex = isset($validated['group_index']) ? (int) $validated['group_index'] : null;
+        $nextNote = trim((string) ($validated['keterangan_direksi'] ?? ''));
+
+        $updated = DB::transaction(function () use ($id, $section, $index, $groupIndex, $nextNote, $user) {
+            $direksi = DireksiRequest::where('id', $id)->lockForUpdate()->firstOrFail();
+            [$tradingCash, $supplierDebts, $expeditionDebts, $operationalGroups, $cnItems, $pabrikanItems] = $this->normalizeRecordItems($direksi);
+
+            if ($section === 'trading_cash') {
+                if (!isset($tradingCash[$index])) {
+                    abort(422, 'Baris Trading Cash tidak ditemukan.');
+                }
+                $row = &$tradingCash[$index];
+                $name = $row['nama_produk'] ?: ($row['nama_outlet'] ?: 'Baris ' . ($index + 1));
+                $sectionTag = '[01 Trading Cash] ';
+            } elseif ($section === 'supplier_debt') {
+                if (!isset($supplierDebts[$index])) {
+                    abort(422, 'Baris Hutang Penyedia tidak ditemukan.');
+                }
+                $row = &$supplierDebts[$index];
+                $name = $row['nama_penyedia'] ?: 'Penyedia ' . ($index + 1);
+                $sectionTag = '[02 Hutang Penyedia] ';
+            } elseif ($section === 'expedition_debt') {
+                if (!isset($expeditionDebts[$index])) {
+                    abort(422, 'Baris Hutang Ekspedisi tidak ditemukan.');
+                }
+                $row = &$expeditionDebts[$index];
+                $name = $row['nama_ekspedisi'] ?: 'Ekspedisi ' . ($index + 1);
+                $sectionTag = '[03 Hutang Ekspedisi] ';
+            } elseif ($section === 'cn') {
+                if (!isset($cnItems[$index])) {
+                    abort(422, 'Baris Pengajuan CN tidak ditemukan.');
+                }
+                $row = &$cnItems[$index];
+                $name = $row['nama_tujuan'] ?: 'CN ' . ($index + 1);
+                $sectionTag = '[05 Pengajuan CN] ';
+            } elseif ($section === 'pabrikan') {
+                if (!isset($pabrikanItems[$index])) {
+                    abort(422, 'Baris Pengeluaran Pabrikan tidak ditemukan.');
+                }
+                $row = &$pabrikanItems[$index];
+                $name = $row['penyedia'] ?: 'Pabrikan ' . ($index + 1);
+                $sectionTag = '[06 Pabrikan] ';
+            } else {
+                if ($groupIndex === null || !isset($operationalGroups[$groupIndex]['items'][$index])) {
+                    abort(422, 'Baris Operasional tidak ditemukan.');
+                }
+                $groupTitle = $operationalGroups[$groupIndex]['title'] ?: 'OPERASIONAL';
+                $row = &$operationalGroups[$groupIndex]['items'][$index];
+                $name = $row['keterangan'] ?: 'Baris ' . ($index + 1);
+                $sectionTag = '[04 ' . $groupTitle . '] ';
+            }
+
+            $prevNote = trim((string) ($row['keterangan_direksi'] ?? ''));
+            $row['keterangan_direksi'] = $nextNote;
+            unset($row);
+
+            $direksi->trading_cash_items = $tradingCash;
+            $direksi->supplier_debt_items = $supplierDebts;
+            $direksi->expedition_debt_items = $expeditionDebts;
+            $direksi->operational_groups = $operationalGroups;
+            $direksi->cn_items = $cnItems;
+            $direksi->pabrikan_items = $pabrikanItems;
+
+            if ($nextNote !== $prevNote) {
+                $logs = is_array($direksi->approval_logs) ? $direksi->approval_logs : [];
+                $logs[] = [
+                    'action' => 'notes_updated',
+                    'actor_id' => $user->id,
+                    'actor_name' => $user->name,
+                    'notes' => $sectionTag . $name . ' -> Ket: ' . ($nextNote !== '' ? $nextNote : 'dihapus'),
+                    'acted_at' => now()->toIso8601String(),
+                ];
+                $direksi->approval_logs = $logs;
+            }
+
+            $direksi->save();
+
+            return $direksi->fresh(['requester:id,name', 'division:id,name', 'approver:id,name']);
+        });
+
+        $message = $nextNote !== ''
+            ? 'Keterangan item berhasil disimpan.'
+            : 'Keterangan item dikosongkan.';
 
         if ($request->expectsJson()) {
             return response()->json([
