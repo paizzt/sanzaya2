@@ -141,6 +141,11 @@ const isBlankSupplierDebtRow = (row) =>
     !String(row?.rencana_realisasi || '').trim() &&
     !String(row?.keterangan || '').trim();
 
+const isBlankExpeditionDebtRow = (row) =>
+    !row?.draft_item_id &&
+    !String(row?.nama_ekspedisi || '').trim() &&
+    !String(row?.total_hutang || '').trim();
+
 const isBlankCnRow = (row) =>
     !row?.draft_item_id &&
     !String(row?.nama_tujuan || '').trim() &&
@@ -171,6 +176,13 @@ function draftToFormRow(draft, hutangComparisons, fallbackDate) {
             total_hutang: toInitialDecimalField(resolved.totalHutang),
             rencana_realisasi: toInitialDecimalField(p.rencana_realisasi),
             keterangan: p.keterangan || '',
+        };
+    }
+    if (draft.section === 'expedition_debt') {
+        return {
+            draft_item_id: draftId,
+            nama_ekspedisi: p.nama_ekspedisi || '',
+            total_hutang: p.total_hutang ? String(Math.round(Number(p.total_hutang))) : '',
         };
     }
     return {
@@ -263,6 +275,7 @@ export default function Form({
         expedition_debt_items:
             Array.isArray(direksiRequest?.expedition_debt_items) && direksiRequest.expedition_debt_items.length > 0
                 ? direksiRequest.expedition_debt_items.map((r) => ({
+                      draft_item_id: r.draft_item_id ? Number(r.draft_item_id) : null,
                       nama_ekspedisi: r.nama_ekspedisi || '',
                       total_hutang: r.total_hutang ? String(Math.round(Number(r.total_hutang))) : '',
                   }))
@@ -337,27 +350,38 @@ export default function Form({
         (data.supplier_debt_items || []).forEach((r) => {
             if (r?.draft_item_id) ids.add(Number(r.draft_item_id));
         });
+        (data.expedition_debt_items || []).forEach((r) => {
+            if (r?.draft_item_id) ids.add(Number(r.draft_item_id));
+        });
         (data.cn_items || []).forEach((r) => {
             if (r?.draft_item_id) ids.add(Number(r.draft_item_id));
         });
         return ids;
-    }, [data.trading_cash_items, data.supplier_debt_items, data.cn_items]);
+    }, [
+        data.trading_cash_items,
+        data.supplier_debt_items,
+        data.expedition_debt_items,
+        data.cn_items,
+    ]);
 
     const draftBuckets = useMemo(() => {
         const tc = [];
         const sd = [];
+        const ed = [];
         const cn = [];
         (draftItems || []).forEach((item) => {
             if (item.section === 'trading_cash') tc.push(item);
             else if (item.section === 'supplier_debt') sd.push(item);
+            else if (item.section === 'expedition_debt') ed.push(item);
             else if (item.section === 'cn') cn.push(item);
         });
-        return { tc, sd, cn };
+        return { tc, sd, ed, cn };
     }, [draftItems]);
 
     const visibleDrafts = useMemo(() => {
         if (draftFilter === 'trading_cash') return draftBuckets.tc;
         if (draftFilter === 'supplier_debt') return draftBuckets.sd;
+        if (draftFilter === 'expedition_debt') return draftBuckets.ed;
         if (draftFilter === 'cn') return draftBuckets.cn;
         return draftItems || [];
     }, [draftFilter, draftBuckets, draftItems]);
@@ -380,10 +404,12 @@ export default function Form({
         setData((prev) => {
             let nextTc = [...(prev.trading_cash_items || [])];
             let nextSd = [...(prev.supplier_debt_items || [])];
+            let nextEd = [...(prev.expedition_debt_items || [])];
             let nextCn = [...(prev.cn_items || [])];
 
             const tcAdds = [];
             const sdAdds = [];
+            const edAdds = [];
             const cnAdds = [];
             const removeIds = new Set();
 
@@ -394,6 +420,8 @@ export default function Form({
                         tcAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
                     } else if (draft.section === 'supplier_debt' && !nextSd.some((r) => Number(r?.draft_item_id) === id)) {
                         sdAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
+                    } else if (draft.section === 'expedition_debt' && !nextEd.some((r) => Number(r?.draft_item_id) === id)) {
+                        edAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
                     } else if (draft.section === 'cn' && !nextCn.some((r) => Number(r?.draft_item_id) === id)) {
                         cnAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
                     }
@@ -411,6 +439,10 @@ export default function Form({
                     const nonBlank = nextSd.filter((r) => !isBlankSupplierDebtRow(r));
                     nextSd = [...nonBlank, ...sdAdds];
                 }
+                if (edAdds.length > 0) {
+                    const nonBlank = nextEd.filter((r) => !isBlankExpeditionDebtRow(r));
+                    nextEd = [...nonBlank, ...edAdds];
+                }
                 if (cnAdds.length > 0) {
                     const nonBlank = nextCn.filter((r) => !isBlankCnRow(r));
                     nextCn = [...nonBlank, ...cnAdds];
@@ -422,6 +454,9 @@ export default function Form({
                 nextSd = nextSd.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
                 if (nextSd.length === 0) nextSd = [createSupplierDebtRow()];
 
+                nextEd = nextEd.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
+                if (nextEd.length === 0) nextEd = [createExpeditionDebtRow()];
+
                 nextCn = nextCn.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
                 if (nextCn.length === 0) nextCn = [createCnRow()];
             }
@@ -430,6 +465,7 @@ export default function Form({
                 ...prev,
                 trading_cash_items: nextTc,
                 supplier_debt_items: nextSd,
+                expedition_debt_items: nextEd,
                 cn_items: nextCn,
             };
         });
@@ -705,6 +741,10 @@ export default function Form({
                                                 label: `Purchase: Hutang (${draftBuckets.sd.length})`,
                                             },
                                             {
+                                                key: 'expedition_debt',
+                                                label: `Purchase: Ekspedisi (${draftBuckets.ed.length})`,
+                                            },
+                                            {
                                                 key: 'cn',
                                                 label: `Marketing: CN (${draftBuckets.cn.length})`,
                                             },
@@ -796,6 +836,11 @@ export default function Form({
                                                 ]
                                                     .filter(Boolean)
                                                     .join(' · ');
+                                            } else if (draft.section === 'expedition_debt') {
+                                                sectionLabel = '03 Hutang Ekspedisi';
+                                                sourceLabel = 'Purchase';
+                                                title = p.nama_ekspedisi || '-';
+                                                subDetail = '';
                                             }
 
                                             return (

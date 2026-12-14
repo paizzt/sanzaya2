@@ -11,6 +11,7 @@ class DireksiDraftItem extends Model
 
     public const SECTION_TRADING_CASH = 'trading_cash';
     public const SECTION_SUPPLIER_DEBT = 'supplier_debt';
+    public const SECTION_EXPEDITION_DEBT = 'expedition_debt';
     public const SECTION_CN = 'cn';
 
     public const STATUS_DRAFT = 'draft';
@@ -28,7 +29,11 @@ class DireksiDraftItem extends Model
     public static function allowedSectionsForSource(string $source): array
     {
         return match ($source) {
-            self::SOURCE_PURCHASE => [self::SECTION_TRADING_CASH, self::SECTION_SUPPLIER_DEBT],
+            self::SOURCE_PURCHASE => [
+                self::SECTION_TRADING_CASH,
+                self::SECTION_SUPPLIER_DEBT,
+                self::SECTION_EXPEDITION_DEBT,
+            ],
             self::SOURCE_MARKETING_SUPPORT => [self::SECTION_CN],
             default => [],
         };

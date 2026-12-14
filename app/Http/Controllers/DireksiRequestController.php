@@ -758,6 +758,12 @@ class DireksiRequestController extends Controller
                 'approved' => false,
                 'approved_amount' => 0.0,
             ];
+            $draftId = isset($row['draft_item_id']) && is_numeric($row['draft_item_id']) && (int) $row['draft_item_id'] > 0
+                ? (int) $row['draft_item_id']
+                : null;
+            if ($draftId !== null) {
+                $item['draft_item_id'] = $draftId;
+            }
             if ($item['nama_ekspedisi'] !== '' || $item['total_hutang'] > 0) {
                 $expeditionDebts[] = $item;
             }
@@ -951,6 +957,21 @@ class DireksiRequestController extends Controller
             ];
         }
 
+        if ($section === DireksiDraftItem::SECTION_EXPEDITION_DEBT) {
+            $payload = [
+                'nama_ekspedisi' => trim((string) ($row['nama_ekspedisi'] ?? '')),
+                'total_hutang' => $this->parseAmount($row['total_hutang'] ?? 0),
+            ];
+            $hasContent = $payload['nama_ekspedisi'] !== '' || $payload['total_hutang'] > 0;
+
+            return [
+                'payload' => $payload,
+                'amount' => $payload['total_hutang'],
+                'draft_date' => $this->normalizeDateOrNull($row['draft_date'] ?? null) ?? now()->format('Y-m-d'),
+                'hasContent' => $hasContent,
+            ];
+        }
+
         $methodRaw = strtoupper(trim((string) ($row['metode_bayar'] ?? 'TF')));
         $method = in_array($methodRaw, ['TF', 'CASH'], true) ? $methodRaw : 'TF';
         $payload = [
@@ -1076,12 +1097,14 @@ class DireksiRequestController extends Controller
         $map = [
             DireksiDraftItem::SECTION_TRADING_CASH => [],
             DireksiDraftItem::SECTION_SUPPLIER_DEBT => [],
+            DireksiDraftItem::SECTION_EXPEDITION_DEBT => [],
             DireksiDraftItem::SECTION_CN => [],
         ];
 
         $sectionKeys = [
             DireksiDraftItem::SECTION_TRADING_CASH => 'trading_cash_items',
             DireksiDraftItem::SECTION_SUPPLIER_DEBT => 'supplier_debt_items',
+            DireksiDraftItem::SECTION_EXPEDITION_DEBT => 'expedition_debt_items',
             DireksiDraftItem::SECTION_CN => 'cn_items',
         ];
 
@@ -2438,6 +2461,7 @@ class DireksiRequestController extends Controller
             'submitted_amount' => 0.0,
             'trading_cash_draft_count' => 0,
             'supplier_debt_draft_count' => 0,
+            'expedition_debt_draft_count' => 0,
             'cn_draft_count' => 0,
         ];
 
@@ -2453,6 +2477,8 @@ class DireksiRequestController extends Controller
                     $summary['trading_cash_draft_count']++;
                 } elseif ($r->section === DireksiDraftItem::SECTION_SUPPLIER_DEBT) {
                     $summary['supplier_debt_draft_count']++;
+                } elseif ($r->section === DireksiDraftItem::SECTION_EXPEDITION_DEBT) {
+                    $summary['expedition_debt_draft_count']++;
                 } elseif ($r->section === DireksiDraftItem::SECTION_CN) {
                     $summary['cn_draft_count']++;
                 }
@@ -2520,6 +2546,7 @@ class DireksiRequestController extends Controller
         $fields = match ($section) {
             DireksiDraftItem::SECTION_TRADING_CASH => ['qty' => 'Qty', 'total_pengajuan' => 'Total pengajuan'],
             DireksiDraftItem::SECTION_SUPPLIER_DEBT => ['total_hutang' => 'Total hutang', 'rencana_realisasi' => 'Rencana realisasi'],
+            DireksiDraftItem::SECTION_EXPEDITION_DEBT => ['total_hutang' => 'Total hutang'],
             default => ['nilai_inv' => 'Nilai INV', 'nilai_cn' => 'Nilai CN'],
         };
 
@@ -2570,6 +2597,12 @@ class DireksiRequestController extends Controller
                 if ($norm['payload']['nama_penyedia'] === '') {
                     throw ValidationException::withMessages([
                         "items.{$idx}.nama_penyedia" => 'Nama penyedia wajib diisi pada baris ' . ($idx + 1) . '.',
+                    ]);
+                }
+            } elseif ($section === DireksiDraftItem::SECTION_EXPEDITION_DEBT) {
+                if ($norm['payload']['nama_ekspedisi'] === '') {
+                    throw ValidationException::withMessages([
+                        "items.{$idx}.nama_ekspedisi" => 'Nama ekspedisi wajib diisi pada baris ' . ($idx + 1) . '.',
                     ]);
                 }
             } else {
@@ -2649,6 +2682,11 @@ class DireksiRequestController extends Controller
         if ($section === DireksiDraftItem::SECTION_SUPPLIER_DEBT && $norm['payload']['nama_penyedia'] === '') {
             throw ValidationException::withMessages([
                 'payload.nama_penyedia' => 'Nama penyedia wajib diisi.',
+            ]);
+        }
+        if ($section === DireksiDraftItem::SECTION_EXPEDITION_DEBT && $norm['payload']['nama_ekspedisi'] === '') {
+            throw ValidationException::withMessages([
+                'payload.nama_ekspedisi' => 'Nama ekspedisi wajib diisi.',
             ]);
         }
         if ($section === DireksiDraftItem::SECTION_CN && $norm['payload']['nama_tujuan'] === '') {
