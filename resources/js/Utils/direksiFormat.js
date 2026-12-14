@@ -170,8 +170,7 @@ export const itemApprovedAmount = (section, row, recordStatus = 'pending') => {
         row.approved_amount !== null &&
         row.approved_amount !== ''
     ) {
-        const raw = Math.max(0, round2(toNumber(row.approved_amount)));
-        return submitted > 0 ? Math.min(submitted, raw) : 0;
+        return Math.max(0, round2(toNumber(row.approved_amount)));
     }
     return submitted;
 };
@@ -181,14 +180,14 @@ export const itemApprovalState = (section, row, recordStatus = 'pending') => {
         return 'none';
     }
     const submitted = itemSubmittedAmount(section, row);
-    if (submitted <= 0.0001) {
-        return 'full';
-    }
     const approved = itemApprovedAmount(section, row, recordStatus);
+    if (submitted <= 0.0001) {
+        return approved > 0.0001 ? 'partial' : 'full';
+    }
     if (approved <= 0.0001) {
         return 'none';
     }
-    if (approved + 0.009 < submitted) {
+    if (Math.abs(approved - submitted) > 0.009) {
         return 'partial';
     }
     return 'full';
@@ -428,8 +427,8 @@ export const computeDireksiRecordMetrics = (record) => {
         pabSubmittedPel += pel;
         if (state !== 'none') {
             const appAmt = itemApprovedAmount('pabrikan', row, recordStatus);
-            const appDp = Math.min(dp, appAmt);
-            const appPel = round2(Math.max(0, appAmt - appDp));
+            const appDp = pel <= 0.0001 ? appAmt : Math.min(dp, appAmt);
+            const appPel = pel <= 0.0001 ? 0 : round2(Math.max(0, appAmt - appDp));
             pabApprovedDp += appDp;
             pabApprovedPel += appPel;
             if (state === 'full') pabFull += 1;

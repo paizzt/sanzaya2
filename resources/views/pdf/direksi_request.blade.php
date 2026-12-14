@@ -717,14 +717,19 @@
                     $appAmt = $getApproved('pabrikan', $row);
                     $dpVal = max(0.0, round((float) ($row['dp'] ?? 0), 2));
                     $pelVal = max(0.0, round((float) ($row['pelunasan'] ?? 0), 2));
-                    $appDp = min($dpVal, $appAmt);
-                    $appPel = round(max(0.0, $appAmt - $appDp), 2);
+                    if ($pelVal <= 0.0001) {
+                        $appDp = $appAmt;
+                        $appPel = 0.0;
+                    } else {
+                        $appDp = min($dpVal, $appAmt);
+                        $appPel = round(max(0.0, $appAmt - $appDp), 2);
+                    }
                 @endphp
                 <tr class="{{ $st === 'none' ? 'row-off' : '' }}">
                     <td class="text-center">{{ $loop->iteration }}</td>
                     <td>{{ ($row['penyedia'] ?? '') !== '' ? $row['penyedia'] : '-' }}</td>
                     <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
-                        @if($st === 'partial' && $dpVal > 0.0001 && $appDp + 0.009 < $dpVal)
+                        @if($st === 'partial' && abs($appDp - $dpVal) > 0.009)
                             <span class="amt-partial">{{ $fmtRp($appDp) }}</span>
                             <span class="amt-strike">{{ $fmtRp($dpVal) }}</span>
                         @else
@@ -732,7 +737,7 @@
                         @endif
                     </td>
                     <td class="text-right {{ $st === 'none' ? 'amt-off' : '' }}">
-                        @if($st === 'partial' && $pelVal > 0.0001 && $appPel + 0.009 < $pelVal)
+                        @if($st === 'partial' && abs($appPel - $pelVal) > 0.009)
                             <span class="amt-partial">{{ $fmtRp($appPel) }}</span>
                             <span class="amt-strike">{{ $fmtRp($pelVal) }}</span>
                         @else

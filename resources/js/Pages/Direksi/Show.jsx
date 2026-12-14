@@ -93,12 +93,12 @@ function patchRowApproval(section, row, update) {
             ? { keterangan_direksi: String(update.keterangan_direksi || '').trim() }
             : {};
     if (update.approved_amount !== undefined && update.approved_amount !== null) {
-        const clamped = round2(Math.max(0, Math.min(submitted, toNumber(update.approved_amount))));
+        const nextAmount = round2(Math.max(0, toNumber(update.approved_amount)));
         return {
             ...row,
             ...notePatch,
-            approved: clamped > 0.0001,
-            approved_amount: clamped,
+            approved: nextAmount > 0.0001,
+            approved_amount: nextAmount,
         };
     }
     const nextApproved = Boolean(update.approved);
@@ -270,7 +270,7 @@ function ItemApprovalControl({
                 </span>
             </button>
             <div className="inline-flex items-center gap-1.5">
-                {submittedAmount > 0.0001 && (
+                {onOpenPartial && (
                     <button
                         type="button"
                         disabled={disabled}
@@ -1911,27 +1911,26 @@ export default function Show({
                                             recStatus
                                         );
                                         const state = itemApprovalState('pabrikan', row, recStatus);
-                                        const appDp = Math.min(dpNum, approvedAmt);
-                                        const appPel = round2(Math.max(0, approvedAmt - appDp));
+                                        const appDp = pelNum <= 0.0001 ? approvedAmt : Math.min(dpNum, approvedAmt);
+                                        const appPel =
+                                            pelNum <= 0.0001
+                                                ? 0
+                                                : round2(Math.max(0, approvedAmt - appDp));
                                         const dpState =
                                             state === 'partial'
-                                                ? dpNum <= 0.0001
-                                                    ? 'full'
-                                                    : appDp <= 0.0001
+                                                ? Math.abs(appDp - dpNum) > 0.009
+                                                    ? 'partial'
+                                                    : appDp <= 0.0001 && dpNum > 0.0001
                                                         ? 'none'
-                                                        : appDp + 0.009 < dpNum
-                                                            ? 'partial'
-                                                            : 'full'
+                                                        : 'full'
                                                 : state;
                                         const pelState =
                                             state === 'partial'
-                                                ? pelNum <= 0.0001
-                                                    ? 'full'
-                                                    : appPel <= 0.0001
+                                                ? Math.abs(appPel - pelNum) > 0.009
+                                                    ? 'partial'
+                                                    : appPel <= 0.0001 && pelNum > 0.0001
                                                         ? 'none'
-                                                        : appPel + 0.009 < pelNum
-                                                            ? 'partial'
-                                                            : 'full'
+                                                        : 'full'
                                                 : state;
                                         const itemLabel = row.penyedia || `Pabrikan ${i + 1}`;
                                         const openNote = () =>
@@ -2240,7 +2239,8 @@ function SectionHeader({
                 </div>
                 <p className="text-xs font-semibold text-blue-700 tabular-nums mt-0.5">
                     {formatRupiah(stats.approved_amount)}
-                    {stats.full < stats.total && (
+                    {(stats.full < stats.total ||
+                        Math.abs(stats.approved_amount - stats.submitted_amount) > 0.009) && (
                         <span className="text-slate-600 font-normal">
                             {' / '}
                             {formatRupiah(stats.submitted_amount)}
@@ -2288,7 +2288,7 @@ function PartialApproveModal({ target, onClose, onSave }) {
     useEffect(() => {
         if (!target) return;
         const initial =
-            target.currentApproved > 0 && target.currentApproved + 0.009 < target.submitted
+            target.currentApproved > 0 && Math.abs(target.currentApproved - target.submitted) > 0.009
                 ? toInitialDecimalField(target.currentApproved)
                 : '';
         setRawValue(initial);
@@ -2306,11 +2306,7 @@ function PartialApproveModal({ target, onClose, onSave }) {
             setError('Isi nominal lebih dari Rp 0.');
             return;
         }
-        if (val > target.submitted + 0.009) {
-            setError(`Maksimal ${formatRupiah(target.submitted)}.`);
-            return;
-        }
-        onSave(Math.min(target.submitted, val), noteText);
+        onSave(val, noteText);
     };
 
     return (

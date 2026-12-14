@@ -1280,17 +1280,7 @@ class DireksiRequestController extends Controller
             $label = $sectionTag . $name . ' (' . $this->formatRupiahPlain($submitted) . ')';
 
             if ($hasCustomAmount) {
-                if ($submitted <= 0.0001 && $parsedCustomAmount > 0.0001) {
-                    throw ValidationException::withMessages([
-                        'approved_amount' => 'Nominal pengajuan bernilai Rp 0.',
-                    ]);
-                }
-                if ($submitted > 0.0001 && $parsedCustomAmount > $submitted + 0.009) {
-                    throw ValidationException::withMessages([
-                        'approved_amount' => 'Nominal tidak boleh melebihi pengajuan (' . $this->formatRupiahPlain($submitted) . ').',
-                    ]);
-                }
-                $nextAmount = round(min($submitted, $parsedCustomAmount), 2);
+                $nextAmount = round(max(0.0, $parsedCustomAmount), 2);
                 $nextApproved = $nextAmount > 0.0001;
             } else {
                 $nextApproved = $requestedApproved;

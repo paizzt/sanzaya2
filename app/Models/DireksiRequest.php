@@ -94,8 +94,7 @@ class DireksiRequest extends Model
 
         $submitted = self::itemSubmittedAmount($section, $row);
         if (is_array($row) && array_key_exists('approved_amount', $row) && $row['approved_amount'] !== null && $row['approved_amount'] !== '') {
-            $raw = max(0.0, round((float) $row['approved_amount'], 2));
-            return $submitted > 0 ? min($submitted, $raw) : 0.0;
+            return max(0.0, round((float) $row['approved_amount'], 2));
         }
 
         return $submitted;
@@ -108,15 +107,14 @@ class DireksiRequest extends Model
         }
 
         $submitted = self::itemSubmittedAmount($section, $row);
-        if ($submitted <= 0.0001) {
-            return 'full';
-        }
-
         $approved = self::itemApprovedAmount($section, $row, $recordStatus);
+        if ($submitted <= 0.0001) {
+            return $approved > 0.0001 ? 'partial' : 'full';
+        }
         if ($approved <= 0.0001) {
             return 'none';
         }
-        if ($approved + 0.009 < $submitted) {
+        if (abs($approved - $submitted) > 0.009) {
             return 'partial';
         }
 
@@ -261,8 +259,13 @@ class DireksiRequest extends Model
             $pabSubmittedPel += $pel;
             if ($state !== 'none') {
                 $appAmt = self::itemApprovedAmount('pabrikan', $row, $recordStatus);
-                $appDp = min($dp, $appAmt);
-                $appPel = round(max(0.0, $appAmt - $appDp), 2);
+                if ($pel <= 0.0001) {
+                    $appDp = $appAmt;
+                    $appPel = 0.0;
+                } else {
+                    $appDp = min($dp, $appAmt);
+                    $appPel = round(max(0.0, $appAmt - $appDp), 2);
+                }
                 $pabApprovedDp += $appDp;
                 $pabApprovedPel += $appPel;
                 if ($state === 'full') {
