@@ -2432,6 +2432,12 @@ class DireksiRequestController extends Controller
         $isPurchase = $source === DireksiDraftItem::SOURCE_PURCHASE;
         $allowedSections = DireksiDraftItem::allowedSectionsForSource($source);
 
+        $rawDate = trim((string) $request->input('date', ''));
+        $selectedDate = null;
+        if ($rawDate === 'undated' || preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawDate)) {
+            $selectedDate = $rawDate;
+        }
+
         $status = $request->input('status');
         if (!in_array($status, [DireksiDraftItem::STATUS_DRAFT, DireksiDraftItem::STATUS_SUBMITTED, 'all'], true)) {
             $status = DireksiDraftItem::STATUS_DRAFT;
@@ -2449,14 +2455,19 @@ class DireksiRequestController extends Controller
         $master = $this->loadFormMasterData();
         $hutangComparisons = $isPurchase ? ($master['hutangComparisons'] ?? []) : [];
 
-        $allSourceRows = DireksiDraftItem::query()
-            ->where('source', $source)
-            ->get(['id', 'section', 'status', 'amount']);
+        $summaryBaseQuery = DireksiDraftItem::query()->where('source', $source);
+        if ($selectedDate === 'undated') {
+            $summaryBaseQuery->whereNull('draft_date');
+        } elseif ($selectedDate !== null) {
+            $summaryBaseQuery->whereDate('draft_date', $selectedDate);
+        }
+
+        $allScopedRows = $summaryBaseQuery->get(['id', 'section', 'status', 'amount', 'draft_date']);
 
         $summary = [
             'draft_count' => 0,
             'submitted_count' => 0,
-            'total_count' => $allSourceRows->count(),
+            'total_count' => $allScopedRows->count(),
             'draft_amount' => 0.0,
             'submitted_amount' => 0.0,
             'trading_cash_draft_count' => 0,
@@ -2465,7 +2476,7 @@ class DireksiRequestController extends Controller
             'cn_draft_count' => 0,
         ];
 
-        foreach ($allSourceRows as $r) {
+        foreach ($allScopedRows as $r) {
             $amt = round((float) $r->amount, 2);
             if ($r->status === DireksiDraftItem::STATUS_SUBMITTED) {
                 $summary['submitted_count']++;
@@ -2487,42 +2498,163 @@ class DireksiRequestController extends Controller
         $summary['draft_amount'] = round($summary['draft_amount'], 2);
         $summary['submitted_amount'] = round($summary['submitted_amount'], 2);
 
-        $query = DireksiDraftItem::query()
-            ->with([
-                'creator:id,name',
-                'direksiRequest:id,company_name,budget_date,status',
-            ])
-            ->where('source', $source);
+        $dateGroups = [];
+        $items = [];
 
-        if ($status !== 'all') {
-            $query->where('status', $status);
-        }
+        if ($selectedDate === null) {
+            $groupQuery = DireksiDraftItem::query()
+                ->with(['creator:id,name'])
+                ->where('source', $source);
 
-        if ($section !== 'all' && in_array($section, $allowedSections, true)) {
-            $query->where('section', $section);
-        }
+            if ($search !== '') {
+                $groupQuery->where(function ($q) use ($search) {
+                    $q->where('payload', 'like', "%{$search}%")
+                        ->orWhere('company_name', 'like', "%{$search}%")
+                        ->orWhere('draft_date', 'like', "%{$search}%")
+                        ->orWhereHas('creator', fn($u) => $u->where('name', 'like', "%{$search}%"));
+                });
+            }
 
-        if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('payload', 'like', "%{$search}%")
-                    ->orWhere('company_name', 'like', "%{$search}%")
-                    ->orWhereHas('creator', fn($u) => $u->where('name', 'like', "%{$search}%"));
+            $rowsForGroups = $groupQuery
+                ->orderByDesc('draft_date')
+                ->orderByDesc('id')
+                ->get(['id', 'section', 'status', 'amount', 'draft_date', 'created_by']);
+
+            $grouped = [];
+            foreach ($rowsForGroups as $r) {
+                $dateStr = $r->draft_date ? $r->draft_date->format('Y-m-d') : null;
+                $dateKey = $dateStr ?? 'undated';
+                if (!isset($grouped[$dateKey])) {
+                    $grouped[$dateKey] = [
+                        'date' => $dateStr,
+                        'date_key' => $dateKey,
+                        'draft_count' => 0,
+                        'submitted_count' => 0,
+                        'total_count' => 0,
+                        'draft_amount' => 0.0,
+                        'submitted_amount' => 0.0,
+                        'total_amount' => 0.0,
+                        'trading_cash_count' => 0,
+                        'supplier_debt_count' => 0,
+                        'expedition_debt_count' => 0,
+                        'cn_count' => 0,
+                        'display_count' => 0,
+                        'display_amount' => 0.0,
+                        'creators' => [],
+                    ];
+                }
+
+                $amt = round((float) $r->amount, 2);
+                $isSubmitted = $r->status === DireksiDraftItem::STATUS_SUBMITTED;
+                $grouped[$dateKey]['total_count']++;
+                $grouped[$dateKey]['total_amount'] += $amt;
+
+                if ($isSubmitted) {
+                    $grouped[$dateKey]['submitted_count']++;
+                    $grouped[$dateKey]['submitted_amount'] += $amt;
+                } else {
+                    $grouped[$dateKey]['draft_count']++;
+                    $grouped[$dateKey]['draft_amount'] += $amt;
+                }
+
+                $matchesStatus = $status === 'all'
+                    || ($status === DireksiDraftItem::STATUS_DRAFT && !$isSubmitted)
+                    || ($status === DireksiDraftItem::STATUS_SUBMITTED && $isSubmitted);
+
+                if ($matchesStatus) {
+                    $grouped[$dateKey]['display_count']++;
+                    $grouped[$dateKey]['display_amount'] += $amt;
+                    if ($r->section === DireksiDraftItem::SECTION_TRADING_CASH) {
+                        $grouped[$dateKey]['trading_cash_count']++;
+                    } elseif ($r->section === DireksiDraftItem::SECTION_SUPPLIER_DEBT) {
+                        $grouped[$dateKey]['supplier_debt_count']++;
+                    } elseif ($r->section === DireksiDraftItem::SECTION_EXPEDITION_DEBT) {
+                        $grouped[$dateKey]['expedition_debt_count']++;
+                    } elseif ($r->section === DireksiDraftItem::SECTION_CN) {
+                        $grouped[$dateKey]['cn_count']++;
+                    }
+                    $creatorName = $r->creator ? trim((string) $r->creator->name) : '';
+                    if ($creatorName !== '' && !in_array($creatorName, $grouped[$dateKey]['creators'], true)) {
+                        $grouped[$dateKey]['creators'][] = $creatorName;
+                    }
+                }
+            }
+
+            foreach ($grouped as $g) {
+                if ($g['display_count'] === 0) {
+                    continue;
+                }
+                $g['draft_amount'] = round($g['draft_amount'], 2);
+                $g['submitted_amount'] = round($g['submitted_amount'], 2);
+                $g['total_amount'] = round($g['total_amount'], 2);
+                $g['display_amount'] = round($g['display_amount'], 2);
+                if ($g['draft_count'] > 0 && $g['submitted_count'] > 0) {
+                    $g['derived_status'] = 'partial';
+                } elseif ($g['submitted_count'] > 0) {
+                    $g['derived_status'] = 'submitted';
+                } else {
+                    $g['derived_status'] = 'draft';
+                }
+                $dateGroups[] = $g;
+            }
+
+            usort($dateGroups, function ($a, $b) {
+                if ($a['date'] === $b['date']) {
+                    return 0;
+                }
+                if ($a['date'] === null) {
+                    return 1;
+                }
+                if ($b['date'] === null) {
+                    return -1;
+                }
+                return strcmp($b['date'], $a['date']);
             });
-        }
+        } else {
+            $query = DireksiDraftItem::query()
+                ->with([
+                    'creator:id,name',
+                    'direksiRequest:id,company_name,budget_date,status',
+                ])
+                ->where('source', $source);
 
-        $items = $query
-            ->orderByRaw("CASE WHEN status = 'draft' THEN 0 ELSE 1 END")
-            ->orderByDesc('draft_date')
-            ->orderByDesc('id')
-            ->get()
-            ->map(fn($item) => $this->serializeDraftItem($item, $hutangComparisons))
-            ->values()
-            ->all();
+            if ($selectedDate === 'undated') {
+                $query->whereNull('draft_date');
+            } else {
+                $query->whereDate('draft_date', $selectedDate);
+            }
+
+            if ($status !== 'all') {
+                $query->where('status', $status);
+            }
+
+            if ($section !== 'all' && in_array($section, $allowedSections, true)) {
+                $query->where('section', $section);
+            }
+
+            if ($search !== '') {
+                $query->where(function ($q) use ($search) {
+                    $q->where('payload', 'like', "%{$search}%")
+                        ->orWhere('company_name', 'like', "%{$search}%")
+                        ->orWhereHas('creator', fn($u) => $u->where('name', 'like', "%{$search}%"));
+                });
+            }
+
+            $items = $query
+                ->orderByRaw("CASE WHEN status = 'draft' THEN 0 ELSE 1 END")
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn($item) => $this->serializeDraftItem($item, $hutangComparisons))
+                ->values()
+                ->all();
+        }
 
         $defaultCompany = $user->company?->name ?? ($master['companies'][0] ?? 'PT Sanzaya Medika Pratama');
 
         return Inertia::render('Direksi/DraftPool', [
             'source' => $source,
+            'selectedDate' => $selectedDate,
+            'dateGroups' => $dateGroups,
             'items' => $items,
             'summary' => $summary,
             'companies' => $master['companies'] ?? ['PT Sanzaya Medika Pratama'],
@@ -2531,9 +2663,10 @@ class DireksiRequestController extends Controller
             'products' => $isPurchase ? ($master['products'] ?? []) : [],
             'hutangComparisons' => $hutangComparisons,
             'defaultCompany' => $defaultCompany,
-            'defaultDate' => now()->format('Y-m-d'),
+            'defaultDate' => ($selectedDate && $selectedDate !== 'undated') ? $selectedDate : now()->format('Y-m-d'),
             'canBackToPengajuan' => $this->userHasToggle($user, self::FEATURE_PENGAJUAN),
             'filters' => [
+                'date' => $selectedDate,
                 'status' => $status,
                 'section' => $section,
                 'search' => $search,
@@ -2565,11 +2698,13 @@ class DireksiRequestController extends Controller
         $validated = $request->validate([
             'section' => 'required|in:' . implode(',', $allowedSections),
             'company_name' => 'nullable|string|max:255',
+            'draft_date' => 'nullable|date',
             'items' => 'required|array|min:1|max:200',
         ]);
 
         $section = $validated['section'];
         $companyName = trim((string) ($validated['company_name'] ?? '')) ?: ($user->company?->name ?? 'PT Sanzaya Medika Pratama');
+        $batchDraftDate = $this->normalizeDateOrNull($validated['draft_date'] ?? null) ?? now()->format('Y-m-d');
         $hutangComparisons = $section === DireksiDraftItem::SECTION_SUPPLIER_DEBT
             ? ($this->loadGroupedComparisons()['hutang'] ?? [])
             : [];
@@ -2617,7 +2752,7 @@ class DireksiRequestController extends Controller
                 'source' => $source,
                 'section' => $section,
                 'company_name' => mb_substr($companyName, 0, 255),
-                'draft_date' => $norm['draft_date'],
+                'draft_date' => $batchDraftDate,
                 'payload' => json_encode($norm['payload'], JSON_UNESCAPED_UNICODE),
                 'amount' => $norm['amount'],
                 'status' => DireksiDraftItem::STATUS_DRAFT,
@@ -2645,7 +2780,10 @@ class DireksiRequestController extends Controller
             : 'direksi.marketing-support.index';
 
         return redirect()
-            ->route($routeName, ['status' => DireksiDraftItem::STATUS_DRAFT])
+            ->route($routeName, [
+                'date' => $batchDraftDate,
+                'status' => DireksiDraftItem::STATUS_DRAFT,
+            ])
             ->with('success', count($toInsert) . ' item draft berhasil disimpan.');
     }
 
@@ -2696,10 +2834,12 @@ class DireksiRequestController extends Controller
         }
 
         $companyName = trim((string) ($request->input('company_name') ?? '')) ?: $record->company_name;
+        $nextDraftDate = $this->normalizeDateOrNull($request->input('draft_date'))
+            ?? ($record->draft_date ? $record->draft_date->format('Y-m-d') : $norm['draft_date']);
 
         $record->update([
             'company_name' => mb_substr($companyName, 0, 255),
-            'draft_date' => $norm['draft_date'],
+            'draft_date' => $nextDraftDate,
             'payload' => $norm['payload'],
             'amount' => $norm['amount'],
             'updated_by' => $user->id,

@@ -19,7 +19,7 @@ import {
     resolveSupplierDebtFromComparisons,
     toNumber,
 } from '@/Utils/direksiFormat';
-import { ArrowLeft, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Calendar, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -216,6 +216,7 @@ export default function Form({
     const isEdit = mode === 'edit' && Boolean(direksiRequest?.id);
     const [draftFilter, setDraftFilter] = useState('all');
     const [showDraftPicker, setShowDraftPicker] = useState(draftItems.length > 0);
+    const [draftDateToggles, setDraftDateToggles] = useState({});
 
     const buildInitialOperationalGroups = () => {
         const saved = Array.isArray(direksiRequest?.operational_groups)
@@ -385,6 +386,50 @@ export default function Form({
         if (draftFilter === 'cn') return draftBuckets.cn;
         return draftItems || [];
     }, [draftFilter, draftBuckets, draftItems]);
+
+    const visibleDraftDateGroups = useMemo(() => {
+        const map = new Map();
+        (visibleDrafts || []).forEach((item) => {
+            const key = item?.draft_date || 'undated';
+            if (!map.has(key)) {
+                map.set(key, {
+                    dateKey: key,
+                    date: item?.draft_date || null,
+                    items: [],
+                    totalAmount: 0,
+                    tc: 0,
+                    sd: 0,
+                    ed: 0,
+                    cn: 0,
+                });
+            }
+            const g = map.get(key);
+            g.items.push(item);
+            g.totalAmount = Math.round((g.totalAmount + toNumber(item.amount)) * 100) / 100;
+            if (item.section === 'trading_cash') g.tc += 1;
+            else if (item.section === 'supplier_debt') g.sd += 1;
+            else if (item.section === 'expedition_debt') g.ed += 1;
+            else if (item.section === 'cn') g.cn += 1;
+        });
+
+        return Array.from(map.values()).sort((a, b) => {
+            if (a.date === b.date) return 0;
+            if (!a.date) return 1;
+            if (!b.date) return -1;
+            return b.date.localeCompare(a.date);
+        });
+    }, [visibleDrafts]);
+
+    const isDraftDateExpanded = (dateKey, idx, hasSelected) => {
+        if (Object.prototype.hasOwnProperty.call(draftDateToggles, dateKey)) {
+            return Boolean(draftDateToggles[dateKey]);
+        }
+        return idx === 0 || hasSelected || visibleDraftDateGroups.length <= 2;
+    };
+
+    const toggleDraftDateExpand = (dateKey, currentOpen) => {
+        setDraftDateToggles((prev) => ({ ...prev, [dateKey]: !currentOpen }));
+    };
 
     const selectedDraftSummary = useMemo(() => {
         let count = 0;
@@ -787,101 +832,260 @@ export default function Form({
                                     )}
                                 </div>
 
-                                {visibleDrafts.length === 0 ? (
+                                {visibleDraftDateGroups.length === 0 ? (
                                     <div className="py-6 px-4 text-center bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs font-semibold text-slate-600">
                                         Tidak ada item draft pada kategori ini.
                                     </div>
                                 ) : (
-                                    <div className="max-h-[420px] overflow-y-auto space-y-2 pr-0.5">
-                                        {visibleDrafts.map((draft) => {
-                                            const isChecked = selectedDraftIds.has(Number(draft.id));
-                                            const p = draft.payload || {};
-                                            let sectionLabel = '05 CN';
-                                            let sourceLabel = 'Marketing Support';
-                                            let title = p.nama_tujuan || '-';
-                                            let subDetail = [
-                                                p.nilai_inv ? `INV ${formatRupiah(p.nilai_inv)}` : null,
-                                                p.metode_bayar === 'CASH' ? 'CASH' : 'TF',
-                                                p.keterangan || null,
+                                    <div className="max-h-[480px] overflow-y-auto space-y-2.5 pr-0.5">
+                                        {visibleDraftDateGroups.map((group, gIdx) => {
+                                            const selectedInGroup = group.items.filter((it) =>
+                                                selectedDraftIds.has(Number(it.id))
+                                            ).length;
+                                            const allSelected =
+                                                group.items.length > 0 &&
+                                                selectedInGroup === group.items.length;
+                                            const someSelected =
+                                                selectedInGroup > 0 && !allSelected;
+                                            const expanded = isDraftDateExpanded(
+                                                group.dateKey,
+                                                gIdx,
+                                                selectedInGroup > 0
+                                            );
+                                            const dateLabel = group.date
+                                                ? dayjs(group.date).format('DD MMM YYYY')
+                                                : 'Tanpa Tanggal';
+                                            const weekday = group.date
+                                                ? dayjs(group.date).format('dddd')
+                                                : '';
+                                            const countsSummary = [
+                                                group.tc > 0 ? `TC: ${group.tc}` : null,
+                                                group.sd > 0 ? `Hutang: ${group.sd}` : null,
+                                                group.ed > 0 ? `Ekspedisi: ${group.ed}` : null,
+                                                group.cn > 0 ? `CN: ${group.cn}` : null,
                                             ]
                                                 .filter(Boolean)
                                                 .join(' · ');
 
-                                            if (draft.section === 'trading_cash') {
-                                                sectionLabel = '01 Trading Cash';
-                                                sourceLabel = 'Purchase';
-                                                title = p.nama_produk || p.nama_outlet || '-';
-                                                subDetail = [
-                                                    p.nama_outlet && p.nama_produk ? p.nama_outlet : null,
-                                                    p.penyedia || null,
-                                                    Number(p.qty) > 0
-                                                        ? `${formatQty(p.qty)} ${p.satuan || ''}`.trim()
-                                                        : null,
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(' · ');
-                                            } else if (draft.section === 'supplier_debt') {
-                                                sectionLabel = '02 Hutang Penyedia';
-                                                sourceLabel = 'Purchase';
-                                                title = p.nama_penyedia || '-';
-                                                const debt = resolveSupplierDebtFromComparisons(
-                                                    p,
-                                                    hutangComparisons
-                                                );
-                                                subDetail = [
-                                                    debt.totalHutang > 0
-                                                        ? `Hutang ${formatRupiah(debt.totalHutang)}`
-                                                        : null,
-                                                    p.keterangan || null,
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(' · ');
-                                            } else if (draft.section === 'expedition_debt') {
-                                                sectionLabel = '03 Hutang Ekspedisi';
-                                                sourceLabel = 'Purchase';
-                                                title = p.nama_ekspedisi || '-';
-                                                subDetail = '';
-                                            }
-
                                             return (
-                                                <label
-                                                    key={draft.id}
-                                                    className={`flex items-start gap-3 p-3 rounded-xl border transition-colors cursor-pointer ${
-                                                        isChecked
-                                                            ? 'bg-blue-50/70 border-blue-400'
-                                                            : 'bg-white border-slate-200 hover:bg-slate-50'
+                                                <div
+                                                    key={group.dateKey}
+                                                    className={`border rounded-xl overflow-hidden ${
+                                                        allSelected
+                                                            ? 'border-blue-400 bg-white'
+                                                            : 'border-slate-200 bg-white'
                                                     }`}
                                                 >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={isChecked}
-                                                        onChange={() => toggleDraftItem(draft)}
-                                                        className="mt-0.5 w-5 h-5 rounded border-slate-400 text-blue-600 focus:ring-blue-600 shrink-0 cursor-pointer"
-                                                    />
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex flex-wrap items-center justify-between gap-2">
-                                                            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                                                                <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold whitespace-nowrap">
-                                                                    {sectionLabel}
-                                                                </span>
-                                                                <span className="text-[11px] font-semibold text-slate-600">
-                                                                    {sourceLabel} · {draft.creator_name}
-                                                                </span>
+                                                    <div
+                                                        className={`px-3 py-2.5 flex items-center gap-2.5 border-b ${
+                                                            expanded
+                                                                ? 'border-slate-200'
+                                                                : 'border-transparent'
+                                                        } ${
+                                                            allSelected
+                                                                ? 'bg-blue-50/70'
+                                                                : 'bg-slate-50'
+                                                        }`}
+                                                    >
+                                                        <label className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center shrink-0 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                aria-label={`Pilih semua draft tanggal ${dateLabel}`}
+                                                                checked={allSelected}
+                                                                ref={(el) => {
+                                                                    if (el) {
+                                                                        el.indeterminate = someSelected;
+                                                                    }
+                                                                }}
+                                                                onChange={() =>
+                                                                    applyDraftSelectionBatch(
+                                                                        group.items,
+                                                                        !allSelected
+                                                                    )
+                                                                }
+                                                                className="w-5 h-5 rounded border-slate-400 text-blue-600 focus:ring-blue-600 cursor-pointer"
+                                                            />
+                                                        </label>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                toggleDraftDateExpand(
+                                                                    group.dateKey,
+                                                                    expanded
+                                                                )
+                                                            }
+                                                            aria-expanded={expanded}
+                                                            className="flex-1 min-w-0 text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg py-0.5"
+                                                        >
+                                                            <div className="min-w-0">
+                                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                                    <Calendar
+                                                                        className="w-4 h-4 text-blue-700 shrink-0"
+                                                                        aria-hidden="true"
+                                                                    />
+                                                                    <span className="text-sm font-bold text-slate-900 tabular-nums">
+                                                                        {dateLabel}
+                                                                    </span>
+                                                                    {weekday && (
+                                                                        <span className="text-xs text-slate-600">
+                                                                            {weekday}
+                                                                        </span>
+                                                                    )}
+                                                                    <span className="text-xs font-bold text-blue-700 tabular-nums">
+                                                                        ({selectedInGroup}/
+                                                                        {group.items.length} dipilih)
+                                                                    </span>
+                                                                </div>
+                                                                {countsSummary && (
+                                                                    <div className="text-[11px] text-slate-600 mt-0.5 tabular-nums">
+                                                                        {countsSummary}
+                                                                    </div>
+                                                                )}
                                                             </div>
-                                                            <span className="text-sm font-black text-slate-900 tabular-nums shrink-0">
-                                                                {formatRupiah(draft.amount)}
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-sm font-bold text-slate-900 mt-1 break-words">
-                                                            {title}
-                                                        </p>
-                                                        {subDetail && (
-                                                            <p className="text-xs text-slate-600 mt-0.5 break-words tabular-nums">
-                                                                {subDetail}
-                                                            </p>
-                                                        )}
+                                                            <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                                                                <span className="text-sm font-black text-slate-900 tabular-nums">
+                                                                    {formatRupiah(group.totalAmount)}
+                                                                </span>
+                                                                {expanded ? (
+                                                                    <ChevronUp className="w-4 h-4 text-slate-600 shrink-0" />
+                                                                ) : (
+                                                                    <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" />
+                                                                )}
+                                                            </div>
+                                                        </button>
                                                     </div>
-                                                </label>
+
+                                                    {expanded && (
+                                                        <div className="p-2.5 space-y-2 bg-white">
+                                                            {group.items.map((draft) => {
+                                                                const isChecked =
+                                                                    selectedDraftIds.has(
+                                                                        Number(draft.id)
+                                                                    );
+                                                                const p = draft.payload || {};
+                                                                let sectionLabel = '05 CN';
+                                                                let sourceLabel =
+                                                                    'Marketing Support';
+                                                                let title = p.nama_tujuan || '-';
+                                                                let subDetail = [
+                                                                    p.nilai_inv
+                                                                        ? `INV ${formatRupiah(p.nilai_inv)}`
+                                                                        : null,
+                                                                    p.metode_bayar === 'CASH'
+                                                                        ? 'CASH'
+                                                                        : 'TF',
+                                                                    p.keterangan || null,
+                                                                ]
+                                                                    .filter(Boolean)
+                                                                    .join(' · ');
+
+                                                                if (
+                                                                    draft.section === 'trading_cash'
+                                                                ) {
+                                                                    sectionLabel = '01 Trading Cash';
+                                                                    sourceLabel = 'Purchase';
+                                                                    title =
+                                                                        p.nama_produk ||
+                                                                        p.nama_outlet ||
+                                                                        '-';
+                                                                    subDetail = [
+                                                                        p.nama_outlet &&
+                                                                        p.nama_produk
+                                                                            ? p.nama_outlet
+                                                                            : null,
+                                                                        p.penyedia || null,
+                                                                        Number(p.qty) > 0
+                                                                            ? `${formatQty(p.qty)} ${p.satuan || ''}`.trim()
+                                                                            : null,
+                                                                    ]
+                                                                        .filter(Boolean)
+                                                                        .join(' · ');
+                                                                } else if (
+                                                                    draft.section ===
+                                                                    'supplier_debt'
+                                                                ) {
+                                                                    sectionLabel =
+                                                                        '02 Hutang Penyedia';
+                                                                    sourceLabel = 'Purchase';
+                                                                    title = p.nama_penyedia || '-';
+                                                                    const debt =
+                                                                        resolveSupplierDebtFromComparisons(
+                                                                            p,
+                                                                            hutangComparisons
+                                                                        );
+                                                                    subDetail = [
+                                                                        debt.totalHutang > 0
+                                                                            ? `Hutang ${formatRupiah(debt.totalHutang)}`
+                                                                            : null,
+                                                                        p.keterangan || null,
+                                                                    ]
+                                                                        .filter(Boolean)
+                                                                        .join(' · ');
+                                                                } else if (
+                                                                    draft.section ===
+                                                                    'expedition_debt'
+                                                                ) {
+                                                                    sectionLabel =
+                                                                        '03 Hutang Ekspedisi';
+                                                                    sourceLabel = 'Purchase';
+                                                                    title = p.nama_ekspedisi || '-';
+                                                                    subDetail = '';
+                                                                }
+
+                                                                return (
+                                                                    <label
+                                                                        key={draft.id}
+                                                                        className={`flex items-start gap-3 p-3 rounded-xl border transition-colors cursor-pointer ${
+                                                                            isChecked
+                                                                                ? 'bg-blue-50/70 border-blue-400'
+                                                                                : 'bg-white border-slate-200 hover:bg-slate-50'
+                                                                        }`}
+                                                                    >
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            checked={isChecked}
+                                                                            onChange={() =>
+                                                                                toggleDraftItem(
+                                                                                    draft
+                                                                                )
+                                                                            }
+                                                                            className="mt-0.5 w-5 h-5 rounded border-slate-400 text-blue-600 focus:ring-blue-600 shrink-0 cursor-pointer"
+                                                                        />
+                                                                        <div className="flex-1 min-w-0">
+                                                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                                                                                    <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold whitespace-nowrap">
+                                                                                        {sectionLabel}
+                                                                                    </span>
+                                                                                    <span className="text-[11px] font-semibold text-slate-600">
+                                                                                        {sourceLabel}{' '}
+                                                                                        ·{' '}
+                                                                                        {
+                                                                                            draft.creator_name
+                                                                                        }
+                                                                                    </span>
+                                                                                </div>
+                                                                                <span className="text-sm font-black text-slate-900 tabular-nums shrink-0">
+                                                                                    {formatRupiah(
+                                                                                        draft.amount
+                                                                                    )}
+                                                                                </span>
+                                                                            </div>
+                                                                            <p className="text-sm font-bold text-slate-900 mt-1 break-words">
+                                                                                {title}
+                                                                            </p>
+                                                                            {subDetail && (
+                                                                                <p className="text-xs text-slate-600 mt-0.5 break-words tabular-nums">
+                                                                                    {subDetail}
+                                                                                </p>
+                                                                            )}
+                                                                        </div>
+                                                                    </label>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    )}
+                                                </div>
                                             );
                                         })}
                                     </div>

@@ -17,7 +17,7 @@ import {
     toInitialDecimalField,
     toNumber,
 } from '@/Utils/direksiFormat';
-import { ArrowLeft, Edit, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Calendar, ChevronRight, Edit, Plus, Search, Trash2, X } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -72,6 +72,40 @@ function RupiahInput({ value, onChange, allowDecimal = false, placeholder = '0',
                 className="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm text-right tabular-nums text-slate-900 bg-white border border-slate-300 rounded-lg focus:border-blue-600 focus:ring-blue-600"
             />
         </div>
+    );
+}
+
+function formatDraftDateLabel(dateKey) {
+    if (!dateKey || dateKey === 'undated') return 'Tanpa Tanggal';
+    const d = dayjs(dateKey);
+    return d.isValid() ? d.format('DD MMM YYYY') : dateKey;
+}
+
+function formatDraftDateWeekday(dateKey) {
+    if (!dateKey || dateKey === 'undated') return '';
+    const d = dayjs(dateKey);
+    return d.isValid() ? d.format('dddd') : '';
+}
+
+function DateGroupStatusBadge({ group }) {
+    if (group.derived_status === 'submitted') {
+        return (
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                Terkirim
+            </span>
+        );
+    }
+    if (group.derived_status === 'partial') {
+        return (
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-300 whitespace-nowrap">
+                Sebagian
+            </span>
+        );
+    }
+    return (
+        <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300 whitespace-nowrap">
+            Draft
+        </span>
     );
 }
 
@@ -156,6 +190,8 @@ function rowAmountForSection(section, row) {
 export default function DraftPool({
     auth,
     source = 'purchase',
+    selectedDate = null,
+    dateGroups = [],
     items = [],
     summary = {
         draft_count: 0,
@@ -176,16 +212,18 @@ export default function DraftPool({
     defaultCompany = 'PT Sanzaya Medika Pratama',
     defaultDate = '',
     canBackToPengajuan = false,
-    filters = { status: 'draft', section: 'all', search: '' },
+    filters = { date: null, status: 'draft', section: 'all', search: '' },
 }) {
     const currentAuth = auth || usePage().props.auth;
     const isPurchase = source === 'purchase';
+    const isDateList = !selectedDate;
     const indexRoute = isPurchase ? 'direksi.purchase.index' : 'direksi.marketing-support.index';
     const storeRoute = isPurchase ? 'direksi.purchase.store' : 'direksi.marketing-support.store';
     const updateRoute = isPurchase ? 'direksi.purchase.update' : 'direksi.marketing-support.update';
     const destroyRoute = isPurchase ? 'direksi.purchase.destroy' : 'direksi.marketing-support.destroy';
     const pageTitle = isPurchase ? 'Purchase' : 'Marketing Support';
     const todayStr = defaultDate || dayjs().format('YYYY-MM-DD');
+    const selectedDateLabel = selectedDate ? formatDraftDateLabel(selectedDate) : '';
 
     const [statusFilter, setStatusFilter] = useState(filters.status || 'draft');
     const [sectionFilter, setSectionFilter] = useState(
@@ -195,6 +233,7 @@ export default function DraftPool({
 
     const [showAddModal, setShowAddModal] = useState(false);
     const [addSection, setAddSection] = useState(isPurchase ? 'trading_cash' : 'cn');
+    const [addDate, setAddDate] = useState(todayStr);
     const [addCompany, setAddCompany] = useState(defaultCompany);
     const [addRows, setAddRows] = useState([
         makeEmptyRowForSection(isPurchase ? 'trading_cash' : 'cn', todayStr),
@@ -203,6 +242,7 @@ export default function DraftPool({
     const [submittingAdd, setSubmittingAdd] = useState(false);
 
     const [editingItem, setEditingItem] = useState(null);
+    const [editDate, setEditDate] = useState(todayStr);
     const [editCompany, setEditCompany] = useState(defaultCompany);
     const [editPayload, setEditPayload] = useState({});
     const [editError, setEditError] = useState('');
@@ -214,27 +254,10 @@ export default function DraftPool({
         setStatusFilter(filters.status || 'draft');
         setSectionFilter(isPurchase ? filters.section || 'all' : 'cn');
         setSearch(filters.search || '');
-    }, [source, filters.status, filters.section, filters.search]);
+    }, [source, selectedDate, filters.status, filters.section, filters.search]);
 
-    useEffect(() => {
-        const current = filters.search || '';
-        if (search === current) return;
-        const timer = setTimeout(() => {
-            router.get(
-                route(indexRoute),
-                { status: statusFilter, section: isPurchase ? sectionFilter : 'cn', search },
-                { preserveState: true, preserveScroll: true, replace: true }
-            );
-        }, 300);
-        return () => clearTimeout(timer);
-    }, [search]);
-
-    const companyOptions = useMemo(() => {
-        const list = Array.from(new Set([defaultCompany, ...companies].filter(Boolean)));
-        return list.map((name) => ({ value: name, label: name }));
-    }, [companies, defaultCompany]);
-
-    const navigate = (overrides = {}) => {
+    const buildQuery = (overrides = {}) => {
+        const nextDate = overrides.date !== undefined ? overrides.date : selectedDate;
         const nextStatus = overrides.status !== undefined ? overrides.status : statusFilter;
         const nextSection = isPurchase
             ? overrides.section !== undefined
@@ -242,11 +265,52 @@ export default function DraftPool({
                 : sectionFilter
             : 'cn';
         const nextSearch = overrides.search !== undefined ? overrides.search : search;
-        router.get(
-            route(indexRoute),
-            { status: nextStatus, section: nextSection, search: nextSearch },
-            { preserveState: true, replace: true }
-        );
+        const params = { status: nextStatus };
+        if (nextDate) {
+            params.date = nextDate;
+            if (isPurchase && nextSection && nextSection !== 'all') {
+                params.section = nextSection;
+            }
+        }
+        if (nextSearch) {
+            params.search = nextSearch;
+        }
+        return params;
+    };
+
+    useEffect(() => {
+        const current = filters.search || '';
+        if (search === current) return;
+        const timer = setTimeout(() => {
+            router.get(route(indexRoute), buildQuery({ search }), {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [search, selectedDate]);
+
+    const companyOptions = useMemo(() => {
+        const list = Array.from(new Set([defaultCompany, ...companies].filter(Boolean)));
+        return list.map((name) => ({ value: name, label: name }));
+    }, [companies, defaultCompany]);
+
+    const navigate = (overrides = {}) => {
+        router.get(route(indexRoute), buildQuery(overrides), {
+            preserveState: true,
+            replace: true,
+        });
+    };
+
+    const openDateGroup = (dateKey) => {
+        const params = { date: dateKey, status: statusFilter };
+        if (search) params.search = search;
+        router.get(route(indexRoute), params);
+    };
+
+    const backToDateList = () => {
+        router.get(route(indexRoute), { status: statusFilter });
     };
 
     const handleStatusChange = (nextStatus) => {
@@ -273,9 +337,11 @@ export default function DraftPool({
                   ? sectionFilter
                   : 'trading_cash')
             : 'cn';
+        const modalDate = selectedDate && selectedDate !== 'undated' ? selectedDate : todayStr;
         setAddSection(chosen);
+        setAddDate(modalDate);
         setAddCompany(defaultCompany);
-        setAddRows([makeEmptyRowForSection(chosen, todayStr)]);
+        setAddRows([makeEmptyRowForSection(chosen, modalDate)]);
         setAddError('');
         setShowAddModal(true);
     };
@@ -288,7 +354,7 @@ export default function DraftPool({
     const handleSwitchAddSection = (nextSec) => {
         if (nextSec === addSection) return;
         setAddSection(nextSec);
-        setAddRows([makeEmptyRowForSection(nextSec, todayStr)]);
+        setAddRows([makeEmptyRowForSection(nextSec, addDate || todayStr)]);
         setAddError('');
     };
 
@@ -317,14 +383,14 @@ export default function DraftPool({
     };
 
     const addNewRow = () => {
-        setAddRows((prev) => [...prev, makeEmptyRowForSection(addSection, todayStr)]);
+        setAddRows((prev) => [...prev, makeEmptyRowForSection(addSection, addDate || todayStr)]);
     };
 
     const removeAddRow = (idx) => {
         setAddRows((prev) =>
             prev.length > 1
                 ? prev.filter((_, i) => i !== idx)
-                : [makeEmptyRowForSection(addSection, todayStr)]
+                : [makeEmptyRowForSection(addSection, addDate || todayStr)]
         );
     };
 
@@ -343,6 +409,7 @@ export default function DraftPool({
             route(storeRoute),
             {
                 section: addSection,
+                draft_date: addDate || todayStr,
                 company_name: addCompany,
                 items: addRows,
             },
@@ -350,7 +417,7 @@ export default function DraftPool({
                 preserveScroll: true,
                 onSuccess: () => {
                     setShowAddModal(false);
-                    setAddRows([makeEmptyRowForSection(addSection, todayStr)]);
+                    setAddRows([makeEmptyRowForSection(addSection, addDate || todayStr)]);
                     fireToast('Draft berhasil disimpan.');
                 },
                 onError: (errs) => {
@@ -367,6 +434,7 @@ export default function DraftPool({
     const openEditModal = (item) => {
         if (item.status !== 'draft') return;
         setEditingItem(item);
+        setEditDate(item.draft_date || todayStr);
         setEditCompany(item.company_name || defaultCompany);
         setEditPayload(toEditFormPayload(item, hutangComparisons));
         setEditError('');
@@ -406,6 +474,7 @@ export default function DraftPool({
         router.put(
             route(updateRoute, editingItem.id),
             {
+                draft_date: editDate || editingItem.draft_date || todayStr,
                 company_name: editCompany,
                 payload: editPayload,
             },
@@ -469,7 +538,9 @@ export default function DraftPool({
     );
     const cnItems = useMemo(() => items.filter((it) => it.section === 'cn'), [items]);
 
-    const hasActiveFilters = Boolean(search || (isPurchase && sectionFilter !== 'all'));
+    const hasActiveFilters = Boolean(
+        search || (!isDateList && isPurchase && sectionFilter !== 'all')
+    );
 
     const statusTabs = [
         { key: 'draft', label: 'Draft', count: summary?.draft_count || 0 },
@@ -482,33 +553,54 @@ export default function DraftPool({
             user={currentAuth.user}
             header={
                 <h2 className="font-semibold text-lg sm:text-xl text-slate-900 leading-tight">
-                    {pageTitle}
+                    {isDateList ? pageTitle : `${pageTitle} · ${selectedDateLabel}`}
                 </h2>
             }
         >
-            <Head title={`${pageTitle} - Direksi`} />
+            <Head
+                title={
+                    isDateList
+                        ? `${pageTitle} - Direksi`
+                        : `${pageTitle} ${selectedDateLabel} - Direksi`
+                }
+            />
 
             <div className="w-full py-2 space-y-4">
                 {/* Top Summary Header */}
                 <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
-                        {canBackToPengajuan && (
-                            <Link
-                                href={route('direksi.pengajuan')}
-                                aria-label="Kembali ke Pengajuan Direksi"
-                                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
+                        {!isDateList ? (
+                            <button
+                                type="button"
+                                onClick={backToDateList}
+                                aria-label={`Kembali ke daftar tanggal ${pageTitle}`}
+                                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0 cursor-pointer"
                             >
                                 <ArrowLeft className="w-5 h-5" />
-                            </Link>
+                            </button>
+                        ) : (
+                            canBackToPengajuan && (
+                                <Link
+                                    href={route('direksi.pengajuan')}
+                                    aria-label="Kembali ke Pengajuan Direksi"
+                                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
+                                >
+                                    <ArrowLeft className="w-5 h-5" />
+                                </Link>
+                            )
                         )}
                         <div className="min-w-0">
                             <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
-                                {pageTitle}
+                                {isDateList ? pageTitle : `${pageTitle} · ${selectedDateLabel}`}
                             </h1>
                             <p className="text-xs text-slate-600 mt-0.5">
-                                {isPurchase
-                                    ? 'Trading Cash, Hutang Penyedia & Hutang Ekspedisi (Draft Sementara)'
-                                    : 'Pengajuan CN (Draft Sementara)'}
+                                {isDateList
+                                    ? isPurchase
+                                        ? 'Daftar per tanggal · Trading Cash, Hutang Penyedia & Ekspedisi'
+                                        : 'Daftar per tanggal · Pengajuan CN'
+                                    : isPurchase
+                                      ? 'Isi draft Trading Cash, Hutang Penyedia & Ekspedisi'
+                                      : 'Isi draft Pengajuan CN'}
                             </p>
                         </div>
                     </div>
@@ -584,9 +676,13 @@ export default function DraftPool({
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder={
-                                        isPurchase
-                                            ? 'Cari outlet, produk, penyedia...'
-                                            : 'Cari outlet atau keterangan CN...'
+                                        isDateList
+                                            ? isPurchase
+                                                ? 'Cari tanggal, outlet, produk, penyedia...'
+                                                : 'Cari tanggal, outlet, keterangan CN...'
+                                            : isPurchase
+                                              ? 'Cari outlet, produk, penyedia...'
+                                              : 'Cari outlet atau keterangan CN...'
                                     }
                                     aria-label="Cari item draft"
                                     className="w-full min-h-[44px] lg:min-h-[40px] pl-9 pr-9 text-sm rounded-xl border-slate-300"
@@ -607,7 +703,7 @@ export default function DraftPool({
                             </div>
                         </div>
 
-                        {isPurchase && (
+                        {!isDateList && isPurchase && (
                             <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
                                 {[
                                     { key: 'all', label: 'Semua Seksi' },
@@ -644,18 +740,237 @@ export default function DraftPool({
                         )}
                     </div>
 
-                    {/* Items Body */}
-                    {items.length === 0 ? (
+                    {/* Level 1: Date List View */}
+                    {isDateList ? (
+                        dateGroups.length === 0 ? (
+                            <div className="p-6">
+                                <div className="py-10 px-4 text-center bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-3">
+                                    <p className="text-sm font-bold text-slate-900">
+                                        {hasActiveFilters
+                                            ? 'Tidak ada tanggal yang cocok dengan pencarian.'
+                                            : statusFilter === 'submitted'
+                                              ? 'Belum ada item yang dikirim ke Direksi.'
+                                              : 'Belum ada draft sementara.'}
+                                    </p>
+                                    <div className="flex flex-wrap items-center justify-center gap-2">
+                                        {hasActiveFilters && (
+                                            <button
+                                                type="button"
+                                                onClick={handleResetFilters}
+                                                className="min-h-[44px] px-4 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg cursor-pointer"
+                                            >
+                                                Reset Pencarian
+                                            </button>
+                                        )}
+                                        {statusFilter !== 'submitted' && (
+                                            <button
+                                                type="button"
+                                                onClick={() => openAddModal()}
+                                                className="min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                                            >
+                                                <Plus className="w-4 h-4" /> Tambah Draft
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <>
+                                {/* Mobile Date Cards */}
+                                <div className="block md:hidden divide-y divide-slate-200">
+                                    {dateGroups.map((group) => {
+                                        const sectionParts = isPurchase
+                                            ? [
+                                                  group.trading_cash_count > 0
+                                                      ? `Trading Cash: ${group.trading_cash_count}`
+                                                      : null,
+                                                  group.supplier_debt_count > 0
+                                                      ? `Hutang: ${group.supplier_debt_count}`
+                                                      : null,
+                                                  group.expedition_debt_count > 0
+                                                      ? `Ekspedisi: ${group.expedition_debt_count}`
+                                                      : null,
+                                              ].filter(Boolean)
+                                            : [`${group.cn_count} item CN`];
+                                        const weekday = formatDraftDateWeekday(group.date_key);
+
+                                        return (
+                                            <button
+                                                key={group.date_key}
+                                                type="button"
+                                                onClick={() => openDateGroup(group.date_key)}
+                                                className="w-full text-left p-4 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+                                            >
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <Calendar
+                                                            className="w-4 h-4 text-blue-700 shrink-0"
+                                                            aria-hidden="true"
+                                                        />
+                                                        <span className="text-sm font-bold text-slate-900">
+                                                            {formatDraftDateLabel(group.date_key)}
+                                                        </span>
+                                                        {weekday && (
+                                                            <span className="text-xs text-slate-600">
+                                                                {weekday}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <DateGroupStatusBadge group={group} />
+                                                </div>
+                                                <p className="text-xs text-slate-600 mt-1.5 tabular-nums">
+                                                    {sectionParts.join(' · ')}
+                                                    {group.creators?.length > 0
+                                                        ? ` · ${group.creators.slice(0, 2).join(', ')}${group.creators.length > 2 ? ` +${group.creators.length - 2}` : ''}`
+                                                        : ''}
+                                                </p>
+                                                <div className="flex items-center justify-between gap-2 mt-2.5 tabular-nums">
+                                                    <span className="text-base font-black text-slate-900">
+                                                        {formatRupiah(group.display_amount)}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 shrink-0">
+                                                        <span>{group.display_count} item</span>
+                                                        <ChevronRight
+                                                            className="w-4 h-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </span>
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {/* Desktop Date Table */}
+                                <div className="hidden md:block overflow-x-auto">
+                                    <table className="w-full text-left text-sm">
+                                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold">
+                                            <tr>
+                                                <th className="px-5 py-3">Tanggal</th>
+                                                <th className="px-4 py-3">Rincian Item</th>
+                                                <th className="px-4 py-3">Penginput</th>
+                                                <th className="px-4 py-3 text-right">Total Nominal</th>
+                                                <th className="px-4 py-3">Status</th>
+                                                <th className="px-4 py-3 text-right w-16"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-200">
+                                            {dateGroups.map((group) => {
+                                                const sectionParts = isPurchase
+                                                    ? [
+                                                          group.trading_cash_count > 0
+                                                              ? `Trading Cash: ${group.trading_cash_count}`
+                                                              : null,
+                                                          group.supplier_debt_count > 0
+                                                              ? `Hutang: ${group.supplier_debt_count}`
+                                                              : null,
+                                                          group.expedition_debt_count > 0
+                                                              ? `Ekspedisi: ${group.expedition_debt_count}`
+                                                              : null,
+                                                      ].filter(Boolean)
+                                                    : [`${group.cn_count} item CN`];
+                                                const weekday = formatDraftDateWeekday(group.date_key);
+
+                                                return (
+                                                    <tr
+                                                        key={group.date_key}
+                                                        onClick={() => openDateGroup(group.date_key)}
+                                                        className="hover:bg-slate-50 cursor-pointer transition-colors"
+                                                    >
+                                                        <td className="px-5 py-4 whitespace-nowrap">
+                                                            <div className="flex items-center gap-2.5">
+                                                                <Calendar
+                                                                    className="w-4 h-4 text-blue-700 shrink-0"
+                                                                    aria-hidden="true"
+                                                                />
+                                                                <div>
+                                                                    <div className="font-bold text-slate-900 tabular-nums">
+                                                                        {formatDraftDateLabel(
+                                                                            group.date_key
+                                                                        )}
+                                                                    </div>
+                                                                    {weekday && (
+                                                                        <div className="text-xs text-slate-600">
+                                                                            {weekday}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-4 py-4">
+                                                            <div className="text-sm font-semibold text-slate-900 tabular-nums">
+                                                                {group.display_count} item
+                                                            </div>
+                                                            <div className="text-xs text-slate-600 mt-0.5 tabular-nums">
+                                                                {sectionParts.join(' · ')}
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-4 py-4 text-xs text-slate-700">
+                                                            {group.creators?.length > 0
+                                                                ? `${group.creators.slice(0, 2).join(', ')}${group.creators.length > 2 ? ` +${group.creators.length - 2}` : ''}`
+                                                                : '-'}
+                                                        </td>
+                                                        <td className="px-4 py-4 text-right whitespace-nowrap tabular-nums">
+                                                            <div className="font-bold text-slate-900">
+                                                                {formatRupiah(group.display_amount)}
+                                                            </div>
+                                                            {statusFilter === 'all' &&
+                                                                group.draft_count > 0 &&
+                                                                group.submitted_count > 0 && (
+                                                                    <div className="text-xs text-slate-600 mt-0.5">
+                                                                        Draft:{' '}
+                                                                        {formatRupiah(
+                                                                            group.draft_amount
+                                                                        )}
+                                                                    </div>
+                                                                )}
+                                                        </td>
+                                                        <td className="px-4 py-4 whitespace-nowrap">
+                                                            <div className="inline-flex items-center gap-2">
+                                                                <DateGroupStatusBadge
+                                                                    group={group}
+                                                                />
+                                                                {group.draft_count > 0 &&
+                                                                    group.submitted_count > 0 && (
+                                                                        <span className="text-xs font-semibold text-slate-700 tabular-nums">
+                                                                            {group.draft_count}/
+                                                                            {group.total_count}{' '}
+                                                                            Draft
+                                                                        </span>
+                                                                    )}
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-4 py-4 text-right whitespace-nowrap">
+                                                            <span className="inline-flex items-center justify-center p-1.5 text-slate-600">
+                                                                <ChevronRight className="w-5 h-5" />
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </>
+                        )
+                    ) : items.length === 0 ? (
                         <div className="p-6">
                             <div className="py-10 px-4 text-center bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-3">
                                 <p className="text-sm font-bold text-slate-900">
                                     {hasActiveFilters
                                         ? 'Tidak ada item yang cocok dengan filter.'
                                         : statusFilter === 'submitted'
-                                          ? 'Belum ada item yang dikirim ke Direksi.'
-                                          : 'Belum ada draft sementara.'}
+                                          ? 'Belum ada item yang dikirim ke Direksi pada tanggal ini.'
+                                          : 'Belum ada draft pada tanggal ini.'}
                                 </p>
                                 <div className="flex flex-wrap items-center justify-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={backToDateList}
+                                        className="min-h-[44px] px-4 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold rounded-lg cursor-pointer"
+                                    >
+                                        Kembali ke Daftar Tanggal
+                                    </button>
                                     {hasActiveFilters && (
                                         <button
                                             type="button"
@@ -782,9 +1097,9 @@ export default function DraftPool({
                     </div>
 
                     <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="space-y-3">
                             {isPurchase && (
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full sm:w-auto">
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                     {[
                                         { key: 'trading_cash', label: '01 Trading Cash' },
                                         { key: 'supplier_debt', label: '02 Hutang Penyedia' },
@@ -805,15 +1120,33 @@ export default function DraftPool({
                                     ))}
                                 </div>
                             )}
-                            {companyOptions.length > 1 && (
-                                <div className="w-full sm:w-64">
-                                    <CustomSelect
-                                        value={addCompany}
-                                        onChange={setAddCompany}
-                                        options={companyOptions}
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                        Tanggal Daftar Draft *
+                                    </label>
+                                    <input
+                                        type="date"
+                                        required
+                                        value={addDate}
+                                        onChange={(e) => setAddDate(e.target.value)}
+                                        className={inputCls}
                                     />
                                 </div>
-                            )}
+                                {companyOptions.length > 1 && (
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                            Perusahaan / PT
+                                        </label>
+                                        <CustomSelect
+                                            value={addCompany}
+                                            onChange={setAddCompany}
+                                            options={companyOptions}
+                                        />
+                                    </div>
+                                )}
+                            </div>
                         </div>
 
                         {addError && (
@@ -916,18 +1249,32 @@ export default function DraftPool({
                         </div>
 
                         <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
-                            {companyOptions.length > 1 && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label className="block text-xs font-semibold text-slate-700 mb-1">
-                                        Perusahaan / PT
+                                        Tanggal Daftar Draft *
                                     </label>
-                                    <CustomSelect
-                                        value={editCompany}
-                                        onChange={setEditCompany}
-                                        options={companyOptions}
+                                    <input
+                                        type="date"
+                                        required
+                                        value={editDate}
+                                        onChange={(e) => setEditDate(e.target.value)}
+                                        className={inputCls}
                                     />
                                 </div>
-                            )}
+                                {companyOptions.length > 1 && (
+                                    <div>
+                                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                            Perusahaan / PT
+                                        </label>
+                                        <CustomSelect
+                                            value={editCompany}
+                                            onChange={setEditCompany}
+                                            options={companyOptions}
+                                        />
+                                    </div>
+                                )}
+                            </div>
 
                             {editError && (
                                 <div
