@@ -4,6 +4,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import Modal from '@/Components/Modal';
 import CustomSelect from '@/Components/CustomSelect';
 import TextInput from '@/Components/TextInput';
+import ExportDropdown from '@/Components/ExportDropdown';
 import Swal from 'sweetalert2';
 import {
     createCnRow,
@@ -17,7 +18,7 @@ import {
     toInitialDecimalField,
     toNumber,
 } from '@/Utils/direksiFormat';
-import { ArrowLeft, Calendar, ChevronRight, Edit, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Calendar, ChevronRight, Edit, FileText, Plus, Search, Trash2, X } from 'lucide-react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/id';
 
@@ -218,12 +219,22 @@ export default function DraftPool({
     const isPurchase = source === 'purchase';
     const isDateList = !selectedDate;
     const indexRoute = isPurchase ? 'direksi.purchase.index' : 'direksi.marketing-support.index';
+    const pdfRouteName = isPurchase ? 'direksi.purchase.pdf' : 'direksi.marketing-support.pdf';
     const storeRoute = isPurchase ? 'direksi.purchase.store' : 'direksi.marketing-support.store';
     const updateRoute = isPurchase ? 'direksi.purchase.update' : 'direksi.marketing-support.update';
     const destroyRoute = isPurchase ? 'direksi.purchase.destroy' : 'direksi.marketing-support.destroy';
     const pageTitle = isPurchase ? 'Purchase' : 'Marketing Support';
     const todayStr = defaultDate || dayjs().format('YYYY-MM-DD');
     const selectedDateLabel = selectedDate ? formatDraftDateLabel(selectedDate) : '';
+
+    const canDownloadPdf =
+        currentAuth?.can_download_pdf !== undefined
+            ? Boolean(currentAuth.can_download_pdf)
+            : currentAuth?.active_feature_names
+              ? currentAuth.active_feature_names.some(
+                    (n) => typeof n === 'string' && n.toLowerCase().trim() === 'unduh pdf'
+                )
+              : true;
 
     const [statusFilter, setStatusFilter] = useState(filters.status || 'draft');
     const [sectionFilter, setSectionFilter] = useState(
@@ -295,6 +306,10 @@ export default function DraftPool({
         const list = Array.from(new Set([defaultCompany, ...companies].filter(Boolean)));
         return list.map((name) => ({ value: name, label: name }));
     }, [companies, defaultCompany]);
+
+    const buildPdfUrl = (overrides = {}) => route(pdfRouteName, buildQuery(overrides));
+
+    const hasExportableData = isDateList ? dateGroups.length > 0 : items.length > 0;
 
     const navigate = (overrides = {}) => {
         router.get(route(indexRoute), buildQuery(overrides), {
@@ -625,14 +640,31 @@ export default function DraftPool({
                             </div>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => openAddModal()}
-                            className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0"
-                        >
-                            <Plus className="w-4 h-4" aria-hidden="true" />
-                            <span>Tambah Draft</span>
-                        </button>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0 w-full sm:w-auto">
+                            {canDownloadPdf && hasExportableData && (
+                                <ExportDropdown
+                                    pdfRoute={buildPdfUrl()}
+                                    defaultOrientation="landscape"
+                                    trigger={
+                                        <button
+                                            type="button"
+                                            className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-800 border border-slate-300 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 whitespace-nowrap"
+                                        >
+                                            <FileText className="w-4 h-4 text-red-700" aria-hidden="true" />
+                                            <span>Cetak PDF</span>
+                                        </button>
+                                    }
+                                />
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => openAddModal()}
+                                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0 whitespace-nowrap"
+                            >
+                                <Plus className="w-4 h-4" aria-hidden="true" />
+                                <span>Tambah Draft</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -795,11 +827,14 @@ export default function DraftPool({
                                         const weekday = formatDraftDateWeekday(group.date_key);
 
                                         return (
-                                            <button
+                                            <div
                                                 key={group.date_key}
-                                                type="button"
-                                                onClick={() => openDateGroup(group.date_key)}
-                                                className="w-full text-left p-4 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
+                                                onClick={(e) => {
+                                                    if (!e.target.closest('button') && !e.target.closest('a')) {
+                                                        openDateGroup(group.date_key);
+                                                    }
+                                                }}
+                                                className="w-full text-left p-4 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer"
                                             >
                                                 <div className="flex items-start justify-between gap-2">
                                                     <div className="flex items-center gap-2 min-w-0">
@@ -828,15 +863,41 @@ export default function DraftPool({
                                                     <span className="text-base font-black text-slate-900">
                                                         {formatRupiah(group.display_amount)}
                                                     </span>
-                                                    <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 shrink-0">
-                                                        <span>{group.display_count} item</span>
-                                                        <ChevronRight
-                                                            className="w-4 h-4"
-                                                            aria-hidden="true"
-                                                        />
-                                                    </span>
+                                                    <div
+                                                        className="inline-flex items-center gap-2 shrink-0"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    >
+                                                        {canDownloadPdf && (
+                                                            <ExportDropdown
+                                                                pdfRoute={buildPdfUrl({
+                                                                    date: group.date_key,
+                                                                })}
+                                                                defaultOrientation="landscape"
+                                                                trigger={
+                                                                    <button
+                                                                        type="button"
+                                                                        aria-label={`Cetak PDF ${formatDraftDateLabel(group.date_key)}`}
+                                                                        className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center bg-white hover:bg-red-600 text-red-700 hover:text-white border border-slate-300 hover:border-red-600 rounded-lg transition-colors cursor-pointer"
+                                                                    >
+                                                                        <FileText className="w-4 h-4" />
+                                                                    </button>
+                                                                }
+                                                            />
+                                                        )}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openDateGroup(group.date_key)}
+                                                            className="min-h-[40px] px-2.5 inline-flex items-center gap-1 text-xs font-bold text-blue-700 bg-white border border-slate-200 rounded-lg cursor-pointer"
+                                                        >
+                                                            <span>{group.display_count} item</span>
+                                                            <ChevronRight
+                                                                className="w-4 h-4"
+                                                                aria-hidden="true"
+                                                            />
+                                                        </button>
+                                                    </div>
                                                 </div>
-                                            </button>
+                                            </div>
                                         );
                                     })}
                                 </div>
@@ -851,7 +912,7 @@ export default function DraftPool({
                                                 <th className="px-4 py-3">Penginput</th>
                                                 <th className="px-4 py-3 text-right">Total Nominal</th>
                                                 <th className="px-4 py-3">Status</th>
-                                                <th className="px-4 py-3 text-right w-16"></th>
+                                                <th className="px-4 py-3 text-right w-24"></th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-200">
@@ -874,7 +935,14 @@ export default function DraftPool({
                                                 return (
                                                     <tr
                                                         key={group.date_key}
-                                                        onClick={() => openDateGroup(group.date_key)}
+                                                        onClick={(e) => {
+                                                            if (
+                                                                !e.target.closest('button') &&
+                                                                !e.target.closest('a')
+                                                            ) {
+                                                                openDateGroup(group.date_key);
+                                                            }
+                                                        }}
                                                         className="hover:bg-slate-50 cursor-pointer transition-colors"
                                                     >
                                                         <td className="px-5 py-4 whitespace-nowrap">
@@ -940,10 +1008,40 @@ export default function DraftPool({
                                                                     )}
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 py-4 text-right whitespace-nowrap">
-                                                            <span className="inline-flex items-center justify-center p-1.5 text-slate-600">
-                                                                <ChevronRight className="w-5 h-5" />
-                                                            </span>
+                                                        <td
+                                                            className="px-4 py-4 text-right whitespace-nowrap"
+                                                            onClick={(e) => e.stopPropagation()}
+                                                        >
+                                                            <div className="inline-flex items-center gap-1.5">
+                                                                {canDownloadPdf && (
+                                                                    <ExportDropdown
+                                                                        pdfRoute={buildPdfUrl({
+                                                                            date: group.date_key,
+                                                                        })}
+                                                                        defaultOrientation="landscape"
+                                                                        trigger={
+                                                                            <button
+                                                                                type="button"
+                                                                                title="Cetak PDF"
+                                                                                aria-label={`Cetak PDF ${formatDraftDateLabel(group.date_key)}`}
+                                                                                className="p-2 text-slate-700 hover:text-red-700 hover:bg-slate-100 rounded-lg cursor-pointer transition-colors"
+                                                                            >
+                                                                                <FileText className="w-4 h-4" />
+                                                                            </button>
+                                                                        }
+                                                                    />
+                                                                )}
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        openDateGroup(group.date_key)
+                                                                    }
+                                                                    aria-label={`Buka ${formatDraftDateLabel(group.date_key)}`}
+                                                                    className="p-2 text-slate-700 hover:text-blue-700 hover:bg-slate-100 rounded-lg inline-flex items-center cursor-pointer transition-colors"
+                                                                >
+                                                                    <ChevronRight className="w-5 h-5" />
+                                                                </button>
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                 );

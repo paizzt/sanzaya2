@@ -392,10 +392,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('direksi/create', [\App\Http\Controllers\DireksiRequestController::class, 'create'])->name('direksi.create');
     Route::post('direksi', [\App\Http\Controllers\DireksiRequestController::class, 'store'])->name('direksi.store');
     Route::get('direksi/purchase', [\App\Http\Controllers\DireksiRequestController::class, 'purchase'])->name('direksi.purchase.index');
+    Route::get('direksi/purchase/pdf', [\App\Http\Controllers\DireksiRequestController::class, 'downloadPurchasePdf'])->name('direksi.purchase.pdf')->middleware('can.pdf');
     Route::post('direksi/purchase', [\App\Http\Controllers\DireksiRequestController::class, 'storePurchase'])->name('direksi.purchase.store');
     Route::put('direksi/purchase/{draftItem}', [\App\Http\Controllers\DireksiRequestController::class, 'updatePurchase'])->name('direksi.purchase.update');
     Route::delete('direksi/purchase/{draftItem}', [\App\Http\Controllers\DireksiRequestController::class, 'destroyPurchase'])->name('direksi.purchase.destroy');
     Route::get('direksi/marketing-support', [\App\Http\Controllers\DireksiRequestController::class, 'marketingSupport'])->name('direksi.marketing-support.index');
+    Route::get('direksi/marketing-support/pdf', [\App\Http\Controllers\DireksiRequestController::class, 'downloadMarketingSupportPdf'])->name('direksi.marketing-support.pdf')->middleware('can.pdf');
     Route::post('direksi/marketing-support', [\App\Http\Controllers\DireksiRequestController::class, 'storeMarketingSupport'])->name('direksi.marketing-support.store');
     Route::put('direksi/marketing-support/{draftItem}', [\App\Http\Controllers\DireksiRequestController::class, 'updateMarketingSupport'])->name('direksi.marketing-support.update');
     Route::delete('direksi/marketing-support/{draftItem}', [\App\Http\Controllers\DireksiRequestController::class, 'destroyMarketingSupport'])->name('direksi.marketing-support.destroy');

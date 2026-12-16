@@ -2381,6 +2381,17 @@ class DireksiRequestController extends Controller
         return $this->destroyDraftPool($draftItem, DireksiDraftItem::SOURCE_PURCHASE);
     }
 
+    public function downloadPurchasePdf(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessPurchase($user)) {
+            abort(403, 'Akses ditolak: Sub-menu Purchase dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->downloadDraftPoolPdf($request, $user, DireksiDraftItem::SOURCE_PURCHASE);
+    }
+
     public function marketingSupport(Request $request)
     {
         $this->ensureSchemaAndToggle();
@@ -2425,6 +2436,183 @@ class DireksiRequestController extends Controller
         }
 
         return $this->destroyDraftPool($draftItem, DireksiDraftItem::SOURCE_MARKETING_SUPPORT);
+    }
+
+    public function downloadMarketingSupportPdf(Request $request)
+    {
+        $this->ensureSchemaAndToggle();
+        $user = Auth::user();
+        if (!$this->canAccessMarketingSupport($user)) {
+            abort(403, 'Akses ditolak: Sub-menu Marketing Support dinonaktifkan untuk akun Anda.');
+        }
+
+        return $this->downloadDraftPoolPdf($request, $user, DireksiDraftItem::SOURCE_MARKETING_SUPPORT);
+    }
+
+    private function downloadDraftPoolPdf(Request $request, $user, string $source)
+    {
+        $isPurchase = $source === DireksiDraftItem::SOURCE_PURCHASE;
+        $allowedSections = DireksiDraftItem::allowedSectionsForSource($source);
+
+        $rawDate = trim((string) $request->query('date', ''));
+        $selectedDate = null;
+        if ($rawDate === 'undated' || preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawDate)) {
+            $selectedDate = $rawDate;
+        }
+
+        $status = $request->query('status');
+        if (!in_array($status, [DireksiDraftItem::STATUS_DRAFT, DireksiDraftItem::STATUS_SUBMITTED, 'all'], true)) {
+            $status = DireksiDraftItem::STATUS_DRAFT;
+        }
+
+        $section = $request->query('section');
+        if (!$isPurchase) {
+            $section = DireksiDraftItem::SECTION_CN;
+        } elseif (!in_array($section, array_merge(['all'], $allowedSections), true)) {
+            $section = 'all';
+        }
+
+        $search = trim((string) $request->query('search', ''));
+
+        $hutangComparisons = $isPurchase ? ($this->loadGroupedComparisons()['hutang'] ?? []) : [];
+
+        $query = DireksiDraftItem::query()
+            ->with([
+                'creator:id,name',
+                'direksiRequest:id,company_name,budget_date,status',
+            ])
+            ->where('source', $source);
+
+        if ($selectedDate === 'undated') {
+            $query->whereNull('draft_date');
+        } elseif ($selectedDate !== null) {
+            $query->whereDate('draft_date', $selectedDate);
+        }
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($section !== 'all' && in_array($section, $allowedSections, true)) {
+            $query->where('section', $section);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('payload', 'like', "%{$search}%")
+                    ->orWhere('company_name', 'like', "%{$search}%")
+                    ->orWhere('draft_date', 'like', "%{$search}%")
+                    ->orWhereHas('creator', fn($u) => $u->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        $rows = $query
+            ->orderByDesc('draft_date')
+            ->orderBy('id')
+            ->get()
+            ->map(fn($item) => $this->serializeDraftItem($item, $hutangComparisons))
+            ->values()
+            ->all();
+
+        $tcItems = [];
+        $sdItems = [];
+        $edItems = [];
+        $cnItems = [];
+        $creators = [];
+        $companyNames = [];
+        $draftCount = 0;
+        $submittedCount = 0;
+
+        foreach ($rows as $row) {
+            if ($row['status'] === DireksiDraftItem::STATUS_SUBMITTED) {
+                $submittedCount++;
+            } else {
+                $draftCount++;
+            }
+            if (!empty($row['creator_name']) && $row['creator_name'] !== '-' && !in_array($row['creator_name'], $creators, true)) {
+                $creators[] = $row['creator_name'];
+            }
+            if (!empty($row['company_name']) && !in_array($row['company_name'], $companyNames, true)) {
+                $companyNames[] = $row['company_name'];
+            }
+
+            if ($row['section'] === DireksiDraftItem::SECTION_TRADING_CASH) {
+                $tcItems[] = $row;
+            } elseif ($row['section'] === DireksiDraftItem::SECTION_SUPPLIER_DEBT) {
+                $sdItems[] = $row;
+            } elseif ($row['section'] === DireksiDraftItem::SECTION_EXPEDITION_DEBT) {
+                $edItems[] = $row;
+            } elseif ($row['section'] === DireksiDraftItem::SECTION_CN) {
+                $cnItems[] = $row;
+            }
+        }
+
+        $totalTradingCash = round(array_sum(array_map(fn($r) => (float) ($r['payload']['total_pengajuan'] ?? 0), $tcItems)), 2);
+        $totalSupplierDebt = round(array_sum(array_map(fn($r) => (float) ($r['payload']['total_hutang'] ?? 0), $sdItems)), 2);
+        $totalSupplierRealization = round(array_sum(array_map(fn($r) => (float) ($r['payload']['rencana_realisasi'] ?? 0), $sdItems)), 2);
+        $totalExpeditionDebt = round(array_sum(array_map(fn($r) => (float) ($r['payload']['total_hutang'] ?? 0), $edItems)), 2);
+        $totalCnInvoice = round(array_sum(array_map(fn($r) => (float) ($r['payload']['nilai_inv'] ?? 0), $cnItems)), 2);
+        $totalCn = round(array_sum(array_map(fn($r) => (float) ($r['payload']['nilai_cn'] ?? 0), $cnItems)), 2);
+        $grandTotal = round($totalTradingCash + $totalSupplierRealization + $totalExpeditionDebt + $totalCn, 2);
+
+        $companyName = $companyNames[0] ?? ($user->company?->name ?? 'PT Sanzaya Medika Pratama');
+        $company = null;
+        $logoSrc = '';
+        try {
+            $company = Company::whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower(trim((string) $companyName))])->first();
+            if ($company && !empty($company->logo)) {
+                $logoSrc = PdfImageHelper::toPdfSrc($company->logo, 400);
+            }
+        } catch (\Throwable $e) {
+        }
+        if ($logoSrc === '' && is_file(public_path('img/logo.png'))) {
+            $logoSrc = PdfImageHelper::toPdfSrc(public_path('img/logo.png'), 400);
+        }
+        $logoSrc = $this->flattenLogoToSolidWhite($logoSrc);
+
+        $paperParam = strtolower((string) $request->query('paper', 'a4'));
+        $paper = $paperParam === 'f4' ? [0, 0, 609.4488, 935.433] : $paperParam;
+        $orientation = in_array($request->query('orientation'), ['portrait', 'landscape'], true)
+            ? $request->query('orientation')
+            : 'landscape';
+
+        $pdf = Pdf::setOptions(['isRemoteEnabled' => true, 'isHtml5ParserEnabled' => true])
+            ->loadView('pdf.direksi_draft_pool', [
+                'source' => $source,
+                'isPurchase' => $isPurchase,
+                'companyName' => $companyName,
+                'logoSrc' => $logoSrc,
+                'selectedDate' => $selectedDate,
+                'statusFilter' => $status,
+                'creators' => $creators,
+                'printedBy' => (string) ($user->name ?? '-'),
+                'printedAt' => now()->timezone('Asia/Makassar'),
+                'tcItems' => $tcItems,
+                'sdItems' => $sdItems,
+                'edItems' => $edItems,
+                'cnItems' => $cnItems,
+                'totals' => [
+                    'trading_cash' => $totalTradingCash,
+                    'supplier_debt' => $totalSupplierDebt,
+                    'supplier_realization' => $totalSupplierRealization,
+                    'expedition_debt' => $totalExpeditionDebt,
+                    'cn_invoice' => $totalCnInvoice,
+                    'cn' => $totalCn,
+                    'grand_total' => $grandTotal,
+                    'draft_count' => $draftCount,
+                    'submitted_count' => $submittedCount,
+                    'total_count' => count($rows),
+                ],
+            ])
+            ->setPaper($paper, $orientation);
+
+        $sourceSlug = $isPurchase ? 'Purchase' : 'Marketing_Support';
+        $dateSlug = $selectedDate ? str_replace(['/', '\\'], '-', $selectedDate) : 'Semua';
+        $filename = 'Draft_' . $sourceSlug . '_' . $dateSlug . '.pdf';
+
+        return ($request->has('preview') || $request->has('stream'))
+            ? $pdf->stream($filename)
+            : $pdf->download($filename);
     }
 
     private function renderDraftPool(Request $request, $user, string $source)
