@@ -264,7 +264,7 @@
         ? 'DRAFT PENGAJUAN PURCHASE | ' . strtoupper((string) $companyName)
         : 'DRAFT PENGAJUAN MARKETING SUPPORT | ' . strtoupper((string) $companyName);
     $docSub = $isPurchase
-        ? 'TRADING CASH / HUTANG PENYEDIA / HUTANG EKSPEDISI'
+        ? 'TRADING CASH / HUTANG PENYEDIA / HUTANG EKSPEDISI / PABRIKAN'
         : 'PENGAJUAN CN (RENCANA PENGELUARAN PELATIHAN PENGEMBANGAN)';
 
     $dateLabel = $selectedDate === null
@@ -462,6 +462,57 @@
         </table>
     @endif
 
+    @if($isPurchase && !empty($pabItems) && count($pabItems) > 0)
+        <div class="section-bar">06 &nbsp; RENCANA PENGELUARAN PEMBAYARAN PABRIKAN ({{ count($pabItems) }} ITEM)</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">NO.</th>
+                    <th style="width: 30%;">PENYEDIA / PABRIKAN</th>
+                    <th style="width: 16%;">DP (RP)</th>
+                    <th style="width: 16%;">PELUNASAN (RP)</th>
+                    <th style="width: 25%;">KETERANGAN</th>
+                    <th style="width: 8%;">STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($pabItems as $idx => $row)
+                    @php $p = $row['payload'] ?? []; @endphp
+                    <tr>
+                        <td class="text-center">{{ $idx + 1 }}</td>
+                        <td>
+                            {{ $p['penyedia'] ?: '-' }}
+                            @if($showRowDraftDate && !empty($row['draft_date']))
+                                <span class="sub-meta">Daftar: {{ $fmtDate($row['draft_date']) }}</span>
+                            @endif
+                        </td>
+                        <td class="text-right" style="font-weight: bold;">{{ $fmtRp($p['dp'] ?? 0) }}</td>
+                        <td class="text-right" style="font-weight: bold;">{{ $fmtRp($p['pelunasan'] ?? 0) }}</td>
+                        <td>{{ $p['keterangan'] ?: '-' }}</td>
+                        <td class="text-center">
+                            @if(($row['status'] ?? 'draft') === 'submitted')
+                                <span class="tag-submitted">TERKIRIM</span>
+                            @else
+                                <span class="tag-draft">DRAFT</span>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+                <tr class="subtotal-sub">
+                    <td colspan="2" class="text-right">SUBTOTAL DP / PELUNASAN</td>
+                    <td class="text-right">{{ $fmtRp($totals['pabrikan_dp'] ?? 0) }}</td>
+                    <td class="text-right">{{ $fmtRp($totals['pabrikan_pelunasan'] ?? 0) }}</td>
+                    <td colspan="2"></td>
+                </tr>
+                <tr class="subtotal-row">
+                    <td colspan="4" class="text-right">TOTAL PENGELUARAN PABRIKAN</td>
+                    <td class="text-right">{{ $fmtRp($totals['pabrikan'] ?? 0) }}</td>
+                    <td class="text-center">{{ count($pabItems) }} item</td>
+                </tr>
+            </tbody>
+        </table>
+    @endif
+
     @if(!$isPurchase && count($cnItems) > 0)
         <div class="section-bar">05 &nbsp; PENGAJUAN CN (RENCANA PENGELUARAN PELATIHAN PENGEMBANGAN) ({{ count($cnItems) }} ITEM)</div>
         <table class="data-table">
@@ -536,6 +587,12 @@
                 <tr>
                     <td class="recap-label">03. Total Hutang Ekspedisi ({{ count($edItems) }} item)</td>
                     <td class="recap-val">{{ $fmtRp($totals['expedition_debt']) }}</td>
+                </tr>
+                @endif
+                @if($isPurchase && !empty($pabItems) && count($pabItems) > 0)
+                <tr>
+                    <td class="recap-label">06. Total Pengeluaran Pabrikan ({{ count($pabItems) }} item, DP: {{ $fmtRp($totals['pabrikan_dp'] ?? 0) }}, Pelunasan: {{ $fmtRp($totals['pabrikan_pelunasan'] ?? 0) }})</td>
+                    <td class="recap-val">{{ $fmtRp($totals['pabrikan'] ?? 0) }}</td>
                 </tr>
                 @endif
                 @if(!$isPurchase && count($cnItems) > 0)

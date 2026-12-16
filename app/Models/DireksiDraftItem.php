@@ -12,6 +12,7 @@ class DireksiDraftItem extends Model
     public const SECTION_TRADING_CASH = 'trading_cash';
     public const SECTION_SUPPLIER_DEBT = 'supplier_debt';
     public const SECTION_EXPEDITION_DEBT = 'expedition_debt';
+    public const SECTION_PABRIKAN = 'pabrikan';
     public const SECTION_CN = 'cn';
 
     public const STATUS_DRAFT = 'draft';
@@ -33,6 +34,7 @@ class DireksiDraftItem extends Model
                 self::SECTION_TRADING_CASH,
                 self::SECTION_SUPPLIER_DEBT,
                 self::SECTION_EXPEDITION_DEBT,
+                self::SECTION_PABRIKAN,
             ],
             self::SOURCE_MARKETING_SUPPORT => [self::SECTION_CN],
             default => [],

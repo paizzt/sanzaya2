@@ -9,6 +9,7 @@ import Swal from 'sweetalert2';
 import {
     createCnRow,
     createExpeditionDebtRow,
+    createPabrikanRow,
     createSupplierDebtRow,
     createTradingCashRow,
     formatDigitsId,
@@ -140,6 +141,7 @@ function makeEmptyRowForSection(section, defaultDate) {
     if (section === 'trading_cash') return createTradingCashRow(defaultDate);
     if (section === 'supplier_debt') return createSupplierDebtRow();
     if (section === 'expedition_debt') return createExpeditionDebtRow();
+    if (section === 'pabrikan') return createPabrikanRow();
     return createCnRow(defaultDate);
 }
 
@@ -171,6 +173,14 @@ function toEditFormPayload(item, hutangComparisons) {
             total_hutang: toInitialDecimalField(p.total_hutang),
         };
     }
+    if (item.section === 'pabrikan') {
+        return {
+            penyedia: p.penyedia || '',
+            dp: toInitialDecimalField(p.dp),
+            pelunasan: toInitialDecimalField(p.pelunasan),
+            keterangan: p.keterangan || '',
+        };
+    }
     return {
         nama_tujuan: p.nama_tujuan || '',
         nilai_inv: toInitialDecimalField(p.nilai_inv),
@@ -185,6 +195,7 @@ function rowAmountForSection(section, row) {
     if (section === 'trading_cash') return round2(toNumber(row?.total_pengajuan));
     if (section === 'supplier_debt') return round2(toNumber(row?.rencana_realisasi));
     if (section === 'expedition_debt') return round2(toNumber(row?.total_hutang));
+    if (section === 'pabrikan') return round2(toNumber(row?.dp) + toNumber(row?.pelunasan));
     return round2(toNumber(row?.nilai_cn));
 }
 
@@ -203,6 +214,7 @@ export default function DraftPool({
         trading_cash_draft_count: 0,
         supplier_debt_draft_count: 0,
         expedition_debt_draft_count: 0,
+        pabrikan_draft_count: 0,
         cn_draft_count: 0,
     },
     companies = [],
@@ -348,7 +360,9 @@ export default function DraftPool({
     const openAddModal = (initialSection = null) => {
         const chosen = isPurchase
             ? initialSection ||
-              (sectionFilter === 'supplier_debt' || sectionFilter === 'expedition_debt'
+              (sectionFilter === 'supplier_debt' ||
+              sectionFilter === 'expedition_debt' ||
+              sectionFilter === 'pabrikan'
                   ? sectionFilter
                   : 'trading_cash')
             : 'cn';
@@ -518,7 +532,9 @@ export default function DraftPool({
                   ? p.nama_penyedia || 'item ini'
                   : item.section === 'expedition_debt'
                     ? p.nama_ekspedisi || 'item ini'
-                    : p.nama_tujuan || 'item ini';
+                    : item.section === 'pabrikan'
+                      ? p.penyedia || 'item ini'
+                      : p.nama_tujuan || 'item ini';
 
         Swal.fire({
             icon: 'warning',
@@ -549,6 +565,10 @@ export default function DraftPool({
     );
     const edItems = useMemo(
         () => items.filter((it) => it.section === 'expedition_debt'),
+        [items]
+    );
+    const pabItems = useMemo(
+        () => items.filter((it) => it.section === 'pabrikan'),
         [items]
     );
     const cnItems = useMemo(() => items.filter((it) => it.section === 'cn'), [items]);
@@ -611,10 +631,10 @@ export default function DraftPool({
                             <p className="text-xs text-slate-600 mt-0.5">
                                 {isDateList
                                     ? isPurchase
-                                        ? 'Daftar per tanggal · Trading Cash, Hutang Penyedia & Ekspedisi'
+                                        ? 'Daftar per tanggal · Trading Cash, Hutang, Ekspedisi & Pabrikan'
                                         : 'Daftar per tanggal · Pengajuan CN'
                                     : isPurchase
-                                      ? 'Isi draft Trading Cash, Hutang Penyedia & Ekspedisi'
+                                      ? 'Isi draft Trading Cash, Hutang, Ekspedisi & Pabrikan'
                                       : 'Isi draft Pengajuan CN'}
                             </p>
                         </div>
@@ -751,6 +771,10 @@ export default function DraftPool({
                                         key: 'expedition_debt',
                                         label: `03 Hutang Ekspedisi (${summary?.expedition_debt_draft_count || 0})`,
                                     },
+                                    {
+                                        key: 'pabrikan',
+                                        label: `06 Pabrikan (${summary?.pabrikan_draft_count || 0})`,
+                                    },
                                 ].map((sec) => {
                                     const active = sectionFilter === sec.key;
                                     return (
@@ -821,6 +845,9 @@ export default function DraftPool({
                                                       : null,
                                                   group.expedition_debt_count > 0
                                                       ? `Ekspedisi: ${group.expedition_debt_count}`
+                                                      : null,
+                                                  group.pabrikan_count > 0
+                                                      ? `Pabrikan: ${group.pabrikan_count}`
                                                       : null,
                                               ].filter(Boolean)
                                             : [`${group.cn_count} item CN`];
@@ -927,6 +954,9 @@ export default function DraftPool({
                                                               : null,
                                                           group.expedition_debt_count > 0
                                                               ? `Ekspedisi: ${group.expedition_debt_count}`
+                                                              : null,
+                                                          group.pabrikan_count > 0
+                                                              ? `Pabrikan: ${group.pabrikan_count}`
                                                               : null,
                                                       ].filter(Boolean)
                                                     : [`${group.cn_count} item CN`];
@@ -1153,6 +1183,26 @@ export default function DraftPool({
                                 </DraftSectionBlock>
                             )}
 
+                            {/* Purchase: 06 Rencana Pengeluaran Pembayaran Pabrikan */}
+                            {isPurchase && pabItems.length > 0 && (
+                                <DraftSectionBlock
+                                    code="06"
+                                    title="Rencana Pengeluaran Pembayaran Pabrikan"
+                                    count={pabItems.length}
+                                    total={round2(
+                                        pabItems.reduce((s, it) => s + toNumber(it.amount), 0)
+                                    )}
+                                    onQuickAdd={() => openAddModal('pabrikan')}
+                                >
+                                    <PabrikanList
+                                        items={pabItems}
+                                        deletingId={deletingId}
+                                        onEdit={openEditModal}
+                                        onDelete={handleDelete}
+                                    />
+                                </DraftSectionBlock>
+                            )}
+
                             {/* Marketing Support: 05 Pengajuan CN */}
                             {!isPurchase && cnItems.length > 0 && (
                                 <DraftSectionBlock
@@ -1197,11 +1247,12 @@ export default function DraftPool({
                     <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
                         <div className="space-y-3">
                             {isPurchase && (
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                     {[
                                         { key: 'trading_cash', label: '01 Trading Cash' },
                                         { key: 'supplier_debt', label: '02 Hutang Penyedia' },
                                         { key: 'expedition_debt', label: '03 Hutang Ekspedisi' },
+                                        { key: 'pabrikan', label: '06 Pabrikan' },
                                     ].map((opt) => (
                                         <button
                                             key={opt.key}
@@ -1334,7 +1385,9 @@ export default function DraftPool({
                                       ? 'Hutang Penyedia'
                                       : editingItem.section === 'expedition_debt'
                                         ? 'Hutang Ekspedisi'
-                                        : 'Pengajuan CN'}
+                                        : editingItem.section === 'pabrikan'
+                                          ? 'Pengeluaran Pabrikan'
+                                          : 'Pengajuan CN'}
                             </h3>
                             <button
                                 type="button"
@@ -1786,6 +1839,103 @@ function ExpeditionDebtList({ items, deletingId, onEdit, onDelete }) {
     );
 }
 
+function PabrikanList({ items, deletingId, onEdit, onDelete }) {
+    return (
+        <>
+            <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                    <thead className="bg-white text-slate-600 border-b border-slate-200 text-[11px] uppercase tracking-wider font-bold">
+                        <tr>
+                            <th className="px-4 py-2.5">Penyedia / Pabrikan</th>
+                            <th className="px-3 py-2.5 text-right">DP</th>
+                            <th className="px-3 py-2.5 text-right">Pelunasan</th>
+                            <th className="px-3 py-2.5 text-right">Total</th>
+                            <th className="px-3 py-2.5">Keterangan</th>
+                            <th className="px-3 py-2.5">Penginput</th>
+                            <th className="px-3 py-2.5 text-right">Status</th>
+                            <th className="px-4 py-2.5 text-right w-24">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200">
+                        {items.map((item) => {
+                            const p = item.payload || {};
+                            const total = round2(toNumber(p.dp) + toNumber(p.pelunasan));
+                            return (
+                                <tr key={item.id} className="hover:bg-slate-50">
+                                    <td className="px-4 py-3 font-semibold text-slate-900">
+                                        {p.penyedia || '-'}
+                                    </td>
+                                    <td className="px-3 py-3 text-right text-slate-700 whitespace-nowrap tabular-nums">
+                                        {formatRupiah(p.dp)}
+                                    </td>
+                                    <td className="px-3 py-3 text-right text-slate-700 whitespace-nowrap tabular-nums">
+                                        {formatRupiah(p.pelunasan)}
+                                    </td>
+                                    <td className="px-3 py-3 text-right font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                                        {formatRupiah(total)}
+                                    </td>
+                                    <td className="px-3 py-3 text-xs text-slate-700">
+                                        {p.keterangan || '-'}
+                                    </td>
+                                    <td className="px-3 py-3 text-xs text-slate-700 whitespace-nowrap">
+                                        {item.creator_name}
+                                    </td>
+                                    <td className="px-3 py-3 text-right whitespace-nowrap">
+                                        <StatusBadge item={item} />
+                                    </td>
+                                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                                        <RowActions
+                                            item={item}
+                                            deletingId={deletingId}
+                                            onEdit={onEdit}
+                                            onDelete={onDelete}
+                                        />
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="block lg:hidden divide-y divide-slate-200">
+                {items.map((item) => {
+                    const p = item.payload || {};
+                    const total = round2(toNumber(p.dp) + toNumber(p.pelunasan));
+                    return (
+                        <div key={item.id} className="p-4 space-y-2">
+                            <div className="flex items-start justify-between gap-2">
+                                <p className="text-sm font-bold text-slate-900">
+                                    {p.penyedia || '-'}
+                                </p>
+                                <StatusBadge item={item} />
+                            </div>
+                            <p className="text-xs text-slate-600 tabular-nums">
+                                DP: {formatRupiah(p.dp)} · Pelunasan: {formatRupiah(p.pelunasan)} ·{' '}
+                                {item.creator_name}
+                            </p>
+                            {p.keterangan && (
+                                <p className="text-xs text-slate-700">{p.keterangan}</p>
+                            )}
+                            <div className="flex items-center justify-between gap-2 pt-1">
+                                <span className="text-sm font-black text-slate-900 tabular-nums">
+                                    {formatRupiah(total)}
+                                </span>
+                                <RowActions
+                                    item={item}
+                                    deletingId={deletingId}
+                                    onEdit={onEdit}
+                                    onDelete={onDelete}
+                                />
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        </>
+    );
+}
+
 function CnList({ items, deletingId, onEdit, onDelete }) {
     return (
         <>
@@ -2083,6 +2233,62 @@ function DraftRowFields({ section, row, hutangComparisons, onChange }) {
                         ariaLabel="Total hutang ekspedisi"
                         value={row.total_hutang || ''}
                         onChange={(val) => onChange('total_hutang', val)}
+                    />
+                </div>
+            </div>
+        );
+    }
+
+    if (section === 'pabrikan') {
+        return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Penyedia / Pabrikan *
+                    </label>
+                    <input
+                        type="text"
+                        list="draft-providers"
+                        placeholder="Nama penyedia / pabrikan"
+                        value={row.penyedia || ''}
+                        onChange={(e) => onChange('penyedia', e.target.value)}
+                        className={inputCls}
+                    />
+                </div>
+                <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        DP (Rp)
+                    </label>
+                    <RupiahInput
+                        allowDecimal
+                        placeholder="0,00"
+                        ariaLabel="DP pabrikan"
+                        value={row.dp || ''}
+                        onChange={(val) => onChange('dp', val)}
+                    />
+                </div>
+                <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Pelunasan (Rp)
+                    </label>
+                    <RupiahInput
+                        allowDecimal
+                        placeholder="0,00"
+                        ariaLabel="Pelunasan pabrikan"
+                        value={row.pelunasan || ''}
+                        onChange={(val) => onChange('pelunasan', val)}
+                    />
+                </div>
+                <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Keterangan
+                    </label>
+                    <input
+                        type="text"
+                        placeholder="Keterangan"
+                        value={row.keterangan || ''}
+                        onChange={(e) => onChange('keterangan', e.target.value)}
+                        className={inputCls}
                     />
                 </div>
             </div>

@@ -850,6 +850,12 @@ class DireksiRequestController extends Controller
                 'approved' => false,
                 'approved_amount' => 0.0,
             ];
+            $draftId = isset($row['draft_item_id']) && is_numeric($row['draft_item_id']) && (int) $row['draft_item_id'] > 0
+                ? (int) $row['draft_item_id']
+                : null;
+            if ($draftId !== null) {
+                $item['draft_item_id'] = $draftId;
+            }
             if ($item['penyedia'] !== '' || $item['keterangan'] !== '' || $item['dp'] > 0 || $item['pelunasan'] > 0) {
                 $pabrikanItems[] = $item;
             }
@@ -967,6 +973,25 @@ class DireksiRequestController extends Controller
             return [
                 'payload' => $payload,
                 'amount' => $payload['total_hutang'],
+                'draft_date' => $this->normalizeDateOrNull($row['draft_date'] ?? null) ?? now()->format('Y-m-d'),
+                'hasContent' => $hasContent,
+            ];
+        }
+
+        if ($section === DireksiDraftItem::SECTION_PABRIKAN) {
+            $dp = $this->parseAmount($row['dp'] ?? 0);
+            $pelunasan = $this->parseAmount($row['pelunasan'] ?? 0);
+            $payload = [
+                'penyedia' => trim((string) ($row['penyedia'] ?? '')),
+                'dp' => $dp,
+                'pelunasan' => $pelunasan,
+                'keterangan' => trim((string) ($row['keterangan'] ?? '')),
+            ];
+            $hasContent = $payload['penyedia'] !== '' || $payload['keterangan'] !== '' || $dp > 0 || $pelunasan > 0;
+
+            return [
+                'payload' => $payload,
+                'amount' => round($dp + $pelunasan, 2),
                 'draft_date' => $this->normalizeDateOrNull($row['draft_date'] ?? null) ?? now()->format('Y-m-d'),
                 'hasContent' => $hasContent,
             ];
@@ -1098,6 +1123,7 @@ class DireksiRequestController extends Controller
             DireksiDraftItem::SECTION_TRADING_CASH => [],
             DireksiDraftItem::SECTION_SUPPLIER_DEBT => [],
             DireksiDraftItem::SECTION_EXPEDITION_DEBT => [],
+            DireksiDraftItem::SECTION_PABRIKAN => [],
             DireksiDraftItem::SECTION_CN => [],
         ];
 
@@ -1105,6 +1131,7 @@ class DireksiRequestController extends Controller
             DireksiDraftItem::SECTION_TRADING_CASH => 'trading_cash_items',
             DireksiDraftItem::SECTION_SUPPLIER_DEBT => 'supplier_debt_items',
             DireksiDraftItem::SECTION_EXPEDITION_DEBT => 'expedition_debt_items',
+            DireksiDraftItem::SECTION_PABRIKAN => 'pabrikan_items',
             DireksiDraftItem::SECTION_CN => 'cn_items',
         ];
 
@@ -2517,6 +2544,7 @@ class DireksiRequestController extends Controller
         $tcItems = [];
         $sdItems = [];
         $edItems = [];
+        $pabItems = [];
         $cnItems = [];
         $creators = [];
         $companyNames = [];
@@ -2542,6 +2570,8 @@ class DireksiRequestController extends Controller
                 $sdItems[] = $row;
             } elseif ($row['section'] === DireksiDraftItem::SECTION_EXPEDITION_DEBT) {
                 $edItems[] = $row;
+            } elseif ($row['section'] === DireksiDraftItem::SECTION_PABRIKAN) {
+                $pabItems[] = $row;
             } elseif ($row['section'] === DireksiDraftItem::SECTION_CN) {
                 $cnItems[] = $row;
             }
@@ -2551,9 +2581,12 @@ class DireksiRequestController extends Controller
         $totalSupplierDebt = round(array_sum(array_map(fn($r) => (float) ($r['payload']['total_hutang'] ?? 0), $sdItems)), 2);
         $totalSupplierRealization = round(array_sum(array_map(fn($r) => (float) ($r['payload']['rencana_realisasi'] ?? 0), $sdItems)), 2);
         $totalExpeditionDebt = round(array_sum(array_map(fn($r) => (float) ($r['payload']['total_hutang'] ?? 0), $edItems)), 2);
+        $totalPabrikanDp = round(array_sum(array_map(fn($r) => (float) ($r['payload']['dp'] ?? 0), $pabItems)), 2);
+        $totalPabrikanPelunasan = round(array_sum(array_map(fn($r) => (float) ($r['payload']['pelunasan'] ?? 0), $pabItems)), 2);
+        $totalPabrikan = round($totalPabrikanDp + $totalPabrikanPelunasan, 2);
         $totalCnInvoice = round(array_sum(array_map(fn($r) => (float) ($r['payload']['nilai_inv'] ?? 0), $cnItems)), 2);
         $totalCn = round(array_sum(array_map(fn($r) => (float) ($r['payload']['nilai_cn'] ?? 0), $cnItems)), 2);
-        $grandTotal = round($totalTradingCash + $totalSupplierRealization + $totalExpeditionDebt + $totalCn, 2);
+        $grandTotal = round($totalTradingCash + $totalSupplierRealization + $totalExpeditionDebt + $totalPabrikan + $totalCn, 2);
 
         $companyName = $companyNames[0] ?? ($user->company?->name ?? 'PT Sanzaya Medika Pratama');
         $company = null;
@@ -2590,12 +2623,16 @@ class DireksiRequestController extends Controller
                 'tcItems' => $tcItems,
                 'sdItems' => $sdItems,
                 'edItems' => $edItems,
+                'pabItems' => $pabItems,
                 'cnItems' => $cnItems,
                 'totals' => [
                     'trading_cash' => $totalTradingCash,
                     'supplier_debt' => $totalSupplierDebt,
                     'supplier_realization' => $totalSupplierRealization,
                     'expedition_debt' => $totalExpeditionDebt,
+                    'pabrikan_dp' => $totalPabrikanDp,
+                    'pabrikan_pelunasan' => $totalPabrikanPelunasan,
+                    'pabrikan' => $totalPabrikan,
                     'cn_invoice' => $totalCnInvoice,
                     'cn' => $totalCn,
                     'grand_total' => $grandTotal,
@@ -2661,6 +2698,7 @@ class DireksiRequestController extends Controller
             'trading_cash_draft_count' => 0,
             'supplier_debt_draft_count' => 0,
             'expedition_debt_draft_count' => 0,
+            'pabrikan_draft_count' => 0,
             'cn_draft_count' => 0,
         ];
 
@@ -2678,6 +2716,8 @@ class DireksiRequestController extends Controller
                     $summary['supplier_debt_draft_count']++;
                 } elseif ($r->section === DireksiDraftItem::SECTION_EXPEDITION_DEBT) {
                     $summary['expedition_debt_draft_count']++;
+                } elseif ($r->section === DireksiDraftItem::SECTION_PABRIKAN) {
+                    $summary['pabrikan_draft_count']++;
                 } elseif ($r->section === DireksiDraftItem::SECTION_CN) {
                     $summary['cn_draft_count']++;
                 }
@@ -2725,6 +2765,7 @@ class DireksiRequestController extends Controller
                         'trading_cash_count' => 0,
                         'supplier_debt_count' => 0,
                         'expedition_debt_count' => 0,
+                        'pabrikan_count' => 0,
                         'cn_count' => 0,
                         'display_count' => 0,
                         'display_amount' => 0.0,
@@ -2758,6 +2799,8 @@ class DireksiRequestController extends Controller
                         $grouped[$dateKey]['supplier_debt_count']++;
                     } elseif ($r->section === DireksiDraftItem::SECTION_EXPEDITION_DEBT) {
                         $grouped[$dateKey]['expedition_debt_count']++;
+                    } elseif ($r->section === DireksiDraftItem::SECTION_PABRIKAN) {
+                        $grouped[$dateKey]['pabrikan_count']++;
                     } elseif ($r->section === DireksiDraftItem::SECTION_CN) {
                         $grouped[$dateKey]['cn_count']++;
                     }
@@ -2868,6 +2911,7 @@ class DireksiRequestController extends Controller
             DireksiDraftItem::SECTION_TRADING_CASH => ['qty' => 'Qty', 'total_pengajuan' => 'Total pengajuan'],
             DireksiDraftItem::SECTION_SUPPLIER_DEBT => ['total_hutang' => 'Total hutang', 'rencana_realisasi' => 'Rencana realisasi'],
             DireksiDraftItem::SECTION_EXPEDITION_DEBT => ['total_hutang' => 'Total hutang'],
+            DireksiDraftItem::SECTION_PABRIKAN => ['dp' => 'DP', 'pelunasan' => 'Pelunasan'],
             default => ['nilai_inv' => 'Nilai INV', 'nilai_cn' => 'Nilai CN'],
         };
 
@@ -2926,6 +2970,12 @@ class DireksiRequestController extends Controller
                 if ($norm['payload']['nama_ekspedisi'] === '') {
                     throw ValidationException::withMessages([
                         "items.{$idx}.nama_ekspedisi" => 'Nama ekspedisi wajib diisi pada baris ' . ($idx + 1) . '.',
+                    ]);
+                }
+            } elseif ($section === DireksiDraftItem::SECTION_PABRIKAN) {
+                if ($norm['payload']['penyedia'] === '') {
+                    throw ValidationException::withMessages([
+                        "items.{$idx}.penyedia" => 'Nama penyedia / pabrikan wajib diisi pada baris ' . ($idx + 1) . '.',
                     ]);
                 }
             } else {
@@ -3013,6 +3063,11 @@ class DireksiRequestController extends Controller
         if ($section === DireksiDraftItem::SECTION_EXPEDITION_DEBT && $norm['payload']['nama_ekspedisi'] === '') {
             throw ValidationException::withMessages([
                 'payload.nama_ekspedisi' => 'Nama ekspedisi wajib diisi.',
+            ]);
+        }
+        if ($section === DireksiDraftItem::SECTION_PABRIKAN && $norm['payload']['penyedia'] === '') {
+            throw ValidationException::withMessages([
+                'payload.penyedia' => 'Nama penyedia / pabrikan wajib diisi.',
             ]);
         }
         if ($section === DireksiDraftItem::SECTION_CN && $norm['payload']['nama_tujuan'] === '') {

@@ -146,6 +146,13 @@ const isBlankExpeditionDebtRow = (row) =>
     !String(row?.nama_ekspedisi || '').trim() &&
     !String(row?.total_hutang || '').trim();
 
+const isBlankPabrikanRow = (row) =>
+    !row?.draft_item_id &&
+    !String(row?.penyedia || '').trim() &&
+    !String(row?.dp || '').trim() &&
+    !String(row?.pelunasan || '').trim() &&
+    !String(row?.keterangan || '').trim();
+
 const isBlankCnRow = (row) =>
     !row?.draft_item_id &&
     !String(row?.nama_tujuan || '').trim() &&
@@ -183,6 +190,15 @@ function draftToFormRow(draft, hutangComparisons, fallbackDate) {
             draft_item_id: draftId,
             nama_ekspedisi: p.nama_ekspedisi || '',
             total_hutang: p.total_hutang ? String(Math.round(Number(p.total_hutang))) : '',
+        };
+    }
+    if (draft.section === 'pabrikan') {
+        return {
+            draft_item_id: draftId,
+            penyedia: p.penyedia || '',
+            dp: toInitialDecimalField(p.dp),
+            pelunasan: toInitialDecimalField(p.pelunasan),
+            keterangan: p.keterangan || '',
         };
     }
     return {
@@ -343,6 +359,7 @@ export default function Form({
         pabrikan_items:
             Array.isArray(direksiRequest?.pabrikan_items) && direksiRequest.pabrikan_items.length > 0
                 ? direksiRequest.pabrikan_items.map((r) => ({
+                      draft_item_id: r.draft_item_id ? Number(r.draft_item_id) : null,
                       penyedia: r.penyedia || '',
                       dp: toInitialDecimalField(r.dp),
                       pelunasan: toInitialDecimalField(r.pelunasan),
@@ -402,6 +419,9 @@ export default function Form({
         (data.expedition_debt_items || []).forEach((r) => {
             if (r?.draft_item_id) ids.add(Number(r.draft_item_id));
         });
+        (data.pabrikan_items || []).forEach((r) => {
+            if (r?.draft_item_id) ids.add(Number(r.draft_item_id));
+        });
         (data.cn_items || []).forEach((r) => {
             if (r?.draft_item_id) ids.add(Number(r.draft_item_id));
         });
@@ -410,6 +430,7 @@ export default function Form({
         data.trading_cash_items,
         data.supplier_debt_items,
         data.expedition_debt_items,
+        data.pabrikan_items,
         data.cn_items,
     ]);
 
@@ -417,20 +438,23 @@ export default function Form({
         const tc = [];
         const sd = [];
         const ed = [];
+        const pab = [];
         const cn = [];
         (draftItems || []).forEach((item) => {
             if (item.section === 'trading_cash') tc.push(item);
             else if (item.section === 'supplier_debt') sd.push(item);
             else if (item.section === 'expedition_debt') ed.push(item);
+            else if (item.section === 'pabrikan') pab.push(item);
             else if (item.section === 'cn') cn.push(item);
         });
-        return { tc, sd, ed, cn };
+        return { tc, sd, ed, pab, cn };
     }, [draftItems]);
 
     const visibleDrafts = useMemo(() => {
         if (draftFilter === 'trading_cash') return draftBuckets.tc;
         if (draftFilter === 'supplier_debt') return draftBuckets.sd;
         if (draftFilter === 'expedition_debt') return draftBuckets.ed;
+        if (draftFilter === 'pabrikan') return draftBuckets.pab;
         if (draftFilter === 'cn') return draftBuckets.cn;
         return draftItems || [];
     }, [draftFilter, draftBuckets, draftItems]);
@@ -448,6 +472,7 @@ export default function Form({
                     tc: 0,
                     sd: 0,
                     ed: 0,
+                    pab: 0,
                     cn: 0,
                 });
             }
@@ -457,6 +482,7 @@ export default function Form({
             if (item.section === 'trading_cash') g.tc += 1;
             else if (item.section === 'supplier_debt') g.sd += 1;
             else if (item.section === 'expedition_debt') g.ed += 1;
+            else if (item.section === 'pabrikan') g.pab += 1;
             else if (item.section === 'cn') g.cn += 1;
         });
 
@@ -508,11 +534,13 @@ export default function Form({
             let nextTc = [...(prev.trading_cash_items || [])];
             let nextSd = [...(prev.supplier_debt_items || [])];
             let nextEd = [...(prev.expedition_debt_items || [])];
+            let nextPab = [...(prev.pabrikan_items || [])];
             let nextCn = [...(prev.cn_items || [])];
 
             const tcAdds = [];
             const sdAdds = [];
             const edAdds = [];
+            const pabAdds = [];
             const cnAdds = [];
             const removeIds = new Set();
 
@@ -525,6 +553,8 @@ export default function Form({
                         sdAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
                     } else if (draft.section === 'expedition_debt' && !nextEd.some((r) => Number(r?.draft_item_id) === id)) {
                         edAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
+                    } else if (draft.section === 'pabrikan' && !nextPab.some((r) => Number(r?.draft_item_id) === id)) {
+                        pabAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
                     } else if (draft.section === 'cn' && !nextCn.some((r) => Number(r?.draft_item_id) === id)) {
                         cnAdds.push(draftToFormRow(draft, hutangComparisons, prev.budget_date));
                     }
@@ -546,6 +576,10 @@ export default function Form({
                     const nonBlank = nextEd.filter((r) => !isBlankExpeditionDebtRow(r));
                     nextEd = [...nonBlank, ...edAdds];
                 }
+                if (pabAdds.length > 0) {
+                    const nonBlank = nextPab.filter((r) => !isBlankPabrikanRow(r));
+                    nextPab = [...nonBlank, ...pabAdds];
+                }
                 if (cnAdds.length > 0) {
                     const nonBlank = nextCn.filter((r) => !isBlankCnRow(r));
                     nextCn = [...nonBlank, ...cnAdds];
@@ -554,6 +588,7 @@ export default function Form({
                 nextTc = nextTc.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
                 nextSd = nextSd.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
                 nextEd = nextEd.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
+                nextPab = nextPab.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
                 nextCn = nextCn.filter((r) => !removeIds.has(Number(r?.draft_item_id || 0)));
             }
 
@@ -562,6 +597,7 @@ export default function Form({
                 trading_cash_items: nextTc,
                 supplier_debt_items: nextSd,
                 expedition_debt_items: nextEd,
+                pabrikan_items: nextPab,
                 cn_items: nextCn,
             };
         });
@@ -886,6 +922,10 @@ export default function Form({
                                                 label: `Purchase: Ekspedisi (${draftBuckets.ed.length})`,
                                             },
                                             {
+                                                key: 'pabrikan',
+                                                label: `Purchase: Pabrikan (${draftBuckets.pab.length})`,
+                                            },
+                                            {
                                                 key: 'cn',
                                                 label: `Marketing: CN (${draftBuckets.cn.length})`,
                                             },
@@ -958,6 +998,7 @@ export default function Form({
                                                 group.tc > 0 ? `TC: ${group.tc}` : null,
                                                 group.sd > 0 ? `Hutang: ${group.sd}` : null,
                                                 group.ed > 0 ? `Ekspedisi: ${group.ed}` : null,
+                                                group.pab > 0 ? `Pabrikan: ${group.pab}` : null,
                                                 group.cn > 0 ? `CN: ${group.cn}` : null,
                                             ]
                                                 .filter(Boolean)
@@ -1126,6 +1167,23 @@ export default function Form({
                                                                     sourceLabel = 'Purchase';
                                                                     title = p.nama_ekspedisi || '-';
                                                                     subDetail = '';
+                                                                } else if (
+                                                                    draft.section === 'pabrikan'
+                                                                ) {
+                                                                    sectionLabel = '06 Pabrikan';
+                                                                    sourceLabel = 'Purchase';
+                                                                    title = p.penyedia || '-';
+                                                                    subDetail = [
+                                                                        toNumber(p.dp) > 0
+                                                                            ? `DP ${formatRupiah(p.dp)}`
+                                                                            : null,
+                                                                        toNumber(p.pelunasan) > 0
+                                                                            ? `Pelunasan ${formatRupiah(p.pelunasan)}`
+                                                                            : null,
+                                                                        p.keterangan || null,
+                                                                    ]
+                                                                        .filter(Boolean)
+                                                                        .join(' · ');
                                                                 }
 
                                                                 return (
