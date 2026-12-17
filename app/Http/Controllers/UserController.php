@@ -16,7 +16,11 @@ use App\Models\SyncLogistikData;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -32,6 +36,14 @@ class UserController extends Controller
         } catch (\Throwable $e) {}
 
         // Ensure SATPAM role, permissions, and division exist in the database
+        try {
+            if (Schema::hasTable('users') && !Schema::hasColumn('users', 'is_active')) {
+                Schema::table('users', function ($table) {
+                    $table->boolean('is_active')->default(true)->after('remember_token');
+                });
+            }
+        } catch (\Throwable $e) {}
+
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('users') && !\Illuminate\Support\Facades\Schema::hasColumn('users', 'bank_account_number')) {
                 \Illuminate\Support\Facades\Schema::table('users', function ($table) {
@@ -136,6 +148,40 @@ class UserController extends Controller
         return redirect()->back()->with('success', "Saklar Unduh PDF untuk {$user->name} berhasil {$status}.");
     }
 
+    public function toggleStatus(User $user)
+    {
+        try {
+            if (Schema::hasTable('users') && !Schema::hasColumn('users', 'is_active')) {
+                Schema::table('users', function ($table) {
+                    $table->boolean('is_active')->default(true)->after('remember_token');
+                });
+            }
+        } catch (\Throwable $e) {}
+
+        if (Auth::id() !== null && (int) Auth::id() === (int) $user->id) {
+            return redirect()->back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        $nextActive = $user->is_active === false;
+        $user->is_active = $nextActive;
+        if (!$nextActive) {
+            $user->setRememberToken(Str::random(60));
+        }
+        $user->save();
+
+        if (!$nextActive) {
+            try {
+                if (Schema::hasTable('sessions')) {
+                    DB::table('sessions')->where('user_id', $user->id)->delete();
+                }
+            } catch (\Throwable $e) {}
+        }
+
+        $statusLabel = $nextActive ? 'diaktifkan kembali' : 'dinonaktifkan';
+
+        return redirect()->back()->with('success', "Pengguna {$user->name} berhasil {$statusLabel}.");
+    }
+
     public function store(Request $request)
     {
         $nullableFields = [
@@ -223,6 +269,7 @@ class UserController extends Controller
             'bank_account_number' => 'nullable|string|max:255',
             'preferences' => 'nullable|array',
             'work_days_per_week' => 'nullable|integer|in:5,6',
+            'is_active' => 'nullable|boolean',
             'tanpa_keterlambatan' => 'nullable|boolean',
             'tanpa_lembur' => 'nullable|boolean',
             'tanpa_potongan_bpjs' => 'nullable|boolean',
@@ -250,6 +297,7 @@ class UserController extends Controller
             'spreadsheet_sales_name' => $request->spreadsheet_sales_name ?: null,
             'monthly_target' => $request->monthly_target !== null && $request->monthly_target !== '' ? $request->monthly_target : null,
             'work_days_per_week' => $request->work_days_per_week ?? 6,
+            'is_active' => $request->has('is_active') ? (bool)$request->boolean('is_active') : true,
             'tanpa_keterlambatan' => (bool)$request->boolean('tanpa_keterlambatan'),
             'tanpa_lembur' => (bool)$request->boolean('tanpa_lembur'),
             'tanpa_potongan_bpjs' => (bool)$request->boolean('tanpa_potongan_bpjs'),
@@ -369,6 +417,7 @@ class UserController extends Controller
             'bank_account_number' => 'nullable|string|max:255',
             'preferences' => 'nullable|array',
             'work_days_per_week' => 'nullable|integer|in:5,6',
+            'is_active' => 'nullable|boolean',
             'tanpa_keterlambatan' => 'nullable|boolean',
             'tanpa_lembur' => 'nullable|boolean',
             'tanpa_potongan_bpjs' => 'nullable|boolean',
@@ -385,6 +434,19 @@ class UserController extends Controller
         
         if ($request->has('work_days_per_week')) {
             $user->work_days_per_week = $request->work_days_per_week ?: 6;
+        }
+
+        if ($request->has('is_active') && (Auth::id() === null || (int) Auth::id() !== (int) $user->id)) {
+            $nextActive = (bool) $request->boolean('is_active');
+            $user->is_active = $nextActive;
+            if (!$nextActive) {
+                $user->setRememberToken(Str::random(60));
+                try {
+                    if (Schema::hasTable('sessions')) {
+                        DB::table('sessions')->where('user_id', $user->id)->delete();
+                    }
+                } catch (\Throwable $e) {}
+            }
         }
 
         if ($request->has('tanpa_keterlambatan')) {
@@ -489,6 +551,10 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        if (Auth::id() !== null && (int) Auth::id() === (int) $user->id) {
+            return redirect()->back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+
         $user->delete();
         // Optionally remove user from all feature toggles
         return redirect()->back()->with('success', 'Pengguna berhasil dihapus.');
