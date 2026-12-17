@@ -181,9 +181,9 @@ const getInitials = (name = '') => {
 };
 
 const TAB_FIELD_MAP = {
-    akun: ['name', 'email', 'password', 'role', 'company_id', 'position_id', 'division_name', 'spreadsheet_sales_name', 'monthly_target', 'marketing_areas', 'is_active'],
+    akun: ['name', 'email', 'password', 'role', 'company_id', 'position_id', 'division_name', 'spreadsheet_sales_name', 'monthly_target', 'marketing_areas'],
     kepegawaian: ['nik', 'address', 'education', 'phone', 'emergency_contact', 'employee_id', 'start_date', 'employment_status', 'salary', 'operational_allowance', 'bank_name', 'bank_account_number', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan', 'work_days_per_week'],
-    akses: ['allowed_companies', 'feature_toggles', 'tanpa_keterlambatan', 'tanpa_lembur', 'tanpa_potongan_bpjs'],
+    akses: ['is_active', 'allowed_companies', 'feature_toggles', 'tanpa_keterlambatan', 'tanpa_lembur', 'tanpa_potongan_bpjs'],
     tampilan: ['preferences'],
 };
 
@@ -489,8 +489,13 @@ export default function Index({
                     onStart: () => setTogglingUserId(user.id),
                     onFinish: () => setTogglingUserId(null),
                     onSuccess: (page) => {
+                        const nextActive = !currentlyActive;
                         if (previewUser?.id === user.id) {
-                            setPreviewUser((prev) => (prev ? { ...prev, is_active: !currentlyActive } : prev));
+                            setPreviewUser((prev) => (prev ? { ...prev, is_active: nextActive } : prev));
+                        }
+                        if (editingUser?.id === user.id) {
+                            setEditingUser((prev) => (prev ? { ...prev, is_active: nextActive } : prev));
+                            setData('is_active', nextActive);
                         }
                         const msg =
                             page?.props?.flash?.success ||
@@ -1040,7 +1045,6 @@ export default function Index({
                                 const isSuper = isSuperAdminRole(user);
                                 const active = isUserActive(user);
                                 const avatarBg = getAvatarColor(user.name, isSuper, active);
-                                const isToggling = togglingUserId === user.id;
 
                                 return (
                                     <div
@@ -1106,67 +1110,41 @@ export default function Index({
                                             </div>
                                         </div>
 
-                                        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 space-y-2">
-                                            <div className="flex items-center gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openPreviewModal(user)}
-                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] bg-white hover:bg-slate-800 hover:text-white text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                                                >
-                                                    <Eye className="w-3.5 h-3.5 shrink-0" />
-                                                    <span>Detail</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openBarcodeModal(user)}
-                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] bg-white hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-emerald-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                                                >
-                                                    <QrCode className="w-3.5 h-3.5 shrink-0" />
-                                                    <span>QR</span>
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openEditModal(user)}
-                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-sm"
-                                                >
-                                                    <Edit className="w-3.5 h-3.5 shrink-0" />
-                                                    <span>Edit</span>
-                                                </button>
-                                            </div>
+                                        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => openPreviewModal(user)}
+                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] bg-white hover:bg-slate-800 hover:text-white text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                                            >
+                                                <Eye className="w-3.5 h-3.5 shrink-0" />
+                                                <span>Detail</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => openBarcodeModal(user)}
+                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] bg-white hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-emerald-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                                            >
+                                                <QrCode className="w-3.5 h-3.5 shrink-0" />
+                                                <span>QR</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => openEditModal(user)}
+                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-sm"
+                                            >
+                                                <Edit className="w-3.5 h-3.5 shrink-0" />
+                                                <span>Edit</span>
+                                            </button>
                                             {auth?.user?.id !== user.id && (
-                                                <div className="flex items-center gap-2">
-                                                    <button
-                                                        type="button"
-                                                        disabled={isToggling}
-                                                        onClick={() => handleToggleStatus(user)}
-                                                        className={`flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
-                                                            active
-                                                                ? 'bg-white hover:bg-amber-600 hover:text-white hover:border-amber-600 text-amber-700 border-amber-300'
-                                                                : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
-                                                        }`}
-                                                    >
-                                                        {active ? (
-                                                            <>
-                                                                <UserX className="w-3.5 h-3.5 shrink-0" />
-                                                                <span>{isToggling ? 'Memproses...' : 'Nonaktifkan'}</span>
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <UserCheck className="w-3.5 h-3.5 shrink-0" />
-                                                                <span>{isToggling ? 'Memproses...' : 'Aktifkan Kembali'}</span>
-                                                            </>
-                                                        )}
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDelete(user.id)}
-                                                        aria-label={`Hapus ${user.name}`}
-                                                        className="inline-flex items-center justify-center px-3.5 py-2 min-h-[40px] min-w-[44px] bg-white hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                                                        title="Hapus"
-                                                    >
-                                                        <Trash2 className="w-3.5 h-3.5 shrink-0" />
-                                                    </button>
-                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDelete(user.id)}
+                                                    aria-label={`Hapus ${user.name}`}
+                                                    className="inline-flex items-center justify-center px-3 py-2 min-h-[40px] bg-white hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                                                    title="Hapus"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                                                </button>
                                             )}
                                         </div>
                                     </div>
@@ -1201,7 +1179,6 @@ export default function Index({
                                     const isSuper = isSuperAdminRole(user);
                                     const active = isUserActive(user);
                                     const avatarBg = getAvatarColor(user.name, isSuper, active);
-                                    const isToggling = togglingUserId === user.id;
 
                                     return (
                                         <tr
@@ -1314,39 +1291,14 @@ export default function Index({
                                                         <span>Edit</span>
                                                     </button>
                                                     {auth?.user?.id !== user.id && (
-                                                        <>
-                                                            <button
-                                                                type="button"
-                                                                disabled={isToggling}
-                                                                onClick={() => handleToggleStatus(user)}
-                                                                className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
-                                                                    active
-                                                                        ? 'bg-white hover:bg-amber-600 text-amber-700 hover:text-white border-amber-300 hover:border-amber-600'
-                                                                        : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
-                                                                }`}
-                                                                title={active ? 'Nonaktifkan Pengguna' : 'Aktifkan Kembali Pengguna'}
-                                                            >
-                                                                {active ? (
-                                                                    <>
-                                                                        <UserX className="w-3.5 h-3.5 shrink-0" />
-                                                                        <span>Nonaktifkan</span>
-                                                                    </>
-                                                                ) : (
-                                                                    <>
-                                                                        <UserCheck className="w-3.5 h-3.5 shrink-0" />
-                                                                        <span>Aktifkan</span>
-                                                                    </>
-                                                                )}
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => handleDelete(user.id)}
-                                                                className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-300 hover:border-red-600 rounded-xl transition-colors cursor-pointer"
-                                                                title="Hapus Pengguna"
-                                                            >
-                                                                <Trash2 className="w-4 h-4" />
-                                                            </button>
-                                                        </>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDelete(user.id)}
+                                                            className="inline-flex items-center justify-center p-2 min-w-[34px] min-h-[34px] bg-white hover:bg-red-600 text-red-600 hover:text-white border border-red-300 hover:border-red-600 rounded-xl transition-colors cursor-pointer"
+                                                            title="Hapus Pengguna"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </button>
                                                     )}
                                                 </div>
                                             </td>
@@ -1522,29 +1474,6 @@ export default function Index({
                                                         Perusahaan utama tempat pengguna bertugas.
                                                     </p>
                                                 </div>
-                                                {isEditMode && auth?.user?.id !== editingUser?.id && (
-                                                    <div className="pt-3 border-t border-slate-200">
-                                                        <button
-                                                            type="button"
-                                                            role="switch"
-                                                            aria-checked={Boolean(data.is_active)}
-                                                            onClick={() => setData('is_active', !data.is_active)}
-                                                            className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer text-left"
-                                                        >
-                                                            <div className="min-w-0">
-                                                                <span className="block text-sm font-bold text-slate-900">
-                                                                    Status Akun: {data.is_active ? 'Aktif' : 'Nonaktif'}
-                                                                </span>
-                                                                <span className="block text-xs text-slate-500 mt-0.5">
-                                                                    {data.is_active
-                                                                        ? 'Pengguna diizinkan masuk ke sistem.'
-                                                                        : 'Login diblokir tanpa menghapus data karyawan.'}
-                                                                </span>
-                                                            </div>
-                                                            <SolidSwitch checked={Boolean(data.is_active)} />
-                                                        </button>
-                                                    </div>
-                                                )}
                                             </div>
 
                                             {/* Pekerjaan & Akses */}
@@ -1873,6 +1802,82 @@ export default function Index({
                                     {/* TAB 3: AKSES PT, POTONGAN & SAKLAR FITUR */}
                                     {activeFormTab === 'akses' && (
                                         <div className="space-y-5">
+                                            {/* Status Akun Pengguna (Khusus Edit Pengguna Lain) */}
+                                            {isEditMode && editingUser && auth?.user?.id !== editingUser.id && (
+                                                <div
+                                                    className={`p-4 sm:p-5 rounded-2xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${
+                                                        data.is_active
+                                                            ? 'bg-white border-slate-200'
+                                                            : 'bg-red-50/60 border-red-200'
+                                                    }`}
+                                                >
+                                                    <div className="flex items-start gap-3 min-w-0">
+                                                        <span
+                                                            className={`w-9 h-9 rounded-xl text-white inline-flex items-center justify-center shrink-0 ${
+                                                                data.is_active ? 'bg-amber-600' : 'bg-emerald-600'
+                                                            }`}
+                                                        >
+                                                            {data.is_active ? (
+                                                                <UserX className="w-4 h-4" />
+                                                            ) : (
+                                                                <UserCheck className="w-4 h-4" />
+                                                            )}
+                                                        </span>
+                                                        <div className="min-w-0">
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <h5 className="font-bold text-sm text-slate-900">
+                                                                    Status Akun Pengguna
+                                                                </h5>
+                                                                <span
+                                                                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide ${
+                                                                        data.is_active
+                                                                            ? 'bg-emerald-600 text-white'
+                                                                            : 'bg-red-600 text-white'
+                                                                    }`}
+                                                                >
+                                                                    {data.is_active ? 'Aktif' : 'Nonaktif'}
+                                                                </span>
+                                                            </div>
+                                                            <p className="text-xs text-slate-600 mt-1">
+                                                                {data.is_active
+                                                                    ? 'Nonaktifkan akun jika karyawan sudah tidak aktif agar tidak bisa login tanpa menghapus datanya.'
+                                                                    : 'Akun ini sedang dinonaktifkan. Akses login diblokir dan dapat diaktifkan kembali kapan saja.'}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        disabled={togglingUserId === editingUser.id}
+                                                        onClick={() => handleToggleStatus(editingUser)}
+                                                        className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-colors shrink-0 w-full sm:w-auto cursor-pointer disabled:opacity-50 ${
+                                                            data.is_active
+                                                                ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                                                                : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                                                        }`}
+                                                    >
+                                                        {data.is_active ? (
+                                                            <>
+                                                                <UserX className="w-4 h-4 shrink-0" />
+                                                                <span>
+                                                                    {togglingUserId === editingUser.id
+                                                                        ? 'Memproses...'
+                                                                        : 'Nonaktifkan Pengguna'}
+                                                                </span>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <UserCheck className="w-4 h-4 shrink-0" />
+                                                                <span>
+                                                                    {togglingUserId === editingUser.id
+                                                                        ? 'Memproses...'
+                                                                        : 'Aktifkan Kembali'}
+                                                                </span>
+                                                            </>
+                                                        )}
+                                                    </button>
+                                                </div>
+                                            )}
+
                                             {/* Grup Saklar Akses Perusahaan (PT) */}
                                             <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-4 pb-3 border-b border-slate-200">
@@ -2559,28 +2564,6 @@ export default function Index({
                                     Tutup
                                 </button>
                                 <div className="flex flex-col sm:flex-row gap-2">
-                                    {auth?.user?.id !== previewUser.id && (
-                                        <button
-                                            type="button"
-                                            disabled={togglingUserId === previewUser.id}
-                                            onClick={() => handleToggleStatus(previewUser)}
-                                            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:opacity-50 ${
-                                                isUserActive(previewUser)
-                                                    ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                                                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                                            }`}
-                                        >
-                                            {isUserActive(previewUser) ? (
-                                                <>
-                                                    <UserX className="w-4 h-4" /> Nonaktifkan
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <UserCheck className="w-4 h-4" /> Aktifkan Kembali
-                                                </>
-                                            )}
-                                        </button>
-                                    )}
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -2588,7 +2571,7 @@ export default function Index({
                                             setIsPreviewModalOpen(false);
                                             openBarcodeModal(u);
                                         }}
-                                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] bg-white hover:bg-slate-800 text-slate-800 hover:text-white border border-slate-300 hover:border-slate-800 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer"
                                     >
                                         <QrCode className="w-4 h-4" /> Unduh Barcode
                                     </button>
