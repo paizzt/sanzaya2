@@ -12,7 +12,7 @@ import SearchableSelect from '@/Components/SearchableSelect';
 import MultiSelect from '@/Components/MultiSelect';
 import { ErrorBoundary } from '@/Components/ErrorBoundary';
 import { Head, useForm, router, Link } from '@inertiajs/react';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Swal from 'sweetalert2';
 import {
     ArrowLeft,
@@ -253,7 +253,7 @@ const MONTH_OPTIONS = [
     { value: '12', label: 'Desember' },
 ];
 
-export default function Index({ auth, items, sales = [], outlets = [], companies = [], filters = {}, summary = {} }) {
+export default function Index({ auth, items, sales = [], outlets = [], companies = [], warehouseStocks = [], filters = {}, summary = {} }) {
     const reportRows = Array.isArray(items)
         ? items
         : (Array.isArray(items?.data) ? items.data : []);
@@ -390,6 +390,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         tanggal: getTodayDate(),
         company_id: '',
         outlet_name: '',
+        warehouse_stock_id: '',
         jenis_pelanggan: '',
         nama_sales: '',
         no_faktur: '',
@@ -406,6 +407,56 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         grand_total: '',
         jenis_barang: '',
     });
+
+    const warehouseStockMap = useMemo(() => {
+        const map = new Map();
+        (warehouseStocks || []).forEach((s) => map.set(String(s.id), s));
+        return map;
+    }, [warehouseStocks]);
+
+    const warehouseStockOptions = useMemo(
+        () => [
+            { value: '', label: 'Tidak dihubungkan (input manual)' },
+            ...(warehouseStocks || []).map((s) => ({
+                value: String(s.id),
+                label: `${s.name}${s.code ? ` [${s.code}]` : ''} (Stok: ${Number(s.quantity || 0).toLocaleString('id-ID')}${s.unit ? ` ${s.unit}` : ''})`,
+            })),
+        ],
+        [warehouseStocks]
+    );
+
+    const selectedWarehouseStock = data.warehouse_stock_id
+        ? warehouseStockMap.get(String(data.warehouse_stock_id))
+        : null;
+
+    const projectedStockAfterSale = useMemo(() => {
+        if (!selectedWarehouseStock) return null;
+        const currentQty = Number(selectedWarehouseStock.quantity) || 0;
+        const saleQty = Math.max(0, Math.round(parseFlexibleNumber(data.qty)));
+        if (editingItem && String(editingItem.warehouse_stock_id || '') === String(selectedWarehouseStock.id)) {
+            const oldQty = Math.max(0, Math.round(parseFlexibleNumber(editingItem.qty)));
+            return currentQty + oldQty - saleQty;
+        }
+        return currentQty - saleQty;
+    }, [selectedWarehouseStock, data.qty, editingItem]);
+
+    const handleSelectWarehouseStock = (val) => {
+        const nextId = val ? String(val) : '';
+        const picked = nextId ? warehouseStockMap.get(nextId) : null;
+        setData((prev) => {
+            const next = { ...prev, warehouse_stock_id: nextId };
+            if (picked) {
+                next.nama_produk = picked.name || prev.nama_produk;
+                if (picked.unit) next.satuan = picked.unit;
+                if (!prev.jenis_barang && picked.category) {
+                    const catUp = String(picked.category).toUpperCase();
+                    if (catUp.includes('BMHP')) next.jenis_barang = 'BMHP';
+                    else if (catUp.includes('ALAT')) next.jenis_barang = 'ALAT';
+                }
+            }
+            return next;
+        });
+    };
 
     useEffect(() => {
         const q = parseFlexibleNumber(data.qty);
@@ -444,6 +495,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                 tanggal: item.tanggal || getTodayDate(),
                 company_id: item.company_id ? String(item.company_id) : '',
                 outlet_name: item.outlet ? item.outlet.name : '',
+                warehouse_stock_id: item.warehouse_stock_id ? String(item.warehouse_stock_id) : '',
                 jenis_pelanggan: item.jenis_pelanggan || '',
                 nama_sales: item.nama_sales || '',
                 no_faktur: item.no_faktur || '',
@@ -500,7 +552,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                     Swal.fire({
                         icon: 'success',
                         title: 'Berhasil',
-                        text: 'Data laporan berhasil diperbarui.',
+                        text: 'Data penjualan berhasil diperbarui.',
                         timer: 1500,
                         showConfirmButton: false,
                     });
@@ -514,7 +566,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                     Swal.fire({
                         icon: 'success',
                         title: 'Berhasil',
-                        text: 'Data laporan baru berhasil ditambahkan.',
+                        text: 'Data penjualan baru berhasil ditambahkan.',
                         timer: 1500,
                         showConfirmButton: false,
                     });
@@ -525,8 +577,8 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
 
     const handleDelete = (id) => {
         Swal.fire({
-            title: 'Hapus data laporan?',
-            text: 'Data yang dihapus tidak dapat dikembalikan.',
+            title: 'Hapus data penjualan?',
+            text: 'Data yang dihapus tidak dapat dikembalikan. Jika terhubung ke Stok Gudang, stok akan dikembalikan otomatis.',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#dc2626',
@@ -541,7 +593,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                         Swal.fire({
                             icon: 'success',
                             title: 'Terhapus',
-                            text: 'Data berhasil dihapus.',
+                            text: 'Data penjualan berhasil dihapus.',
                             timer: 1500,
                             showConfirmButton: false,
                         });
@@ -1164,9 +1216,9 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         <ErrorBoundary>
             <AuthenticatedLayout
                 user={auth.user}
-                header={<h2 className="font-bold text-xl sm:text-2xl text-gray-800 leading-tight">Laporan Logistik</h2>}
+                header={<h2 className="font-bold text-xl sm:text-2xl text-gray-800 leading-tight">Penjualan</h2>}
             >
-                <Head title="Laporan Logistik" />
+                <Head title="Penjualan" />
 
                 <div className="pb-6 pt-0 space-y-5 sm:space-y-6">
                     {/* Top Bar */}
@@ -1174,7 +1226,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                         <div className="min-w-0">
                             <h3 className="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2 min-w-0">
                                 <BarChart2 className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 shrink-0" />
-                                <span className="truncate">Ringkasan &amp; Data Laporan Logistik</span>
+                                <span className="truncate">Ringkasan &amp; Data Penjualan</span>
                             </h3>
                         </div>
 
@@ -1549,7 +1601,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                     <div className="flex items-center gap-2 min-w-0">
                                         <ClipboardList className="w-5 h-5 text-blue-600 shrink-0" />
                                         <h4 className="text-sm sm:text-base font-bold text-gray-800 truncate">
-                                            Data Laporan Logistik
+                                            Data Penjualan
                                         </h4>
                                     </div>
                                     <span className="text-xs font-semibold text-gray-600 tabular-nums">
@@ -1601,6 +1653,9 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                                         <span>
                                                             Qty: {item.qty || 0} {item.satuan || ''}
                                                         </span>
+                                                        {item.warehouse_stock_id && (
+                                                            <span className="text-blue-700 font-semibold">· Stok Gudang</span>
+                                                        )}
                                                         {item.brand && <span>· {item.brand}</span>}
                                                         {item.no_faktur && <span>· Inv: {item.no_faktur}</span>}
                                                     </div>
@@ -1619,7 +1674,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                                         <button
                                                             type="button"
                                                             onClick={() => openModal(item)}
-                                                            aria-label="Edit data logistik"
+                                                            aria-label="Edit data penjualan"
                                                             className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-blue-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors cursor-pointer"
                                                         >
                                                             <Edit className="w-4 h-4" />
@@ -1627,7 +1682,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                                         <button
                                                             type="button"
                                                             onClick={() => handleDelete(item.id)}
-                                                            aria-label="Hapus data logistik"
+                                                            aria-label="Hapus data penjualan"
                                                             className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-red-700 bg-white hover:bg-red-600 hover:text-white border border-gray-300 hover:border-red-600 rounded-lg transition-colors cursor-pointer"
                                                         >
                                                             <Trash2 className="w-4 h-4" />
@@ -1639,7 +1694,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                     })}
                                     {reportRows.length === 0 && (
                                         <div className="px-4 py-10 text-center text-sm text-gray-500">
-                                            Data laporan logistik kosong atau tidak ditemukan.
+                                            Data penjualan kosong atau tidak ditemukan.
                                         </div>
                                     )}
                                 </div>
@@ -1693,11 +1748,17 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                                             <div className="text-gray-900" title={item.nama_produk || ''}>
                                                                 {item.nama_produk || (item.no_faktur ? `Faktur: ${item.no_faktur}` : '-')}
                                                             </div>
-                                                            {(item.brand || item.no_faktur) && (
-                                                                <div className="text-[11px] text-gray-500 mt-0.5">
-                                                                    {[item.brand, item.no_faktur ? `Inv: ${item.no_faktur}` : null]
-                                                                        .filter(Boolean)
-                                                                        .join(' · ')}
+                                                            {(item.brand || item.no_faktur || item.warehouse_stock_id) && (
+                                                                <div className="text-[11px] text-gray-500 mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                                                                    {item.warehouse_stock_id && (
+                                                                        <span className="text-blue-700 font-semibold">Stok Gudang</span>
+                                                                    )}
+                                                                    {item.warehouse_stock_id && (item.brand || item.no_faktur) && <span>·</span>}
+                                                                    <span>
+                                                                        {[item.brand, item.no_faktur ? `Inv: ${item.no_faktur}` : null]
+                                                                            .filter(Boolean)
+                                                                            .join(' · ')}
+                                                                    </span>
                                                                 </div>
                                                             )}
                                                         </td>
@@ -1747,7 +1808,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                             {reportRows.length === 0 && (
                                                 <tr>
                                                     <td colSpan="7" className="px-6 py-10 text-center text-gray-500">
-                                                        Data laporan logistik kosong atau tidak ditemukan.
+                                                        Data penjualan kosong atau tidak ditemukan.
                                                     </td>
                                                 </tr>
                                             )}
@@ -1850,10 +1911,42 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                 <Modal show={isModalOpen} onClose={closeModal} maxWidth="4xl">
                     <form onSubmit={submit} className="p-4 sm:p-6">
                         <h2 className="text-lg font-bold text-gray-900 mb-5 pb-3 border-b border-gray-100">
-                            {editingItem ? 'Edit Data Logistik' : 'Tambah Data Logistik'}
+                            {editingItem ? 'Edit Data Penjualan' : 'Tambah Data Penjualan'}
                         </h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="md:col-span-3 p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+                                <InputLabel htmlFor="warehouse_stock_id" value="Ambil dari Stok Gudang (Opsional, otomatis kurangi stok)" />
+                                <div className="mt-1">
+                                    <SearchableSelect
+                                        options={warehouseStockOptions}
+                                        value={data.warehouse_stock_id ? String(data.warehouse_stock_id) : ''}
+                                        onChange={handleSelectWarehouseStock}
+                                        placeholder="Pilih barang gudang agar stok otomatis berkurang..."
+                                    />
+                                </div>
+                                <InputError message={errors.warehouse_stock_id} className="mt-1.5" />
+                                {selectedWarehouseStock && (
+                                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                        <span className="text-slate-600">
+                                            Stok tersedia:{' '}
+                                            <strong className="text-slate-900 tabular-nums">
+                                                {Number(selectedWarehouseStock.quantity || 0).toLocaleString('id-ID')}{' '}
+                                                {selectedWarehouseStock.unit || ''}
+                                            </strong>
+                                        </span>
+                                        <span
+                                            className={`font-bold tabular-nums ${
+                                                projectedStockAfterSale < 0 ? 'text-amber-700' : 'text-blue-700'
+                                            }`}
+                                        >
+                                            {projectedStockAfterSale < 0
+                                                ? `Qty melebihi stok (sisa akan jadi 0 ${selectedWarehouseStock.unit || ''})`
+                                                : `Sisa stok setelah penjualan: ${projectedStockAfterSale.toLocaleString('id-ID')} ${selectedWarehouseStock.unit || ''}`}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
                             <div>
                                 <InputLabel htmlFor="company_id" value="Nama PT" />
                                 <SearchableSelect

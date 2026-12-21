@@ -29,13 +29,23 @@ class WarehouseStock extends Model
     protected $casts = [
         'quantity' => 'integer',
         'minimum_stock' => 'integer',
-        'incoming_date' => 'date',
-        'po_date' => 'date',
+        'incoming_date' => 'date:Y-m-d',
+        'po_date' => 'date:Y-m-d',
         'price' => 'decimal:2'
     ];
 
     public function provider()
     {
         return $this->belongsTo(Provider::class);
+    }
+
+    public function stockIns()
+    {
+        return $this->hasMany(WarehouseStockIn::class, 'warehouse_stock_id');
+    }
+
+    public function salesReports()
+    {
+        return $this->hasMany(LogisticReport::class, 'warehouse_stock_id');
     }
 }

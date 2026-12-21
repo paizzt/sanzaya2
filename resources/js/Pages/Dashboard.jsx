@@ -1,6 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, Link } from '@inertiajs/react';
-import { Users, CreditCard, Building, FileText, ClipboardList, Package, Archive, X, LayoutDashboard, Camera, Briefcase, Search, FileSignature, CheckCircle, FileSpreadsheet, Box, Map, Truck, ShieldCheck, FileClock, Bell, User, Landmark } from 'lucide-react';
+import { Users, CreditCard, Building, FileText, ClipboardList, Package, PackagePlus, Archive, X, LayoutDashboard, Camera, Briefcase, Search, FileSignature, CheckCircle, FileSpreadsheet, Box, Map, Truck, ShieldCheck, FileClock, Bell, User, Landmark } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Modal from '@/Components/Modal';
 
@@ -71,7 +71,9 @@ export default function Dashboard({ auth, stats, isAdmin }) {
             'Marketing Support Direksi': { title: '', value: 'Marketing Support', icon: Landmark, color: 'blue', action: () => router.visit(route('direksi.marketing-support.index')) },
             'Riwayat Pengajuan': { title: '', value: 'Riwayat Pengajuan', icon: Landmark, color: 'blue', action: () => router.visit(route('direksi.riwayat')) },
             'Riwayat Pengajuan Direksi': { title: '', value: 'Riwayat Pengajuan', icon: Landmark, color: 'blue', action: () => router.visit(route('direksi.riwayat')) },
-            'Laporan Logistik': { title: '', value: 'Lap Logistik', icon: Archive, color: 'amber', action: () => router.visit(route('logistic-reports.index')) },
+            'Barang Masuk': { title: '', value: 'Barang Masuk', icon: PackagePlus, color: 'emerald', action: () => router.visit(route('stock-in.index')) },
+            'Penjualan': { title: '', value: 'Penjualan', icon: Archive, color: 'amber', action: () => router.visit(route('logistic-reports.index')) },
+            'Laporan Logistik': { title: '', value: 'Penjualan', icon: Archive, color: 'amber', action: () => router.visit(route('logistic-reports.index')) },
             'Surat Pesanan': { title: '', value: 'Surat Pesanan', icon: FileText, color: 'emerald', action: () => router.visit(route('purchase-orders.index')) },
             'Data Penyedia': { title: '', value: 'Data Penyedia', icon: Building, color: 'blue', action: () => router.visit(route('providers.index')) },
             'Data Produk': { title: '', value: 'Data Produk', icon: Package, color: 'slate', action: () => router.visit(route('products.index')) },
@@ -152,7 +154,7 @@ export default function Dashboard({ auth, stats, isAdmin }) {
                                         <span className="text-2xl font-black text-gray-900 tabular-nums">{stats.total_piutang}</span>
                                     </div>
                                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 flex flex-col gap-1">
-                                        <span className="text-gray-600 font-medium text-sm">Laporan Logistik</span>
+                                        <span className="text-gray-600 font-medium text-sm">Penjualan</span>
                                         <span className="text-2xl font-black text-gray-900 tabular-nums">{stats.total_logistik}</span>
                                     </div>
                                 </div>

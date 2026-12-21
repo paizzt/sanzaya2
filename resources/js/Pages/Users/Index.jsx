@@ -60,7 +60,8 @@ const MENU_PREFERENCE_OPTIONS = [
     { key: 'Purchase', label: 'Purchase (Direksi)' },
     { key: 'Marketing Support', label: 'Marketing Support (Direksi)' },
     { key: 'Riwayat Pengajuan', label: 'Riwayat Pengajuan (Direksi)' },
-    { key: 'Laporan Logistik', label: 'Laporan Logistik' },
+    { key: 'Barang Masuk', label: 'Barang Masuk' },
+    { key: 'Penjualan', label: 'Penjualan' },
     { key: 'Surat Pesanan', label: 'Surat Pesanan' },
     { key: 'Data Penyedia', label: 'Data Penyedia' },
     { key: 'Data Produk', label: 'Data Produk' },
@@ -119,12 +120,13 @@ const FEATURE_GROUPS = {
         { label: 'Riwayat Pengajuan', db: 'Riwayat Pengajuan Direksi' },
     ],
     Logistik: [
-        { label: 'Laporan Logistik', db: 'Laporan Logistik' },
+        { label: 'Barang Masuk', db: 'Barang Masuk' },
+        { label: 'Penjualan', db: 'Laporan Logistik' },
+        { label: 'Stok Gudang', db: 'Stok Gudang' },
         { label: 'Surat Pesanan', db: 'Surat Pesanan' },
         { label: 'Data Penyedia', db: 'Data Penyedia' },
         { label: 'Data Produk', db: 'Data Produk' },
         { label: 'Kebutuhan Barang', db: 'Kebutuhan Barang' },
-        { label: 'Stok Gudang', db: 'Stok Gudang' },
         { label: 'Data Outlet', db: 'Data Outlet' },
         { label: 'Pemetaan Outlet', db: 'Pemetaan Outlet' },
     ],
@@ -2116,7 +2118,8 @@ export default function Index({
                                                             (opt.key === 'Form Marketing' && data.preferences?.bottom_nav?.includes('marketing')) ||
                                                             (opt.key === 'Izin/Sakit' && data.preferences?.bottom_nav?.includes('izin')) ||
                                                             (opt.key === 'Pengajuan Direksi' && data.preferences?.bottom_nav?.includes('Pengajuan + Histori')) ||
-                                                            (opt.key === 'Riwayat Pengajuan' && data.preferences?.bottom_nav?.includes('Riwayat Pengajuan Direksi'));
+                                                            (opt.key === 'Riwayat Pengajuan' && data.preferences?.bottom_nav?.includes('Riwayat Pengajuan Direksi')) ||
+                                                            (opt.key === 'Penjualan' && data.preferences?.bottom_nav?.includes('Laporan Logistik'));
 
                                                         const isDisabled = !isChecked && bottomNavCount >= 4;
 
@@ -2140,13 +2143,14 @@ export default function Index({
                                                                         const current = data.preferences?.bottom_nav || [];
                                                                         const currentClean = current.filter(
                                                                             (k) =>
-                                                                                !['dashboard', 'absensi', 'marketing', 'izin', 'Pengajuan + Histori', 'Riwayat Pengajuan Direksi'].includes(k) ||
+                                                                                !['dashboard', 'absensi', 'marketing', 'izin', 'Pengajuan + Histori', 'Riwayat Pengajuan Direksi', 'Laporan Logistik'].includes(k) ||
                                                                                 (k === 'dashboard' && opt.key !== 'Dashboard') ||
                                                                                 (k === 'absensi' && opt.key !== 'Ambil Absensi') ||
                                                                                 (k === 'marketing' && opt.key !== 'Form Marketing') ||
                                                                                 (k === 'izin' && opt.key !== 'Izin/Sakit') ||
                                                                                 (k === 'Pengajuan + Histori' && opt.key !== 'Pengajuan Direksi') ||
-                                                                                (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan')
+                                                                                (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan') ||
+                                                                                (k === 'Laporan Logistik' && opt.key !== 'Penjualan')
                                                                         );
                                                                         const updated = e.target.checked
                                                                             ? [...currentClean, opt.key]
@@ -2181,7 +2185,8 @@ export default function Index({
                                                             (opt.key === 'Form UC' && data.preferences?.dashboard?.includes('uc')) ||
                                                             (opt.key === 'Input BHP' && data.preferences?.dashboard?.includes('bhp')) ||
                                                             (opt.key === 'Pengajuan Direksi' && data.preferences?.dashboard?.includes('Pengajuan + Histori')) ||
-                                                            (opt.key === 'Riwayat Pengajuan' && data.preferences?.dashboard?.includes('Riwayat Pengajuan Direksi'));
+                                                            (opt.key === 'Riwayat Pengajuan' && data.preferences?.dashboard?.includes('Riwayat Pengajuan Direksi')) ||
+                                                            (opt.key === 'Penjualan' && data.preferences?.dashboard?.includes('Laporan Logistik'));
 
                                                         const isDisabled = !isChecked && dashboardWidgetCount >= 10;
 
@@ -2205,13 +2210,14 @@ export default function Index({
                                                                         const current = data.preferences?.dashboard || [];
                                                                         const currentClean = current.filter(
                                                                             (k) =>
-                                                                                !['attendance', 'marketing', 'uc', 'bhp', 'Pengajuan + Histori', 'Riwayat Pengajuan Direksi'].includes(k) ||
+                                                                                !['attendance', 'marketing', 'uc', 'bhp', 'Pengajuan + Histori', 'Riwayat Pengajuan Direksi', 'Laporan Logistik'].includes(k) ||
                                                                                 (k === 'attendance' && opt.key !== 'Ambil Absensi') ||
                                                                                 (k === 'marketing' && opt.key !== 'Form Marketing') ||
                                                                                 (k === 'uc' && opt.key !== 'Form UC') ||
                                                                                 (k === 'bhp' && opt.key !== 'Input BHP') ||
                                                                                 (k === 'Pengajuan + Histori' && opt.key !== 'Pengajuan Direksi') ||
-                                                                                (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan')
+                                                                                (k === 'Riwayat Pengajuan Direksi' && opt.key !== 'Riwayat Pengajuan') ||
+                                                                                (k === 'Laporan Logistik' && opt.key !== 'Penjualan')
                                                                         );
                                                                         const updated = e.target.checked
                                                                             ? [...currentClean, opt.key]

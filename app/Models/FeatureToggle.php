@@ -35,6 +35,7 @@ class FeatureToggle extends Model
             'Purchase Direksi',
             'Marketing Support Direksi',
             'Riwayat Pengajuan Direksi',
+            'Barang Masuk',
             'Laporan Logistik',
             'Surat Pesanan',
             'Data Penyedia',
@@ -84,6 +85,7 @@ class FeatureToggle extends Model
             'persetujuan pembayaran' => ['payment-request.view-all', 'payment-request.review'],
             'data hutang' => ['view payables'],
             'data piutang' => ['view receivables'],
+            'barang masuk' => ['manage master data', 'view master data'],
             'laporan logistik' => ['view purchase orders'],
             'surat pesanan' => ['view purchase orders'],
             'data penyedia' => ['manage master data', 'view master data'],
@@ -293,12 +295,18 @@ class FeatureToggle extends Model
             );
             $inheritedDireksiDisabled = $pengajuanRow ? ($pengajuanRow->disabled_for_users ?? json_encode([])) : json_encode([]);
 
+            $stokGudangKey = self::normalizeFeatureKey('Stok Gudang');
+            $stokGudangRow = $existingRows->first(
+                fn($row) => self::normalizeFeatureKey((string)$row->name) === $stokGudangKey
+            );
+            $inheritedStokDisabled = $stokGudangRow ? ($stokGudangRow->disabled_for_users ?? json_encode([])) : json_encode([]);
+
             foreach (self::allFeatureNames() as $name) {
                 $norm = self::normalizeFeatureKey($name);
                 if (!in_array($norm, $existing, true)) {
                     $disabled = in_array($name, ['Purchase Direksi', 'Marketing Support Direksi'], true)
                         ? $inheritedDireksiDisabled
-                        : json_encode([]);
+                        : ($name === 'Barang Masuk' ? $inheritedStokDisabled : json_encode([]));
                     self::create([
                         'name' => $name,
                         'is_active' => true,
