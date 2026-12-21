@@ -280,8 +280,10 @@ export default function Authenticated({ user, header, children }) {
         },
         {
             name: 'Finance', icon: Wallet,
-            active: url.startsWith('/payables') || url.startsWith('/receivables') || url.startsWith('/payment-approvals') || url.startsWith('/requests/uc-approval'),
+            active: url.startsWith('/finance') || url.startsWith('/payables') || url.startsWith('/receivables') || url.startsWith('/payment-approvals') || url.startsWith('/requests/uc-approval'),
             children: [
+                { name: 'Pemasukan', href: route('finance.income.index'), active: url.startsWith('/finance/pemasukan'), show: hasFeature('Pemasukan') },
+                { name: 'Pengeluaran', href: route('finance.expense.index'), active: url.startsWith('/finance/pengeluaran'), show: hasFeature('Pengeluaran') },
                 { name: 'Data Hutang', href: route('payables.index'), active: url.startsWith('/payables'), show: hasFeature('Data Hutang') },
                 { name: 'Data Piutang', href: route('receivables.index'), active: url.startsWith('/receivables'), show: hasFeature('Data Piutang') },
                 { name: 'Persetujuan Pembayaran', href: route('payment-approvals.index'), active: url.startsWith('/payment-approvals'), show: hasFeature('Persetujuan Pembayaran') },

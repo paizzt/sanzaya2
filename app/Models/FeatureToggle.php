@@ -28,6 +28,8 @@ class FeatureToggle extends Model
             'Menu Pengajuan BHP',
             'Rekap BHP',
             'Menu Pengajuan Pembayaran',
+            'Pemasukan',
+            'Pengeluaran',
             'Data Hutang',
             'Data Piutang',
             'Persetujuan Pembayaran',
@@ -301,12 +303,22 @@ class FeatureToggle extends Model
             );
             $inheritedStokDisabled = $stokGudangRow ? ($stokGudangRow->disabled_for_users ?? json_encode([])) : json_encode([]);
 
+            $hutangKey = self::normalizeFeatureKey('Data Hutang');
+            $hutangRow = $existingRows->first(
+                fn($row) => self::normalizeFeatureKey((string)$row->name) === $hutangKey
+            );
+            $inheritedFinanceDisabled = $hutangRow ? ($hutangRow->disabled_for_users ?? json_encode([])) : json_encode([]);
+
             foreach (self::allFeatureNames() as $name) {
                 $norm = self::normalizeFeatureKey($name);
                 if (!in_array($norm, $existing, true)) {
                     $disabled = in_array($name, ['Purchase Direksi', 'Marketing Support Direksi'], true)
                         ? $inheritedDireksiDisabled
-                        : ($name === 'Barang Masuk' ? $inheritedStokDisabled : json_encode([]));
+                        : ($name === 'Barang Masuk'
+                            ? $inheritedStokDisabled
+                            : (in_array($name, ['Pemasukan', 'Pengeluaran'], true)
+                                ? $inheritedFinanceDisabled
+                                : json_encode([])));
                     self::create([
                         'name' => $name,
                         'is_active' => true,

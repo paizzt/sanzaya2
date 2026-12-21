@@ -41,6 +41,8 @@ export default function UpdatePreferencesForm({ className = '' }) {
         { key: 'Input BHP', label: 'Input BHP' },
         { key: 'Rekap BHP', label: 'Rekap BHP' },
         { key: 'Pengajuan Pembayaran', label: 'Pengajuan Pembayaran' },
+        { key: 'Pemasukan', label: 'Pemasukan' },
+        { key: 'Pengeluaran', label: 'Pengeluaran' },
         { key: 'Data Hutang', label: 'Data Hutang' },
         { key: 'Data Piutang', label: 'Data Piutang' },
         { key: 'Persetujuan Pembayaran', label: 'Persetujuan Pembayaran' },

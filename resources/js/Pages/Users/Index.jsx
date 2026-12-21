@@ -53,6 +53,8 @@ const MENU_PREFERENCE_OPTIONS = [
     { key: 'Input BHP', label: 'Input BHP' },
     { key: 'Rekap BHP', label: 'Rekap BHP' },
     { key: 'Pengajuan Pembayaran', label: 'Pengajuan Pembayaran' },
+    { key: 'Pemasukan', label: 'Pemasukan' },
+    { key: 'Pengeluaran', label: 'Pengeluaran' },
     { key: 'Data Hutang', label: 'Data Hutang' },
     { key: 'Data Piutang', label: 'Data Piutang' },
     { key: 'Persetujuan Pembayaran', label: 'Persetujuan Pembayaran' },
@@ -108,6 +110,8 @@ const FEATURE_GROUPS = {
         { label: 'Pengajuan Pembayaran', db: 'Menu Pengajuan Pembayaran' },
     ],
     Finance: [
+        { label: 'Pemasukan', db: 'Pemasukan' },
+        { label: 'Pengeluaran', db: 'Pengeluaran' },
         { label: 'Data Hutang', db: 'Data Hutang' },
         { label: 'Data Piutang', db: 'Data Piutang' },
         { label: 'Persetujuan Pembayaran', db: 'Persetujuan Pembayaran' },
