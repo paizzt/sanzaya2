@@ -117,26 +117,7 @@ class DireksiRequestController extends Controller
                     });
                 }
             }
-            if (!Schema::hasTable('direksi_comparisons')) {
-                Schema::create('direksi_comparisons', function (Blueprint $table) {
-                    $table->id();
-                    $table->string('category', 20)->default('hutang');
-                    $table->string('nama_penyedia', 255);
-                    $table->date('tanggal')->nullable();
-                    $table->string('no_inv', 120)->nullable();
-                    $table->decimal('nilai_inv', 20, 2)->default(0);
-                    $table->decimal('nilai', 20, 2)->default(0);
-                    $table->unsignedBigInteger('created_by')->nullable();
-                    $table->timestamps();
-
-                    $table->index(['category', 'nama_penyedia']);
-                    $table->index('tanggal');
-                });
-            } elseif (!Schema::hasColumn('direksi_comparisons', 'nilai_inv')) {
-                Schema::table('direksi_comparisons', function (Blueprint $table) {
-                    $table->decimal('nilai_inv', 20, 2)->default(0)->after('no_inv');
-                });
-            }
+            DireksiComparison::ensureSchema();
             if (!Schema::hasTable('direksi_draft_items')) {
                 Schema::create('direksi_draft_items', function (Blueprint $table) {
                     $table->id();
@@ -402,9 +383,13 @@ class DireksiRequestController extends Controller
                 return $grouped;
             }
             $hasNilaiInv = Schema::hasColumn('direksi_comparisons', 'nilai_inv');
+            $hasTahun = Schema::hasColumn('direksi_comparisons', 'tahun');
             $cols = ['id', 'category', 'nama_penyedia', 'tanggal', 'no_inv', 'nilai'];
             if ($hasNilaiInv) {
                 $cols[] = 'nilai_inv';
+            }
+            if ($hasTahun) {
+                $cols[] = 'tahun';
             }
             $rows = DireksiComparison::query()
                 ->orderBy('nama_penyedia')
@@ -421,6 +406,7 @@ class DireksiRequestController extends Controller
                     'category' => $cat,
                     'nama_penyedia' => (string) $row->nama_penyedia,
                     'tanggal' => $row->tanggal ? $row->tanggal->format('Y-m-d') : null,
+                    'tahun' => DireksiComparison::resolveYear($row->tanggal, $hasTahun ? ($row->tahun ?? null) : null),
                     'no_inv' => (string) ($row->no_inv ?? ''),
                     'nilai_inv' => $hasNilaiInv ? round((float) ($row->nilai_inv ?? 0), 2) : 0.0,
                     'nilai' => round((float) $row->nilai, 2),
@@ -2158,9 +2144,13 @@ class DireksiRequestController extends Controller
             $query->where('nama_penyedia', $vendor);
         }
 
+        $hasTahun = Schema::hasColumn('direksi_comparisons', 'tahun');
         $cols = ['id', 'category', 'nama_penyedia', 'tanggal', 'no_inv', 'nilai'];
         if ($hasNilaiInv) {
             $cols[] = 'nilai_inv';
+        }
+        if ($hasTahun) {
+            $cols[] = 'tahun';
         }
 
         $comparisons = $query
@@ -2175,6 +2165,7 @@ class DireksiRequestController extends Controller
                     : DireksiComparison::CATEGORY_HUTANG,
                 'nama_penyedia' => (string) $row->nama_penyedia,
                 'tanggal' => $row->tanggal ? $row->tanggal->format('Y-m-d') : null,
+                'tahun' => DireksiComparison::resolveYear($row->tanggal, $hasTahun ? ($row->tahun ?? null) : null),
                 'no_inv' => (string) ($row->no_inv ?? ''),
                 'nilai_inv' => $hasNilaiInv ? round((float) ($row->nilai_inv ?? 0), 2) : 0.0,
                 'nilai' => round((float) $row->nilai, 2),
@@ -2227,6 +2218,7 @@ class DireksiRequestController extends Controller
         $category = $validated['category'];
         $isCn = $category === DireksiComparison::CATEGORY_CN;
         $hasNilaiInv = Schema::hasColumn('direksi_comparisons', 'nilai_inv');
+        $hasTahun = Schema::hasColumn('direksi_comparisons', 'tahun');
         $toInsert = [];
         $now = now();
 
@@ -2267,16 +2259,22 @@ class DireksiRequestController extends Controller
                 ]);
             }
 
+            $normalizedDate = $isCn ? null : $this->normalizeDateOrNull($tanggalRaw);
             $entry = [
                 'category' => $category,
                 'nama_penyedia' => mb_substr($nama, 0, 255),
-                'tanggal' => $isCn ? null : $this->normalizeDateOrNull($tanggalRaw),
+                'tanggal' => $normalizedDate,
                 'no_inv' => $isCn ? null : ($noInv !== '' ? mb_substr($noInv, 0, 120) : null),
                 'nilai' => $nilai,
                 'created_by' => $user->id,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
+            if ($hasTahun) {
+                $entry['tahun'] = $isCn
+                    ? null
+                    : DireksiComparison::resolveYear($normalizedDate, $row['tahun'] ?? null);
+            }
             if ($hasNilaiInv) {
                 $entry['nilai_inv'] = $nilaiInv;
             }
@@ -2333,13 +2331,19 @@ class DireksiRequestController extends Controller
             ]);
         }
 
+        $normalizedDate = $isCn ? null : $this->normalizeDateOrNull($validated['tanggal'] ?? null);
         $updateData = [
             'category' => $validated['category'],
             'nama_penyedia' => trim($validated['nama_penyedia']),
-            'tanggal' => $isCn ? null : $this->normalizeDateOrNull($validated['tanggal'] ?? null),
+            'tanggal' => $normalizedDate,
             'no_inv' => $isCn ? null : (trim((string) ($validated['no_inv'] ?? '')) ?: null),
             'nilai' => $this->parseAmount($rawNilai),
         ];
+        if (Schema::hasColumn('direksi_comparisons', 'tahun')) {
+            $updateData['tahun'] = $isCn
+                ? null
+                : DireksiComparison::resolveYear($normalizedDate, $request->input('tahun'));
+        }
         if (Schema::hasColumn('direksi_comparisons', 'nilai_inv')) {
             $updateData['nilai_inv'] = $isCn ? $this->parseAmount($rawNilaiInv) : 0.0;
         }
