@@ -1401,6 +1401,49 @@ class DireksiRequestController extends Controller
             $listQuery->whereYear('budget_date', (int) $year)->whereMonth('budget_date', (int) $mon);
         }
 
+        $activeSummaryRows = (clone $listQuery)->get([
+            'id',
+            'status',
+            'current_balance',
+            'grand_total',
+            'trading_cash_items',
+            'supplier_debt_items',
+            'expedition_debt_items',
+            'operational_groups',
+            'cn_items',
+            'pabrikan_items',
+        ]);
+
+        $activePendingCount = 0;
+        $activePartialCount = 0;
+        $activeApprovedCount = 0;
+        $activePendingAmount = 0.0;
+        $activeSubmittedAmount = 0.0;
+        $activeApprovedAmount = 0.0;
+
+        foreach ($activeSummaryRows as $row) {
+            $m = $row->computeMetrics();
+            $activeSubmittedAmount += $m['submitted_grand_total'];
+            $activeApprovedAmount += $m['approved_grand_total'];
+
+            if ($m['derived_status'] === 'approved') {
+                $activeApprovedCount++;
+            } elseif ($m['derived_status'] === 'partial') {
+                $activePartialCount++;
+            } else {
+                $activePendingCount++;
+                $activePendingAmount += $m['submitted_grand_total'];
+            }
+        }
+
+        $summary['active_total'] = $activeSummaryRows->count();
+        $summary['active_pending'] = $activePendingCount;
+        $summary['active_partial'] = $activePartialCount;
+        $summary['active_approved'] = $activeApprovedCount;
+        $summary['active_pending_amount'] = round($activePendingAmount, 2);
+        $summary['active_submitted_amount'] = round($activeSubmittedAmount, 2);
+        $summary['active_approved_amount'] = round($activeApprovedAmount, 2);
+
         $requests = $listQuery->paginate(15)->withQueryString();
 
         $companyNames = [];
