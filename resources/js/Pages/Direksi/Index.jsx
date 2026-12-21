@@ -65,7 +65,8 @@ export default function Index({
                 )
               : true;
 
-    const [activeTab, setActiveTab] = useState(filters.tab || 'all');
+    const defaultTab = isRiwayat ? 'recent' : 'all';
+    const [activeTab, setActiveTab] = useState(filters.tab || defaultTab);
     const [search, setSearch] = useState(filters.search || '');
     const [company, setCompany] = useState(filters.company || '');
     const [month, setMonth] = useState(filters.month || '');
@@ -73,12 +74,12 @@ export default function Index({
     const [busyId, setBusyId] = useState(null);
 
     useEffect(() => {
-        setActiveTab(filters.tab || 'all');
+        setActiveTab(filters.tab || (isRiwayat ? 'recent' : 'all'));
         setSearch(filters.search || '');
         setCompany(filters.company || '');
         setMonth(filters.month || '');
         setShowFilters(Boolean(filters.company || filters.month));
-    }, [viewMode, filters.tab, filters.search, filters.company, filters.month]);
+    }, [viewMode, isRiwayat, filters.tab, filters.search, filters.company, filters.month]);
 
     useEffect(() => {
         if (!isRiwayat) return;
@@ -130,12 +131,20 @@ export default function Index({
         navigateWithFilters({ search: '', company: '', month: '' });
     };
 
-    const tabs = [
-        { key: 'all', label: 'Semua', count: summary?.total || 0 },
-        { key: 'pending', label: 'Belum', count: summary?.pending || 0 },
-        { key: 'partial', label: 'Sebagian', count: summary?.partial || 0 },
-        { key: 'approved', label: 'Approve', count: summary?.approved || 0 },
-    ];
+    const tabs = isRiwayat
+        ? [
+              { key: 'recent', label: 'Terbaru', count: summary?.recent || 0 },
+              { key: 'all', label: 'Semua', count: summary?.total || 0 },
+              { key: 'pending', label: 'Belum', count: summary?.pending || 0 },
+              { key: 'partial', label: 'Sebagian', count: summary?.partial || 0 },
+              { key: 'approved', label: 'Approve', count: summary?.approved || 0 },
+          ]
+        : [
+              { key: 'all', label: 'Semua', count: summary?.total || 0 },
+              { key: 'pending', label: 'Belum', count: summary?.pending || 0 },
+              { key: 'partial', label: 'Sebagian', count: summary?.partial || 0 },
+              { key: 'approved', label: 'Approve', count: summary?.approved || 0 },
+          ];
 
     const pageTitle = isRiwayat ? 'Riwayat Pengajuan' : 'Pengajuan Direksi';
 
@@ -208,6 +217,8 @@ export default function Index({
                                                     aria-selected={isActive}
                                                     onClick={() => handleTabChange(tab.key)}
                                                     className={`min-h-[44px] lg:min-h-[40px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-center whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums ${
+                                                        tab.key === 'recent' ? 'col-span-2 sm:col-span-1' : ''
+                                                    } ${
                                                         isActive
                                                             ? 'bg-blue-600 text-white'
                                                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -284,7 +295,9 @@ export default function Index({
                                             onChange={(e) => {
                                                 const val = e.target.value;
                                                 setMonth(val);
-                                                navigateWithFilters({ month: val });
+                                                const nextTab = val && activeTab === 'recent' ? 'all' : activeTab;
+                                                if (nextTab !== activeTab) setActiveTab(nextTab);
+                                                navigateWithFilters({ month: val, tab: nextTab });
                                             }}
                                             aria-label="Filter bulan"
                                             className="min-h-[44px] lg:min-h-[40px] px-3 py-2 text-sm text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600"
@@ -373,6 +386,9 @@ export default function Index({
                                     <EmptyDireksiState
                                         hasActiveFilters={hasActiveFilters}
                                         onReset={handleResetFilters}
+                                        isRecentTab={activeTab === 'recent'}
+                                        totalCount={summary?.total || 0}
+                                        onShowAll={() => handleTabChange('all')}
                                     />
                                 </div>
                             )}
@@ -494,6 +510,9 @@ export default function Index({
                                                 <EmptyDireksiState
                                                     hasActiveFilters={hasActiveFilters}
                                                     onReset={handleResetFilters}
+                                                    isRecentTab={activeTab === 'recent'}
+                                                    totalCount={summary?.total || 0}
+                                                    onShowAll={() => handleTabChange('all')}
                                                 />
                                             </td>
                                         </tr>
@@ -962,13 +981,17 @@ export default function Index({
     );
 }
 
-function EmptyDireksiState({ hasActiveFilters, onReset }) {
+function EmptyDireksiState({ hasActiveFilters, onReset, isRecentTab = false, totalCount = 0, onShowAll }) {
     return (
         <div className="py-10 px-4 text-center bg-slate-50 border border-dashed border-slate-300 rounded-xl space-y-2.5">
             <p className="text-sm font-bold text-slate-900">
-                {hasActiveFilters ? 'Data tidak ditemukan' : 'Belum ada pengajuan'}
+                {hasActiveFilters
+                    ? 'Data tidak ditemukan'
+                    : isRecentTab
+                      ? 'Belum ada pengajuan dalam 1 minggu terakhir'
+                      : 'Belum ada pengajuan'}
             </p>
-            {hasActiveFilters && (
+            {hasActiveFilters ? (
                 <button
                     type="button"
                     onClick={onReset}
@@ -976,6 +999,18 @@ function EmptyDireksiState({ hasActiveFilters, onReset }) {
                 >
                     Reset Filter
                 </button>
+            ) : (
+                isRecentTab &&
+                totalCount > 0 &&
+                onShowAll && (
+                    <button
+                        type="button"
+                        onClick={onShowAll}
+                        className="min-h-[44px] px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg cursor-pointer"
+                    >
+                        Lihat Semua ({totalCount})
+                    </button>
+                )
             )}
         </div>
     );

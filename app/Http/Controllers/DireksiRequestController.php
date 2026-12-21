@@ -1296,8 +1296,13 @@ class DireksiRequestController extends Controller
             $baseQuery->where('company_name', $companyFilter);
         }
 
+        $recentCutoffStart = Carbon::today()->subWeek()->startOfDay();
+        $recentCutoffDate = $recentCutoffStart->toDateString();
+
         $summaryRows = (clone $baseQuery)->get([
             'id',
+            'budget_date',
+            'created_at',
             'status',
             'current_balance',
             'grand_total',
@@ -1309,6 +1314,7 @@ class DireksiRequestController extends Controller
             'pabrikan_items',
         ]);
 
+        $recentCount = 0;
         $pendingCount = 0;
         $partialCount = 0;
         $approvedCount = 0;
@@ -1317,6 +1323,14 @@ class DireksiRequestController extends Controller
         $approvedAmount = 0.0;
 
         foreach ($summaryRows as $row) {
+            $budgetDateStr = $row->budget_date ? Carbon::parse($row->budget_date)->toDateString() : null;
+            if (
+                ($budgetDateStr !== null && $budgetDateStr >= $recentCutoffDate)
+                || ($budgetDateStr === null && $row->created_at && $row->created_at->greaterThanOrEqualTo($recentCutoffStart))
+            ) {
+                $recentCount++;
+            }
+
             $m = $row->computeMetrics();
             $submittedAmount += $m['submitted_grand_total'];
             $approvedAmount += $m['approved_grand_total'];
@@ -1332,6 +1346,7 @@ class DireksiRequestController extends Controller
         }
 
         $summary = [
+            'recent' => $recentCount,
             'total' => $summaryRows->count(),
             'pending' => $pendingCount,
             'partial' => $partialCount,
@@ -1342,8 +1357,11 @@ class DireksiRequestController extends Controller
         ];
 
         $tab = $request->input('tab');
-        if (!in_array($tab, ['pending', 'partial', 'approved', 'all'], true)) {
-            $tab = 'all';
+        $allowedTabs = $isRiwayat
+            ? ['recent', 'all', 'pending', 'partial', 'approved']
+            : ['pending', 'partial', 'approved', 'all'];
+        if (!in_array($tab, $allowedTabs, true)) {
+            $tab = $isRiwayat ? 'recent' : 'all';
         }
 
         $listQuery = (clone $baseQuery)
@@ -1351,7 +1369,15 @@ class DireksiRequestController extends Controller
             ->latest('budget_date')
             ->latest('id');
 
-        if ($tab === 'pending') {
+        if ($tab === 'recent') {
+            $listQuery->where(function ($q) use ($recentCutoffDate, $recentCutoffStart) {
+                $q->whereDate('budget_date', '>=', $recentCutoffDate)
+                    ->orWhere(function ($sub) use ($recentCutoffStart) {
+                        $sub->whereNull('budget_date')
+                            ->where('created_at', '>=', $recentCutoffStart);
+                    });
+            });
+        } elseif ($tab === 'pending') {
             $listQuery->whereNotIn('status', ['partial', 'approved']);
         } elseif ($tab === 'partial') {
             $listQuery->where('status', 'partial');
