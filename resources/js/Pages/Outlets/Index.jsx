@@ -1,7 +1,7 @@
 import ExportDropdown from '@/Components/ExportDropdown';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm, usePage, router } from '@inertiajs/react';
-import { Store, Plus, Edit, Trash2, X, MapPin, Phone, User as UserIcon, Building, Briefcase, Search } from 'lucide-react';
+import { Store, Plus, Edit, Trash2, X, MapPin, Phone, User as UserIcon, Briefcase, Search, GitMerge, RotateCcw } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -288,7 +288,6 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
         }
     };
 
-    const types = [...new Set(outlets.map(o => o.type).filter(Boolean))].sort();
     const cities = useMemo(() => {
         if (filterProvince) {
             return (areas || [])
@@ -299,18 +298,28 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
         return [...new Set(outlets.map(o => (o.city || o.marketing_area?.name || '').trim().toUpperCase()).filter(Boolean))].sort();
     }, [outlets, areas, filterProvince]);
 
-    const filteredOutlets = outlets.filter(outlet => {
-        const outletCity = (outlet.city || outlet.marketing_area?.name || '').trim();
-        const outletProvince = resolveOutletProvince(outlet);
-        const matchSearch = outlet.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                            outletCity.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            outletProvince.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchType = filterType ? outlet.type === filterType : true;
-        const matchProvince = filterProvince ? outletProvince === filterProvince : true;
-        const matchCity = filterCity ? outletCity.toUpperCase() === filterCity : true;
-        const matchPareto = filterPareto ? !!outlet.is_pareto : true;
-        return matchSearch && matchType && matchProvince && matchCity && matchPareto;
-    });
+    const filteredOutlets = useMemo(() => {
+        const q = searchTerm.trim().toLowerCase();
+        return outlets.filter((outlet) => {
+            const outletCity = (outlet.city || outlet.marketing_area?.name || '').trim();
+            const outletProvince = resolveOutletProvince(outlet);
+            const matchSearch = !q
+                || (outlet.name || '').toLowerCase().includes(q)
+                || outletCity.toLowerCase().includes(q)
+                || outletProvince.toLowerCase().includes(q)
+                || (outlet.pic_name || '').toLowerCase().includes(q)
+                || (outlet.phone || '').toLowerCase().includes(q);
+            const matchType = !filterType
+                ? true
+                : filterType === 'LAINNYA'
+                    ? !['RS', 'DINKES', 'KLINIK', 'APOTEK'].includes(outlet.type)
+                    : outlet.type === filterType;
+            const matchProvince = filterProvince ? outletProvince === filterProvince : true;
+            const matchCity = filterCity ? outletCity.toUpperCase() === filterCity : true;
+            const matchPareto = filterPareto ? !!outlet.is_pareto : true;
+            return matchSearch && matchType && matchProvince && matchCity && matchPareto;
+        });
+    }, [outlets, searchTerm, filterType, filterProvince, filterCity, filterPareto, areaLookup]);
 
     useEffect(() => {
         setCurrentPage(1);
@@ -325,256 +334,486 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
     const totalRS = outlets.filter(o => o.type === 'RS').length;
     const totalDinkes = outlets.filter(o => o.type === 'DINKES').length;
     const totalKlinik = outlets.filter(o => o.type === 'KLINIK').length;
+    const totalApotek = outlets.filter(o => o.type === 'APOTEK').length;
+    const totalLainnya = outlets.filter(o => !['RS', 'DINKES', 'KLINIK', 'APOTEK'].includes(o.type)).length;
     const totalPareto = outlets.filter(o => o.is_pareto).length;
+
+    const hasActiveFilters = Boolean(searchTerm.trim() || filterType || filterProvince || filterCity || filterPareto);
+
+    const resetFilters = () => {
+        setSearchTerm('');
+        setFilterType('');
+        setFilterProvince('');
+        setFilterCity('');
+        setFilterPareto(false);
+    };
+
+    const getTypeBadgeClass = (type) => {
+        switch (type) {
+            case 'RS':
+                return 'bg-blue-50 text-blue-700 border-blue-200';
+            case 'DINKES':
+                return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            case 'KLINIK':
+                return 'bg-violet-50 text-violet-700 border-violet-200';
+            case 'APOTEK':
+                return 'bg-cyan-50 text-cyan-700 border-cyan-200';
+            default:
+                return 'bg-slate-100 text-slate-700 border-slate-200';
+        }
+    };
+
+    const categoryTabs = [
+        { key: 'ALL', label: 'Semua', count: totalOutlet, active: !filterType && !filterPareto, onClick: () => { setFilterType(''); setFilterPareto(false); } },
+        { key: 'RS', label: 'Rumah Sakit', count: totalRS, active: filterType === 'RS' && !filterPareto, onClick: () => { setFilterType(filterType === 'RS' ? '' : 'RS'); setFilterPareto(false); } },
+        { key: 'DINKES', label: 'Dinas Kesehatan', count: totalDinkes, active: filterType === 'DINKES' && !filterPareto, onClick: () => { setFilterType(filterType === 'DINKES' ? '' : 'DINKES'); setFilterPareto(false); } },
+        { key: 'KLINIK', label: 'Klinik', count: totalKlinik, active: filterType === 'KLINIK' && !filterPareto, onClick: () => { setFilterType(filterType === 'KLINIK' ? '' : 'KLINIK'); setFilterPareto(false); } },
+        ...(totalApotek > 0 ? [{ key: 'APOTEK', label: 'Apotek', count: totalApotek, active: filterType === 'APOTEK' && !filterPareto, onClick: () => { setFilterType(filterType === 'APOTEK' ? '' : 'APOTEK'); setFilterPareto(false); } }] : []),
+        ...(totalLainnya > 0 ? [{ key: 'LAINNYA', label: 'Lainnya', count: totalLainnya, active: filterType === 'LAINNYA' && !filterPareto, onClick: () => { setFilterType(filterType === 'LAINNYA' ? '' : 'LAINNYA'); setFilterPareto(false); } }] : []),
+        { key: 'PARETO', label: 'Pareto', count: totalPareto, active: filterPareto, isPareto: true, onClick: () => { setFilterPareto(!filterPareto); setFilterType(''); } },
+    ];
+
+    const allFilteredSelected = filteredOutlets.length > 0 && selectedIds.length === filteredOutlets.length;
 
     return (
         <AuthenticatedLayout
             user={usePage().props.auth.user}
-            header={<h2 className="font-bold text-2xl text-gray-800 leading-tight">Data Outlet</h2>}
+            header={<h2 className="font-bold text-xl sm:text-2xl text-slate-900 leading-tight">Data Outlet</h2>}
         >
             <Head title="Data Outlet" />
 
-            <div className="pb-6 pt-0 space-y-6">
-                
-                {/* Cards Statistik */}
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 mb-6">
-                    <div 
-                        onClick={() => { setFilterType(''); setFilterPareto(false); }}
-                        className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${(!filterType && !filterPareto) ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
-                    >
-                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${(!filterType && !filterPareto) ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+            <div className="pb-6 pt-0 space-y-4">
+                {/* Header & Action Bar */}
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                             <Store className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-xs text-slate-500 font-semibold truncate">Total Outlet</p>
-                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalOutlet}</h4>
+                            <h1 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                                Daftar Outlet
+                            </h1>
+                            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 tabular-nums">
+                                {hasActiveFilters
+                                    ? `Menampilkan ${filteredOutlets.length} dari ${totalOutlet} outlet`
+                                    : `${totalOutlet} outlet terdaftar`}
+                            </p>
                         </div>
                     </div>
-                    <div 
-                        onClick={() => { setFilterType(filterType === 'RS' ? '' : 'RS'); setFilterPareto(false); }}
-                        className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${filterType === 'RS' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
-                    >
-                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${filterType === 'RS' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-                            <Building className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs text-slate-500 font-semibold truncate">Rumah Sakit (RS)</p>
-                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalRS}</h4>
-                        </div>
-                    </div>
-                    <div 
-                        onClick={() => { setFilterType(filterType === 'DINKES' ? '' : 'DINKES'); setFilterPareto(false); }}
-                        className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${filterType === 'DINKES' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
-                    >
-                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${filterType === 'DINKES' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-                            <Store className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs text-slate-500 font-semibold truncate">Dinas Kesehatan</p>
-                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalDinkes}</h4>
-                        </div>
-                    </div>
-                    <div 
-                        onClick={() => { setFilterType(filterType === 'KLINIK' ? '' : 'KLINIK'); setFilterPareto(false); }}
-                        className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${filterType === 'KLINIK' ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
-                    >
-                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${filterType === 'KLINIK' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-                            <Store className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs text-slate-500 font-semibold truncate">Klinik</p>
-                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalKlinik}</h4>
-                        </div>
-                    </div>
-                    <div 
-                        onClick={() => { setFilterPareto(!filterPareto); setFilterType(''); }}
-                        className={`col-span-2 md:col-span-1 bg-white rounded-2xl p-4 sm:p-5 border shadow-sm flex items-center gap-3.5 cursor-pointer transition-all ${filterPareto ? 'border-blue-600 ring-1 ring-blue-600' : 'border-slate-200 hover:border-slate-300'}`}
-                    >
-                        <div className={`p-3 rounded-xl transition-colors shrink-0 ${filterPareto ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-                            <Store className="w-5 h-5" />
-                        </div>
-                        <div className="min-w-0">
-                            <p className="text-xs text-slate-500 font-semibold truncate">Pareto</p>
-                            <h4 className="text-2xl font-bold text-slate-900 tabular-nums">{totalPareto}</h4>
-                        </div>
+
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                        <ExportDropdown
+                            pdfRoute={route('outlets.export.pdf')}
+                            excelRoute={route('outlets.export.excel')}
+                            className="min-h-[42px] px-3.5 text-sm"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => router.get(route('outlet-mappings.index'))}
+                            className="inline-flex items-center justify-center gap-2 min-h-[42px] px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+                        >
+                            <GitMerge className="w-4 h-4 text-slate-600" />
+                            <span>Pemetaan</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={openCreateModal}
+                            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+                        >
+                            <Plus className="w-4 h-4" />
+                            <span>Tambah Outlet</span>
+                        </button>
                     </div>
                 </div>
 
-                <div className="flex flex-col 2xl:flex-row justify-between items-start 2xl:items-center gap-4 mb-8">
-                    <div className="shrink-0">
-                        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-3">
-                            <Store className="w-8 h-8 text-blue-600" />
-                            Daftar Outlet
-                        </h1>
-                        <p className="mt-2 text-sm text-gray-500 max-w-2xl">
-                            Kelola data outlet, rumah sakit, dinas kesehatan, dan klinik.
-                        </p>
-                    </div>
-                    <div className="flex flex-col md:flex-row flex-wrap items-center gap-3 w-full 2xl:w-auto justify-end">
-                        <div className="relative w-full md:w-56 shrink-0">
-                            <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                            <input
-                                type="text"
-                                className="w-full pl-9 pr-4 py-2 border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-xl shadow-sm text-sm"
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                            />
-                        </div>
-                        <div className="w-full md:w-44 shrink-0 relative z-20">
-                            <CustomSelect
-                                value={filterType}
-                                onChange={setFilterType}
-                                options={[
-                                    { value: '', label: 'Semua Jenis' },
-                                    ...types.map(t => ({ value: t, label: t }))
-                                ]}
-                            />
-                        </div>
-                        <div className="w-full md:w-48 shrink-0 relative z-20">
-                            <CustomSelect
-                                value={filterProvince}
-                                onChange={handleFilterProvinceChange}
-                                options={[
-                                    { value: '', label: 'Semua Provinsi' },
-                                    ...orderedProvinces.map(p => ({ value: p, label: p }))
-                                ]}
-                            />
-                        </div>
-                        <div className="w-full md:w-48 shrink-0 relative z-10">
-                            <CustomSelect
-                                value={filterCity}
-                                onChange={setFilterCity}
-                                options={[
-                                    { value: '', label: filterProvince ? 'Semua Kota/Kab' : 'Semua Kota' },
-                                    ...cities.map(c => ({ value: c, label: c }))
-                                ]}
-                            />
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto shrink-0">
-                            <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                                <ExportDropdown pdfRoute={route('outlets.export.pdf')} excelRoute={route('outlets.export.excel')} />
-                                <button 
-                                onClick={() => router.get(route('outlet-mappings.index'))}
-                                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-colors shadow-sm whitespace-nowrap text-sm"
-                            >
-                                <Store className="w-4 h-4" /> Pemetaan
-                            </button>
-                            {selectedIds.length > 0 && (
-                                <button 
-                                    onClick={handleBulkDelete}
-                                    className="bg-red-600 hover:bg-red-700 text-white px-4 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-colors shadow-sm whitespace-nowrap text-sm"
+                {/* Unified Filter + Data Card */}
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                    {/* Category Tabs & Filters */}
+                    <div className="p-3.5 sm:p-5 border-b border-slate-200 space-y-3.5">
+                        {/* Category Tabs */}
+                        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter jenis outlet">
+                            {categoryTabs.map((tab) => (
+                                <button
+                                    key={tab.key}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={tab.active}
+                                    onClick={tab.onClick}
+                                    className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer tabular-nums ${
+                                        tab.active
+                                            ? tab.isPareto
+                                                ? 'bg-amber-500 text-white shadow-sm'
+                                                : 'bg-blue-600 text-white shadow-sm'
+                                            : tab.isPareto
+                                                ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+                                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                    }`}
                                 >
-                                    <Trash2 className="w-4 h-4" /> Hapus ({selectedIds.length})
+                                    <span>{tab.label}</span>
+                                    <span className={`text-xs font-bold ${tab.active ? 'text-white/90' : tab.isPareto ? 'text-amber-700' : 'text-slate-500'}`}>
+                                        ({tab.count})
+                                    </span>
                                 </button>
-                            )}
-                            <button 
-                                onClick={openCreateModal}
-                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 border border-transparent rounded-xl font-semibold text-xs text-white tracking-wide hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-md hover:shadow-lg shrink-0"
-                            >
-                                <Plus className="w-4 h-4" /> Tambah
-                            </button>
+                            ))}
+                        </div>
+
+                        {/* Search + Provinsi + Kota/Kabupaten */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+                            <div className={`relative ${hasActiveFilters ? 'sm:col-span-2 lg:col-span-5' : 'sm:col-span-2 lg:col-span-6'}`}>
+                                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                    type="text"
+                                    placeholder="Cari nama outlet, kota, provinsi, atau PIC..."
+                                    aria-label="Cari outlet"
+                                    className="w-full min-h-[42px] pl-10 pr-9 py-2 border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-colors"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                                {searchTerm && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setSearchTerm('')}
+                                        aria-label="Hapus pencarian"
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                )}
                             </div>
+
+                            <div className="lg:col-span-3">
+                                <CustomSelect
+                                    value={filterProvince}
+                                    onChange={handleFilterProvinceChange}
+                                    placeholder="Semua Provinsi"
+                                    options={[
+                                        { value: '', label: 'Semua Provinsi' },
+                                        ...orderedProvinces.map((p) => ({ value: p, label: p })),
+                                    ]}
+                                />
+                            </div>
+
+                            <div className="lg:col-span-3">
+                                <CustomSelect
+                                    value={filterCity}
+                                    onChange={setFilterCity}
+                                    placeholder={filterProvince ? 'Semua Kota / Kab' : 'Semua Kota'}
+                                    options={[
+                                        { value: '', label: filterProvince ? 'Semua Kota / Kab' : 'Semua Kota' },
+                                        ...cities.map((c) => ({ value: c, label: c })),
+                                    ]}
+                                />
+                            </div>
+
+                            {hasActiveFilters && (
+                                <div className="sm:col-span-2 lg:col-span-1">
+                                    <button
+                                        type="button"
+                                        onClick={resetFilters}
+                                        title="Reset semua filter"
+                                        className="w-full inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                                    >
+                                        <RotateCcw className="w-3.5 h-3.5" />
+                                        <span className="lg:hidden">Reset Filter</span>
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     </div>
-                </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                    {filteredOutlets.length > 0 && (
-                        <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50">
-                            <div className="text-sm font-medium text-gray-500 bg-white px-4 py-2 rounded-xl border border-gray-200 shadow-sm">
-                                Total Data: <span className="text-gray-900 font-bold">{filteredOutlets.length}</span>
+                    {/* Bulk Selection Bar */}
+                    {selectedIds.length > 0 && (
+                        <div className="px-4 sm:px-5 py-2.5 bg-blue-50 border-b border-blue-200 flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs sm:text-sm font-semibold text-blue-900 tabular-nums">
+                                {selectedIds.length} outlet dipilih
+                            </span>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedIds([])}
+                                    className="px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
+                                >
+                                    Batalkan
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleBulkDelete}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                                >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    Hapus Terpilih
+                                </button>
                             </div>
-
                         </div>
                     )}
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left text-gray-500">
-                            <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b border-gray-100">
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block overflow-x-auto">
+                        <table className="w-full text-sm text-left">
+                            <thead className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
                                 <tr>
-                                    <th className="px-6 py-4 w-12 text-center">
-                                        <input type="checkbox" onChange={handleSelectAll} checked={selectedIds.length === filteredOutlets.length && filteredOutlets.length > 0} className="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
+                                    <th className="pl-5 pr-2 py-3.5 w-11 text-center">
+                                        <input
+                                            type="checkbox"
+                                            aria-label="Pilih semua outlet"
+                                            onChange={handleSelectAll}
+                                            checked={allFilteredSelected}
+                                            className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                        />
                                     </th>
-                                    <th className="px-6 py-4">Nama Outlet</th>
-                                    <th className="px-6 py-4">Jenis</th>
-                                    <th className="px-6 py-4">Kota/Kabupaten</th>
-                                    <th className="px-6 py-4">Data PIC</th>
-                                    <th className="px-6 py-4 text-center">Aksi</th>
+                                    <th className="px-4 py-3.5">Nama Outlet</th>
+                                    <th className="px-4 py-3.5 w-32">Jenis</th>
+                                    <th className="px-4 py-3.5 w-56">Wilayah</th>
+                                    <th className="px-4 py-3.5 w-56">Kontak PIC</th>
+                                    <th className="pl-4 pr-5 py-3.5 w-28 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                {currentOutlets.map((outlet) => (
-                                    <tr key={outlet.id} className="bg-white border-b border-gray-50 hover:bg-gray-50 transition-colors">
-                                        <td className="px-6 py-4 text-center">
-                                            <input type="checkbox" checked={selectedIds.includes(outlet.id)} onChange={() => handleSelectOne(outlet.id)} className="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50" />
-                                        </td>
-                                        <td className="px-6 py-4 font-semibold text-gray-900 uppercase">
-                                            <div className="flex items-center gap-2">
-                                                {outlet.name}
-                                                {outlet.is_pareto ? (
-                                                    <span className="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">Pareto</span>
-                                                ) : null}
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className="bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded">
-                                                {outlet.type}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-start gap-1.5 text-gray-700">
-                                                <MapPin className="w-4 h-4 text-gray-500 mt-0.5 shrink-0" />
-                                                <div className="leading-tight">
-                                                    <div className="font-medium text-gray-800">{outlet.city || outlet.marketing_area?.name || '-'}</div>
-                                                    {resolveOutletProvince(outlet) && (
-                                                        <div className="text-[11px] text-gray-500 mt-0.5">{resolveOutletProvince(outlet)}</div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            {outlet.pic_name ? (
-                                                <div className="flex flex-col gap-1">
-                                                    <span className="font-semibold text-gray-800 flex items-center gap-1">
-                                                        <UserIcon className="w-3 h-3 text-gray-500" /> {outlet.pic_name}
+                            <tbody className="divide-y divide-slate-100">
+                                {currentOutlets.map((outlet) => {
+                                    const prov = resolveOutletProvince(outlet);
+                                    const cityLabel = outlet.city || outlet.marketing_area?.name || '';
+                                    return (
+                                        <tr key={outlet.id} className="bg-white hover:bg-slate-50/80 transition-colors">
+                                            <td className="pl-5 pr-2 py-3.5 text-center align-middle">
+                                                <input
+                                                    type="checkbox"
+                                                    aria-label={`Pilih ${outlet.name}`}
+                                                    checked={selectedIds.includes(outlet.id)}
+                                                    onChange={() => handleSelectOne(outlet.id)}
+                                                    className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                                />
+                                            </td>
+                                            <td className="px-4 py-3.5 align-middle">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="font-semibold text-slate-900 uppercase leading-snug">
+                                                        {outlet.name}
                                                     </span>
-                                                    {outlet.pic_position && (
-                                                        <span className="text-xs text-gray-500 flex items-center gap-1">
-                                                            <Briefcase className="w-3 h-3 text-gray-500" /> {outlet.pic_position}
+                                                    {outlet.is_pareto ? (
+                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold uppercase tracking-wide">
+                                                            Pareto
                                                         </span>
-                                                    )}
-                                                    {outlet.phone && (
-                                                        <span className="text-xs text-blue-600 flex items-center gap-1 mt-1">
-                                                            <Phone className="w-3 h-3" /> {outlet.phone}
-                                                        </span>
-                                                    )}
+                                                    ) : null}
                                                 </div>
-                                            ) : (
-                                                <span className="text-xs text-gray-500 italic">Tidak ada data PIC</span>
-                                            )}
-                                        </td>
-                                        <td className="px-6 py-4 text-center">
-                                            <div className="flex justify-center gap-2">
-                                                <button onClick={() => openEditModal(outlet)} className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit Outlet"><Edit className="w-4 h-4" /></button>
-                                                <button onClick={() => handleDelete(outlet.id)} className="p-2 text-gray-500 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" title="Hapus Outlet"><Trash2 className="w-4 h-4" /></button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                                {filteredOutlets.length === 0 && (
-                                    <tr>
-                                        <td colSpan="6" className="px-6 py-8 text-center text-gray-500 font-medium">Belum ada data outlet.</td>
-                                    </tr>
-                                )}
+                                            </td>
+                                            <td className="px-4 py-3.5 align-middle">
+                                                {outlet.type ? (
+                                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-lg border text-xs font-semibold ${getTypeBadgeClass(outlet.type)}`}>
+                                                        {outlet.type}
+                                                    </span>
+                                                ) : (
+                                                    <span className="text-slate-400 text-xs">-</span>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3.5 align-middle">
+                                                {cityLabel ? (
+                                                    <div className="flex items-start gap-1.5">
+                                                        <MapPin className="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" />
+                                                        <div className="leading-tight min-w-0">
+                                                            <div className="font-medium text-slate-800 text-xs sm:text-sm truncate">
+                                                                {cityLabel}
+                                                            </div>
+                                                            {prov && (
+                                                                <div className="text-[11px] text-slate-500 mt-0.5 truncate">
+                                                                    {prov}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-slate-400 text-xs">-</span>
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3.5 align-middle">
+                                                {outlet.pic_name || outlet.phone ? (
+                                                    <div className="space-y-0.5 text-xs">
+                                                        {outlet.pic_name && (
+                                                            <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+                                                                <UserIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                                <span className="truncate">{outlet.pic_name}</span>
+                                                            </div>
+                                                        )}
+                                                        {outlet.pic_position && (
+                                                            <div className="text-slate-500 flex items-center gap-1.5">
+                                                                <Briefcase className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                                <span className="truncate">{outlet.pic_position}</span>
+                                                            </div>
+                                                        )}
+                                                        {outlet.phone && (
+                                                            <div className="text-blue-600 font-medium flex items-center gap-1.5">
+                                                                <Phone className="w-3.5 h-3.5 shrink-0" />
+                                                                <span className="tabular-nums">{outlet.phone}</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-slate-400 text-xs">-</span>
+                                                )}
+                                            </td>
+                                            <td className="pl-4 pr-5 py-3.5 text-right align-middle">
+                                                <div className="inline-flex items-center justify-end gap-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openEditModal(outlet)}
+                                                        aria-label={`Edit ${outlet.name}`}
+                                                        title="Edit Outlet"
+                                                        className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                                                    >
+                                                        <Edit className="w-4 h-4" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDelete(outlet.id)}
+                                                        aria-label={`Hapus ${outlet.name}`}
+                                                        title="Hapus Outlet"
+                                                        className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
+
+                    {/* Mobile Stacked List (Zero Horizontal Scroll) */}
+                    <div className="md:hidden divide-y divide-slate-100">
+                        {currentOutlets.length > 0 && (
+                            <div className="px-4 py-2.5 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
+                                <label className="inline-flex items-center gap-2 font-semibold cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        onChange={handleSelectAll}
+                                        checked={allFilteredSelected}
+                                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4"
+                                    />
+                                    Pilih semua ({filteredOutlets.length})
+                                </label>
+                                <span className="tabular-nums text-slate-500">
+                                    Hal. {currentPage}
+                                </span>
+                            </div>
+                        )}
+                        {currentOutlets.map((outlet) => {
+                            const prov = resolveOutletProvince(outlet);
+                            const cityLabel = outlet.city || outlet.marketing_area?.name || '';
+                            return (
+                                <div key={outlet.id} className="p-4 space-y-2.5 bg-white">
+                                    <div className="flex items-start gap-3">
+                                        <input
+                                            type="checkbox"
+                                            aria-label={`Pilih ${outlet.name}`}
+                                            checked={selectedIds.includes(outlet.id)}
+                                            onChange={() => handleSelectOne(outlet.id)}
+                                            className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4 shrink-0"
+                                        />
+                                        <div className="min-w-0 flex-1 space-y-1.5">
+                                            <div className="font-bold text-sm text-slate-900 uppercase leading-snug break-words">
+                                                {outlet.name}
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                {outlet.type && (
+                                                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold ${getTypeBadgeClass(outlet.type)}`}>
+                                                        {outlet.type}
+                                                    </span>
+                                                )}
+                                                {outlet.is_pareto ? (
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold uppercase">
+                                                        Pareto
+                                                    </span>
+                                                ) : null}
+                                            </div>
+                                            {cityLabel && (
+                                                <div className="flex items-start gap-1.5 text-xs text-slate-600 pt-0.5">
+                                                    <MapPin className="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" />
+                                                    <span className="leading-snug">
+                                                        <span className="font-medium text-slate-800">{cityLabel}</span>
+                                                        {prov ? ` - ${prov}` : ''}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            {(outlet.pic_name || outlet.phone) && (
+                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 pt-0.5">
+                                                    {outlet.pic_name && (
+                                                        <span className="inline-flex items-center gap-1 font-medium text-slate-700">
+                                                            <UserIcon className="w-3.5 h-3.5 text-slate-400" />
+                                                            {outlet.pic_name}
+                                                            {outlet.pic_position ? ` (${outlet.pic_position})` : ''}
+                                                        </span>
+                                                    )}
+                                                    {outlet.phone && (
+                                                        <span className="inline-flex items-center gap-1 text-blue-600 font-medium tabular-nums">
+                                                            <Phone className="w-3.5 h-3.5" />
+                                                            {outlet.phone}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2 pt-1 pl-7">
+                                        <button
+                                            type="button"
+                                            onClick={() => openEditModal(outlet)}
+                                            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+                                        >
+                                            <Edit className="w-3.5 h-3.5" />
+                                            Edit
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDelete(outlet.id)}
+                                            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition-colors cursor-pointer"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                            Hapus
+                                        </button>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Empty State */}
+                    {filteredOutlets.length === 0 && (
+                        <div className="px-6 py-12 text-center space-y-3">
+                            <p className="text-sm font-semibold text-slate-700">
+                                {hasActiveFilters
+                                    ? 'Tidak ada outlet yang cocok dengan pencarian atau filter.'
+                                    : 'Belum ada data outlet.'}
+                            </p>
+                            {hasActiveFilters ? (
+                                <button
+                                    type="button"
+                                    onClick={resetFilters}
+                                    className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                                >
+                                    <RotateCcw className="w-4 h-4" />
+                                    Reset Filter
+                                </button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={openCreateModal}
+                                    className="inline-flex items-center justify-center gap-2 min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                                >
+                                    <Plus className="w-4 h-4" />
+                                    Tambah Outlet
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    {/* Pagination */}
                     {filteredOutlets.length > 0 && (
-                        <div className="mt-4 border-t border-gray-100 p-4">
-                            <ClientPagination 
-                                total={filteredOutlets.length} 
-                                itemsPerPage={itemsPerPage} 
-                                currentPage={currentPage} 
-                                onPageChange={setCurrentPage} 
+                        <div className="border-t border-slate-100 px-4 sm:px-5 py-3.5 bg-slate-50/50">
+                            <ClientPagination
+                                total={filteredOutlets.length}
+                                itemsPerPage={itemsPerPage}
+                                currentPage={currentPage}
+                                onPageChange={setCurrentPage}
                             />
                         </div>
                     )}
