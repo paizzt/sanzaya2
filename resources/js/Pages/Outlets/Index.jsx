@@ -4,11 +4,10 @@ import { Head, useForm, usePage, router } from '@inertiajs/react';
 import { Store, Plus, Edit, Trash2, X, MapPin, Phone, User as UserIcon, Building, Briefcase, Search } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
-import PrimaryButton from '@/Components/PrimaryButton';
-import SecondaryButton from '@/Components/SecondaryButton';
 import CustomSelect from '@/Components/CustomSelect';
 import ClientPagination from '@/Components/ClientPagination';
 import useEscapeKey from '@/Hooks/useEscapeKey';
@@ -26,8 +25,18 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
     const [filterCity, setFilterCity] = useState('');
     const [filterPareto, setFilterPareto] = useState(false);
     const [selectedProvince, setSelectedProvince] = useState('');
+    const [clientErrors, setClientErrors] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 50;
+
+    useEffect(() => {
+        if (!isModalOpen) return;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = prevOverflow;
+        };
+    }, [isModalOpen]);
 
     const areaLookup = useMemo(() => {
         const byId = new Map();
@@ -157,7 +166,7 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
         });
     };
 
-    const { data, setData, post, put, delete: destroy, processing, errors, reset } = useForm({
+    const { data, setData, post, put, delete: destroy, processing, errors, reset, clearErrors } = useForm({
         name: '',
         type: '',
         marketing_area_id: '',
@@ -172,6 +181,7 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
         if (flash?.success) {
             Swal.fire({ title: 'Berhasil!', text: flash.success, icon: 'success', customClass: { popup: 'rounded-2xl' } });
             setIsModalOpen(false);
+            setClientErrors({});
             reset();
         }
         if (flash?.error) {
@@ -183,6 +193,8 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
         setIsEditMode(false);
         setEditingOutlet(null);
         setSelectedProvince('');
+        setClientErrors({});
+        clearErrors();
         reset();
         setIsModalOpen(true);
     };
@@ -193,6 +205,8 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
         const resolvedArea = resolveOutletArea(outlet);
         const resolvedProv = resolvedArea?.province || outlet.marketing_area?.province || '';
         setSelectedProvince(resolvedProv);
+        setClientErrors({});
+        clearErrors();
         setData({
             name: (outlet.name || '').toUpperCase(),
             type: outlet.type || '',
@@ -208,6 +222,7 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
 
     const handleModalProvinceChange = (province) => {
         setSelectedProvince(province);
+        setClientErrors((prev) => ({ ...prev, province: undefined, marketing_area_id: undefined }));
         if (!province) {
             setData('marketing_area_id', '');
             return;
@@ -248,6 +263,24 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
 
     const submitForm = (e) => {
         e.preventDefault();
+        const nextErrors = {};
+        if (!String(data.name || '').trim()) {
+            nextErrors.name = 'Nama outlet wajib diisi.';
+        }
+        if (!data.type) {
+            nextErrors.type = 'Jenis outlet wajib dipilih.';
+        }
+        if (!selectedProvince) {
+            nextErrors.province = 'Provinsi wajib dipilih terlebih dahulu.';
+        }
+        if (!data.marketing_area_id) {
+            nextErrors.marketing_area_id = 'Kota / Kabupaten wajib dipilih.';
+        }
+        if (Object.keys(nextErrors).length > 0) {
+            setClientErrors(nextErrors);
+            return;
+        }
+        setClientErrors({});
         if (isEditMode) {
             put(route('outlets.update', editingOutlet.id), { preserveScroll: true });
         } else {
@@ -548,164 +581,254 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
                 </div>
 
                 {/* MODAL FORM */}
-                {isModalOpen && (
-                    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm animate-backdrop-enter">
-                        <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl animate-modal-enter">
-                            <div className="flex justify-between items-center p-6 border-b border-gray-100">
-                                <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                                    {isEditMode ? <Edit className="w-5 h-5 text-blue-600"/> : <Plus className="w-5 h-5 text-blue-600 mr-2"/>}
-                                    {isEditMode ? 'Edit Outlet' : 'Tambah Outlet Baru'}
-                                </h3>
-                                <button type="button" onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-600 bg-gray-50 hover:bg-gray-100 p-2 rounded-full transition-colors"><X className="w-5 h-5" /></button>
+                {isModalOpen && typeof document !== 'undefined' && createPortal(
+                    <div
+                        className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-gray-900/40 backdrop-blur-sm p-0 sm:p-4 animate-backdrop-enter"
+                        onClick={(e) => {
+                            if (e.target === e.currentTarget) setIsModalOpen(false);
+                        }}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={isEditMode ? 'Edit Outlet' : 'Tambah Outlet Baru'}
+                    >
+                        <div
+                            className="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[92dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden animate-modal-enter"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            {/* Sticky Header */}
+                            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-white border-b border-gray-200 shrink-0">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                        {isEditMode ? <Edit className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                                    </div>
+                                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
+                                        {isEditMode ? 'Edit Outlet' : 'Tambah Outlet Baru'}
+                                    </h3>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsModalOpen(false)}
+                                    aria-label="Tutup form"
+                                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-gray-500 hover:text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors shrink-0 cursor-pointer"
+                                >
+                                    <X className="w-5 h-5" />
+                                </button>
                             </div>
 
-                            <form onSubmit={submitForm} className="p-6">
-                                <div className="space-y-6">
-                                    {/* Data Utama */}
+                            <form onSubmit={submitForm} className="flex flex-col flex-1 min-h-0">
+                                {/* Scrollable Body */}
+                                <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-6 custom-scrollbar">
+                                    {/* Informasi Utama */}
                                     <div className="space-y-4">
-                                        <h4 className="font-semibold text-gray-700 border-b pb-2 flex items-center gap-2"><Store className="w-4 h-4"/> Informasi Utama</h4>
-                                        
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <h4 className="text-sm font-semibold text-gray-800 border-b border-gray-100 pb-2 flex items-center gap-2">
+                                            <Store className="w-4 h-4 text-blue-600" />
+                                            Informasi Utama
+                                        </h4>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div>
                                                 <InputLabel value="Nama Outlet *" />
                                                 <TextInput
-                                                    className="mt-1 block w-full uppercase"
+                                                    className="mt-1 block w-full text-sm min-h-[42px] uppercase"
+                                                    placeholder="Contoh: RSUD DAYA MAKASSAR"
                                                     value={data.name}
-                                                    onChange={e => setData('name', e.target.value.toUpperCase())}
+                                                    onChange={(e) => {
+                                                        setData('name', e.target.value.toUpperCase());
+                                                        if (clientErrors.name) setClientErrors((prev) => ({ ...prev, name: undefined }));
+                                                    }}
                                                     required
                                                 />
-                                                <InputError message={errors.name} className="mt-1" />
+                                                <InputError message={clientErrors.name || errors.name} className="mt-1" />
                                             </div>
+
                                             <div>
                                                 <InputLabel value="Jenis Outlet *" />
-                                                <CustomSelect 
-                                                    value={data.type} 
-                                                    onChange={value => setData('type', value)} 
-                                                    options={[
-                                                        { value: '', label: '-- Pilih Jenis --' },
-                                                        { value: 'RS', label: 'Rumah Sakit (RS)' },
-                                                        { value: 'DINKES', label: 'Dinas Kesehatan (DINKES)' },
-                                                        { value: 'KLINIK', label: 'Klinik' },
-                                                        { value: 'APOTEK', label: 'Apotek' },
-                                                        { value: 'LAINNYA', label: 'Lainnya' }
-                                                    ]}
-                                                />
-                                                <InputError message={errors.type} className="mt-1" />
+                                                <div className="mt-1">
+                                                    <CustomSelect
+                                                        value={data.type}
+                                                        onChange={(value) => {
+                                                            setData('type', value);
+                                                            if (clientErrors.type) setClientErrors((prev) => ({ ...prev, type: undefined }));
+                                                        }}
+                                                        placeholder="-- Pilih Jenis --"
+                                                        options={[
+                                                            { value: '', label: '-- Pilih Jenis --' },
+                                                            { value: 'RS', label: 'Rumah Sakit (RS)' },
+                                                            { value: 'DINKES', label: 'Dinas Kesehatan (DINKES)' },
+                                                            { value: 'KLINIK', label: 'Klinik' },
+                                                            { value: 'APOTEK', label: 'Apotek' },
+                                                            { value: 'LAINNYA', label: 'Lainnya' },
+                                                        ]}
+                                                    />
+                                                </div>
+                                                <InputError message={clientErrors.type || errors.type} className="mt-1" />
                                             </div>
+
                                             <div>
                                                 <InputLabel value="Provinsi *" />
-                                                <div className="relative mt-1">
+                                                <div className="mt-1">
                                                     <CustomSelect
                                                         value={selectedProvince}
                                                         onChange={handleModalProvinceChange}
                                                         placeholder="-- Pilih Provinsi --"
                                                         options={[
                                                             { value: '', label: '-- Pilih Provinsi --' },
-                                                            ...orderedProvinces.map((prov) => ({ value: prov, label: prov }))
+                                                            ...orderedProvinces.map((prov) => ({ value: prov, label: prov })),
                                                         ]}
                                                         icon={MapPin}
                                                     />
                                                 </div>
+                                                <InputError message={clientErrors.province} className="mt-1" />
                                             </div>
+
                                             <div>
                                                 <InputLabel value="Kota / Kabupaten *" />
-                                                <div className="relative mt-1">
+                                                <div className="mt-1">
                                                     <CustomSelect
                                                         value={data.marketing_area_id}
-                                                        onChange={value => setData('marketing_area_id', value)}
+                                                        onChange={(value) => {
+                                                            setData('marketing_area_id', value);
+                                                            if (clientErrors.marketing_area_id) {
+                                                                setClientErrors((prev) => ({ ...prev, marketing_area_id: undefined }));
+                                                            }
+                                                        }}
                                                         disabled={!selectedProvince}
                                                         placeholder={selectedProvince ? '-- Pilih Kota/Kabupaten --' : 'Pilih provinsi terlebih dahulu'}
                                                         options={
                                                             selectedProvince
                                                                 ? [
                                                                     { value: '', label: '-- Pilih Kota/Kabupaten --' },
-                                                                    ...modalAreaOptions.map(area => ({ value: area.id, label: String(area.name).toUpperCase() }))
+                                                                    ...modalAreaOptions.map((area) => ({
+                                                                        value: area.id,
+                                                                        label: String(area.name).toUpperCase(),
+                                                                    })),
                                                                 ]
                                                                 : [{ value: '', label: 'Pilih provinsi terlebih dahulu' }]
                                                         }
                                                         icon={MapPin}
                                                     />
                                                 </div>
-                                                <InputError message={errors.marketing_area_id} className="mt-1" />
+                                                <InputError message={clientErrors.marketing_area_id || errors.marketing_area_id} className="mt-1" />
                                             </div>
                                         </div>
                                     </div>
 
                                     {/* Data PIC */}
                                     <div className="space-y-4">
-                                        <h4 className="font-semibold text-gray-700 border-b pb-2 flex items-center gap-2"><UserIcon className="w-4 h-4"/> Data PIC (Opsional)</h4>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                            <div className="md:col-span-2">
+                                        <h4 className="text-sm font-semibold text-gray-800 border-b border-gray-100 pb-2 flex items-center gap-2">
+                                            <UserIcon className="w-4 h-4 text-blue-600" />
+                                            Data PIC (Opsional)
+                                        </h4>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <div className="sm:col-span-2">
                                                 <InputLabel value="Nama PIC" />
-                                                <TextInput className="mt-1 block w-full" value={data.pic_name} onChange={e => setData('pic_name', e.target.value)} />
+                                                <TextInput
+                                                    className="mt-1 block w-full text-sm min-h-[42px]"
+                                                    placeholder="Nama lengkap PIC"
+                                                    value={data.pic_name}
+                                                    onChange={(e) => setData('pic_name', e.target.value)}
+                                                />
                                                 <InputError message={errors.pic_name} className="mt-1" />
                                             </div>
                                             <div>
                                                 <InputLabel value="Jabatan PIC" />
-                                                <TextInput className="mt-1 block w-full" value={data.pic_position} onChange={e => setData('pic_position', e.target.value)} />
+                                                <TextInput
+                                                    className="mt-1 block w-full text-sm min-h-[42px]"
+                                                    placeholder="Contoh: Kepala Farmasi"
+                                                    value={data.pic_position}
+                                                    onChange={(e) => setData('pic_position', e.target.value)}
+                                                />
                                                 <InputError message={errors.pic_position} className="mt-1" />
                                             </div>
                                             <div>
                                                 <InputLabel value="No. HP / WhatsApp" />
-                                                <TextInput className="mt-1 block w-full" value={data.phone} onChange={e => setData('phone', e.target.value)} />
+                                                <TextInput
+                                                    className="mt-1 block w-full text-sm min-h-[42px]"
+                                                    placeholder="Contoh: 0812xxxxxxxx"
+                                                    value={data.phone}
+                                                    onChange={(e) => setData('phone', e.target.value)}
+                                                />
                                                 <InputError message={errors.phone} className="mt-1" />
                                             </div>
                                         </div>
                                     </div>
 
-                                </div>
-
                                     {/* Pareto Checkbox */}
-                                    <div className="space-y-4">
-                                        <div className="flex items-center gap-2 p-4 bg-gray-50 rounded-xl border border-amber-400">
-                                            <input 
-                                                type="checkbox" 
+                                    <div>
+                                        <label
+                                            htmlFor="is_pareto"
+                                            className="flex items-center gap-3 p-3.5 min-h-[48px] bg-amber-50/70 hover:bg-amber-50 rounded-xl border border-amber-300 cursor-pointer select-none transition-colors"
+                                        >
+                                            <input
+                                                type="checkbox"
                                                 id="is_pareto"
-                                                className="rounded border-gray-300 text-amber-600 focus:ring-amber-500 w-5 h-5 cursor-pointer"
+                                                className="rounded border-amber-400 text-amber-600 focus:ring-amber-500 w-5 h-5 cursor-pointer shrink-0"
                                                 checked={data.is_pareto}
                                                 onChange={(e) => setData('is_pareto', e.target.checked)}
                                             />
-                                            <label htmlFor="is_pareto" className="text-sm font-bold text-amber-800 cursor-pointer select-none">
+                                            <span className="text-sm font-semibold text-amber-900">
                                                 Tandai sebagai Outlet Pareto
-                                            </label>
+                                            </span>
+                                        </label>
+                                    </div>
+
+                                    {/* Data Pemetaan Nama */}
+                                    {isEditMode && editingOutlet?.mappings?.length > 0 && (
+                                        <div className="pt-4 border-t border-gray-100">
+                                            <h4 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                                                <Store className="w-4 h-4 text-blue-600" />
+                                                Daftar Typo yang Dipetakan ke Outlet ini
+                                            </h4>
+                                            <div className="flex flex-wrap gap-2">
+                                                {editingOutlet.mappings.map((m) => (
+                                                    <span
+                                                        key={m.id}
+                                                        className="inline-flex items-center gap-1.5 bg-emerald-600 text-white border border-emerald-700 pl-3 pr-1.5 py-1 rounded-lg text-xs sm:text-sm font-medium"
+                                                    >
+                                                        {m.raw_name}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteMapping(m.id, m.raw_name)}
+                                                            aria-label={`Hapus pemetaan ${m.raw_name}`}
+                                                            className="p-1 hover:bg-emerald-700 rounded text-white/90 hover:text-white transition-colors cursor-pointer"
+                                                        >
+                                                            <X className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    </span>
+                                                ))}
+                                            </div>
                                         </div>
-                                    </div>
-
-
-
-                                {/* Data Pemetaan Nama */}
-                                {isEditMode && editingOutlet?.mappings?.length > 0 && (
-                                    <div className="mt-6 pt-6 border-t border-gray-100">
-                                        <h4 className="font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                                            <Store className="w-4 h-4" /> Daftar Typo yang Dipetakan ke Outlet ini:
-                                        </h4>
-                                        <div className="flex flex-wrap gap-2">
-                                            {editingOutlet.mappings.map(m => (
-                                                <span key={m.id} className="inline-flex items-center gap-1 bg-emerald-600 text-white border border-emerald-700 pl-3 pr-1 py-1 rounded-lg text-sm font-medium">
-                                                    {m.raw_name}
-                                                    <button type="button" onClick={() => handleDeleteMapping(m.id, m.raw_name)} className="p-0.5 hover:bg-emerald-200 rounded text-emerald-600 hover:text-emerald-800 transition-colors">
-                                                        <X className="w-3 h-3" />
-                                                    </button>
-                                                </span>
-                                            ))}
+                                    )}
+                                    {isEditMode && (!editingOutlet?.mappings || editingOutlet.mappings.length === 0) && (
+                                        <div className="pt-4 border-t border-gray-100">
+                                            <p className="text-xs sm:text-sm text-gray-500">
+                                                Belum ada nama typo yang dipetakan ke outlet ini.
+                                            </p>
                                         </div>
-                                    </div>
-                                )}
-                                {isEditMode && (!editingOutlet?.mappings || editingOutlet.mappings.length === 0) && (
-                                    <div className="mt-6 pt-6 border-t border-gray-100">
-                                        <p className="text-sm text-gray-500 italic">Belum ada nama typo yang dipetakan ke outlet ini.</p>
-                                    </div>
-                                )}
+                                    )}
+                                </div>
 
-                                <div className="mt-8 flex justify-end gap-3 pt-6 border-t border-gray-100">
-                                    <SecondaryButton type="button" onClick={() => setIsModalOpen(false)} className="rounded-xl px-6 py-3">Batal</SecondaryButton>
-                                    <PrimaryButton disabled={processing} >
+                                {/* Sticky Footer */}
+                                <div className="px-4 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsModalOpen(false)}
+                                        className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition-colors cursor-pointer"
+                                    >
+                                        Batal
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl border border-transparent bg-blue-600 text-sm font-semibold text-white hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                                    >
                                         {processing ? 'Menyimpan...' : 'Simpan'}
-                                    </PrimaryButton>
+                                    </button>
                                 </div>
                             </form>
                         </div>
-                    </div>
+                    </div>,
+                    document.body
                 )}
             </div>
         </AuthenticatedLayout>

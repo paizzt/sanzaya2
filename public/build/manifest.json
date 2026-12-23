@@ -563,7 +563,7 @@
     ]
   },
   "resources/js/Pages/Outlets/Index.jsx": {
-    "file": "assets/Index-BF9Rv-Ou.js",
+    "file": "assets/Index-CawERIwW.js",
     "name": "Index",
     "src": "resources/js/Pages/Outlets/Index.jsx",
     "isDynamicEntry": true,
@@ -574,8 +574,6 @@
       "_InputLabel-DRhzDsHi.js",
       "_TextInput-Ciuz7ftf.js",
       "_InputError-DtdUTAqZ.js",
-      "_PrimaryButton-A5Sf7_fw.js",
-      "_SecondaryButton-CThUnsSb.js",
       "_CustomSelect-WOK0KAOp.js",
       "_ClientPagination-FzH9Ck6C.js",
       "_useEscapeKey-DlWKt9mZ.js",
@@ -1067,7 +1065,7 @@
     ]
   },
   "resources/js/Pages/Sops/Index.jsx": {
-    "file": "assets/Index-CeVhZfyu.js",
+    "file": "assets/Index-CvR9n9oP.js",
     "name": "Index",
     "src": "resources/js/Pages/Sops/Index.jsx",
     "isDynamicEntry": true,
@@ -1088,7 +1086,7 @@
     ]
   },
   "resources/js/Pages/Sops/Show.jsx": {
-    "file": "assets/Show-BQ6dg6dp.js",
+    "file": "assets/Show-DCuf-2Yk.js",
     "name": "Show",
     "src": "resources/js/Pages/Sops/Show.jsx",
     "isDynamicEntry": true,
@@ -1298,7 +1296,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-psaHE6hk.js",
+    "file": "assets/app-W--H5nEh.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -1374,7 +1372,7 @@
       "resources/js/Pages/Welcome.jsx"
     ],
     "css": [
-      "assets/app-BuiafP5W.css"
+      "assets/app-DHiRIHQ_.css"
     ]
   },
   "resources/js/assets/logo.png": {
