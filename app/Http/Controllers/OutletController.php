@@ -15,6 +15,8 @@ class OutletController extends Controller
 {
     public function index(Request $request)
     {
+        MarketingArea::ensureCatalog();
+
         $query = Outlet::with(['marketingArea', 'mappings'])
             ->where(function($q) {
                 $q->whereNull('is_pending')->orWhere('is_pending', false);
@@ -34,7 +36,13 @@ class OutletController extends Controller
         }
 
         $outlets = $query->get();
-        $areas = MarketingArea::orderBy('name')->get();
+        $areas = MarketingArea::orderBy('name')->get()->map(function ($area) {
+            return [
+                'id' => $area->id,
+                'name' => $area->name,
+                'province' => $area->province ?: (MarketingArea::resolveProvinceForName($area->name) ?? 'LAINNYA'),
+            ];
+        })->values();
         
         $types = Outlet::whereNotNull('type')->where('type', '!=', '')->select('type')->distinct()->orderBy('type')->pluck('type');
         $cities = Outlet::whereNotNull('city')->where('city', '!=', '')->select('city')->distinct()->orderBy('city')->pluck('city');
@@ -42,6 +50,7 @@ class OutletController extends Controller
         return Inertia::render('Outlets/Index', [
             'outlets' => $outlets,
             'areas' => $areas,
+            'areaProvinces' => array_keys(MarketingArea::PROVINCE_AREAS),
             'types' => $types,
             'cities' => $cities,
             'filters' => $request->only(['type', 'city', 'search']),
@@ -59,7 +68,15 @@ class OutletController extends Controller
             'phone' => 'nullable|string|max:255',
             'coordinates' => 'nullable|string|max:255',
             'is_pareto' => 'nullable|boolean',
+        ], [
+            'name.required' => 'Nama outlet wajib diisi.',
+            'type.required' => 'Jenis outlet wajib dipilih.',
+            'marketing_area_id.required' => 'Provinsi dan Kota/Kabupaten wajib dipilih.',
         ]);
+
+        $validated['name'] = mb_strtoupper(preg_replace('/\s+/', ' ', trim($validated['name'])));
+        $area = MarketingArea::find($validated['marketing_area_id']);
+        $validated['city'] = $area ? mb_strtoupper(trim($area->name)) : null;
 
         Outlet::create($validated);
 
@@ -77,7 +94,15 @@ class OutletController extends Controller
             'phone' => 'nullable|string|max:255',
             'coordinates' => 'nullable|string|max:255',
             'is_pareto' => 'nullable|boolean',
+        ], [
+            'name.required' => 'Nama outlet wajib diisi.',
+            'type.required' => 'Jenis outlet wajib dipilih.',
+            'marketing_area_id.required' => 'Provinsi dan Kota/Kabupaten wajib dipilih.',
         ]);
+
+        $validated['name'] = mb_strtoupper(preg_replace('/\s+/', ' ', trim($validated['name'])));
+        $area = MarketingArea::find($validated['marketing_area_id']);
+        $validated['city'] = $area ? mb_strtoupper(trim($area->name)) : $outlet->city;
 
         $outlet->update($validated);
 
@@ -104,7 +129,7 @@ class OutletController extends Controller
 
     public function exportPdf()
     {
-        $items = \App\Models\Outlet::orderBy('id', 'desc')->get();
+        $items = \App\Models\Outlet::with('marketingArea')->orderBy('id', 'desc')->get();
         if ($items->isEmpty()) {
             $headings = [];
             $rows = collect([]);
@@ -116,7 +141,11 @@ class OutletController extends Controller
             $rows = $items->map(function($item, $key) use ($allowed) {
                 $row = [$key + 1];
                 foreach ($allowed as $col) {
-                    $row[] = $item->$col;
+                    if ($col === 'city') {
+                        $row[] = $item->city ?: ($item->marketingArea->name ?? '');
+                    } else {
+                        $row[] = $item->$col;
+                    }
                 }
                 return $row;
             });
@@ -128,7 +157,7 @@ class OutletController extends Controller
 
     public function exportExcel()
     {
-        $items = \App\Models\Outlet::orderBy('id', 'desc')->get();
+        $items = \App\Models\Outlet::with('marketingArea')->orderBy('id', 'desc')->get();
         if ($items->isEmpty()) {
             $headings = [];
             $rows = collect([]);
@@ -140,7 +169,11 @@ class OutletController extends Controller
             $rows = $items->map(function($item, $key) use ($allowed) {
                 $row = [$key + 1];
                 foreach ($allowed as $col) {
-                    $row[] = $item->$col;
+                    if ($col === 'city') {
+                        $row[] = $item->city ?: ($item->marketingArea->name ?? '');
+                    } else {
+                        $row[] = $item->$col;
+                    }
                 }
                 return $row;
             });

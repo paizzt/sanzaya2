@@ -3,7 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm, usePage, router } from '@inertiajs/react';
 import { Store, Plus, Edit, Trash2, X, MapPin, Phone, User as UserIcon, Building, Briefcase, Search } from 'lucide-react';
 import Swal from 'sweetalert2';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
@@ -13,7 +13,7 @@ import CustomSelect from '@/Components/CustomSelect';
 import ClientPagination from '@/Components/ClientPagination';
 import useEscapeKey from '@/Hooks/useEscapeKey';
 
-export default function Index({ outlets, areas }) {
+export default function Index({ outlets, areas = [], areaProvinces = [] }) {
     const { flash } = usePage().props;
     const [isModalOpen, setIsModalOpen] = useState(false);
     useEscapeKey(isModalOpen, () => setIsModalOpen(false));
@@ -22,10 +22,64 @@ export default function Index({ outlets, areas }) {
     const [selectedIds, setSelectedIds] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState('');
+    const [filterProvince, setFilterProvince] = useState('');
     const [filterCity, setFilterCity] = useState('');
     const [filterPareto, setFilterPareto] = useState(false);
+    const [selectedProvince, setSelectedProvince] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 50;
+
+    const areaLookup = useMemo(() => {
+        const byId = new Map();
+        const byName = new Map();
+        (areas || []).forEach((area) => {
+            byId.set(String(area.id), area);
+            if (area.name) {
+                byName.set(String(area.name).trim().toUpperCase(), area);
+            }
+        });
+        return { byId, byName };
+    }, [areas]);
+
+    const orderedProvinces = useMemo(() => {
+        const set = new Set(areaProvinces || []);
+        (areas || []).forEach((area) => {
+            if (area.province && area.province !== 'LAINNYA') {
+                set.add(area.province);
+            }
+        });
+        const list = Array.from(set);
+        if ((areas || []).some((area) => area.province === 'LAINNYA')) {
+            list.push('LAINNYA');
+        }
+        return list;
+    }, [areas, areaProvinces]);
+
+    const resolveOutletArea = (outlet) => {
+        if (!outlet) return null;
+        if (outlet.marketing_area_id && areaLookup.byId.has(String(outlet.marketing_area_id))) {
+            return areaLookup.byId.get(String(outlet.marketing_area_id));
+        }
+        const cityKey = String(outlet.city || outlet.marketing_area?.name || '').trim().toUpperCase();
+        if (cityKey && areaLookup.byName.has(cityKey)) {
+            return areaLookup.byName.get(cityKey);
+        }
+        return null;
+    };
+
+    const resolveOutletProvince = (outlet) => {
+        const matched = resolveOutletArea(outlet);
+        if (matched?.province) return matched.province;
+        if (outlet?.marketing_area?.province) return outlet.marketing_area.province;
+        return '';
+    };
+
+    const modalAreaOptions = useMemo(() => {
+        if (!selectedProvince) return [];
+        return (areas || [])
+            .filter((area) => (area.province || 'LAINNYA') === selectedProvince)
+            .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    }, [areas, selectedProvince]);
 
     const handleSelectAll = (e) => {
         if (e.target.checked) {
@@ -128,6 +182,7 @@ export default function Index({ outlets, areas }) {
     const openCreateModal = () => {
         setIsEditMode(false);
         setEditingOutlet(null);
+        setSelectedProvince('');
         reset();
         setIsModalOpen(true);
     };
@@ -135,10 +190,13 @@ export default function Index({ outlets, areas }) {
     const openEditModal = (outlet) => {
         setIsEditMode(true);
         setEditingOutlet(outlet);
+        const resolvedArea = resolveOutletArea(outlet);
+        const resolvedProv = resolvedArea?.province || outlet.marketing_area?.province || '';
+        setSelectedProvince(resolvedProv);
         setData({
-            name: outlet.name || '',
+            name: (outlet.name || '').toUpperCase(),
             type: outlet.type || '',
-            marketing_area_id: outlet.marketing_area_id || '',
+            marketing_area_id: resolvedArea ? resolvedArea.id : (outlet.marketing_area_id || ''),
             pic_name: outlet.pic_name || '',
             pic_position: outlet.pic_position || '',
             phone: outlet.phone || '',
@@ -146,6 +204,28 @@ export default function Index({ outlets, areas }) {
             is_pareto: !!outlet.is_pareto,
         });
         setIsModalOpen(true);
+    };
+
+    const handleModalProvinceChange = (province) => {
+        setSelectedProvince(province);
+        if (!province) {
+            setData('marketing_area_id', '');
+            return;
+        }
+        const currentArea = areaLookup.byId.get(String(data.marketing_area_id));
+        if (!currentArea || (currentArea.province || 'LAINNYA') !== province) {
+            setData('marketing_area_id', '');
+        }
+    };
+
+    const handleFilterProvinceChange = (province) => {
+        setFilterProvince(province);
+        if (province && filterCity) {
+            const matchedArea = areaLookup.byName.get(filterCity);
+            if (!matchedArea || (matchedArea.province || 'LAINNYA') !== province) {
+                setFilterCity('');
+            }
+        }
     };
 
     const handleDelete = (id) => {
@@ -176,21 +256,32 @@ export default function Index({ outlets, areas }) {
     };
 
     const types = [...new Set(outlets.map(o => o.type).filter(Boolean))].sort();
-    const cities = [...new Set(outlets.map(o => (o.city || o.marketing_area?.name || '').toUpperCase()).filter(Boolean))].sort();
+    const cities = useMemo(() => {
+        if (filterProvince) {
+            return (areas || [])
+                .filter((area) => (area.province || 'LAINNYA') === filterProvince)
+                .map((area) => String(area.name).trim().toUpperCase())
+                .sort();
+        }
+        return [...new Set(outlets.map(o => (o.city || o.marketing_area?.name || '').trim().toUpperCase()).filter(Boolean))].sort();
+    }, [outlets, areas, filterProvince]);
 
     const filteredOutlets = outlets.filter(outlet => {
-        const outletCity = outlet.city || outlet.marketing_area?.name || '';
+        const outletCity = (outlet.city || outlet.marketing_area?.name || '').trim();
+        const outletProvince = resolveOutletProvince(outlet);
         const matchSearch = outlet.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                            outletCity.toLowerCase().includes(searchTerm.toLowerCase());
+                            outletCity.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            outletProvince.toLowerCase().includes(searchTerm.toLowerCase());
         const matchType = filterType ? outlet.type === filterType : true;
+        const matchProvince = filterProvince ? outletProvince === filterProvince : true;
         const matchCity = filterCity ? outletCity.toUpperCase() === filterCity : true;
         const matchPareto = filterPareto ? !!outlet.is_pareto : true;
-        return matchSearch && matchType && matchCity && matchPareto;
+        return matchSearch && matchType && matchProvince && matchCity && matchPareto;
     });
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchTerm, filterType, filterCity, filterPareto]);
+    }, [searchTerm, filterType, filterProvince, filterCity, filterPareto]);
 
     const currentOutlets = filteredOutlets.slice(
         (currentPage - 1) * itemsPerPage,
@@ -296,7 +387,7 @@ export default function Index({ outlets, areas }) {
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
-                        <div className="w-full md:w-40 shrink-0 relative z-20">
+                        <div className="w-full md:w-44 shrink-0 relative z-20">
                             <CustomSelect
                                 value={filterType}
                                 onChange={setFilterType}
@@ -306,12 +397,22 @@ export default function Index({ outlets, areas }) {
                                 ]}
                             />
                         </div>
-                        <div className="w-full md:w-40 shrink-0 relative z-10">
+                        <div className="w-full md:w-48 shrink-0 relative z-20">
+                            <CustomSelect
+                                value={filterProvince}
+                                onChange={handleFilterProvinceChange}
+                                options={[
+                                    { value: '', label: 'Semua Provinsi' },
+                                    ...orderedProvinces.map(p => ({ value: p, label: p }))
+                                ]}
+                            />
+                        </div>
+                        <div className="w-full md:w-48 shrink-0 relative z-10">
                             <CustomSelect
                                 value={filterCity}
                                 onChange={setFilterCity}
                                 options={[
-                                    { value: '', label: 'Semua Kota' },
+                                    { value: '', label: filterProvince ? 'Semua Kota/Kab' : 'Semua Kota' },
                                     ...cities.map(c => ({ value: c, label: c }))
                                 ]}
                             />
@@ -387,9 +488,14 @@ export default function Index({ outlets, areas }) {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <div className="flex items-center gap-1 text-gray-700">
-                                                <MapPin className="w-4 h-4 text-gray-500" />
-                                                {outlet.city || outlet.marketing_area?.name || '-'}
+                                            <div className="flex items-start gap-1.5 text-gray-700">
+                                                <MapPin className="w-4 h-4 text-gray-500 mt-0.5 shrink-0" />
+                                                <div className="leading-tight">
+                                                    <div className="font-medium text-gray-800">{outlet.city || outlet.marketing_area?.name || '-'}</div>
+                                                    {resolveOutletProvince(outlet) && (
+                                                        <div className="text-[11px] text-gray-500 mt-0.5">{resolveOutletProvince(outlet)}</div>
+                                                    )}
+                                                </div>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
@@ -462,7 +568,12 @@ export default function Index({ outlets, areas }) {
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div>
                                                 <InputLabel value="Nama Outlet *" />
-                                                <TextInput className="mt-1 block w-full" value={data.name} onChange={e => setData('name', e.target.value)} required />
+                                                <TextInput
+                                                    className="mt-1 block w-full uppercase"
+                                                    value={data.name}
+                                                    onChange={e => setData('name', e.target.value.toUpperCase())}
+                                                    required
+                                                />
                                                 <InputError message={errors.name} className="mt-1" />
                                             </div>
                                             <div>
@@ -481,16 +592,37 @@ export default function Index({ outlets, areas }) {
                                                 />
                                                 <InputError message={errors.type} className="mt-1" />
                                             </div>
-                                            <div className="md:col-span-2">
+                                            <div>
+                                                <InputLabel value="Provinsi *" />
+                                                <div className="relative mt-1">
+                                                    <CustomSelect
+                                                        value={selectedProvince}
+                                                        onChange={handleModalProvinceChange}
+                                                        placeholder="-- Pilih Provinsi --"
+                                                        options={[
+                                                            { value: '', label: '-- Pilih Provinsi --' },
+                                                            ...orderedProvinces.map((prov) => ({ value: prov, label: prov }))
+                                                        ]}
+                                                        icon={MapPin}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div>
                                                 <InputLabel value="Kota / Kabupaten *" />
                                                 <div className="relative mt-1">
-                                                    <CustomSelect 
-                                                        value={data.marketing_area_id} 
-                                                        onChange={value => setData('marketing_area_id', value)} 
-                                                        options={[
-                                                            { value: '', label: '-- Pilih Kota/Kabupaten --' },
-                                                            ...areas.map(area => ({ value: area.id, label: area.name.toUpperCase() }))
-                                                        ]}
+                                                    <CustomSelect
+                                                        value={data.marketing_area_id}
+                                                        onChange={value => setData('marketing_area_id', value)}
+                                                        disabled={!selectedProvince}
+                                                        placeholder={selectedProvince ? '-- Pilih Kota/Kabupaten --' : 'Pilih provinsi terlebih dahulu'}
+                                                        options={
+                                                            selectedProvince
+                                                                ? [
+                                                                    { value: '', label: '-- Pilih Kota/Kabupaten --' },
+                                                                    ...modalAreaOptions.map(area => ({ value: area.id, label: String(area.name).toUpperCase() }))
+                                                                ]
+                                                                : [{ value: '', label: 'Pilih provinsi terlebih dahulu' }]
+                                                        }
                                                         icon={MapPin}
                                                     />
                                                 </div>
