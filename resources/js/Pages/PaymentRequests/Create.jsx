@@ -28,6 +28,8 @@ export default function Create({ auth, vendors, companies, user }) {
         { value: 'Entertaint', label: 'Entertaint' },
         { value: 'Support', label: 'Support' },
         { value: 'Purchasing', label: 'Purchasing' },
+        { value: 'Pengajuan Reimburse/Klaiman', label: 'Pengajuan Reimburse/Klaiman' },
+        { value: 'Service', label: 'Service' },
     ];
 
     const { data, setData, post, processing, errors } = useForm({
@@ -196,17 +198,17 @@ export default function Create({ auth, vendors, companies, user }) {
             <div className="py-2">
                 <div className="">
                     <form onSubmit={submit} noValidate className="bg-white p-6 shadow sm:rounded-lg space-y-6">
-                        
+
                         {/* Section A: Informasi Pengajuan */}
                         <div>
                             <h3 className="text-lg font-medium text-gray-900 border-b pb-2 mb-4">Informasi Pengajuan</h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <InputLabel value="Nama Perusahaan" />
-                                    <CustomSelect 
-                                        value={data.company_name} 
-                                        onChange={(val) => setData('company_name', val)} 
-                                        options={companies.map(c => ({ value: c.name, label: c.name }))} 
+                                    <CustomSelect
+                                        value={data.company_name}
+                                        onChange={(val) => setData('company_name', val)}
+                                        options={companies.map(c => ({ value: c.name, label: c.name }))}
                                         className="w-full"
                                     />
                                     <InputError message={errors.company_name} />
@@ -241,34 +243,34 @@ export default function Create({ auth, vendors, companies, user }) {
                                     <>
                                         <div>
                                             <InputLabel value="Nama Outlet" />
-                                            <TextInput 
-                                                value={data.project_or_outlet} 
-                                                onChange={e => setData('project_or_outlet', e.target.value)} 
-                                                className="w-full" 
+                                            <TextInput
+                                                value={data.project_or_outlet}
+                                                onChange={e => setData('project_or_outlet', e.target.value)}
+                                                className="w-full"
                                                 placeholder={data.category === 'Support' ? "Contoh: RSUD I LAGA LIGO" : "Contoh: RSUD ANWAR MAKKATUTU"}
-                                                required 
+                                                required
                                             />
                                             <InputError message={errors.project_or_outlet} />
                                         </div>
                                         <div>
                                             <InputLabel value="Nama Penerima / Bagian" />
-                                            <TextInput 
-                                                value={data.recipient_name} 
-                                                onChange={e => setData('recipient_name', e.target.value)} 
-                                                className="w-full" 
+                                            <TextInput
+                                                value={data.recipient_name}
+                                                onChange={e => setData('recipient_name', e.target.value)}
+                                                className="w-full"
                                                 placeholder={data.category === 'Support' ? "Contoh: dr. IRFAN / DIREKTUR RUMAH SAKIT" : "Contoh: PAK ASWIN / PEMESANAN"}
-                                                required 
+                                                required
                                             />
                                             <InputError message={errors.recipient_name} />
                                         </div>
                                         <div className="md:col-span-2">
                                             <InputLabel value={data.category === 'Support' ? "Keterangan Kegiatan / Perihal" : "Perihal / Keterangan Entertain"} />
-                                            <TextInput 
-                                                value={data.purpose} 
-                                                onChange={e => setData('purpose', e.target.value)} 
-                                                className="w-full" 
+                                            <TextInput
+                                                value={data.purpose}
+                                                onChange={e => setData('purpose', e.target.value)}
+                                                className="w-full"
                                                 placeholder={data.category === 'Support' ? "Contoh: KEGIATAN DI KEMENKES RI / PEMESANAN 2 KAMAR HOTEL" : "Contoh: MAKANAN DAN MINUMAN KOORDINASI"}
-                                                required 
+                                                required
                                             />
                                             <InputError message={errors.purpose} />
                                         </div>
@@ -290,44 +292,44 @@ export default function Create({ auth, vendors, companies, user }) {
                                     <>
                                         <div>
                                             <InputLabel value="No. Pesanan / Klikkan (Opsional)" />
-                                            <TextInput 
-                                                value={data.invoice_reference} 
-                                                onChange={e => setData('invoice_reference', e.target.value)} 
-                                                className="w-full" 
+                                            <TextInput
+                                                value={data.invoice_reference}
+                                                onChange={e => setData('invoice_reference', e.target.value)}
+                                                className="w-full"
                                                 placeholder="Contoh: EP-01M5Y7XEDWGMBAKE1QJRYVJNOV"
                                             />
                                             <InputError message={errors.invoice_reference} />
                                         </div>
                                         <div>
                                             <InputLabel value="Nama RS / DINKES" />
-                                            <TextInput 
-                                                value={data.project_or_outlet} 
-                                                onChange={e => setData('project_or_outlet', e.target.value)} 
-                                                className="w-full" 
+                                            <TextInput
+                                                value={data.project_or_outlet}
+                                                onChange={e => setData('project_or_outlet', e.target.value)}
+                                                className="w-full"
                                                 placeholder="Contoh: RSUD I LAGA LIGO"
-                                                required 
+                                                required
                                             />
                                             <InputError message={errors.project_or_outlet} />
                                         </div>
                                         <div>
                                             <InputLabel value="Penyedia / Nama Vendor" />
-                                            <TextInput 
-                                                value={data.recipient_name} 
-                                                onChange={e => setData('recipient_name', e.target.value)} 
-                                                className="w-full" 
+                                            <TextInput
+                                                value={data.recipient_name}
+                                                onChange={e => setData('recipient_name', e.target.value)}
+                                                className="w-full"
                                                 placeholder="Contoh: PT. KUNINGAN SARANA BERSAMA"
-                                                required 
+                                                required
                                             />
                                             <InputError message={errors.recipient_name} />
                                         </div>
                                         <div>
                                             <InputLabel value="Perihal / Kebutuhan Barang" />
-                                            <TextInput 
-                                                value={data.purpose} 
-                                                onChange={e => setData('purpose', e.target.value)} 
-                                                className="w-full" 
+                                            <TextInput
+                                                value={data.purpose}
+                                                onChange={e => setData('purpose', e.target.value)}
+                                                className="w-full"
                                                 placeholder="Contoh: Pengadaan Apron LL / Kebutuhan Barang Tgl 03/11/2026"
-                                                required 
+                                                required
                                             />
                                             <InputError message={errors.purpose} />
                                         </div>
@@ -425,7 +427,7 @@ export default function Create({ auth, vendors, companies, user }) {
                                     </tbody>
                                 </table>
                             </div>
-                            
+
                             <div className="mt-6 flex justify-end">
                                 <div className="w-full sm:w-2/3 md:w-1/2 lg:w-1/3 space-y-3">
                                     <div className="flex justify-between items-center text-sm font-medium">
@@ -434,14 +436,14 @@ export default function Create({ auth, vendors, companies, user }) {
                                     </div>
                                     <div className="flex justify-between items-center">
                                         <span className="text-sm">Status PPN</span>
-                                        <CustomSelect 
-                                            value={data.vat_status} 
-                                            onChange={(val) => setData('vat_status', val)} 
+                                        <CustomSelect
+                                            value={data.vat_status}
+                                            onChange={(val) => setData('vat_status', val)}
                                             options={[
                                                 { value: 'Tidak Dikenakan', label: 'Tidak Dikenakan' },
                                                 { value: 'Belum Termasuk', label: 'Belum Termasuk' },
                                                 { value: 'Sudah Termasuk', label: 'Sudah Termasuk' }
-                                            ]} 
+                                            ]}
                                             className="w-[140px] sm:w-48"
                                         />
                                     </div>
@@ -465,15 +467,15 @@ export default function Create({ auth, vendors, companies, user }) {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <InputLabel value="Metode Pembayaran" />
-                                    <CustomSelect 
-                                        value={data.payment_method} 
-                                        onChange={(val) => setData('payment_method', val)} 
+                                    <CustomSelect
+                                        value={data.payment_method}
+                                        onChange={(val) => setData('payment_method', val)}
                                         options={[
                                             { value: 'Transfer Bank', label: 'Transfer Bank' },
                                             { value: 'QRIS', label: 'QRIS' },
                                             { value: 'Tunai', label: 'Tunai' },
                                             { value: 'E-Wallet', label: 'E-Wallet' }
-                                        ]} 
+                                        ]}
                                         className="w-full"
                                     />
                                     <InputError message={errors.payment_method} />

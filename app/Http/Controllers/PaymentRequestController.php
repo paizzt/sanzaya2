@@ -63,6 +63,11 @@ class PaymentRequestController extends Controller
                 $query->where(function($q) {
                     $q->where('category', 'like', '%Purchasing%');
                 });
+            } elseif (stripos($cat, 'reimburse') !== false || stripos($cat, 'klaim') !== false) {
+                $query->where(function($q) {
+                    $q->where('category', 'like', '%Reimburse%')
+                      ->orWhere('category', 'like', '%Klaim%');
+                });
             } else {
                 $query->where('category', 'like', "%{$cat}%");
             }
@@ -212,6 +217,11 @@ class PaymentRequestController extends Controller
             } elseif ($cat === 'Purchasing' || $cat === 'Pengajuan Purchasing') {
                 $query->where(function($q) {
                     $q->where('category', 'like', '%Purchasing%');
+                });
+            } elseif (stripos($cat, 'reimburse') !== false || stripos($cat, 'klaim') !== false) {
+                $query->where(function($q) {
+                    $q->where('category', 'like', '%Reimburse%')
+                      ->orWhere('category', 'like', '%Klaim%');
                 });
             } else {
                 $query->where('category', 'like', "%{$cat}%");

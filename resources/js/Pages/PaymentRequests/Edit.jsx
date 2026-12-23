@@ -39,7 +39,7 @@ const formatDateForInput = (value) => {
 export default function Edit({ auth, vendors, companies, paymentRequest, isApprovalView }) {
     const latestRevision = paymentRequest.latest_revision || 
         (paymentRequest.approvals && [...paymentRequest.approvals].reverse().find(a => a.action === 'returned'));
-    const defaultCategories = ['Pengajuan Umum', 'Entertaint', 'Support', 'Purchasing'];
+    const defaultCategories = ['Pengajuan Umum', 'Entertaint', 'Support', 'Purchasing', 'Pengajuan Reimburse/Klaiman', 'Service'];
     const categoryOptions = [
         ...defaultCategories.map(c => ({ value: c, label: c })),
         ...(paymentRequest.category && !defaultCategories.includes(paymentRequest.category)

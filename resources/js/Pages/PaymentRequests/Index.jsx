@@ -77,6 +77,20 @@ const renderCategoryBadge = (category, purpose = '') => {
             </span>
         );
     }
+    if (catLower.includes('reimburse') || catLower.includes('klaim')) {
+        return (
+            <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold tracking-wider bg-emerald-600 text-white">
+                Reimburse/Klaiman
+            </span>
+        );
+    }
+    if (catLower.includes('service')) {
+        return (
+            <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold tracking-wider bg-violet-600 text-white">
+                Service
+            </span>
+        );
+    }
 
     return null;
 };
@@ -230,7 +244,9 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
         { value: 'Pengajuan Umum', label: 'Pengajuan Umum' },
         { value: 'Entertaint', label: 'Entertaint' },
         { value: 'Support', label: 'Support' },
-        { value: 'Purchasing', label: 'Purchasing' }
+        { value: 'Purchasing', label: 'Purchasing' },
+        { value: 'Pengajuan Reimburse/Klaiman', label: 'Pengajuan Reimburse/Klaiman' },
+        { value: 'Service', label: 'Service' }
     ];
 
     const companyOptions = [

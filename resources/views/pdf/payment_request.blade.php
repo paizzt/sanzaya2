@@ -27,6 +27,10 @@
             $pdfTitle = 'LAPORAN BIAYA ENTERTAIN';
         } elseif (str_contains($catUpper, 'PURCHASING')) {
             $pdfTitle = 'LAPORAN BIAYA PURCHASING';
+        } elseif (str_contains($catUpper, 'REIMBURSE') || str_contains($catUpper, 'KLAIM')) {
+            $pdfTitle = 'LAPORAN PENGAJUAN REIMBURSE / KLAIMAN';
+        } elseif (str_contains($catUpper, 'SERVICE')) {
+            $pdfTitle = 'LAPORAN BIAYA SERVICE';
         }
     @endphp
     <style>
