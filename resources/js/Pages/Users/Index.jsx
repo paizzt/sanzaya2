@@ -215,6 +215,7 @@ export default function Index({
     divisions = [],
     positions = [],
     areas = [],
+    areaProvinces = [],
     roles = [],
     companies = [],
     featureToggles = [],
@@ -233,6 +234,7 @@ export default function Index({
     const [barcodeUser, setBarcodeUser] = useState(null);
 
     const [searchTerm, setSearchTerm] = useState('');
+    const [selectedProvince, setSelectedProvince] = useState('');
     const [featureSearch, setFeatureSearch] = useState('');
     const [searchUserTerm, setSearchUserTerm] = useState('');
     const [roleFilter, setRoleFilter] = useState('');
@@ -332,6 +334,7 @@ export default function Index({
         setActiveFormTab('akun');
         setFeatureSearch('');
         setSearchTerm('');
+        setSelectedProvince('');
         reset();
         setData((prev) => ({
             ...prev,
@@ -356,6 +359,14 @@ export default function Index({
         setActiveFormTab('akun');
         setFeatureSearch('');
         setSearchTerm('');
+        const initialAreaIds = user.marketing_areas ? user.marketing_areas.map((a) => Number(a.id)) : [];
+        const firstUserArea =
+            (user.marketing_areas && user.marketing_areas[0]) ||
+            areas.find((a) => initialAreaIds.includes(Number(a.id)));
+        const matchedCatalogArea = firstUserArea
+            ? areas.find((a) => Number(a.id) === Number(firstUserArea.id))
+            : null;
+        setSelectedProvince(matchedCatalogArea?.province || firstUserArea?.province || '');
 
         const enabledFeatureIds = [];
         featureToggles.forEach((f) => {
@@ -632,12 +643,33 @@ export default function Index({
     };
 
     const toggleArea = (areaId) => {
-        const currentAreas = [...data.marketing_areas];
-        if (currentAreas.includes(areaId)) {
-            setData('marketing_areas', currentAreas.filter((id) => id !== areaId));
+        const id = Number(areaId);
+        const currentAreas = (data.marketing_areas || []).map(Number);
+        if (currentAreas.includes(id)) {
+            setData('marketing_areas', currentAreas.filter((x) => x !== id));
         } else {
-            setData('marketing_areas', [...currentAreas, areaId]);
+            setData('marketing_areas', [...currentAreas, id]);
         }
+    };
+
+    const selectAllInProvince = () => {
+        if (!selectedProvince) return;
+        const provIds = areasInSelectedProvince.map((a) => Number(a.id));
+        const merged = Array.from(new Set([...(data.marketing_areas || []).map(Number), ...provIds]));
+        setData('marketing_areas', merged);
+    };
+
+    const clearProvinceAreas = () => {
+        if (!selectedProvince) return;
+        const provIds = new Set(
+            areas
+                .filter((a) => (a.province || 'LAINNYA') === selectedProvince)
+                .map((a) => Number(a.id))
+        );
+        setData(
+            'marketing_areas',
+            (data.marketing_areas || []).map(Number).filter((id) => !provIds.has(id))
+        );
     };
 
     const toggleAllowedCompany = (companyId) => {
@@ -673,9 +705,58 @@ export default function Index({
         });
     };
 
-    const filteredAreas = useMemo(
-        () => areas.filter((a) => (a.name || '').toLowerCase().includes(searchTerm.toLowerCase())),
-        [areas, searchTerm]
+    const orderedProvinces = useMemo(() => {
+        const seen = new Set();
+        const list = [];
+        const areasByProv = new Set(areas.map((a) => a.province || 'LAINNYA'));
+        (areaProvinces || []).forEach((p) => {
+            if (p && !seen.has(p) && areasByProv.has(p)) {
+                seen.add(p);
+                list.push(p);
+            }
+        });
+        areas.forEach((a) => {
+            const p = a.province || 'LAINNYA';
+            if (!seen.has(p)) {
+                seen.add(p);
+                list.push(p);
+            }
+        });
+        return list;
+    }, [areas, areaProvinces]);
+
+    const selectedAreaIdSet = useMemo(
+        () => new Set((data.marketing_areas || []).map(Number)),
+        [data.marketing_areas]
+    );
+
+    const provinceOptions = useMemo(() => {
+        const countMap = {};
+        areas.forEach((a) => {
+            if (selectedAreaIdSet.has(Number(a.id))) {
+                const p = a.province || 'LAINNYA';
+                countMap[p] = (countMap[p] || 0) + 1;
+            }
+        });
+        return orderedProvinces.map((prov) => ({
+            value: prov,
+            label: countMap[prov] ? `${prov} (${countMap[prov]} dipilih)` : prov,
+        }));
+    }, [orderedProvinces, areas, selectedAreaIdSet]);
+
+    const areasInSelectedProvince = useMemo(() => {
+        if (!selectedProvince) return [];
+        const q = searchTerm.trim().toLowerCase();
+        return areas.filter((a) => {
+            if ((a.province || 'LAINNYA') !== selectedProvince) return false;
+            if (!q) return true;
+            return (a.name || '').toLowerCase().includes(q);
+        });
+    }, [areas, selectedProvince, searchTerm]);
+
+    const selectedAreaObjects = useMemo(
+        () => areas.filter((a) => selectedAreaIdSet.has(Number(a.id))),
+        [areas, selectedAreaIdSet]
     );
 
     const roleFilterOptions = useMemo(
@@ -1572,46 +1653,146 @@ export default function Index({
                                                             </span>
                                                             Area Marketing
                                                         </h4>
-                                                        <span className="text-xs font-semibold text-gray-600 tabular-nums">
+                                                        <span className="text-xs font-semibold text-blue-700 tabular-nums">
                                                             {data.marketing_areas.length} dipilih
                                                         </span>
                                                     </div>
-                                                    <p className="text-xs text-gray-600 mb-3">
-                                                        Centang kota/kabupaten yang menjadi area tugas pengguna ini.
-                                                    </p>
-                                                    <TextInput
-                                                        type="text"
-                                                        className="w-full text-sm mb-3 min-h-[40px]"
-                                                        placeholder="Cari kota/kabupaten..."
-                                                        value={searchTerm}
-                                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                                    />
-                                                    <div className="flex-1 min-h-[220px] max-h-[340px] overflow-y-auto border border-gray-200 rounded-xl bg-white p-2 space-y-1 custom-scrollbar">
-                                                        {filteredAreas.map((area) => {
-                                                            const checked = data.marketing_areas.includes(area.id);
-                                                            return (
-                                                                <label
-                                                                    key={area.id}
-                                                                    className={`flex items-center gap-2.5 p-2 rounded-lg cursor-pointer transition-colors ${
-                                                                        checked ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-700 hover:bg-gray-50'
-                                                                    }`}
+
+                                                    {/* Step 1: Pilih Provinsi */}
+                                                    <div className="mb-3">
+                                                        <InputLabel value="1. Pilih Provinsi" />
+                                                        <div className="mt-1">
+                                                            <CustomSelect
+                                                                value={selectedProvince}
+                                                                onChange={(val) => {
+                                                                    setSelectedProvince(val);
+                                                                    setSearchTerm('');
+                                                                }}
+                                                                options={provinceOptions}
+                                                                placeholder="Pilih provinsi..."
+                                                            />
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Step 2: Pilih Kota / Kabupaten */}
+                                                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                                                        <InputLabel value="2. Pilih Kota / Kabupaten" />
+                                                        {selectedProvince && areasInSelectedProvince.length > 0 && (
+                                                            <div className="flex items-center gap-2 text-xs">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={selectAllInProvince}
+                                                                    className="text-blue-600 hover:text-blue-800 font-semibold cursor-pointer"
                                                                 >
-                                                                    <input
-                                                                        type="checkbox"
-                                                                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-600 w-4 h-4 cursor-pointer"
-                                                                        checked={checked}
-                                                                        onChange={() => toggleArea(area.id)}
-                                                                    />
-                                                                    <span className="text-sm">{area.name}</span>
-                                                                </label>
-                                                            );
-                                                        })}
-                                                        {filteredAreas.length === 0 && (
-                                                            <div className="text-center p-4 text-xs text-gray-500">
-                                                                Kota tidak ditemukan.
+                                                                    Pilih semua
+                                                                </button>
+                                                                <span className="text-slate-300">|</span>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={clearProvinceAreas}
+                                                                    className="text-slate-500 hover:text-red-600 font-semibold cursor-pointer"
+                                                                >
+                                                                    Kosongkan
+                                                                </button>
                                                             </div>
                                                         )}
                                                     </div>
+
+                                                    {!selectedProvince ? (
+                                                        <div className="flex-1 min-h-[180px] flex items-center justify-center text-center p-5 border border-dashed border-slate-300 rounded-xl bg-slate-50 text-xs text-slate-600">
+                                                            Pilih provinsi terlebih dahulu untuk memilih kota atau kabupaten.
+                                                        </div>
+                                                    ) : (
+                                                        <>
+                                                            <div className="relative mb-2.5">
+                                                                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                                                <TextInput
+                                                                    type="text"
+                                                                    className="w-full text-sm pl-9 min-h-[38px]"
+                                                                    placeholder={`Cari kota/kabupaten di ${selectedProvince}...`}
+                                                                    value={searchTerm}
+                                                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                                                />
+                                                            </div>
+                                                            <div className="flex-1 min-h-[180px] max-h-[260px] overflow-y-auto border border-slate-200 rounded-xl bg-slate-50/50 p-2 space-y-1.5 custom-scrollbar">
+                                                                {areasInSelectedProvince.map((area) => {
+                                                                    const selected = selectedAreaIdSet.has(Number(area.id));
+                                                                    return (
+                                                                        <button
+                                                                            key={area.id}
+                                                                            type="button"
+                                                                            onClick={() => toggleArea(area.id)}
+                                                                            aria-pressed={selected}
+                                                                            className={`w-full flex items-center justify-between gap-2 px-3 py-2 min-h-[38px] rounded-xl text-left text-xs sm:text-sm transition-colors cursor-pointer ${
+                                                                                selected
+                                                                                    ? 'bg-blue-600 text-white font-semibold border border-blue-600 shadow-xs'
+                                                                                    : 'bg-white text-slate-800 border border-slate-200 hover:bg-blue-50 hover:border-blue-300 font-medium'
+                                                                            }`}
+                                                                        >
+                                                                            <span className="truncate">{area.name}</span>
+                                                                            {selected && (
+                                                                                <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                                                                            )}
+                                                                        </button>
+                                                                    );
+                                                                })}
+                                                                {areasInSelectedProvince.length === 0 && (
+                                                                    <div className="text-center p-4 text-xs text-slate-500">
+                                                                        Kota/kabupaten tidak ditemukan.
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </>
+                                                    )}
+
+                                                    {/* Ringkasan Area Terpilih (mendukung lintas provinsi) */}
+                                                    {selectedAreaObjects.length > 0 && (
+                                                        <div className="mt-3 pt-3 border-t border-slate-200">
+                                                            <div className="flex items-center justify-between gap-2 mb-2">
+                                                                <span className="text-xs font-semibold text-slate-700">
+                                                                    Area Terpilih ({selectedAreaObjects.length})
+                                                                </span>
+                                                                {selectedAreaObjects.length > 1 && (
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setData('marketing_areas', [])}
+                                                                        className="text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer"
+                                                                    >
+                                                                        Hapus semua
+                                                                    </button>
+                                                                )}
+                                                            </div>
+                                                            <div className="flex flex-wrap gap-1.5 max-h-[110px] overflow-y-auto custom-scrollbar pr-0.5">
+                                                                {selectedAreaObjects.map((area) => (
+                                                                    <span
+                                                                        key={area.id}
+                                                                        className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-xs font-medium"
+                                                                    >
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => {
+                                                                                if (area.province) {
+                                                                                    setSelectedProvince(area.province);
+                                                                                }
+                                                                            }}
+                                                                            className="hover:underline cursor-pointer"
+                                                                            title={area.province || ''}
+                                                                        >
+                                                                            {area.name}
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => toggleArea(area.id)}
+                                                                            aria-label={`Hapus ${area.name}`}
+                                                                            className="p-0.5 rounded hover:bg-blue-200 text-blue-700 cursor-pointer"
+                                                                        >
+                                                                            <X className="w-3 h-3" />
+                                                                        </button>
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             )}
                                         </div>
@@ -2396,11 +2577,25 @@ export default function Index({
                                                 </div>
                                                 <div>
                                                     <p className="text-xs text-gray-500 font-medium">Area Marketing</p>
-                                                    <p className="text-sm font-medium text-gray-900 mt-0.5 leading-relaxed">
-                                                        {previewUser.marketing_areas && previewUser.marketing_areas.length > 0
-                                                            ? previewUser.marketing_areas.map((area) => area.name).join(', ')
-                                                            : '-'}
-                                                    </p>
+                                                    {previewUser.marketing_areas && previewUser.marketing_areas.length > 0 ? (
+                                                        <div className="mt-1 space-y-1">
+                                                            {Object.entries(
+                                                                previewUser.marketing_areas.reduce((acc, area) => {
+                                                                    const prov = area.province || 'Lainnya';
+                                                                    if (!acc[prov]) acc[prov] = [];
+                                                                    acc[prov].push(area.name);
+                                                                    return acc;
+                                                                }, {})
+                                                            ).map(([prov, cityNames]) => (
+                                                                <p key={prov} className="text-xs sm:text-sm text-gray-900 leading-relaxed">
+                                                                    <span className="font-bold text-slate-700">{prov}:</span>{' '}
+                                                                    <span className="font-medium">{cityNames.join(', ')}</span>
+                                                                </p>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <p className="text-sm font-medium text-gray-900 mt-0.5">-</p>
+                                                    )}
                                                 </div>
                                             </>
                                         )}

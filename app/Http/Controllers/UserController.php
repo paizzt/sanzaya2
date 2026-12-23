@@ -65,10 +65,13 @@ class UserController extends Controller
             Division::firstOrCreate(['name' => 'SATPAM']);
         } catch (\Throwable $e) {}
 
+        MarketingArea::ensureCatalog();
+
         $users = User::with(['division', 'position', 'marketingAreas', 'roles', 'company'])->get();
         $divisions = Division::all();
         $positions = Position::all();
-        $areas = MarketingArea::orderBy('name')->get();
+        $areas = MarketingArea::orderBy('province')->orderBy('name')->get(['id', 'name', 'province']);
+        $areaProvinces = array_keys(MarketingArea::PROVINCE_AREAS);
         $roles = Role::all();
         $companies = Company::orderBy('name')->get();
 
@@ -108,6 +111,7 @@ class UserController extends Controller
             'divisions' => $divisions,
             'positions' => $positions,
             'areas' => $areas,
+            'areaProvinces' => $areaProvinces,
             'roles' => $roles,
             'companies' => $companies,
             'featureToggles' => $featureToggles,
