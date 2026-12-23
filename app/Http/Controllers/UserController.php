@@ -70,7 +70,20 @@ class UserController extends Controller
         $users = User::with(['division', 'position', 'marketingAreas', 'roles', 'company'])->get();
         $divisions = Division::all();
         $positions = Position::all();
-        $areas = MarketingArea::orderBy('province')->orderBy('name')->get(['id', 'name', 'province']);
+        $hasProvinceCol = Schema::hasTable('marketing_areas') && Schema::hasColumn('marketing_areas', 'province');
+        $areas = ($hasProvinceCol
+            ? MarketingArea::orderBy('province')->orderBy('name')->get(['id', 'name', 'province'])
+            : MarketingArea::orderBy('name')->get(['id', 'name'])
+        )->map(function ($a) use ($hasProvinceCol) {
+            $prov = ($hasProvinceCol && !empty($a->province))
+                ? $a->province
+                : MarketingArea::resolveProvinceForName($a->name);
+            return [
+                'id' => (int) $a->id,
+                'name' => (string) $a->name,
+                'province' => $prov,
+            ];
+        })->values();
         $areaProvinces = array_keys(MarketingArea::PROVINCE_AREAS);
         $roles = Role::all();
         $companies = Company::orderBy('name')->get();

@@ -861,7 +861,8 @@ export default function Index({
     }, [featureToggles, resolvedPdfFeatureId]);
 
     const isSalesOrMarketing =
-        data.role && (data.role.toLowerCase() === 'marketing' || data.role.toLowerCase() === 'sales');
+        Boolean(data.role) &&
+        (data.role.toLowerCase().includes('marketing') || data.role.toLowerCase().includes('sales'));
 
     const tabHasError = (tabKey) => {
         const errKeys = Object.keys(errors || {});
@@ -1731,7 +1732,9 @@ export default function Index({
                                                                         >
                                                                             <span className="truncate">{area.name}</span>
                                                                             {selected && (
-                                                                                <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                                                                                <span className="text-[11px] font-semibold text-blue-100 shrink-0">
+                                                                                    Dipilih
+                                                                                </span>
                                                                             )}
                                                                         </button>
                                                                     );

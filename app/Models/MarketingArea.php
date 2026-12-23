@@ -127,6 +127,22 @@ class MarketingArea extends Model
         ],
     ];
 
+    public static function resolveProvinceForName(?string $name): ?string
+    {
+        $norm = mb_strtoupper(trim((string) ($name ?? '')));
+        if ($norm === '') {
+            return null;
+        }
+        foreach (self::PROVINCE_AREAS as $province => $cities) {
+            foreach ($cities as $city) {
+                if (mb_strtoupper(trim($city)) === $norm) {
+                    return $province;
+                }
+            }
+        }
+        return null;
+    }
+
     /**
      * Ensure province column exists and all 7 provinces + 100 regencies/cities are synced.
      * Safe to invoke on FTP deployments without manual migration/seeding.
@@ -153,12 +169,13 @@ class MarketingArea extends Model
                 });
             }
 
+            $hasProvinceCol = Schema::hasColumn('marketing_areas', 'province');
+            $cols = $hasProvinceCol ? ['id', 'name', 'province'] : ['id', 'name'];
+
             $existingMap = [];
-            foreach (self::all(['id', 'name', 'province']) as $row) {
+            foreach (self::all($cols) as $row) {
                 $norm = mb_strtoupper(trim((string) $row->name));
-                if (!isset($existingMap[$norm])) {
-                    $existingMap[$norm] = $row;
-                }
+                $existingMap[$norm][] = $row;
             }
 
             $now = now();
@@ -167,20 +184,32 @@ class MarketingArea extends Model
             foreach (self::PROVINCE_AREAS as $province => $cities) {
                 foreach ($cities as $city) {
                     $norm = mb_strtoupper(trim($city));
-                    if (isset($existingMap[$norm])) {
-                        $row = $existingMap[$norm];
-                        if ((string) ($row->province ?? '') !== $province) {
-                            $row->province = $province;
-                            $row->save();
+                    if (!empty($existingMap[$norm])) {
+                        foreach ($existingMap[$norm] as $row) {
+                            $dirty = false;
+                            if ($hasProvinceCol && (string) ($row->province ?? '') !== $province) {
+                                $row->province = $province;
+                                $dirty = true;
+                            }
+                            if (trim((string) $row->name) !== $city) {
+                                $row->name = $city;
+                                $dirty = true;
+                            }
+                            if ($dirty) {
+                                $row->save();
+                            }
                         }
                     } else {
-                        $toInsert[] = [
+                        $entry = [
                             'name' => $city,
-                            'province' => $province,
                             'created_at' => $now,
                             'updated_at' => $now,
                         ];
-                        $existingMap[$norm] = true;
+                        if ($hasProvinceCol) {
+                            $entry['province'] = $province;
+                        }
+                        $toInsert[] = $entry;
+                        $existingMap[$norm] = [true];
                     }
                 }
             }
