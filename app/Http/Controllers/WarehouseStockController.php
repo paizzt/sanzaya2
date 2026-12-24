@@ -219,7 +219,11 @@ class WarehouseStockController extends Controller
 
     public function store(Request $request)
     {
+        WarehouseStockIn::ensureSchema();
         $validated = $this->validateStockPayload($request);
+        if (!Schema::hasColumn('warehouse_stocks', 'price')) {
+            unset($validated['price']);
+        }
         WarehouseStock::create($validated);
 
         return redirect()->back()->with('success', 'Data stok gudang berhasil ditambahkan.');
@@ -227,8 +231,12 @@ class WarehouseStockController extends Controller
 
     public function update(Request $request, $id)
     {
+        WarehouseStockIn::ensureSchema();
         $stock = WarehouseStock::findOrFail($id);
         $validated = $this->validateStockPayload($request);
+        if (!Schema::hasColumn('warehouse_stocks', 'price')) {
+            unset($validated['price']);
+        }
         $stock->update($validated);
 
         return redirect()->back()->with('success', 'Data barang berhasil diperbarui.');

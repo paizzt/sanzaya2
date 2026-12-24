@@ -22,6 +22,7 @@ import {
     ChevronLeft,
     ChevronRight,
     ClipboardList,
+    CreditCard,
     Edit,
     MapPin,
     Package,
@@ -236,6 +237,7 @@ const EXPORT_COLUMNS = [
     'Total',
     'Grand Total',
     'Jenis Brg',
+    'Cash / Kredit',
 ];
 
 const MONTH_OPTIONS = [
@@ -278,6 +280,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         tahun: filters?.tahun || '',
         company_id: normalizeArrayFilter(filters?.company_id),
         jenis_barang: filters?.jenis_barang || '',
+        metode_pembayaran: filters?.metode_pembayaran || '',
         outlet_id: filters?.outlet_id || '',
         nama_sales: filters?.nama_sales || '',
         search: filters?.search || '',
@@ -289,6 +292,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
             tahun: filters?.tahun || '',
             company_id: normalizeArrayFilter(filters?.company_id),
             jenis_barang: filters?.jenis_barang || '',
+            metode_pembayaran: filters?.metode_pembayaran || '',
             outlet_id: filters?.outlet_id || '',
             nama_sales: filters?.nama_sales || '',
             search: filters?.search || '',
@@ -298,6 +302,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         filters?.tahun,
         JSON.stringify(filters?.company_id || []),
         filters?.jenis_barang,
+        filters?.metode_pembayaran,
         filters?.outlet_id,
         filters?.nama_sales,
         filters?.search,
@@ -317,6 +322,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         filterData.tahun ||
         filterData.company_id.length > 0 ||
         filterData.jenis_barang ||
+        filterData.metode_pembayaran ||
         filterData.outlet_id ||
         filterData.nama_sales ||
         filterData.search.trim()
@@ -328,6 +334,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         if (next.tahun) payload.tahun = next.tahun;
         if (next.company_id && next.company_id.length > 0) payload.company_id = next.company_id;
         if (next.jenis_barang) payload.jenis_barang = next.jenis_barang;
+        if (next.metode_pembayaran) payload.metode_pembayaran = next.metode_pembayaran;
         if (next.outlet_id) payload.outlet_id = next.outlet_id;
         if (next.nama_sales) payload.nama_sales = next.nama_sales;
         if (next.search && next.search.trim() !== '') payload.search = next.search.trim();
@@ -373,6 +380,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
             tahun: '',
             company_id: [],
             jenis_barang: '',
+            metode_pembayaran: '',
             outlet_id: '',
             nama_sales: '',
             search: '',
@@ -406,6 +414,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         total: '',
         grand_total: '',
         jenis_barang: '',
+        metode_pembayaran: '',
     });
 
     const warehouseStockMap = useMemo(() => {
@@ -511,6 +520,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                 total: item.total !== null && item.total !== undefined ? Number(item.total) : '',
                 grand_total: item.grand_total || '',
                 jenis_barang: item.jenis_barang || '',
+                metode_pembayaran: item.metode_pembayaran || '',
             });
         } else {
             setEditingItem(null);
@@ -1305,7 +1315,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                             </div>
 
                             {/* Pelanggan */}
-                            <div className="relative z-10 min-w-0 sm:col-span-1 lg:col-span-4">
+                            <div className="relative z-10 min-w-0 sm:col-span-2 lg:col-span-3">
                                 <CustomSelect
                                     value={filterData.outlet_id}
                                     onChange={(val) => applyFilter('outlet_id', val)}
@@ -1334,8 +1344,24 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                 />
                             </div>
 
+                            {/* Cash / Kredit */}
+                            <div className="relative z-10 min-w-0 sm:col-span-1 lg:col-span-2">
+                                <CustomSelect
+                                    value={filterData.metode_pembayaran}
+                                    onChange={(val) => applyFilter('metode_pembayaran', val)}
+                                    options={[
+                                        { value: '', label: 'Semua Bayar' },
+                                        { value: 'Cash', label: 'Cash' },
+                                        { value: 'Kredit', label: 'Kredit' },
+                                    ]}
+                                    icon={CreditCard}
+                                    searchable={false}
+                                    placeholder="Semua Bayar"
+                                />
+                            </div>
+
                             {/* Pencarian + Cari + Reset */}
-                            <div className="flex items-center gap-2 min-w-0 sm:col-span-2 lg:col-span-6">
+                            <div className="flex items-center gap-2 min-w-0 sm:col-span-2 lg:col-span-5">
                                 <div className="relative flex-1 min-w-0">
                                     <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                                     <TextInput
@@ -1649,10 +1675,21 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                                     <p className="text-xs font-medium text-gray-800 break-words leading-snug">
                                                         {item.nama_produk || (item.no_faktur ? `Faktur: ${item.no_faktur}` : '-')}
                                                     </p>
-                                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-gray-600 tabular-nums">
+                                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-600 tabular-nums">
                                                         <span>
                                                             Qty: {item.qty || 0} {item.satuan || ''}
                                                         </span>
+                                                        {item.metode_pembayaran && (
+                                                            <span
+                                                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                                                    item.metode_pembayaran === 'Cash'
+                                                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                                        : 'bg-amber-50 text-amber-700 border-amber-200'
+                                                                }`}
+                                                            >
+                                                                {item.metode_pembayaran}
+                                                            </span>
+                                                        )}
                                                         {item.warehouse_stock_id && (
                                                             <span className="text-blue-700 font-semibold">· Stok Gudang</span>
                                                         )}
@@ -1709,6 +1746,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                                 <th className="px-4 xl:px-5 py-3.5">Pelanggan</th>
                                                 <th className="px-4 xl:px-5 py-3.5">Produk</th>
                                                 <th className="px-4 xl:px-5 py-3.5 whitespace-nowrap">Qty &amp; Jenis</th>
+                                                <th className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-center">Cash / Kredit</th>
                                                 <th className="px-4 xl:px-5 py-3.5 text-right whitespace-nowrap">Total (Rp)</th>
                                                 <th className="px-4 xl:px-5 py-3.5 text-right whitespace-nowrap w-24">Aksi</th>
                                             </tr>
@@ -1772,6 +1810,21 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                                                 </div>
                                                             )}
                                                         </td>
+                                                        <td className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-center">
+                                                            {item.metode_pembayaran ? (
+                                                                <span
+                                                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                                                                        item.metode_pembayaran === 'Cash'
+                                                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                                                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                                                                    }`}
+                                                                >
+                                                                    {item.metode_pembayaran}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="text-xs text-gray-400">-</span>
+                                                            )}
+                                                        </td>
                                                         <td className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-right tabular-nums">
                                                             <div className="font-bold text-blue-600">
                                                                 {formatRupiah(item.total || 0)}
@@ -1807,7 +1860,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                             })}
                                             {reportRows.length === 0 && (
                                                 <tr>
-                                                    <td colSpan="7" className="px-6 py-10 text-center text-gray-500">
+                                                    <td colSpan="8" className="px-6 py-10 text-center text-gray-500">
                                                         Data penjualan kosong atau tidak ditemukan.
                                                     </td>
                                                 </tr>
@@ -2124,6 +2177,34 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                                 <div className="mt-1 block w-full py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-xl shadow-sm font-bold text-blue-700 tabular-nums">
                                     {data.total ? `Rp ${formatIdNumber(data.total)}` : 'Rp 0'}
                                 </div>
+                            </div>
+                            <div>
+                                <InputLabel value="Pembayaran (Cash / Kredit)" />
+                                <div className="mt-1 grid grid-cols-2 gap-2">
+                                    {['Cash', 'Kredit'].map((option) => {
+                                        const isSelected = data.metode_pembayaran === option;
+                                        return (
+                                            <button
+                                                key={option}
+                                                type="button"
+                                                onClick={() =>
+                                                    setData('metode_pembayaran', isSelected ? '' : option)
+                                                }
+                                                aria-pressed={isSelected}
+                                                className={`min-h-[44px] px-3 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
+                                                    isSelected
+                                                        ? option === 'Cash'
+                                                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                                                            : 'bg-amber-600 text-white border-amber-600 shadow-sm'
+                                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                                                }`}
+                                            >
+                                                {option}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <InputError message={errors.metode_pembayaran} className="mt-2" />
                             </div>
                         </div>
 

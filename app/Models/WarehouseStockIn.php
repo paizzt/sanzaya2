@@ -92,9 +92,21 @@ class WarehouseStockIn extends Model
                 });
             }
 
+            if (Schema::hasTable('warehouse_stocks') && !Schema::hasColumn('warehouse_stocks', 'price')) {
+                Schema::table('warehouse_stocks', function (Blueprint $table) {
+                    $table->decimal('price', 15, 2)->nullable()->after('quantity');
+                });
+            }
+
             if (Schema::hasTable('logistic_reports') && !Schema::hasColumn('logistic_reports', 'warehouse_stock_id')) {
                 Schema::table('logistic_reports', function (Blueprint $table) {
                     $table->unsignedBigInteger('warehouse_stock_id')->nullable()->after('outlet_id')->index();
+                });
+            }
+
+            if (Schema::hasTable('logistic_reports') && !Schema::hasColumn('logistic_reports', 'metode_pembayaran')) {
+                Schema::table('logistic_reports', function (Blueprint $table) {
+                    $table->string('metode_pembayaran', 30)->nullable()->after('jenis_barang')->index();
                 });
             }
         } catch (\Throwable $e) {

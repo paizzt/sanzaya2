@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
@@ -73,8 +74,13 @@ class WarehouseStockInController extends Controller
 
     private function buildFilteredQuery(Request $request)
     {
+        $hasStockPrice = Schema::hasTable('warehouse_stocks') && Schema::hasColumn('warehouse_stocks', 'price');
+        $stockCols = $hasStockPrice
+            ? 'id,name,code,category,quantity,unit,price,location,minimum_stock'
+            : 'id,name,code,category,quantity,unit,location,minimum_stock';
+
         $query = WarehouseStockIn::query()->with([
-            'warehouseStock:id,name,code,category,quantity,unit,price,location,minimum_stock',
+            'warehouseStock:' . $stockCols,
             'provider:id,name',
         ]);
 
@@ -191,6 +197,8 @@ class WarehouseStockInController extends Controller
             }
         }
 
+        $hasStockPrice = Schema::hasTable('warehouse_stocks') && Schema::hasColumn('warehouse_stocks', 'price');
+
         $warehouseStocks = WarehouseStock::query()
             ->with('provider:id,name')
             ->orderBy('name')
@@ -202,7 +210,7 @@ class WarehouseStockInController extends Controller
                 'category' => (string) ($s->category ?? ''),
                 'quantity' => (int) $s->quantity,
                 'unit' => (string) ($s->unit ?? ''),
-                'price' => $s->price !== null ? round((float) $s->price, 2) : null,
+                'price' => ($hasStockPrice && $s->price !== null) ? round((float) $s->price, 2) : null,
                 'minimum_stock' => (int) ($s->minimum_stock ?? 0),
                 'location' => (string) ($s->location ?? ''),
                 'provider_id' => $s->provider_id ? (int) $s->provider_id : null,
@@ -286,6 +294,8 @@ class WarehouseStockInController extends Controller
 
         [$providerId, $providerName] = $this->resolveProvider($validated['provider_name'] ?? null);
 
+        $hasStockPrice = Schema::hasTable('warehouse_stocks') && Schema::hasColumn('warehouse_stocks', 'price');
+
         DB::transaction(function () use (
             $mode,
             $validated,
@@ -298,7 +308,8 @@ class WarehouseStockInController extends Controller
             $providerId,
             $providerName,
             $notes,
-            $itemNameInput
+            $itemNameInput,
+            $hasStockPrice
         ) {
             if ($mode === 'existing') {
                 $stock = WarehouseStock::lockForUpdate()->findOrFail((int) $validated['warehouse_stock_id']);
@@ -317,12 +328,12 @@ class WarehouseStockInController extends Controller
                 if ($unitInput && empty($stock->unit)) {
                     $stock->unit = $unitInput;
                 }
-                if ($unitPrice !== null && $unitPrice > 0 && ($stock->price === null || (float) $stock->price <= 0)) {
+                if ($hasStockPrice && $unitPrice !== null && $unitPrice > 0 && ($stock->price === null || (float) $stock->price <= 0)) {
                     $stock->price = $unitPrice;
                 }
                 $stock->save();
             } else {
-                $stock = WarehouseStock::create([
+                $createPayload = [
                     'name' => $itemNameInput,
                     'code' => trim((string) ($validated['item_code'] ?? '')) ?: null,
                     'category' => trim((string) ($validated['category'] ?? '')) ?: null,
@@ -330,16 +341,21 @@ class WarehouseStockInController extends Controller
                     'unit' => $unitInput,
                     'minimum_stock' => isset($validated['minimum_stock']) ? (int) $validated['minimum_stock'] : 0,
                     'location' => trim((string) ($validated['location'] ?? '')) ?: null,
-                    'price' => ($unitPrice !== null && $unitPrice > 0) ? $unitPrice : null,
                     'incoming_date' => $incomingDate,
                     'po_date' => $poDate,
                     'provider_id' => $providerId,
                     'notes' => null,
-                ]);
+                ];
+                if ($hasStockPrice) {
+                    $createPayload['price'] = ($unitPrice !== null && $unitPrice > 0) ? $unitPrice : null;
+                }
+                $stock = WarehouseStock::create($createPayload);
             }
 
             $effectiveUnit = $unitInput ?? ($stock->unit ?: null);
-            $effectivePrice = $unitPrice !== null ? $unitPrice : ($stock->price !== null ? (float) $stock->price : null);
+            $effectivePrice = $unitPrice !== null
+                ? $unitPrice
+                : (($hasStockPrice && $stock->price !== null) ? (float) $stock->price : null);
             $totalPrice = $effectivePrice !== null ? round($qty * $effectivePrice, 2) : 0.0;
 
             WarehouseStockIn::create([
