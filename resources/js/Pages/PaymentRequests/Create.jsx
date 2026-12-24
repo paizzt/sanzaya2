@@ -30,6 +30,7 @@ export default function Create({ auth, vendors, companies, user }) {
         { value: 'Purchasing', label: 'Purchasing' },
         { value: 'Pengajuan Reimburse/Klaiman', label: 'Pengajuan Reimburse/Klaiman' },
         { value: 'Service', label: 'Service' },
+        { value: 'Ongkir', label: 'Ongkir' },
     ];
 
     const { data, setData, post, processing, errors } = useForm({

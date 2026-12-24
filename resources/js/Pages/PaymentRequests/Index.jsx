@@ -91,6 +91,13 @@ const renderCategoryBadge = (category, purpose = '') => {
             </span>
         );
     }
+    if (catLower.includes('ongkir')) {
+        return (
+            <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold tracking-wider bg-cyan-600 text-white">
+                Ongkir
+            </span>
+        );
+    }
 
     return null;
 };
@@ -246,7 +253,8 @@ export default function Index({ auth, paymentRequests, summary, filters, compani
         { value: 'Support', label: 'Support' },
         { value: 'Purchasing', label: 'Purchasing' },
         { value: 'Pengajuan Reimburse/Klaiman', label: 'Pengajuan Reimburse/Klaiman' },
-        { value: 'Service', label: 'Service' }
+        { value: 'Service', label: 'Service' },
+        { value: 'Ongkir', label: 'Ongkir' }
     ];
 
     const companyOptions = [

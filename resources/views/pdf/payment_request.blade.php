@@ -31,6 +31,8 @@
             $pdfTitle = 'LAPORAN PENGAJUAN REIMBURSE / KLAIMAN';
         } elseif (str_contains($catUpper, 'SERVICE')) {
             $pdfTitle = 'LAPORAN BIAYA SERVICE';
+        } elseif (str_contains($catUpper, 'ONGKIR')) {
+            $pdfTitle = 'LAPORAN BIAYA ONGKIR';
         }
     @endphp
     <style>
