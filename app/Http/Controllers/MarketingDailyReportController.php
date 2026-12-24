@@ -23,7 +23,12 @@ class MarketingDailyReportController extends Controller
     {
         $user = Auth::user();
         $userId = $user->id;
-        $outlets = Outlet::orderBy('name')->get();
+        $outlets = Outlet::with('marketingArea')
+            ->where(function ($q) {
+                $q->whereNull('is_pending')->orWhere('is_pending', false);
+            })
+            ->orderBy('name')
+            ->get();
         
         $reports = MarketingDailyReport::with('outlet')
             ->where('user_id', $userId)
@@ -214,15 +219,53 @@ class MarketingDailyReportController extends Controller
                 }
             }
 
-            $outletId = $request->outlet_id;
-            if ($request->filled('outlet_name')) {
-                $outletName = $request->outlet_name;
-                $mapping = \App\Models\OutletMapping::where('raw_name', $outletName)->with('outlet')->first();
-                if ($mapping && $mapping->outlet) {
-                    $outletName = $mapping->outlet->name;
+            $outletId = null;
+            $resolvedType = null;
+            if ($request->filled('outlet_type')) {
+                $rawType = strtoupper(trim((string) $request->outlet_type));
+                if (str_contains($rawType, 'DINKES') || str_contains($rawType, 'DINAS KESEHATAN')) {
+                    $resolvedType = 'DINKES';
+                } elseif (str_contains($rawType, 'KLINIK')) {
+                    $resolvedType = 'KLINIK';
+                } elseif (str_contains($rawType, 'APOTEK') || str_contains($rawType, 'APOTIK')) {
+                    $resolvedType = 'APOTEK';
+                } elseif (str_contains($rawType, 'RS') || str_contains($rawType, 'RUMAH SAKIT')) {
+                    $resolvedType = 'RS';
+                } elseif (str_contains($rawType, 'LAINNYA')) {
+                    $resolvedType = 'LAINNYA';
                 }
-                $outlet = \App\Models\Outlet::firstOrCreate(['name' => mb_strtoupper($outletName)]);
-                $outletId = $outlet->id;
+            }
+
+            if ($request->filled('outlet_id')) {
+                $selectedOutlet = \App\Models\Outlet::find($request->outlet_id);
+                if ($selectedOutlet) {
+                    $typedNorm = mb_strtoupper(preg_replace('/\s+/', ' ', trim((string) $request->outlet_name)));
+                    $selectedNorm = mb_strtoupper(preg_replace('/\s+/', ' ', trim((string) $selectedOutlet->name)));
+                    if ($typedNorm === '' || $typedNorm === $selectedNorm) {
+                        $outletId = $selectedOutlet->id;
+                    }
+                }
+            }
+
+            if (!$outletId && $request->filled('outlet_name')) {
+                $cleanName = mb_strtoupper(preg_replace('/\s+/', ' ', trim((string) $request->outlet_name)));
+                $mapping = \App\Models\OutletMapping::whereRaw('UPPER(TRIM(raw_name)) = ?', [$cleanName])
+                    ->with('outlet')
+                    ->first();
+                if ($mapping && $mapping->outlet) {
+                    $outletId = $mapping->outlet->id;
+                } else {
+                    $existing = \App\Models\Outlet::whereRaw('UPPER(TRIM(name)) = ?', [$cleanName])->first();
+                    if ($existing) {
+                        $outletId = $existing->id;
+                    } else {
+                        $outlet = \App\Models\Outlet::create([
+                            'name' => $cleanName,
+                            'type' => $resolvedType,
+                        ]);
+                        $outletId = $outlet->id;
+                    }
+                }
             }
 
             MarketingDailyReport::create([
