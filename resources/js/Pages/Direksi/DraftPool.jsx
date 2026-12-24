@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import Modal from '@/Components/Modal';
 import CustomSelect from '@/Components/CustomSelect';
+import CustomDatePicker from '@/Components/CustomDatePicker';
 import TextInput from '@/Components/TextInput';
 import ExportDropdown from '@/Components/ExportDropdown';
 import Swal from 'sweetalert2';
@@ -1275,12 +1276,13 @@ export default function DraftPool({
                                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                                         Tanggal Daftar Draft *
                                     </label>
-                                    <input
-                                        type="date"
+                                    <CustomDatePicker
                                         required
+                                        className=""
                                         value={addDate}
-                                        onChange={(e) => setAddDate(e.target.value)}
-                                        className={inputCls}
+                                        onChange={setAddDate}
+                                        placeholder="Pilih Tanggal Draft"
+                                        inputClassName="min-h-[44px] rounded-lg border-slate-300"
                                     />
                                 </div>
                                 {companyOptions.length > 1 && (
@@ -1405,12 +1407,13 @@ export default function DraftPool({
                                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                                         Tanggal Daftar Draft *
                                     </label>
-                                    <input
-                                        type="date"
+                                    <CustomDatePicker
                                         required
+                                        className=""
                                         value={editDate}
-                                        onChange={(e) => setEditDate(e.target.value)}
-                                        className={inputCls}
+                                        onChange={setEditDate}
+                                        placeholder="Pilih Tanggal Draft"
+                                        inputClassName="min-h-[44px] rounded-lg border-slate-300"
                                     />
                                 </div>
                                 {companyOptions.length > 1 && (
@@ -2056,11 +2059,12 @@ function DraftRowFields({ section, row, hutangComparisons, onChange }) {
                     <label className="block text-xs font-semibold text-slate-700 mb-1">
                         Tanggal Pengajuan
                     </label>
-                    <input
-                        type="date"
+                    <CustomDatePicker
+                        className=""
                         value={row.tanggal_pengajuan || ''}
-                        onChange={(e) => onChange('tanggal_pengajuan', e.target.value)}
-                        className={inputCls}
+                        onChange={(val) => onChange('tanggal_pengajuan', val)}
+                        placeholder="Pilih Tanggal"
+                        inputClassName="min-h-[44px] rounded-lg border-slate-300"
                     />
                 </div>
                 <div>
@@ -2338,11 +2342,12 @@ function DraftRowFields({ section, row, hutangComparisons, onChange }) {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Tanggal Bayar
                 </label>
-                <input
-                    type="date"
+                <CustomDatePicker
+                    className=""
                     value={row.tanggal_bayar || ''}
-                    onChange={(e) => onChange('tanggal_bayar', e.target.value)}
-                    className={inputCls}
+                    onChange={(val) => onChange('tanggal_bayar', val)}
+                    placeholder="Pilih Tanggal"
+                    inputClassName="min-h-[44px] rounded-lg border-slate-300"
                 />
             </div>
             <div>

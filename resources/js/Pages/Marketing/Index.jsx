@@ -12,6 +12,7 @@ import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
 import PrimaryButton from '@/Components/PrimaryButton';
 import CustomDatePicker from '@/Components/CustomDatePicker';
+import CustomMonthPicker from '@/Components/CustomMonthPicker';
 import SignaturePad from '@/Components/SignaturePad';
 import Modal from '@/Components/Modal';
 import useFloatingDropdown from '@/Hooks/useFloatingDropdown';
@@ -990,19 +991,16 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                                 </button>
                                             </div>
                                             <div className="relative mt-1 min-w-0">
-                                                <input
-                                                    type="month"
+                                                <CustomMonthPicker
                                                     value={targetData.start_date ? targetData.start_date.substring(0, 7) : ''}
-                                                    onChange={(e) => {
-                                                        const val = e.target.value;
+                                                    onChange={(val) => {
                                                         if (!val) {
                                                             setTargetData(data => ({ ...data, start_date: '', end_date: '' }));
                                                             return;
                                                         }
                                                         const [year, month] = val.split('-');
                                                         const startDate = `${year}-${month}-01`;
-                                                        // Get the last day of the month
-                                                        const end = new Date(year, month, 0);
+                                                        const end = new Date(Number(year), Number(month), 0);
                                                         const endDate = `${year}-${month}-${String(end.getDate()).padStart(2, '0')}`;
 
                                                         setTargetData(data => ({
@@ -1011,7 +1009,8 @@ export default function Index({ auth, outlets, reports, target, allTargets, real
                                                             end_date: endDate
                                                         }));
                                                     }}
-                                                    className="w-full max-w-full min-w-0 box-border text-sm border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-xl shadow-sm px-3.5 py-2.5 transition-shadow"
+                                                    placeholder="Pilih Bulan Target"
+                                                    ariaLabel="Periode Target (Bulan)"
                                                 />
                                             </div>
                                             <InputError message={targetErrors.start_date} className="mt-2" />

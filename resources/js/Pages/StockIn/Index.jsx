@@ -5,6 +5,7 @@ import ExportDropdown from '@/Components/ExportDropdown';
 import ClientPagination from '@/Components/ClientPagination';
 import SearchableSelect from '@/Components/SearchableSelect';
 import CustomSelect from '@/Components/CustomSelect';
+import CustomDatePicker from '@/Components/CustomDatePicker';
 import Modal from '@/Components/Modal';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
@@ -908,12 +909,11 @@ export default function Index({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <InputLabel htmlFor="incoming_date" value="Tanggal Masuk" required />
-                                <TextInput
+                                <CustomDatePicker
                                     id="incoming_date"
-                                    type="date"
                                     value={data.incoming_date}
-                                    onChange={(e) => setData('incoming_date', e.target.value)}
-                                    className="mt-1 block w-full"
+                                    onChange={(val) => setData('incoming_date', val)}
+                                    placeholder="Pilih Tanggal Masuk"
                                     required
                                 />
                                 <InputError message={errors.incoming_date} className="mt-1.5" />
@@ -1001,12 +1001,11 @@ export default function Index({
 
                             <div>
                                 <InputLabel htmlFor="po_date" value="Tanggal PO" />
-                                <TextInput
+                                <CustomDatePicker
                                     id="po_date"
-                                    type="date"
                                     value={data.po_date}
-                                    onChange={(e) => setData('po_date', e.target.value)}
-                                    className="mt-1 block w-full"
+                                    onChange={(val) => setData('po_date', val)}
+                                    placeholder="Pilih Tanggal PO"
                                 />
                                 <InputError message={errors.po_date} className="mt-1.5" />
                             </div>

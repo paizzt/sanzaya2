@@ -7,6 +7,7 @@ import Modal from '@/Components/Modal';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import TextInput from '@/Components/TextInput';
+import CustomDatePicker from '@/Components/CustomDatePicker';
 import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import useEscapeKey from '@/Hooks/useEscapeKey';
@@ -1034,24 +1035,22 @@ export default function Index({ items = [], isShared = false, providers = [] }) 
 
                         <div>
                             <InputLabel htmlFor="incoming_date" value="Tanggal Barang Masuk" />
-                            <TextInput
+                            <CustomDatePicker
                                 id="incoming_date"
-                                type="date"
                                 value={data.incoming_date}
-                                className="mt-1 block w-full"
-                                onChange={(e) => setData('incoming_date', e.target.value)}
+                                onChange={(val) => setData('incoming_date', val)}
+                                placeholder="Pilih Tanggal Masuk"
                             />
                             <InputError message={errors.incoming_date} className="mt-1.5" />
                         </div>
 
                         <div>
                             <InputLabel htmlFor="po_date" value="Tanggal PO" />
-                            <TextInput
+                            <CustomDatePicker
                                 id="po_date"
-                                type="date"
                                 value={data.po_date}
-                                className="mt-1 block w-full"
-                                onChange={(e) => setData('po_date', e.target.value)}
+                                onChange={(val) => setData('po_date', val)}
+                                placeholder="Pilih Tanggal PO"
                             />
                             <InputError message={errors.po_date} className="mt-1.5" />
                         </div>

@@ -19,6 +19,7 @@ import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import ClientPagination from '@/Components/ClientPagination';
 import CustomSelect from '@/Components/CustomSelect';
+import CustomDatePicker from '@/Components/CustomDatePicker';
 import MultiSelect from '@/Components/MultiSelect';
 import Swal from 'sweetalert2';
 import dayjs from 'dayjs';
@@ -1228,11 +1229,12 @@ export default function Index({
                                     <label className="block md:hidden text-[11px] font-bold uppercase text-slate-600 mb-1">
                                         Tanggal
                                     </label>
-                                    <input
-                                        type="date"
+                                    <CustomDatePicker
                                         value={row.tanggal}
-                                        onChange={(e) => updateAddRow(idx, 'tanggal', e.target.value)}
-                                        className="w-full min-h-[44px] md:min-h-[40px] px-2.5 text-sm text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600 tabular-nums"
+                                        onChange={(val) => updateAddRow(idx, 'tanggal', val)}
+                                        placeholder="Tanggal"
+                                        className=""
+                                        inputClassName="min-h-[44px] md:min-h-[40px] py-1.5 border-slate-300"
                                     />
                                 </div>
                                 <div className="md:col-span-1">
@@ -1390,11 +1392,9 @@ export default function Index({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <InputLabel value="Tanggal" />
-                                <input
-                                    type="date"
+                                <CustomDatePicker
                                     value={editForm.tanggal}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
+                                    onChange={(val) => {
                                         const derived = extractYearFromDate(val);
                                         setEditForm((prev) => ({
                                             ...prev,
@@ -1402,7 +1402,8 @@ export default function Index({
                                             tahun: derived || prev.tahun,
                                         }));
                                     }}
-                                    className="mt-1 w-full min-h-[44px] px-3 text-sm text-slate-900 bg-white border border-slate-300 rounded-xl focus:border-blue-600 focus:ring-blue-600 tabular-nums"
+                                    placeholder="Pilih Tanggal"
+                                    inputClassName="min-h-[44px] border-slate-300"
                                 />
                             </div>
                             <div>

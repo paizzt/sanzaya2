@@ -5,6 +5,7 @@ import ExportDropdown from '@/Components/ExportDropdown';
 import ClientPagination from '@/Components/ClientPagination';
 import MultiSelect from '@/Components/MultiSelect';
 import CustomSelect from '@/Components/CustomSelect';
+import CustomDatePicker from '@/Components/CustomDatePicker';
 import SearchableSelect from '@/Components/SearchableSelect';
 import Modal from '@/Components/Modal';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -868,12 +869,11 @@ export default function Cashflow({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[68vh] overflow-y-auto pr-1 custom-scrollbar">
                         <div>
                             <InputLabel htmlFor="transaction_date" value="Tanggal" required />
-                            <TextInput
+                            <CustomDatePicker
                                 id="transaction_date"
-                                type="date"
                                 value={data.transaction_date}
-                                onChange={(e) => setData('transaction_date', e.target.value)}
-                                className="mt-1 block w-full"
+                                onChange={(val) => setData('transaction_date', val)}
+                                placeholder="Pilih Tanggal"
                                 required
                             />
                             <InputError message={errors.transaction_date} className="mt-1.5" />
