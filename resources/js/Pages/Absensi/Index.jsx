@@ -535,25 +535,23 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                     {liveTime}
                                 </h2>
                             </div>
-                            <div className="sm:text-right xl:text-left">
-                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
-                                    approvedLeave
-                                        ? 'bg-amber-400 text-slate-950'
-                                        : hasCheckedIn && hasCheckedOut
-                                            ? 'bg-emerald-700 text-white'
-                                            : hasCheckedIn
-                                                ? 'bg-white text-blue-700'
+                            {(!hasCheckedIn || hasCheckedOut || Boolean(approvedLeave)) && (
+                                <div className="sm:text-right xl:text-left">
+                                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
+                                        approvedLeave
+                                            ? 'bg-amber-400 text-slate-950'
+                                            : hasCheckedIn && hasCheckedOut
+                                                ? 'bg-emerald-700 text-white'
                                                 : 'bg-blue-800 text-white'
-                                }`}>
-                                    {approvedLeave
-                                        ? `Izin / ${approvedLeave.type}`
-                                        : hasCheckedIn && hasCheckedOut
-                                            ? 'Presensi Hari Ini Selesai'
-                                            : hasCheckedIn
-                                                ? 'Sedang Bekerja'
+                                    }`}>
+                                        {approvedLeave
+                                            ? `Izin / ${approvedLeave.type}`
+                                            : hasCheckedIn && hasCheckedOut
+                                                ? 'Presensi Hari Ini Selesai'
                                                 : 'Belum Absen Masuk'}
-                                </span>
-                            </div>
+                                    </span>
+                                </div>
+                            )}
                         </div>
 
                         <p className="text-blue-100 text-xs sm:text-sm leading-relaxed border-t border-blue-600 pt-3">
@@ -698,7 +696,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                             </button>
                                         ) : (
                                             <div className="rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-semibold text-white flex items-center justify-between gap-2">
-                                                <span>Kehadiran masuk sudah tervalidasi</span>
+                                                <span>Masuk</span>
                                                 <span className="font-bold tabular-nums">{attendance.check_in_time}</span>
                                             </div>
                                         )}
@@ -778,7 +776,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                             </button>
                                         ) : hasCheckedOut ? (
                                             <div className="rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-semibold text-white flex items-center justify-between gap-2">
-                                                <span>Kehadiran pulang sudah tervalidasi</span>
+                                                <span>Pulang</span>
                                                 <span className="font-bold tabular-nums">{attendance.check_out_time}</span>
                                             </div>
                                         ) : (
