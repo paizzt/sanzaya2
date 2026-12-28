@@ -527,7 +527,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                     <div className="xl:col-span-4 rounded-2xl p-5 sm:p-6 text-white shadow-sm bg-blue-700 flex flex-col justify-between gap-4">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between xl:flex-col xl:items-start gap-2 sm:gap-4">
                             <div className="min-w-0">
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-800/80 text-blue-100 text-xs font-semibold">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-800 text-white text-xs font-semibold">
                                     <Clock className="w-3.5 h-3.5 shrink-0" />
                                     {today}
                                 </span>
@@ -540,10 +540,10 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                     approvedLeave
                                         ? 'bg-amber-400 text-slate-950'
                                         : hasCheckedIn && hasCheckedOut
-                                            ? 'bg-emerald-500 text-white'
+                                            ? 'bg-emerald-700 text-white'
                                             : hasCheckedIn
                                                 ? 'bg-white text-blue-700'
-                                                : 'bg-blue-800/90 text-blue-100'
+                                                : 'bg-blue-800 text-white'
                                 }`}>
                                     {approvedLeave
                                         ? `Izin / ${approvedLeave.type}`
@@ -556,7 +556,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                             </div>
                         </div>
 
-                        <p className="text-blue-100 text-xs sm:text-sm leading-relaxed border-t border-blue-600/70 pt-3">
+                        <p className="text-blue-100 text-xs sm:text-sm leading-relaxed border-t border-blue-600 pt-3">
                             {approvedLeave ? (
                                 <span>
                                     Status Hari Ini: <strong className="text-white font-bold">Anda {approvedLeave.type}</strong> ({formatDateRange(approvedLeave.start_date, approvedLeave.end_date)})
@@ -617,7 +617,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                 <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 flex flex-col justify-between gap-4 min-w-0">
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="flex items-start gap-3.5 min-w-0">
-                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${hasCheckedIn ? 'bg-emerald-700 text-white' : 'bg-blue-50 text-blue-600 border border-blue-100'}`}>
+                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${hasCheckedIn ? 'bg-emerald-700 text-white' : 'bg-blue-600 text-white'}`}>
                                                 {hasCheckedIn ? <Check className="w-6 h-6 stroke-[3]" /> : <Clock className="w-6 h-6" />}
                                             </div>
                                             <div className="min-w-0">
@@ -629,7 +629,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                                 </p>
                                             </div>
                                         </div>
-                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${hasCheckedIn ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'}`}>
+                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${hasCheckedIn ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-800'}`}>
                                             {hasCheckedIn ? 'Selesai' : 'Menunggu'}
                                         </span>
                                     </div>
@@ -697,7 +697,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                                 {isLocating ? <><Loader2 className="w-4 h-4 animate-spin" /> Mencari Lokasi...</> : <>Masuk</>}
                                             </button>
                                         ) : (
-                                            <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 px-3.5 py-2.5 text-xs font-medium text-emerald-800 flex items-center justify-between gap-2">
+                                            <div className="rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-semibold text-white flex items-center justify-between gap-2">
                                                 <span>Kehadiran masuk sudah tervalidasi</span>
                                                 <span className="font-bold tabular-nums">{attendance.check_in_time}</span>
                                             </div>
@@ -709,7 +709,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                 <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 flex flex-col justify-between gap-4 min-w-0">
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="flex items-start gap-3.5 min-w-0">
-                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${hasCheckedOut ? 'bg-emerald-700 text-white' : hasCheckedIn ? 'bg-blue-50 text-blue-600 border border-blue-100' : 'bg-slate-100 text-slate-500'}`}>
+                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${hasCheckedOut ? 'bg-emerald-700 text-white' : hasCheckedIn ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'}`}>
                                                 {hasCheckedOut ? <Check className="w-6 h-6 stroke-[3]" /> : <Clock className="w-6 h-6" />}
                                             </div>
                                             <div className="min-w-0">
@@ -723,7 +723,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                                 </p>
                                             </div>
                                         </div>
-                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${hasCheckedOut ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : hasCheckedIn ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-600'}`}>
+                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${hasCheckedOut ? 'bg-emerald-700 text-white' : hasCheckedIn ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-800'}`}>
                                             {hasCheckedOut ? 'Selesai' : hasCheckedIn ? 'Aktif' : 'Belum'}
                                         </span>
                                     </div>
@@ -777,12 +777,12 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                                                 {isLocating ? <><Loader2 className="w-4 h-4 animate-spin" /> Mencari Lokasi...</> : <>Keluar</>}
                                             </button>
                                         ) : hasCheckedOut ? (
-                                            <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 px-3.5 py-2.5 text-xs font-medium text-emerald-800 flex items-center justify-between gap-2">
+                                            <div className="rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-semibold text-white flex items-center justify-between gap-2">
                                                 <span>Kehadiran pulang sudah tervalidasi</span>
                                                 <span className="font-bold tabular-nums">{attendance.check_out_time}</span>
                                             </div>
                                         ) : (
-                                            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-medium text-slate-600">
+                                            <div className="rounded-xl bg-slate-100 border border-slate-300 px-3.5 py-2.5 text-xs font-medium text-slate-700">
                                                 Tombol keluar aktif setelah Anda melakukan absen masuk.
                                             </div>
                                         )}
@@ -797,7 +797,7 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
                 <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-200">
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                         <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                                 <CalendarDays className="w-5 h-5" />
                             </div>
                             <div className="min-w-0">
