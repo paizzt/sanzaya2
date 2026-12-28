@@ -13,6 +13,8 @@ export const ID_MONTHS = [
     'Desember',
 ];
 
+export const MONTH_NAMES_ID = ID_MONTHS;
+
 export const ID_MONTHS_SHORT = [
     'Jan',
     'Feb',
@@ -132,6 +134,8 @@ export function addDaysIso(iso, deltaDays) {
     const d = new Date(p.year, p.month, p.day + deltaDays);
     return formatIsoDate(d.getFullYear(), d.getMonth(), d.getDate());
 }
+
+export const shiftIsoDays = addDaysIso;
 
 /**
  * Build a 42-cell (6 weeks x 7 days) Monday-first calendar grid for (year, monthIndex).

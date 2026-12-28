@@ -21,6 +21,7 @@ export default function CustomMonthPicker({
     inputClassName = '',
     disabled = false,
     clearable = true,
+    compact = false,
     ariaLabel,
 }) {
     const parsed = useMemo(() => parseIsoMonth(value), [value]);
@@ -100,7 +101,8 @@ export default function CustomMonthPicker({
                         setIsOpen((prev) => !prev);
                     }}
                     className={twMerge(
-                        'w-full min-h-[42px] py-2.5 pl-3.5 pr-9 flex items-center justify-between text-left rounded-xl border text-sm transition-all duration-150 focus:outline-none',
+                        'w-full flex items-center justify-between text-left rounded-xl border transition-all duration-150 focus:outline-none',
+                        compact ? 'min-h-[34px] py-1.5 pl-2.5 pr-8 text-xs' : 'min-h-[42px] py-2.5 pl-3.5 pr-9 text-sm',
                         disabled
                             ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed opacity-75'
                             : isOpen

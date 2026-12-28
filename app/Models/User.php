@@ -151,13 +151,59 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user has a Marketing/Sales role (case-insensitive).
+     */
+    public function hasMarketingRole(): bool
+    {
+        return $this->hasRoleCaseInsensitive([
+            'Marketing', 'Sales', 'Sales Marketing', 'Staff Marketing',
+        ]);
+    }
+
+    /**
+     * Check if user's position is Staff (case-insensitive).
+     */
+    public function hasStaffPosition(): bool
+    {
+        $this->loadMissing('position');
+        $posName = strtolower(trim((string) ($this->position?->name ?? '')));
+        if ($posName === '') {
+            return false;
+        }
+
+        return (bool) preg_match('/\b(staff|staf)\b/i', $posName);
+    }
+
+    /**
+     * Check if user's position is Manager / Supervisor / Head / Lead (case-insensitive).
+     */
+    public function hasLeadershipPosition(): bool
+    {
+        $this->loadMissing('position');
+        $posName = strtolower(trim((string) ($this->position?->name ?? '')));
+        if ($posName === '') {
+            return false;
+        }
+
+        return (bool) preg_match('/\b(manager|manajer|supervisor|spv|head|kepala|kabag|koordinator|leader|lead|direktur|director)\b/i', $posName);
+    }
+
+    /**
      * Check if user is marketing manager / admin.
      */
     public function isAdminMarketing(): bool
     {
-        return $this->isAdminUser() || $this->hasRoleCaseInsensitive([
+        if ($this->isAdminUser()) {
+            return true;
+        }
+
+        if ($this->hasRoleCaseInsensitive([
             'Manager Marketing', 'Supervisor Marketing', 'Head of Marketing', 'Admin Marketing', 'Marketing Manager'
-        ]);
+        ])) {
+            return true;
+        }
+
+        return $this->hasMarketingRole() && $this->hasLeadershipPosition();
     }
 
     /**
@@ -172,5 +218,81 @@ class User extends Authenticatable
             return true;
         }
         return false;
+    }
+
+    /**
+     * Check if user is Marketing Staff who must only view their own sales data.
+     */
+    public function isMarketingScopedUser(): bool
+    {
+        if ($this->isSuperAdminUser() || $this->isAdminUser() || $this->isAdminMarketing()) {
+            return false;
+        }
+
+        if ($this->hasRoleCaseInsensitive(['Staff Marketing'])) {
+            return true;
+        }
+
+        return $this->hasMarketingRole() && $this->hasStaffPosition();
+    }
+
+    /**
+     * Normalized lowercase sales name identifiers belonging to this user.
+     */
+    public function getSalesMatchNames(): array
+    {
+        $names = [];
+        foreach ([$this->spreadsheet_sales_name, $this->name] as $candidate) {
+            $norm = mb_strtolower(trim((string) ($candidate ?? '')));
+            if ($norm !== '' && !in_array($norm, $names, true)) {
+                $names[] = $norm;
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Primary display/storage sales name for this user.
+     */
+    public function getPrimarySalesLabel(): string
+    {
+        $primary = trim((string) ($this->spreadsheet_sales_name ?? ''));
+        return $primary !== '' ? $primary : trim((string) ($this->name ?? ''));
+    }
+
+    /**
+     * Restrict an Eloquent query to only rows belonging to this Marketing/Sales user.
+     */
+    public function applySalesScope($query, string $column = 'nama_sales')
+    {
+        if (!$this->isMarketingScopedUser()) {
+            return $query;
+        }
+
+        $names = $this->getSalesMatchNames();
+        if (empty($names)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $placeholders = implode(',', array_fill(0, count($names), '?'));
+        return $query->whereRaw("LOWER(TRIM(COALESCE({$column}, ''))) IN ({$placeholders})", $names);
+    }
+
+    /**
+     * Verify whether a single sales name string belongs to this user.
+     */
+    public function matchesSalesName(?string $salesName): bool
+    {
+        if (!$this->isMarketingScopedUser()) {
+            return true;
+        }
+
+        $norm = mb_strtolower(trim((string) ($salesName ?? '')));
+        if ($norm === '') {
+            return false;
+        }
+
+        return in_array($norm, $this->getSalesMatchNames(), true);
     }
 }

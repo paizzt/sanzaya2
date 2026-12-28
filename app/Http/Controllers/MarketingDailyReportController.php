@@ -159,6 +159,8 @@ class MarketingDailyReportController extends Controller
     public function store(Request $request)
     {
         try {
+            MarketingDailyReport::ensureRekapanColumnsExist();
+
             $request->validate([
                 'activity_type' => 'required|string',
                 'visit_date' => 'required|date',
@@ -171,6 +173,17 @@ class MarketingDailyReportController extends Controller
                 'pic_name' => 'nullable|string',
                 'outlet_status' => 'nullable|string',
                 'visit_type' => 'nullable|string',
+                'result_category' => 'nullable|in:potensi_penjualan,penagihan,kunjungan_rutin',
+                'estimated_value' => 'nullable|numeric|min:0',
+                'target_po_date' => 'nullable|date',
+                'po_status' => 'nullable|in:prospek,penawaran,negosiasi,po_terbit,batal',
+                'interested_products' => 'nullable|string|max:500',
+                'billing_amount' => 'nullable|numeric|min:0',
+                'promise_pay_date' => 'nullable|date',
+                'payment_status' => 'nullable|in:menunggu,sebagian,lunas,lewat_janji',
+                'follow_up_date' => 'nullable|date',
+                'follow_up_plan' => 'nullable|string|max:1000',
+                'follow_up_status' => 'nullable|in:terjadwal,selesai,jadwal_ulang',
                 'issue_type' => 'nullable|string',
                 'competitor_notes' => 'nullable|string',
                 'visit_result' => 'nullable|string',
@@ -268,7 +281,21 @@ class MarketingDailyReportController extends Controller
                 }
             }
 
-            MarketingDailyReport::create([
+            $resultCategory = $request->result_category;
+            if (empty($resultCategory) && $request->activity_type === 'Kunjungan') {
+                if (str_contains(strtolower((string) $request->visit_type), 'penagih') || (float) ($request->billing_amount ?? 0) > 0) {
+                    $resultCategory = MarketingDailyReport::CATEGORY_PENAGIHAN;
+                } elseif ((float) ($request->estimated_value ?? 0) > 0 || $request->filled('target_po_date')) {
+                    $resultCategory = MarketingDailyReport::CATEGORY_POTENSI;
+                } else {
+                    $resultCategory = MarketingDailyReport::CATEGORY_RUTIN;
+                }
+            }
+
+            $estimatedVal = $request->filled('estimated_value') ? (float) $request->estimated_value : null;
+            $billingVal = $request->filled('billing_amount') ? (float) $request->billing_amount : null;
+
+            $payload = [
                 'user_id' => Auth::id(),
                 'activity_type' => $request->activity_type,
                 'visit_date' => $request->visit_date,
@@ -280,12 +307,29 @@ class MarketingDailyReportController extends Controller
                 'pic_name' => $request->pic_name,
                 'outlet_status' => $request->outlet_status,
                 'visit_type' => $request->visit_type,
+                'estimated_value' => $resultCategory === MarketingDailyReport::CATEGORY_POTENSI ? $estimatedVal : null,
+                'interested_products' => $resultCategory === MarketingDailyReport::CATEGORY_POTENSI ? ($request->interested_products ?: null) : null,
+                'follow_up_date' => $resultCategory === MarketingDailyReport::CATEGORY_RUTIN ? ($request->follow_up_date ?: null) : null,
+                'follow_up_plan' => $resultCategory === MarketingDailyReport::CATEGORY_RUTIN ? ($request->follow_up_plan ?: null) : null,
                 'issue_type' => $request->issue_type,
                 'competitor_notes' => $request->competitor_notes,
                 'visit_result' => $request->visit_result,
                 'signature' => $signatureUrl,
                 'photos' => $photoUrl ? json_encode([$photoUrl]) : null,
-            ]);
+            ];
+
+            if (\Illuminate\Support\Facades\Schema::hasColumn('marketing_daily_reports', 'result_category')) {
+                $payload['result_category'] = $request->activity_type === 'Kunjungan' ? $resultCategory : null;
+                $payload['target_po_date'] = $resultCategory === MarketingDailyReport::CATEGORY_POTENSI ? ($request->target_po_date ?: null) : null;
+                $payload['po_status'] = $resultCategory === MarketingDailyReport::CATEGORY_POTENSI ? ($request->po_status ?: 'prospek') : null;
+                $payload['billing_amount'] = $resultCategory === MarketingDailyReport::CATEGORY_PENAGIHAN ? $billingVal : null;
+                $payload['paid_amount'] = ($resultCategory === MarketingDailyReport::CATEGORY_PENAGIHAN && $request->payment_status === 'lunas') ? $billingVal : null;
+                $payload['promise_pay_date'] = $resultCategory === MarketingDailyReport::CATEGORY_PENAGIHAN ? ($request->promise_pay_date ?: null) : null;
+                $payload['payment_status'] = $resultCategory === MarketingDailyReport::CATEGORY_PENAGIHAN ? ($request->payment_status ?: 'menunggu') : null;
+                $payload['follow_up_status'] = $resultCategory === MarketingDailyReport::CATEGORY_RUTIN ? ($request->follow_up_status ?: 'terjadwal') : null;
+            }
+
+            MarketingDailyReport::create($payload);
 
             return redirect()->back()->with('success', 'Laporan aktivitas harian berhasil disimpan!');
         } catch (\Illuminate\Validation\ValidationException $e) {
