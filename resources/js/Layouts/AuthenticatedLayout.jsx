@@ -442,7 +442,7 @@ export default function Authenticated({ user, header, children }) {
             <div className={`flex-1 min-w-0 max-w-full overflow-x-hidden flex flex-col min-h-screen transition-[padding-left] duration-300 ease-snappy ${sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'}`}>
                 {/* Topbar */}
                 <header className="bg-white sticky top-0 z-50 border-b border-gray-200 shadow-sm transition-all duration-300">
-                    <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+                    <div className="w-full px-3 sm:px-6 lg:px-8">
                         <div className="flex justify-between h-16">
                             <div className="flex items-center lg:hidden">
                                 <button
@@ -467,7 +467,7 @@ export default function Authenticated({ user, header, children }) {
                             </div>
 
                             {header && (
-                                <div className="hidden md:flex items-center flex-1 px-4 lg:px-6">
+                                <div className="hidden md:flex items-center flex-1 pl-3 lg:pl-0 pr-4 min-w-0">
                                     {header}
                                 </div>
                             )}
@@ -636,14 +636,14 @@ export default function Authenticated({ user, header, children }) {
 
                 {header && (
                     <div className="md:hidden bg-white border-b border-gray-200 transition-all duration-300">
-                        <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+                        <div className="w-full py-3.5 px-4 sm:px-6">
                             {header}
                         </div>
                     </div>
                 )}
 
-                <main className="flex-1 min-w-0 max-w-full overflow-x-hidden px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 lg:pt-4 pb-24 lg:pb-8">
-                    <div key={url.split('?')[0]} className="max-w-7xl mx-auto animate-page-enter">
+                <main className="flex-1 min-w-0 max-w-full overflow-x-hidden px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 lg:pt-5 pb-24 lg:pb-8">
+                    <div key={url.split('?')[0]} className="w-full animate-page-enter">
                         {children}
                     </div>
                 </main>

@@ -519,235 +519,318 @@ export default function Index({ attendance, approvedLeave = null, today, todayDa
         >
             <Head title="Absensi" />
 
-            <div className="pb-6 pt-0 space-y-6">
+            <div className="pb-6 pt-0 space-y-5 sm:space-y-6">
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Status Section */}
-                    <div className="lg:col-span-3 space-y-6">
-                        <div className="rounded-2xl p-5 sm:p-8 text-white shadow-sm text-center bg-blue-700">
-                            <p className="text-blue-100 text-base sm:text-lg font-medium">{today}</p>
-                            <h2 className="text-4xl sm:text-6xl font-black mt-2 tracking-tighter tabular-nums">{liveTime}</h2>
-                            <p className="text-blue-100 mt-3 sm:mt-4 max-w-xl mx-auto text-xs sm:text-sm">
-                                {approvedLeave ? (
-                                    <span>Status Hari Ini: <strong className="text-white font-bold">Anda {approvedLeave.type}</strong> ({formatDateRange(approvedLeave.start_date, approvedLeave.end_date)})</span>
-                                ) : (
-                                    'Pastikan Anda berada di lokasi kantor saat melakukan absensi masuk maupun pulang.'
-                                )}
-                            </p>
+                {/* Top Presensi Workspace: 3-state responsive (Mobile stack -> Tablet 2-col -> Desktop 12-col band) */}
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+                    {/* Live Clock & Status Banner */}
+                    <div className="xl:col-span-4 rounded-2xl p-5 sm:p-6 text-white shadow-sm bg-blue-700 flex flex-col justify-between gap-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between xl:flex-col xl:items-start gap-2 sm:gap-4">
+                            <div className="min-w-0">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-800/80 text-blue-100 text-xs font-semibold">
+                                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                                    {today}
+                                </span>
+                                <h2 className="text-4xl sm:text-5xl xl:text-5xl font-black mt-3 tracking-tight tabular-nums leading-none">
+                                    {liveTime}
+                                </h2>
+                            </div>
+                            <div className="sm:text-right xl:text-left">
+                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
+                                    approvedLeave
+                                        ? 'bg-amber-400 text-slate-950'
+                                        : hasCheckedIn && hasCheckedOut
+                                            ? 'bg-emerald-500 text-white'
+                                            : hasCheckedIn
+                                                ? 'bg-white text-blue-700'
+                                                : 'bg-blue-800/90 text-blue-100'
+                                }`}>
+                                    {approvedLeave
+                                        ? `Izin / ${approvedLeave.type}`
+                                        : hasCheckedIn && hasCheckedOut
+                                            ? 'Presensi Hari Ini Selesai'
+                                            : hasCheckedIn
+                                                ? 'Sedang Bekerja'
+                                                : 'Belum Absen Masuk'}
+                                </span>
+                            </div>
                         </div>
 
-                        {/* Card Absensi Masuk & Keluar (Sederhana untuk Semua Role Termasuk Satpam) */}
-                        <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-200">
+                        <p className="text-blue-100 text-xs sm:text-sm leading-relaxed border-t border-blue-600/70 pt-3">
                             {approvedLeave ? (
-                                <div className={`p-6 sm:p-8 rounded-2xl border-2 bg-white flex flex-col sm:flex-row items-center sm:items-start gap-5 transition-all ${approvedLeave.type === 'Sakit'
-                                    ? 'border-amber-700 text-gray-900'
+                                <span>
+                                    Status Hari Ini: <strong className="text-white font-bold">Anda {approvedLeave.type}</strong> ({formatDateRange(approvedLeave.start_date, approvedLeave.end_date)})
+                                </span>
+                            ) : (
+                                'Pastikan Anda berada di lokasi kantor saat melakukan absensi masuk maupun pulang.'
+                            )}
+                        </p>
+                    </div>
+
+                    {/* Absen Masuk & Pulang Cards */}
+                    <div className="xl:col-span-8 min-w-0">
+                        {approvedLeave ? (
+                            <div className={`h-full p-5 sm:p-6 rounded-2xl border-2 bg-white shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 transition-all ${approvedLeave.type === 'Sakit'
+                                ? 'border-amber-700 text-gray-900'
+                                : approvedLeave.type === 'Cuti'
+                                    ? 'border-slate-700 text-gray-900'
+                                    : 'border-amber-500 text-gray-900'
+                                }`}>
+                                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 ${approvedLeave.type === 'Sakit'
+                                    ? 'bg-amber-700 text-white'
                                     : approvedLeave.type === 'Cuti'
-                                        ? 'border-slate-700 text-gray-900'
-                                        : 'border-amber-500 text-gray-900'
+                                        ? 'bg-slate-700 text-white'
+                                        : 'bg-amber-400 text-gray-950'
                                     }`}>
-                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 ${approvedLeave.type === 'Sakit'
-                                        ? 'bg-amber-700 text-white'
-                                        : approvedLeave.type === 'Cuti'
-                                            ? 'bg-slate-700 text-white'
-                                            : 'bg-amber-400 text-gray-950'
-                                        }`}>
-                                        {approvedLeave.type === 'Sakit' ? (
-                                            <HeartPulse className="w-7 h-7" />
-                                        ) : approvedLeave.type === 'Cuti' ? (
-                                            <CalendarCheck className="w-7 h-7" />
-                                        ) : (
-                                            <FileText className="w-7 h-7" />
-                                        )}
+                                    {approvedLeave.type === 'Sakit' ? (
+                                        <HeartPulse className="w-7 h-7" />
+                                    ) : approvedLeave.type === 'Cuti' ? (
+                                        <CalendarCheck className="w-7 h-7" />
+                                    ) : (
+                                        <FileText className="w-7 h-7" />
+                                    )}
+                                </div>
+                                <div className="flex-1 text-center sm:text-left space-y-2 min-w-0">
+                                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white flex items-center gap-1">
+                                            <Check className="w-3 h-3 stroke-[3]" /> Disetujui
+                                        </span>
+                                        <h4 className="font-black text-lg sm:text-xl text-gray-900">
+                                            Anda {approvedLeave.type}
+                                        </h4>
                                     </div>
-                                    <div className="flex-1 text-center sm:text-left space-y-2">
-                                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white flex items-center gap-1">
-                                                <Check className="w-3 h-3 stroke-[3]" /> Disetujui
-                                            </span>
-                                            <h4 className="font-black text-xl text-gray-900">
-                                                Anda {approvedLeave.type}
-                                            </h4>
-                                        </div>
-                                        <p className="text-sm font-semibold text-gray-700 flex items-center justify-center sm:justify-start gap-1.5">
-                                            <CalendarDays className="w-4 h-4 text-blue-700" />
-                                            Rentang Tanggal: <span className="text-gray-900 font-bold">{formatDateRange(approvedLeave.start_date, approvedLeave.end_date)}</span>
+                                    <p className="text-sm font-semibold text-gray-700 flex items-center justify-center sm:justify-start gap-1.5">
+                                        <CalendarDays className="w-4 h-4 text-blue-700 shrink-0" />
+                                        <span>Rentang Tanggal: <span className="text-gray-900 font-bold">{formatDateRange(approvedLeave.start_date, approvedLeave.end_date)}</span></span>
+                                    </p>
+                                    {approvedLeave.reason && (
+                                        <p className="text-xs sm:text-sm text-gray-700 bg-gray-100 py-1.5 px-3 rounded-lg border border-gray-200 inline-block break-words max-w-full">
+                                            <span className="font-semibold text-gray-800">Alasan: </span>
+                                            {approvedLeave.reason}
                                         </p>
-                                        {approvedLeave.reason && (
-                                            <p className="text-xs sm:text-sm text-gray-700 bg-gray-100 py-1.5 px-3 rounded-lg border border-gray-200 inline-block">
-                                                <span className="font-semibold text-gray-800">Alasan: </span>
-                                                {approvedLeave.reason}
-                                            </p>
+                                    )}
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 h-full">
+                                {/* Check In Card */}
+                                <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 flex flex-col justify-between gap-4 min-w-0">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex items-start gap-3.5 min-w-0">
+                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${hasCheckedIn ? 'bg-emerald-700 text-white' : 'bg-blue-50 text-blue-600 border border-blue-100'}`}>
+                                                {hasCheckedIn ? <Check className="w-6 h-6 stroke-[3]" /> : <Clock className="w-6 h-6" />}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="font-bold text-base sm:text-lg text-gray-900 leading-tight">Absen Masuk</p>
+                                                <p className="text-sm font-medium text-gray-600 mt-1 tabular-nums">
+                                                    {hasCheckedIn
+                                                        ? `Tercatat pukul ${attendance.check_in_time}${attendance.shift ? ` (${attendance.shift})` : ''}`
+                                                        : 'Belum melakukan absen masuk'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${hasCheckedIn ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'}`}>
+                                            {hasCheckedIn ? 'Selesai' : 'Menunggu'}
+                                        </span>
+                                    </div>
+
+                                    <div className="space-y-3">
+                                        {/* Pilihan Shift Sederhana untuk Satpam Sebelum Masuk */}
+                                        {isSatpam && !hasCheckedIn && (
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedShift('Shift Siang')}
+                                                    className={`min-h-[44px] py-2 px-3 text-xs font-semibold rounded-xl border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${selectedShift === 'Shift Siang'
+                                                        ? 'bg-blue-600 text-white border-blue-600'
+                                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
+                                                        }`}
+                                                >
+                                                    <Sun className="w-4 h-4 shrink-0" /> Shift Siang
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedShift('Shift Malam')}
+                                                    className={`min-h-[44px] py-2 px-3 text-xs font-semibold rounded-xl border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${selectedShift === 'Shift Malam'
+                                                        ? 'bg-blue-600 text-white border-blue-600'
+                                                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
+                                                        }`}
+                                                >
+                                                    <Moon className="w-4 h-4 shrink-0" /> Shift Malam
+                                                </button>
+                                            </div>
+                                        )}
+
+                                        {!hasCheckedIn && isOffDayOvertime && (
+                                            <div className="bg-slate-50 border border-gray-200 rounded-xl p-3.5 space-y-2">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <label htmlFor="check-in-overtime-notes" className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
+                                                        <Clock className="w-4 h-4 text-blue-600 shrink-0" />
+                                                        <span>Alasan Lembur <span className="text-red-600">*</span></span>
+                                                    </label>
+                                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 text-white shrink-0">
+                                                        Wajib
+                                                    </span>
+                                                </div>
+                                                <textarea
+                                                    id="check-in-overtime-notes"
+                                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-blue-600 focus:border-blue-600 bg-white text-gray-800 placeholder-gray-500"
+                                                    rows="2"
+                                                    value={data.notes}
+                                                    onChange={(e) => setData('notes', e.target.value)}
+                                                    placeholder="Tuliskan alasan lembur masuk di luar hari kerja..."
+                                                    required
+                                                ></textarea>
+                                                <p className="text-xs text-gray-600">
+                                                    Masuk di luar hari kerja ({offDayLabel}): Wajib mengisi alasan lembur sebelum absen masuk.
+                                                </p>
+                                            </div>
+                                        )}
+
+                                        {!hasCheckedIn ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => submitAttendance('check_in')}
+                                                disabled={isLocating}
+                                                className="w-full min-h-[44px] flex items-center justify-center gap-2 bg-blue-600 text-white text-sm font-bold py-2.5 px-4 rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+                                            >
+                                                {isLocating ? <><Loader2 className="w-4 h-4 animate-spin" /> Mencari Lokasi...</> : <>Masuk</>}
+                                            </button>
+                                        ) : (
+                                            <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 px-3.5 py-2.5 text-xs font-medium text-emerald-800 flex items-center justify-between gap-2">
+                                                <span>Kehadiran masuk sudah tervalidasi</span>
+                                                <span className="font-bold tabular-nums">{attendance.check_in_time}</span>
+                                            </div>
                                         )}
                                     </div>
                                 </div>
-                            ) : (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    {/* Check In Status */}
-                                    <div className="flex gap-4 items-start p-6 rounded-2xl border border-gray-200 bg-gray-50">
-                                        {hasCheckedIn && (
-                                            <div className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 bg-emerald-700 text-white">
-                                                <Check className="w-7 h-7 stroke-[3]" />
+
+                                {/* Check Out Card */}
+                                <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 flex flex-col justify-between gap-4 min-w-0">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex items-start gap-3.5 min-w-0">
+                                            <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${hasCheckedOut ? 'bg-emerald-700 text-white' : hasCheckedIn ? 'bg-blue-50 text-blue-600 border border-blue-100' : 'bg-slate-100 text-slate-500'}`}>
+                                                {hasCheckedOut ? <Check className="w-6 h-6 stroke-[3]" /> : <Clock className="w-6 h-6" />}
                                             </div>
-                                        )}
-                                        <div className="flex-1">
-                                            <p className="font-bold text-lg text-gray-800">Absen Masuk</p>
-                                            <p className="text-sm font-medium text-gray-600 mt-1">
-                                                {hasCheckedIn
-                                                    ? `Berhasil: ${attendance.check_in_time}${attendance.shift ? ` (${attendance.shift})` : ''}`
-                                                    : 'Belum Absen'}
-                                            </p>
+                                            <div className="min-w-0">
+                                                <p className="font-bold text-base sm:text-lg text-gray-900 leading-tight">Absen Pulang</p>
+                                                <p className="text-sm font-medium text-gray-600 mt-1 tabular-nums">
+                                                    {hasCheckedOut
+                                                        ? `Tercatat pukul ${attendance.check_out_time}`
+                                                        : hasCheckedIn
+                                                            ? 'Siap untuk absen pulang'
+                                                            : 'Selesaikan absen masuk terlebih dahulu'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${hasCheckedOut ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : hasCheckedIn ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-600'}`}>
+                                            {hasCheckedOut ? 'Selesai' : hasCheckedIn ? 'Aktif' : 'Belum'}
+                                        </span>
+                                    </div>
 
-                                            {/* Pilihan Shift Sederhana untuk Satpam Sebelum Masuk */}
-                                            {isSatpam && !hasCheckedIn && (
-                                                <div className="flex items-center gap-2 mt-3">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setSelectedShift('Shift Siang')}
-                                                        className={`flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center justify-center gap-1.5 ${selectedShift === 'Shift Siang'
-                                                            ? 'bg-blue-600 text-white border-blue-600'
-                                                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
-                                                            }`}
-                                                    >
-                                                        <Sun className="w-3.5 h-3.5" /> Shift Siang
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setSelectedShift('Shift Malam')}
-                                                        className={`flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg border transition-all flex items-center justify-center gap-1.5 ${selectedShift === 'Shift Malam'
-                                                            ? 'bg-blue-600 text-white border-blue-600'
-                                                            : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
-                                                            }`}
-                                                    >
-                                                        <Moon className="w-3.5 h-3.5" /> Shift Malam
-                                                    </button>
-                                                </div>
-                                            )}
-
-                                            {!hasCheckedIn && isOffDayOvertime && (
-                                                <div className="mt-4 bg-white border border-gray-200 rounded-xl p-3.5 space-y-2">
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <label htmlFor="check-in-overtime-notes" className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
-                                                            <Clock className="w-4 h-4 text-blue-600 shrink-0" />
+                                    <div className="space-y-3">
+                                        {hasCheckedIn && !hasCheckedOut && (isOvertime || isOffDay) && !isSatpam && !tanpaLembur && (
+                                            <div className="bg-slate-50 border border-gray-200 rounded-xl p-3.5 space-y-2">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <label htmlFor="check-out-overtime-notes" className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
+                                                        <Clock className={`w-4 h-4 shrink-0 ${isOffDayOvertime ? 'text-blue-600' : 'text-gray-600'}`} />
+                                                        {isOffDayOvertime ? (
                                                             <span>Alasan Lembur <span className="text-red-600">*</span></span>
-                                                        </label>
+                                                        ) : (
+                                                            <span>Keterangan Jika Lembur</span>
+                                                        )}
+                                                    </label>
+                                                    {isOffDayOvertime && (
                                                         <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 text-white shrink-0">
                                                             Wajib
                                                         </span>
-                                                    </div>
-                                                    <textarea
-                                                        id="check-in-overtime-notes"
-                                                        className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-blue-600 focus:border-blue-600 bg-white text-gray-800 placeholder-gray-500"
-                                                        rows="2"
-                                                        value={data.notes}
-                                                        onChange={(e) => setData('notes', e.target.value)}
-                                                        placeholder="Tuliskan alasan lembur masuk di luar hari kerja..."
-                                                        required
-                                                    ></textarea>
-                                                    <p className="text-xs text-gray-600">
-                                                        Masuk di luar hari kerja ({offDayLabel}): Wajib mengisi alasan lembur sebelum absen masuk.
-                                                    </p>
+                                                    )}
                                                 </div>
-                                            )}
-
-                                            {!hasCheckedIn && (
-                                                <button
-                                                    onClick={() => submitAttendance('check_in')}
-                                                    disabled={isLocating}
-                                                    className="mt-4 w-full flex items-center justify-center gap-2 bg-blue-600 text-white text-sm font-bold py-3 rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50"
-                                                >
-                                                    {isLocating ? <><Loader2 className="w-4 h-4 animate-spin" /> Mencari Lokasi...</> : <>Masuk</>}
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Check Out Status */}
-                                    <div className="flex gap-4 items-start p-6 rounded-2xl border border-gray-200 bg-gray-50">
-                                        {hasCheckedOut && (
-                                            <div className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 bg-emerald-700 text-white">
-                                                <Check className="w-7 h-7 stroke-[3]" />
+                                                <textarea
+                                                    id="check-out-overtime-notes"
+                                                    className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-blue-600 focus:border-blue-600 bg-white text-gray-800 placeholder-gray-500"
+                                                    rows="2"
+                                                    value={data.notes}
+                                                    onChange={(e) => setData('notes', e.target.value)}
+                                                    placeholder={isOffDayOvertime
+                                                        ? 'Tuliskan alasan / pekerjaan lembur Anda di luar hari kerja...'
+                                                        : 'Isi keterangan jika lembur. Kosongkan jika pulang biasa (tidak lembur)...'}
+                                                    required={isOffDayOvertime}
+                                                ></textarea>
+                                                <p className="text-xs text-gray-600">
+                                                    {isOffDayOvertime
+                                                        ? `Masuk di luar hari kerja (${offDayLabel}): Seluruh jam kerja terhitung sebagai lembur. Pastikan alasan lembur sudah sesuai sebelum absen pulang.`
+                                                        : (isSaturday || new Date().getDay() === 6)
+                                                            ? `Hari Sabtu (lewat ${overtimeSaturdayStart} WITA): Isi keterangan jika Anda lembur. Jika tidak diisi, Anda terhitung pulang biasa (tidak lembur).`
+                                                            : `Lewat pukul ${overtimeWeekdayStart} WITA: Isi keterangan jika Anda lembur. Jika tidak diisi, Anda terhitung pulang biasa (tidak lembur).`}
+                                                </p>
                                             </div>
                                         )}
-                                        <div className="flex-1">
-                                            <p className="font-bold text-lg text-gray-800">Absen Pulang</p>
-                                            <p className="text-sm font-medium text-gray-600 mt-1">
-                                                {hasCheckedOut ? `Berhasil: ${attendance.check_out_time}` : 'Belum Absen'}
-                                            </p>
 
-                                            {hasCheckedIn && !hasCheckedOut && (
-                                                <div className="mt-4 space-y-4">
-                                                    {(isOvertime || isOffDay) && !isSatpam && !tanpaLembur && (
-                                                        <div className="bg-white border border-gray-200 rounded-xl p-3.5 space-y-2">
-                                                            <div className="flex items-center justify-between gap-2">
-                                                                <label htmlFor="check-out-overtime-notes" className="text-sm font-semibold text-gray-800 flex items-center gap-1.5">
-                                                                    <Clock className={`w-4 h-4 shrink-0 ${isOffDayOvertime ? 'text-blue-600' : 'text-gray-600'}`} />
-                                                                    {isOffDayOvertime ? (
-                                                                        <span>Alasan Lembur <span className="text-red-600">*</span></span>
-                                                                    ) : (
-                                                                        <span>Keterangan Jika Lembur</span>
-                                                                    )}
-                                                                </label>
-                                                                {isOffDayOvertime && (
-                                                                    <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 text-white shrink-0">
-                                                                        Wajib
-                                                                    </span>
-                                                                )}
-                                                            </div>
-                                                            <textarea
-                                                                id="check-out-overtime-notes"
-                                                                className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-blue-600 focus:border-blue-600 bg-white text-gray-800 placeholder-gray-500"
-                                                                rows="2"
-                                                                value={data.notes}
-                                                                onChange={(e) => setData('notes', e.target.value)}
-                                                                placeholder={isOffDayOvertime
-                                                                    ? 'Tuliskan alasan / pekerjaan lembur Anda di luar hari kerja...'
-                                                                    : 'Isi keterangan jika lembur. Kosongkan jika pulang biasa (tidak lembur)...'}
-                                                                required={isOffDayOvertime}
-                                                            ></textarea>
-                                                            <p className="text-xs text-gray-600">
-                                                                {isOffDayOvertime
-                                                                    ? `Masuk di luar hari kerja (${offDayLabel}): Seluruh jam kerja terhitung sebagai lembur. Pastikan alasan lembur sudah sesuai sebelum absen pulang.`
-                                                                    : (isSaturday || new Date().getDay() === 6)
-                                                                        ? `Hari Sabtu (lewat ${overtimeSaturdayStart} WITA): Isi keterangan jika Anda lembur. Jika tidak diisi, Anda terhitung pulang biasa (tidak lembur).`
-                                                                        : `Lewat pukul ${overtimeWeekdayStart} WITA: Isi keterangan jika Anda lembur. Jika tidak diisi, Anda terhitung pulang biasa (tidak lembur).`}
-                                                            </p>
-                                                        </div>
-                                                    )}
-                                                    <button
-                                                        onClick={() => submitAttendance('check_out')}
-                                                        disabled={isLocating}
-                                                        className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white text-sm font-bold py-3 rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50"
-                                                    >
-                                                        {isLocating ? <><Loader2 className="w-4 h-4 animate-spin" /> Mencari Lokasi...</> : <>Keluar</>}
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
+                                        {hasCheckedIn && !hasCheckedOut ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => submitAttendance('check_out')}
+                                                disabled={isLocating}
+                                                className="w-full min-h-[44px] flex items-center justify-center gap-2 bg-blue-600 text-white text-sm font-bold py-2.5 px-4 rounded-xl hover:bg-blue-700 active:bg-blue-800 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+                                            >
+                                                {isLocating ? <><Loader2 className="w-4 h-4 animate-spin" /> Mencari Lokasi...</> : <>Keluar</>}
+                                            </button>
+                                        ) : hasCheckedOut ? (
+                                            <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 px-3.5 py-2.5 text-xs font-medium text-emerald-800 flex items-center justify-between gap-2">
+                                                <span>Kehadiran pulang sudah tervalidasi</span>
+                                                <span className="font-bold tabular-nums">{attendance.check_out_time}</span>
+                                            </div>
+                                        ) : (
+                                            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs font-medium text-slate-600">
+                                                Tombol keluar aktif setelah Anda melakukan absen masuk.
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
-                            )}
-                        </div>
+                            </div>
+                        )}
                     </div>
                 </div>
 
                 {/* Riwayat Absensi 1 Bulan */}
-                <div className="mt-8 bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-200">
-                    <div className="flex items-center gap-3 mb-6">
-                        <button
-                            type="button"
-                            onClick={toggleHistoryView}
-                            aria-pressed={historyView === 'calendar'}
-                            aria-label={historyView === 'calendar' ? 'Ubah ke tampilan tabel riwayat absensi' : 'Ubah ke tampilan kalender riwayat absensi'}
-                            title={historyView === 'calendar' ? 'Klik untuk kembali ke Tampilan Tabel' : 'Klik untuk melihat Tampilan Kalender'}
-                            className={`w-11 h-11 rounded-xl flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 shrink-0 ${historyView === 'calendar'
-                                ? 'bg-gray-900 text-white hover:bg-gray-800'
-                                : 'bg-blue-600 text-white hover:bg-blue-700'
-                                }`}
-                        >
-                            {historyView === 'calendar' ? <List className="w-5 h-5" /> : <CalendarDays className="w-5 h-5" />}
-                        </button>
-                        <div>
-                            <h3 className="font-bold text-lg text-gray-800">Riwayat Absensi</h3>
+                <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-200">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+                                <CalendarDays className="w-5 h-5" />
+                            </div>
+                            <div className="min-w-0">
+                                <h3 className="font-bold text-base sm:text-lg text-gray-900 leading-tight">Riwayat Absensi</h3>
+                                <p className="text-xs text-gray-500 mt-0.5 tabular-nums">{calendarData.monthLabel}</p>
+                            </div>
+                        </div>
+
+                        <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200 gap-1" role="group" aria-label="Pilih tampilan riwayat absensi">
+                            <button
+                                type="button"
+                                onClick={() => setHistoryView('table')}
+                                aria-pressed={historyView === 'table'}
+                                className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${historyView === 'table'
+                                    ? 'bg-blue-600 text-white shadow-sm'
+                                    : 'text-slate-700 hover:bg-white'
+                                    }`}
+                            >
+                                <List className="w-4 h-4 shrink-0" />
+                                <span>Daftar</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setHistoryView('calendar')}
+                                aria-pressed={historyView === 'calendar'}
+                                className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${historyView === 'calendar'
+                                    ? 'bg-blue-600 text-white shadow-sm'
+                                    : 'text-slate-700 hover:bg-white'
+                                    }`}
+                            >
+                                <CalendarDays className="w-4 h-4 shrink-0" />
+                                <span>Kalender</span>
+                            </button>
                         </div>
                     </div>
 

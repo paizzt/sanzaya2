@@ -16,13 +16,11 @@ export default function UpdatePasswordForm({ className = '' }) {
         password_confirmation: '',
     });
 
-    const sanitizePin = (val) => val.replace(/\D/g, '').slice(0, 6);
-
     useEffect(() => {
         if (recentlySuccessful) {
             Swal.fire({
                 title: 'Berhasil',
-                text: 'PIN 6 digit berhasil diperbarui.',
+                text: 'Kata sandi berhasil diperbarui.',
                 icon: 'success',
                 confirmButtonColor: '#2563eb',
                 customClass: { popup: 'rounded-2xl' },
@@ -55,7 +53,7 @@ export default function UpdatePasswordForm({ className = '' }) {
         <section className={className}>
             <form onSubmit={updatePassword} className="space-y-6">
                 <div>
-                    <InputLabel htmlFor="current_password" value="PIN Saat Ini" className="mb-1 text-gray-700 font-medium" />
+                    <InputLabel htmlFor="current_password" value="Kata Sandi Saat Ini" className="mb-1 text-gray-700 font-medium" />
                     <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                             <Key className="h-5 w-5 text-gray-400" />
@@ -66,9 +64,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                             value={data.current_password}
                             onChange={(e) => setData('current_password', e.target.value)}
                             type="password"
-                            inputMode="numeric"
-                            placeholder="Masukkan PIN atau sandi saat ini"
-                            className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-blue-600 transition-all tabular-nums"
+                            className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-blue-600 transition-all"
                             autoComplete="current-password"
                         />
                     </div>
@@ -77,7 +73,7 @@ export default function UpdatePasswordForm({ className = '' }) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <InputLabel htmlFor="password" value="PIN Baru (6 Digit)" className="mb-1 text-gray-700 font-medium" />
+                        <InputLabel htmlFor="password" value="Kata Sandi Baru" className="mb-1 text-gray-700 font-medium" />
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                 <Lock className="h-5 w-5 text-gray-400" />
@@ -86,13 +82,9 @@ export default function UpdatePasswordForm({ className = '' }) {
                                 id="password"
                                 ref={passwordInput}
                                 value={data.password}
-                                onChange={(e) => setData('password', sanitizePin(e.target.value))}
+                                onChange={(e) => setData('password', e.target.value)}
                                 type="password"
-                                inputMode="numeric"
-                                pattern="[0-9]{6}"
-                                maxLength={6}
-                                placeholder="6 digit angka"
-                                className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-blue-600 transition-all tracking-[0.25em] tabular-nums"
+                                className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-blue-600 transition-all"
                                 autoComplete="new-password"
                             />
                         </div>
@@ -100,7 +92,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                     </div>
 
                     <div>
-                        <InputLabel htmlFor="password_confirmation" value="Konfirmasi PIN Baru" className="mb-1 text-gray-700 font-medium" />
+                        <InputLabel htmlFor="password_confirmation" value="Konfirmasi Kata Sandi" className="mb-1 text-gray-700 font-medium" />
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                 <ShieldCheck className="h-5 w-5 text-gray-400" />
@@ -108,13 +100,9 @@ export default function UpdatePasswordForm({ className = '' }) {
                             <TextInput
                                 id="password_confirmation"
                                 value={data.password_confirmation}
-                                onChange={(e) => setData('password_confirmation', sanitizePin(e.target.value))}
+                                onChange={(e) => setData('password_confirmation', e.target.value)}
                                 type="password"
-                                inputMode="numeric"
-                                pattern="[0-9]{6}"
-                                maxLength={6}
-                                placeholder="Ulangi 6 digit PIN"
-                                className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-blue-600 transition-all tracking-[0.25em] tabular-nums"
+                                className="block w-full pl-11 py-3 bg-gray-50 border-gray-200 rounded-xl focus:bg-white focus:border-blue-600 focus:ring-blue-600 transition-all"
                                 autoComplete="new-password"
                             />
                         </div>
@@ -128,7 +116,7 @@ export default function UpdatePasswordForm({ className = '' }) {
                         disabled={processing}
                         className="inline-flex items-center justify-center px-5 py-2.5 min-h-[44px] bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-sm font-semibold shadow-sm transition-all disabled:opacity-50 cursor-pointer"
                     >
-                        Simpan PIN
+                        Simpan
                     </button>
 
                     <div className={`transition-opacity duration-500 ${recentlySuccessful ? 'opacity-100' : 'opacity-0'}`}>

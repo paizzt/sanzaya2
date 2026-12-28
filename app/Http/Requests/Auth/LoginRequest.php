@@ -18,37 +18,11 @@ class LoginRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation(): void
-    {
-        $username = $this->input('username');
-        if ($username === null || trim((string) $username) === '') {
-            $username = $this->input('email');
-        }
-
-        $pin = $this->input('pin');
-        if ($pin === null || (string) $pin === '') {
-            $pin = $this->input('password');
-        }
-
-        $this->merge([
-            'username' => trim((string) ($username ?? '')),
-            'pin' => (string) ($pin ?? ''),
-        ]);
-    }
-
     public function rules(): array
     {
         return [
-            'username' => ['required', 'string'],
-            'pin' => ['required', 'string'],
-        ];
-    }
-
-    public function messages(): array
-    {
-        return [
-            'username.required' => 'Username wajib diisi.',
-            'pin.required' => 'PIN wajib diisi.',
+            'email' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ];
     }
 
@@ -56,14 +30,14 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $login = trim((string) $this->input('username'));
+        $login = trim((string) $this->input('email'));
         $loginLower = mb_strtolower($login);
-        $secret = (string) $this->input('pin');
+        $password = (string) $this->input('password');
         $remember = $this->boolean('remember');
 
         // Cari kandidat user berdasarkan:
-        // 1. Kolom email sama persis (bisa berisi username maupun email)
-        // 2. Kolom name (nama lengkap) sama persis (case-insensitive)
+        // 1. Kolom email sama persis (bisa berisi email maupun username)
+        // 2. Kolom name (nama lengkap / username) sama persis (case-insensitive)
         // 3. Jika input tanpa '@', cocokkan juga dengan bagian depan email sebelum '@'
         $candidates = User::where(function ($query) use ($loginLower) {
             $query->whereRaw('LOWER(email) = ?', [$loginLower])
@@ -77,7 +51,7 @@ class LoginRequest extends FormRequest
 
         $matchedUser = null;
         foreach ($candidates as $candidate) {
-            if (Hash::check($secret, $candidate->password)) {
+            if (Hash::check($password, $candidate->password)) {
                 $matchedUser = $candidate;
                 break;
             }
@@ -87,7 +61,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'username' => 'Username atau PIN salah.',
+                'email' => trans('auth.failed'),
             ]);
         }
 
@@ -95,7 +69,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'username' => 'Akun Anda telah dinonaktifkan. Hubungi administrator.',
+                'email' => 'Akun Anda telah dinonaktifkan. Hubungi administrator.',
             ]);
         }
 
@@ -115,7 +89,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'username' => trans('auth.throttle', [
+            'email' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -124,6 +98,6 @@ class LoginRequest extends FormRequest
 
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('username')) . '|' . $this->ip());
+        return Str::transliterate(Str::lower($this->string('email')) . '|' . $this->ip());
     }
 }

@@ -32,7 +32,7 @@ class EnsureUserIsActive
 
             return redirect()
                 ->route('login')
-                ->withErrors(['username' => 'Akun Anda telah dinonaktifkan.']);
+                ->withErrors(['email' => 'Akun Anda telah dinonaktifkan.']);
         }
 
         return $next($request);

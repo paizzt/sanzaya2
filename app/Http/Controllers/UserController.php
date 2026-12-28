@@ -263,7 +263,7 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|max:255|unique:users',
-            'password' => 'required|digits:6',
+            'password' => 'required|string|min:8',
             'role' => 'required|string',
             'division_name' => 'nullable|string|max:255',
             'position_id' => 'nullable|exists:positions,id',
@@ -297,9 +297,6 @@ class UserController extends Controller
             'tanpa_keterlambatan' => 'nullable|boolean',
             'tanpa_lembur' => 'nullable|boolean',
             'tanpa_potongan_bpjs' => 'nullable|boolean',
-        ], [
-            'password.required' => 'PIN 6 digit wajib diisi.',
-            'password.digits' => 'PIN harus terdiri dari 6 digit angka.',
         ]);
 
         $division = null;
@@ -416,7 +413,7 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|max:255|unique:users,email,' . $user->id,
-            'password' => 'nullable|digits:6',
+            'password' => 'nullable|string|min:8',
             'role' => 'required|string',
             'division_name' => 'nullable|string|max:255',
             'position_id' => 'nullable|exists:positions,id',
@@ -450,8 +447,6 @@ class UserController extends Controller
             'tanpa_keterlambatan' => 'nullable|boolean',
             'tanpa_lembur' => 'nullable|boolean',
             'tanpa_potongan_bpjs' => 'nullable|boolean',
-        ], [
-            'password.digits' => 'PIN harus terdiri dari 6 digit angka.',
         ]);
 
         PayrollController::ensurePayrollTablesStatic();
@@ -665,7 +660,7 @@ class UserController extends Controller
     public function exportPdf()
     {
         $items = \App\Models\User::with(['company', 'division'])->orderBy('name', 'asc')->get();
-        $headings = ['No', 'Nama', 'Nama PT', 'Username', 'No. Rekening', 'Masa Kerja', 'Divisi', 'Status'];
+        $headings = ['No', 'Nama', 'Nama PT', 'Username / Email', 'No. Rekening', 'Masa Kerja', 'Divisi', 'Status'];
         
         $companies = \App\Models\Company::all()->keyBy('id');
 
@@ -743,7 +738,7 @@ class UserController extends Controller
     public function exportExcel()
     {
         $items = \App\Models\User::with(['company', 'division'])->orderBy('name', 'asc')->get();
-        $headings = ['No', 'Nama', 'Nama PT', 'Username', 'No. Rekening', 'Masa Kerja', 'Divisi', 'Status'];
+        $headings = ['No', 'Nama', 'Nama PT', 'Username / Email', 'No. Rekening', 'Masa Kerja', 'Divisi', 'Status'];
         
         $companies = \App\Models\Company::all()->keyBy('id');
 
