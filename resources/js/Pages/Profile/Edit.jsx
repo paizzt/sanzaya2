@@ -29,7 +29,7 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                                     </div>
                                     <div>
                                         <h3 className="text-lg sm:text-xl font-bold text-gray-800">Informasi Profil</h3>
-                                        <p className="text-xs sm:text-sm text-gray-500">Perbarui nama dan username / email akun Anda.</p>
+                                        <p className="text-xs sm:text-sm text-gray-500">Perbarui nama dan username akun Anda.</p>
                                     </div>
                                 </div>
                                 <UpdateProfileInformationForm
@@ -49,8 +49,8 @@ export default function Edit({ auth, mustVerifyEmail, status }) {
                                         <Lock className="w-5 h-5 sm:w-6 sm:h-6" />
                                     </div>
                                     <div>
-                                        <h3 className="text-lg sm:text-xl font-bold text-gray-800">Ubah Kata Sandi</h3>
-                                        <p className="text-xs sm:text-sm text-gray-500">Gunakan kata sandi yang kuat untuk menjaga keamanan akun.</p>
+                                        <h3 className="text-lg sm:text-xl font-bold text-gray-800">Ubah PIN (6 Digit)</h3>
+                                        <p className="text-xs sm:text-sm text-gray-500">Gunakan PIN 6 digit angka untuk menjaga keamanan akun Anda.</p>
                                     </div>
                                 </div>
                                 <UpdatePasswordForm />

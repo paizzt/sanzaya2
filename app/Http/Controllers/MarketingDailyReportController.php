@@ -23,7 +23,7 @@ class MarketingDailyReportController extends Controller
     {
         $user = Auth::user();
         $userId = $user->id;
-        $outlets = Outlet::with('marketingArea')
+        $outlets = Outlet::with(['marketingArea', 'mappings:id,outlet_id,raw_name'])
             ->where(function ($q) {
                 $q->whereNull('is_pending')->orWhere('is_pending', false);
             })

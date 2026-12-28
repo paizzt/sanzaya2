@@ -340,6 +340,23 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
 
     const hasActiveFilters = Boolean(searchTerm.trim() || filterType || filterProvince || filterCity || filterPareto);
 
+    const exportQueryString = useMemo(() => {
+        const params = new URLSearchParams();
+        if (searchTerm.trim()) params.set('search', searchTerm.trim());
+        if (filterProvince) params.set('province', filterProvince);
+        if (filterCity) params.set('city', filterCity);
+        if (filterType) params.set('type', filterType);
+        if (filterPareto) params.set('pareto', '1');
+        return params.toString();
+    }, [searchTerm, filterProvince, filterCity, filterType, filterPareto]);
+
+    const pdfRoute = exportQueryString
+        ? `${route('outlets.export.pdf')}?${exportQueryString}`
+        : route('outlets.export.pdf');
+    const excelRoute = exportQueryString
+        ? `${route('outlets.export.excel')}?${exportQueryString}`
+        : route('outlets.export.excel');
+
     const resetFilters = () => {
         setSearchTerm('');
         setFilterType('');
@@ -403,8 +420,8 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
 
                     <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                         <ExportDropdown
-                            pdfRoute={route('outlets.export.pdf')}
-                            excelRoute={route('outlets.export.excel')}
+                            pdfRoute={pdfRoute}
+                            excelRoute={excelRoute}
                             className="min-h-[42px] px-3.5 text-sm"
                         />
                         <button
@@ -439,15 +456,14 @@ export default function Index({ outlets, areas = [], areaProvinces = [] }) {
                                     role="tab"
                                     aria-selected={tab.active}
                                     onClick={tab.onClick}
-                                    className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer tabular-nums ${
-                                        tab.active
+                                    className={`inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer tabular-nums ${tab.active
                                             ? tab.isPareto
                                                 ? 'bg-amber-500 text-white shadow-sm'
                                                 : 'bg-blue-600 text-white shadow-sm'
                                             : tab.isPareto
                                                 ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
                                                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                                    }`}
+                                        }`}
                                 >
                                     <span>{tab.label}</span>
                                     <span className={`text-xs font-bold ${tab.active ? 'text-white/90' : tab.isPareto ? 'text-amber-700' : 'text-slate-500'}`}>

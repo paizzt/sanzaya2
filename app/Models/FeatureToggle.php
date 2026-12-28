@@ -68,6 +68,55 @@ class FeatureToggle extends Model
     }
 
     /**
+     * Features enforced strictly fail-closed per user toggle without role hardcoding.
+     */
+    public static function strictFeatureNames(): array
+    {
+        return [
+            'Pengajuan Direksi',
+            'Purchase Direksi',
+            'Marketing Support Direksi',
+            'Riwayat Pengajuan Direksi',
+        ];
+    }
+
+    /**
+     * Fail-closed per-user feature toggle check (no role hardcoding).
+     */
+    public static function userHasFeatureStrict($user, string $featureName): bool
+    {
+        if (!$user || empty($user->id)) {
+            return false;
+        }
+
+        try {
+            if (!Schema::hasTable('feature_toggles')) {
+                return false;
+            }
+            self::ensureAllFeaturesExist();
+
+            $normTarget = self::normalizeFeatureKey($featureName);
+            $userIdStr = (string) $user->id;
+            $features = self::all();
+
+            foreach ($features as $feature) {
+                if (self::normalizeFeatureKey((string) $feature->name) === $normTarget) {
+                    if (!(bool) $feature->is_active) {
+                        return false;
+                    }
+                    $disabledUsers = json_decode($feature->disabled_for_users, true) ?? [];
+                    $disabledUserIds = array_map('strval', (array) $disabledUsers);
+                    return !in_array($userIdStr, $disabledUserIds, true);
+                }
+            }
+
+            return false;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
      * Map lowercase feature name to required Spatie permissions.
      */
     public static function featurePermissionMap(): array
@@ -297,7 +346,23 @@ class FeatureToggle extends Model
             $pengajuanRow = $existingRows->first(
                 fn($row) => self::normalizeFeatureKey((string)$row->name) === $pengajuanKey
             );
-            $inheritedDireksiDisabled = $pengajuanRow ? ($pengajuanRow->disabled_for_users ?? json_encode([])) : json_encode([]);
+
+            $userMgmtKey = self::normalizeFeatureKey('Data Pengguna');
+            $userMgmtRow = $existingRows->first(
+                fn($row) => self::normalizeFeatureKey((string)$row->name) === $userMgmtKey
+            );
+            $defaultStrictDisabled = $userMgmtRow
+                ? ($userMgmtRow->disabled_for_users ?? json_encode([]))
+                : json_encode([]);
+
+            $inheritedDireksiDisabled = $pengajuanRow
+                ? ($pengajuanRow->disabled_for_users ?? json_encode([]))
+                : $defaultStrictDisabled;
+
+            $strictNormKeys = array_map(
+                fn($n) => self::normalizeFeatureKey($n),
+                self::strictFeatureNames()
+            );
 
             $stokGudangKey = self::normalizeFeatureKey('Stok Gudang');
             $stokGudangRow = $existingRows->first(
@@ -316,11 +381,13 @@ class FeatureToggle extends Model
                 if (!in_array($norm, $existing, true)) {
                     $disabled = in_array($name, ['Purchase Direksi', 'Marketing Support Direksi'], true)
                         ? $inheritedDireksiDisabled
-                        : ($name === 'Barang Masuk'
-                            ? $inheritedStokDisabled
-                            : (in_array($name, ['Pemasukan', 'Pengeluaran'], true)
-                                ? $inheritedFinanceDisabled
-                                : json_encode([])));
+                        : (in_array($norm, $strictNormKeys, true)
+                            ? $defaultStrictDisabled
+                            : ($name === 'Barang Masuk'
+                                ? $inheritedStokDisabled
+                                : (in_array($name, ['Pemasukan', 'Pengeluaran'], true)
+                                    ? $inheritedFinanceDisabled
+                                    : json_encode([]))));
                     self::create([
                         'name' => $name,
                         'is_active' => true,

@@ -255,7 +255,18 @@ const MONTH_OPTIONS = [
     { value: '12', label: 'Desember' },
 ];
 
-export default function Index({ auth, items, sales = [], outlets = [], companies = [], warehouseStocks = [], filters = {}, summary = {} }) {
+export default function Index({
+    auth,
+    items,
+    sales = [],
+    outlets = [],
+    companies = [],
+    warehouseStocks = [],
+    filters = {},
+    isMarketingRestricted = false,
+    lockedSalesName = '',
+    summary = {},
+}) {
     const reportRows = Array.isArray(items)
         ? items
         : (Array.isArray(items?.data) ? items.data : []);
@@ -324,7 +335,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         filterData.jenis_barang ||
         filterData.metode_pembayaran ||
         filterData.outlet_id ||
-        filterData.nama_sales ||
+        (!isMarketingRestricted && filterData.nama_sales) ||
         filterData.search.trim()
     );
 
@@ -382,7 +393,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
             jenis_barang: '',
             metode_pembayaran: '',
             outlet_id: '',
-            nama_sales: '',
+            nama_sales: isMarketingRestricted ? lockedSalesName : '',
             search: '',
         };
         setFilterData(cleared);
@@ -400,7 +411,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
         outlet_name: '',
         warehouse_stock_id: '',
         jenis_pelanggan: '',
-        nama_sales: '',
+        nama_sales: isMarketingRestricted ? lockedSalesName : '',
         no_faktur: '',
         id_paket: '',
         brand: '',
@@ -530,6 +541,7 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                     ...current,
                     tanggal: getTodayDate(),
                     ppn_percentage: '11',
+                    nama_sales: isMarketingRestricted ? lockedSalesName : '',
                 }));
             }, 0);
         }
@@ -1302,16 +1314,23 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
 
                             {/* Nama Sales */}
                             <div className="relative z-20 min-w-0 sm:col-span-1 lg:col-span-3">
-                                <CustomSelect
-                                    value={filterData.nama_sales}
-                                    onChange={(val) => applyFilter('nama_sales', val)}
-                                    options={[
-                                        { value: '', label: 'Semua Sales' },
-                                        ...(sales || []).map((s) => ({ value: s.name, label: s.name })),
-                                    ]}
-                                    icon={UserIcon}
-                                    placeholder="Semua Sales"
-                                />
+                                {isMarketingRestricted ? (
+                                    <div className="flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm font-semibold text-slate-700 truncate">
+                                        <UserIcon className="w-4 h-4 text-slate-500 shrink-0" />
+                                        <span className="truncate">{lockedSalesName || auth?.user?.name || '-'}</span>
+                                    </div>
+                                ) : (
+                                    <CustomSelect
+                                        value={filterData.nama_sales}
+                                        onChange={(val) => applyFilter('nama_sales', val)}
+                                        options={[
+                                            { value: '', label: 'Semua Sales' },
+                                            ...(sales || []).map((s) => ({ value: s.name, label: s.name })),
+                                        ]}
+                                        icon={UserIcon}
+                                        placeholder="Semua Sales"
+                                    />
+                                )}
                             </div>
 
                             {/* Pelanggan */}
@@ -2042,11 +2061,17 @@ export default function Index({ auth, items, sales = [], outlets = [], companies
                             </div>
                             <div>
                                 <InputLabel htmlFor="nama_sales" value="Nama Sales" />
-                                <SearchableSelect
-                                    options={(sales || []).map((s) => ({ value: s.name, label: s.name }))}
-                                    value={data.nama_sales}
-                                    onChange={(val) => setData('nama_sales', val)}
-                                />
+                                {isMarketingRestricted ? (
+                                    <div className="mt-1 block w-full min-h-[44px] py-2.5 px-3.5 bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800">
+                                        {lockedSalesName || auth?.user?.name || '-'}
+                                    </div>
+                                ) : (
+                                    <SearchableSelect
+                                        options={(sales || []).map((s) => ({ value: s.name, label: s.name }))}
+                                        value={data.nama_sales}
+                                        onChange={(val) => setData('nama_sales', val)}
+                                    />
+                                )}
                                 <InputError message={errors.nama_sales} className="mt-2" />
                             </div>
                             <div>

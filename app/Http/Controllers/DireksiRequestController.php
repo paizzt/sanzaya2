@@ -196,33 +196,7 @@ class DireksiRequestController extends Controller
      */
     private function userHasToggle($user, string $featureName): bool
     {
-        if (!$user) {
-            return false;
-        }
-
-        try {
-            if (!Schema::hasTable('feature_toggles')) {
-                return false;
-            }
-
-            $targetKey = FeatureToggle::normalizeFeatureKey($featureName);
-            $userIdStr = (string) $user->id;
-            $rows = FeatureToggle::all(['name', 'disabled_for_users']);
-
-            foreach ($rows as $row) {
-                if (FeatureToggle::normalizeFeatureKey((string) $row->name) === $targetKey) {
-                    $disabled = array_map('strval', (array) (json_decode($row->disabled_for_users, true) ?? []));
-                    if (!in_array($userIdStr, $disabled, true)) {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        } catch (\Throwable $e) {
-            Log::warning('Direksi toggle check failed closed: ' . $e->getMessage());
-            return false;
-        }
+        return FeatureToggle::userHasFeatureStrict($user, $featureName);
     }
 
     private function canAccessPembanding($user): bool

@@ -130,6 +130,13 @@ export default function Authenticated({ user, header, children }) {
         return auth.active_feature_names.some(f => norm(f) === target);
     };
 
+    const hasStrictFeature = (featureName) => {
+        if (!Array.isArray(auth?.active_feature_names)) return false;
+        const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const target = norm(featureName);
+        return auth.active_feature_names.some(f => norm(f) === target);
+    };
+
     useEffect(() => {
         if (flash?.success) {
             Swal.fire({
@@ -304,25 +311,25 @@ export default function Authenticated({ user, header, children }) {
                         !url.startsWith('/direksi/riwayat') &&
                         !url.startsWith('/direksi/purchase') &&
                         !url.startsWith('/direksi/marketing-support'),
-                    show: hasFeature('Pengajuan Direksi'),
+                    show: hasStrictFeature('Pengajuan Direksi'),
                 },
                 {
                     name: 'Purchase',
                     href: route('direksi.purchase.index'),
                     active: url.startsWith('/direksi/purchase'),
-                    show: hasFeature('Purchase Direksi'),
+                    show: hasStrictFeature('Purchase Direksi'),
                 },
                 {
                     name: 'Marketing Support',
                     href: route('direksi.marketing-support.index'),
                     active: url.startsWith('/direksi/marketing-support'),
-                    show: hasFeature('Marketing Support Direksi'),
+                    show: hasStrictFeature('Marketing Support Direksi'),
                 },
                 {
                     name: 'Riwayat Pengajuan',
                     href: route('direksi.riwayat'),
                     active: url.startsWith('/direksi/riwayat'),
-                    show: hasFeature('Riwayat Pengajuan Direksi'),
+                    show: hasStrictFeature('Riwayat Pengajuan Direksi'),
                 },
             ],
         },

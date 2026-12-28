@@ -182,21 +182,26 @@ class UserController extends Controller
         $nextActive = $user->is_active === false;
         $user->is_active = $nextActive;
         if (!$nextActive) {
-            $user->setRememberToken(Str::random(60));
+            $user->remember_token = null;
         }
         $user->save();
 
         if (!$nextActive) {
-            try {
-                if (Schema::hasTable('sessions')) {
-                    DB::table('sessions')->where('user_id', $user->id)->delete();
-                }
-            } catch (\Throwable $e) {}
+            $this->terminateUserSessions($user->id);
         }
 
         $statusLabel = $nextActive ? 'diaktifkan kembali' : 'dinonaktifkan';
 
         return redirect()->back()->with('success', "Pengguna {$user->name} berhasil {$statusLabel}.");
+    }
+
+    private function terminateUserSessions(int $userId): void
+    {
+        try {
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $userId)->delete();
+            }
+        } catch (\Throwable $e) {}
     }
 
     public function store(Request $request)
@@ -231,8 +236,10 @@ class UserController extends Controller
         }
 
         if ($request->has('allowed_companies') && is_array($request->allowed_companies)) {
+            $validCompanyIds = Company::pluck('id')->map(fn ($id) => (int) $id)->all();
+            $requestedCompanyIds = array_unique(array_map('intval', array_filter($request->allowed_companies)));
             $request->merge([
-                'allowed_companies' => array_values(array_map('intval', array_filter($request->allowed_companies)))
+                'allowed_companies' => array_values(array_intersect($requestedCompanyIds, $validCompanyIds)),
             ]);
         }
 
@@ -256,7 +263,7 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|max:255|unique:users',
-            'password' => 'required|string|min:8',
+            'password' => 'required|digits:6',
             'role' => 'required|string',
             'division_name' => 'nullable|string|max:255',
             'position_id' => 'nullable|exists:positions,id',
@@ -290,6 +297,9 @@ class UserController extends Controller
             'tanpa_keterlambatan' => 'nullable|boolean',
             'tanpa_lembur' => 'nullable|boolean',
             'tanpa_potongan_bpjs' => 'nullable|boolean',
+        ], [
+            'password.required' => 'PIN 6 digit wajib diisi.',
+            'password.digits' => 'PIN harus terdiri dari 6 digit angka.',
         ]);
 
         $division = null;
@@ -379,8 +389,10 @@ class UserController extends Controller
         }
 
         if ($request->has('allowed_companies') && is_array($request->allowed_companies)) {
+            $validCompanyIds = Company::pluck('id')->map(fn ($id) => (int) $id)->all();
+            $requestedCompanyIds = array_unique(array_map('intval', array_filter($request->allowed_companies)));
             $request->merge([
-                'allowed_companies' => array_values(array_map('intval', array_filter($request->allowed_companies)))
+                'allowed_companies' => array_values(array_intersect($requestedCompanyIds, $validCompanyIds)),
             ]);
         }
 
@@ -404,7 +416,7 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|max:255|unique:users,email,' . $user->id,
-            'password' => 'nullable|string|min:8',
+            'password' => 'nullable|digits:6',
             'role' => 'required|string',
             'division_name' => 'nullable|string|max:255',
             'position_id' => 'nullable|exists:positions,id',
@@ -438,6 +450,8 @@ class UserController extends Controller
             'tanpa_keterlambatan' => 'nullable|boolean',
             'tanpa_lembur' => 'nullable|boolean',
             'tanpa_potongan_bpjs' => 'nullable|boolean',
+        ], [
+            'password.digits' => 'PIN harus terdiri dari 6 digit angka.',
         ]);
 
         PayrollController::ensurePayrollTablesStatic();
@@ -457,12 +471,7 @@ class UserController extends Controller
             $nextActive = (bool) $request->boolean('is_active');
             $user->is_active = $nextActive;
             if (!$nextActive) {
-                $user->setRememberToken(Str::random(60));
-                try {
-                    if (Schema::hasTable('sessions')) {
-                        DB::table('sessions')->where('user_id', $user->id)->delete();
-                    }
-                } catch (\Throwable $e) {}
+                $user->remember_token = null;
             }
         }
 
@@ -509,10 +518,19 @@ class UserController extends Controller
         $user->bank_name = $request->bank_name ?: null;
         $user->bank_account_number = $request->bank_account_number ?: null;
         
+        $pinChangedForOtherUser = false;
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
+            if (Auth::id() === null || (int) Auth::id() !== (int) $user->id) {
+                $user->remember_token = null;
+                $pinChangedForOtherUser = true;
+            }
         }
         $user->save();
+
+        if ($user->is_active === false || $pinChangedForOtherUser) {
+            $this->terminateUserSessions($user->id);
+        }
 
         // Two-way sync: Sync gaji pokok, operasional, keterlambatan, and lembur to current month payroll if exists
         try {
@@ -572,6 +590,7 @@ class UserController extends Controller
             return redirect()->back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
+        $this->terminateUserSessions($user->id);
         $user->delete();
         // Optionally remove user from all feature toggles
         return redirect()->back()->with('success', 'Pengguna berhasil dihapus.');
@@ -646,7 +665,7 @@ class UserController extends Controller
     public function exportPdf()
     {
         $items = \App\Models\User::with(['company', 'division'])->orderBy('name', 'asc')->get();
-        $headings = ['No', 'Nama', 'Nama PT', 'Username / Email', 'No. Rekening', 'Masa Kerja', 'Divisi'];
+        $headings = ['No', 'Nama', 'Nama PT', 'Username', 'No. Rekening', 'Masa Kerja', 'Divisi', 'Status'];
         
         $companies = \App\Models\Company::all()->keyBy('id');
 
@@ -711,6 +730,7 @@ class UserController extends Controller
                 $rekeningInfo,
                 $masaKerja,
                 $divisionName,
+                ($item->is_active ?? true) ? 'Aktif' : 'Nonaktif',
             ];
         });
         
@@ -723,7 +743,7 @@ class UserController extends Controller
     public function exportExcel()
     {
         $items = \App\Models\User::with(['company', 'division'])->orderBy('name', 'asc')->get();
-        $headings = ['No', 'Nama', 'Nama PT', 'Username / Email', 'No. Rekening', 'Masa Kerja', 'Divisi'];
+        $headings = ['No', 'Nama', 'Nama PT', 'Username', 'No. Rekening', 'Masa Kerja', 'Divisi', 'Status'];
         
         $companies = \App\Models\Company::all()->keyBy('id');
 
@@ -788,6 +808,7 @@ class UserController extends Controller
                 $rekeningInfo,
                 $masaKerja,
                 $divisionName,
+                ($item->is_active ?? true) ? 'Aktif' : 'Nonaktif',
             ];
         });
         

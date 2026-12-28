@@ -9,10 +9,108 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Outlet;
 use App\Models\MarketingArea;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 
 class OutletController extends Controller
 {
+    private function applyExportFilters($query, Request $request)
+    {
+        $query->where(function ($q) {
+            $q->whereNull('is_pending')->orWhere('is_pending', false);
+        });
+
+        if ($request->filled('type')) {
+            $query->where('type', trim((string) $request->input('type')));
+        }
+
+        if ($request->filled('province')) {
+            $prov = trim((string) $request->input('province'));
+            $hasProvinceCol = Schema::hasTable('marketing_areas') && Schema::hasColumn('marketing_areas', 'province');
+            $provinceCities = array_map(
+                fn ($c) => strtoupper(trim((string) $c)),
+                MarketingArea::PROVINCE_AREAS[$prov] ?? []
+            );
+
+            $query->where(function ($q) use ($prov, $hasProvinceCol, $provinceCities) {
+                if ($hasProvinceCol) {
+                    $q->whereHas('marketingArea', fn ($aq) => $aq->where('province', $prov));
+                }
+                if (!empty($provinceCities)) {
+                    $method = $hasProvinceCol ? 'orWhere' : 'where';
+                    $q->{$method}(function ($sub) use ($provinceCities) {
+                        $sub->whereIn(\Illuminate\Support\Facades\DB::raw('UPPER(TRIM(COALESCE(city, "")))'), $provinceCities)
+                            ->orWhereHas('marketingArea', function ($aq) use ($provinceCities) {
+                                $aq->whereIn(\Illuminate\Support\Facades\DB::raw('UPPER(TRIM(COALESCE(name, "")))'), $provinceCities);
+                            });
+                    });
+                } elseif (!$hasProvinceCol) {
+                    $q->whereRaw('1 = 0');
+                }
+            });
+        }
+
+        if ($request->filled('city')) {
+            $city = strtoupper(trim((string) $request->input('city')));
+            $query->where(function ($q) use ($city) {
+                $q->whereRaw('UPPER(TRIM(COALESCE(city, ""))) = ?', [$city])
+                    ->orWhereHas('marketingArea', fn ($aq) => $aq->whereRaw('UPPER(TRIM(COALESCE(name, ""))) = ?', [$city]));
+            });
+        }
+
+        if ($request->boolean('pareto')) {
+            $query->where('is_pareto', true);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $hasProvinceCol = Schema::hasTable('marketing_areas') && Schema::hasColumn('marketing_areas', 'province');
+            $query->where(function ($q) use ($search, $hasProvinceCol) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('city', 'like', "%{$search}%")
+                    ->orWhere('pic_name', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhereHas('marketingArea', function ($aq) use ($search, $hasProvinceCol) {
+                        $aq->where('name', 'like', "%{$search}%");
+                        if ($hasProvinceCol) {
+                            $aq->orWhere('province', 'like', "%{$search}%");
+                        }
+                    });
+            });
+        }
+
+        return $query;
+    }
+
+    private function prepareExportRows(Request $request): array
+    {
+        MarketingArea::ensureCatalog();
+
+        $items = $this->applyExportFilters(Outlet::with('marketingArea'), $request)
+            ->orderBy('id', 'desc')
+            ->get();
+
+        $headings = ['No', 'Nama Outlet', 'Jenis', 'Provinsi', 'Kota/Kabupaten', 'Nama PIC', 'No. HP', 'Pareto'];
+
+        $rows = $items->values()->map(function (Outlet $item, int $idx) {
+            $cityName = $item->marketingArea?->name ?: ($item->city ?: '');
+            $provinceName = $item->marketingArea?->province
+                ?: ($cityName !== '' ? (MarketingArea::resolveProvinceForName($cityName) ?? '-') : '-');
+
+            return [
+                $idx + 1,
+                $item->name ?: '-',
+                $item->type ?: '-',
+                $provinceName ?: '-',
+                $cityName ?: '-',
+                $item->pic_name ?: '-',
+                $item->phone ?: '-',
+                $item->is_pareto ? 'Ya' : 'Tidak',
+            ];
+        });
+
+        return [$headings, $rows];
+    }
     public function index(Request $request)
     {
         MarketingArea::ensureCatalog();
@@ -127,58 +225,30 @@ class OutletController extends Controller
         return redirect()->back()->with('success', 'Data outlet yang dipilih berhasil dihapus.');
     }
 
-    public function exportPdf()
+    public function exportPdf(Request $request)
     {
-        $items = \App\Models\Outlet::with('marketingArea')->orderBy('id', 'desc')->get();
-        if ($items->isEmpty()) {
-            $headings = [];
-            $rows = collect([]);
-        } else {
-            $allowed = ['name', 'city', 'type', 'status', 'phone'];
-            $headings = array_map(function($h) { return ucwords(str_replace('_', ' ', $h)); }, $allowed);
-            array_unshift($headings, 'No');
+        [$headings, $rows] = $this->prepareExportRows($request);
 
-            $rows = $items->map(function($item, $key) use ($allowed) {
-                $row = [$key + 1];
-                foreach ($allowed as $col) {
-                    if ($col === 'city') {
-                        $row[] = $item->city ?: ($item->marketingArea->name ?? '');
-                    } else {
-                        $row[] = $item->$col;
-                    }
-                }
-                return $row;
-            });
-        }
-        
-        $pdf = Pdf::loadView('pdf.generic_table', ['title' => 'Data Outlet', 'headings' => $headings, 'rows' => $rows])->setPaper(request()->query('paper') === 'f4' ? [0, 0, 609.4488, 935.433] : request()->query('paper', 'a4'), request()->query('orientation', 'landscape'));
-        return request()->has('preview') ? $pdf->stream(str_replace(' ', '_', 'Data Outlet') . '.pdf') : $pdf->download(str_replace(' ', '_', 'Data Outlet') . '.pdf');
+        $pdf = Pdf::loadView('pdf.generic_table', [
+            'title' => 'Data Outlet',
+            'headings' => $headings,
+            'rows' => $rows,
+        ])->setPaper(
+            $request->query('paper') === 'f4' ? [0, 0, 609.4488, 935.433] : $request->query('paper', 'a4'),
+            $request->query('orientation', 'landscape')
+        );
+
+        return $request->has('preview')
+            ? $pdf->stream('Data_Outlet.pdf')
+            : $pdf->download('Data_Outlet.pdf');
     }
 
-    public function exportExcel()
+    public function exportExcel(Request $request)
     {
-        $items = \App\Models\Outlet::with('marketingArea')->orderBy('id', 'desc')->get();
-        if ($items->isEmpty()) {
-            $headings = [];
-            $rows = collect([]);
-        } else {
-            $allowed = ['name', 'city', 'type', 'status', 'phone'];
-            $headings = array_map(function($h) { return ucwords(str_replace('_', ' ', $h)); }, $allowed);
-            array_unshift($headings, 'No');
+        [$headings, $rows] = $this->prepareExportRows($request);
 
-            $rows = $items->map(function($item, $key) use ($allowed) {
-                $row = [$key + 1];
-                foreach ($allowed as $col) {
-                    if ($col === 'city') {
-                        $row[] = $item->city ?: ($item->marketingArea->name ?? '');
-                    } else {
-                        $row[] = $item->$col;
-                    }
-                }
-                return $row;
-            });
-        }
-        
-        return request()->has('preview') ? response(\App\Helpers\ExcelPreviewHelper::render(new GenericExport($rows, $headings)))->header('Content-Type', 'text/html') : Excel::download(new GenericExport($rows, $headings), str_replace(' ', '_', 'Data Outlet') . '.xlsx');
+        return $request->has('preview')
+            ? response(\App\Helpers\ExcelPreviewHelper::render(new GenericExport($rows, $headings)))->header('Content-Type', 'text/html')
+            : Excel::download(new GenericExport($rows, $headings), 'Data_Outlet.xlsx');
     }
 }

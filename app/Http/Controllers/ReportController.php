@@ -398,8 +398,12 @@ class ReportController extends Controller
         if (!in_array($tab, ['logistik', 'pesanan', 'piutang', 'hutang'])) {
             $tab = 'logistik';
         }
+        $authUser = auth()->user();
+        $isMarketingRestricted = $authUser && $authUser->isMarketingScopedUser();
         $search = $request->query('search', '');
-        $salesFilter = $request->query('sales_filter', '');
+        $salesFilter = $isMarketingRestricted
+            ? $authUser->getPrimarySalesLabel()
+            : $request->query('sales_filter', '');
 
         $outletFilter = $request->query('outlet_filter', '');
         $monthFilter = $request->query('month_filter', '');
@@ -416,7 +420,9 @@ class ReportController extends Controller
             }
         }
 
-        $salesNames = SyncLogistikData::select('nama_sales')->distinct()->whereNotNull('nama_sales')->pluck('nama_sales');
+        $salesNames = $isMarketingRestricted
+            ? collect([$salesFilter])->filter()->values()
+            : SyncLogistikData::select('nama_sales')->distinct()->whereNotNull('nama_sales')->pluck('nama_sales');
         $ptNames = SyncLogistikData::select('nama_pt', 'sheet_name')->distinct()
             ->get()
             ->map(function($row) {
@@ -476,7 +482,11 @@ class ReportController extends Controller
                 $sub->whereNotNull('no_faktur')->where('no_faktur', '!=', '')->where('no_faktur', '!=', '-')->where('no_faktur', '!=', 'No Faktur');
             });
         });
-        if ($salesFilter) $logistikBaseQuery->where('nama_sales', $salesFilter);
+        if ($isMarketingRestricted) {
+            $authUser->applySalesScope($logistikBaseQuery, 'nama_sales');
+        } elseif ($salesFilter) {
+            $logistikBaseQuery->where('nama_sales', $salesFilter);
+        }
         if ($outletFilter) {
             $logistikBaseQuery->where(function($q) use ($outletNamesToSearch) {
                 foreach ($outletNamesToSearch as $name) {
@@ -926,7 +936,13 @@ class ReportController extends Controller
             };
 
             $companyTargets = self::getCompanyTargetsForPt($targetPtNamesToSearch);
-            if ($companyTargets->count() > 0) {
+            if ($isMarketingRestricted) {
+                if ((float) ($authUser->monthly_target ?? 0) > 0) {
+                    $targetBulanan = (float) $authUser->monthly_target;
+                    $targetDetail[$authUser->name] = 'Rp ' . number_format($targetBulanan, 0, ',', '.');
+                    $capaianDetail[$authUser->name] = $formatCapaian($refTotalPenjualan, $targetBulanan);
+                }
+            } elseif ($companyTargets->count() > 0) {
                 $targetBulanan = 0;
                 $totalTargetedPenjualan = 0;
                 foreach ($companyTargets as $ct) {
@@ -1028,7 +1044,11 @@ class ReportController extends Controller
                     $sub->whereNotNull('no_faktur')->where('no_faktur', '!=', '')->where('no_faktur', '!=', 'No Faktur');
                 });
             });
-            if ($salesFilter) $annualQuery->where('nama_sales', $salesFilter);
+            if ($isMarketingRestricted) {
+                $authUser->applySalesScope($annualQuery, 'nama_sales');
+            } elseif ($salesFilter) {
+                $annualQuery->where('nama_sales', $salesFilter);
+            }
             if ($search) {
                 $annualQuery->where(function($q) use ($search) {
                     $q->where('pelanggan', 'like', "%{$search}%")
@@ -1100,7 +1120,22 @@ class ReportController extends Controller
             
             $companyTargetsAnn = self::getCompanyTargetsForPt($targetPtNamesToSearch);
             $targetTahunanVal = $companyTargetsAnn->sum('annual_target');
-            if ($targetTahunanVal > 0) {
+            if ($isMarketingRestricted) {
+                $annualSalesTarget = (float) ($authUser->monthly_target ?? 0) * 12;
+                if ($annualSalesTarget > 0) {
+                    $targetTahunan = 'Rp ' . number_format($annualSalesTarget, 0, ',', '.');
+                    $capAnn = ($totalPenjualanAnnual / $annualSalesTarget) * 100;
+                    $capaianTahunan = number_format($capAnn, 1, ',', '.') . '%';
+                    $targetTahunanDetail[$authUser->name] = 'Rp ' . number_format($totalPenjualanAnnual, 0, ',', '.') . ' (' . $capaianTahunan . ')';
+                    $capaianTahunanDetail[$authUser->name] = $capaianTahunan;
+                } else {
+                    $targetTahunan = 'Tanpa Target';
+                    $capaianTahunan = '-';
+                    $label = $salesFilter ?: ($authUser->name ?? 'Sales');
+                    $targetTahunanDetail[$label] = 'Rp ' . number_format($totalPenjualanAnnual, 0, ',', '.') . ' (Tanpa Target)';
+                    $capaianTahunanDetail[$label] = '-';
+                }
+            } elseif ($targetTahunanVal > 0) {
                 $targetTahunan = 'Rp ' . number_format($targetTahunanVal, 0, ',', '.');
                 $totalTargetedPenjualanAnn = 0;
                 foreach ($companyTargetsAnn as $ct) {
@@ -1362,6 +1397,7 @@ class ReportController extends Controller
         return Inertia::render('Reports/Index', [
             'tab' => $tab,
             'is_super_admin' => auth()->check() && (auth()->user()->isSuperAdminUser() || auth()->user()->isAdminUser()),
+            'is_marketing_restricted' => $isMarketingRestricted,
             'search' => $search,
             'salesFilter' => $salesFilter,
             'outletFilter' => $outletFilter,
@@ -1409,7 +1445,11 @@ class ReportController extends Controller
             $selectedOutlets = [$selectedOutlets];
         }
 
-        $salesFilter = $request->query('sales_filter', '');
+        $authUser = auth()->user();
+        $isMarketingRestricted = $authUser && $authUser->isMarketingScopedUser();
+        $salesFilter = $isMarketingRestricted
+            ? $authUser->getPrimarySalesLabel()
+            : $request->query('sales_filter', '');
         $outletFilter = $request->query('outlet_filter', '');
         $ptFilter = $request->query('pt_filter', '');
         $keteranganFilter = $request->query('keterangan_filter', '');
@@ -1580,7 +1620,11 @@ class ReportController extends Controller
                 $sub->whereNotNull('no_faktur')->where('no_faktur', '!=', '')->where('no_faktur', '!=', 'No Faktur');
             });
         });
-        if ($salesFilter) $logistikQuery->where('nama_sales', $salesFilter);
+        if ($isMarketingRestricted) {
+            $authUser->applySalesScope($logistikQuery, 'nama_sales');
+        } elseif ($salesFilter) {
+            $logistikQuery->where('nama_sales', $salesFilter);
+        }
         if ($outletFilter) {
             $logistikQuery->where(function($q) use ($outletNamesToSearch) {
                 foreach ($outletNamesToSearch as $name) {

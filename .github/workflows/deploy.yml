@@ -6,6 +6,11 @@ on:
       - main
       - master
   workflow_dispatch:
+    inputs:
+      sync_vendor:
+        description: 'Ikut upload folder vendor/ (hanya jika benar-benar perlu; lambat lewat FTP)'
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-cpanel
@@ -15,30 +20,102 @@ jobs:
   web-deploy:
     name: Deploy to cPanel
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Get latest code
       uses: actions/checkout@v4
-      
+
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
       with:
         php-version: '8.3'
-        
+
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '20'
 
-    - name: Install Composer Dependencies
-      run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --optimize-autoloader
-      
+    - name: Install Composer Dependencies (Production)
+      run: composer install --no-dev -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --optimize-autoloader
+
     - name: Install NPM Dependencies & Build Frontend
       run: |
         npm install
         npm run build
-        
-    - name: Sync files via FTP
+
+    - name: Generate one-time deploy migration token
+      id: gen_migrate_token
+      run: |
+        TOKEN=$(openssl rand -hex 32)
+        echo "::add-mask::$TOKEN"
+        HASH=$(printf '%s' "$TOKEN" | sha256sum | awk '{print $1}')
+        EXPIRES=$(($(date +%s) + 900))
+        mkdir -p storage/app
+        printf '{"hash":"%s","expires_at":%s}\n' "$HASH" "$EXPIRES" > storage/app/deploy-migrate.json
+        echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+
+    - name: Sync files via FTP (dengan vendor)
+      if: ${{ github.event_name == 'workflow_dispatch' && inputs.sync_vendor == true }}
+      id: ftp_deploy_full
+      continue-on-error: true
+      uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      env:
+        NODE_OPTIONS: "--dns-result-order=ipv4first --no-network-family-autoselection"
+      with:
+        server: ${{ secrets.FTP_SERVER }}
+        username: ${{ secrets.FTP_USERNAME }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        timeout: 900000
+        exclude: |
+          **/.git*
+          **/.git*/**
+          **/node_modules/**
+          .env
+          .env.backup
+          .env.production
+          public/storage
+          storage/logs/**
+          storage/framework/cache/**
+          storage/framework/sessions/**
+          storage/framework/views/**
+          storage/app/public/**
+          storage/app/private/**
+          storage/app/credentials.json
+          database/*.sqlite*
+          tests/**
+          README.md
+
+    - name: Retry Sync files via FTP (dengan vendor)
+      if: ${{ github.event_name == 'workflow_dispatch' && inputs.sync_vendor == true && steps.ftp_deploy_full.outcome == 'failure' }}
+      uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      env:
+        NODE_OPTIONS: "--dns-result-order=ipv4first --no-network-family-autoselection"
+      with:
+        server: ${{ secrets.FTP_SERVER }}
+        username: ${{ secrets.FTP_USERNAME }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        timeout: 900000
+        exclude: |
+          **/.git*
+          **/.git*/**
+          **/node_modules/**
+          .env
+          .env.backup
+          .env.production
+          public/storage
+          storage/logs/**
+          storage/framework/cache/**
+          storage/framework/sessions/**
+          storage/framework/views/**
+          storage/app/public/**
+          storage/app/private/**
+          storage/app/credentials.json
+          database/*.sqlite*
+          tests/**
+          README.md
+
+    - name: Sync files via FTP (cepat, tanpa vendor)
+      if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.sync_vendor == true) }}
       id: ftp_deploy
       continue-on-error: true
       uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -55,15 +132,26 @@ jobs:
           **/node_modules/**
           vendor/**
           .env
+          .env.backup
+          .env.production
+          public/storage
+          storage/logs/**
+          storage/framework/cache/**
+          storage/framework/sessions/**
+          storage/framework/views/**
+          storage/app/public/**
+          storage/app/private/**
+          storage/app/credentials.json
+          database/*.sqlite*
           tests/**
           README.md
 
     - name: Wait before retrying FTP deploy
-      if: steps.ftp_deploy.outcome == 'failure'
+      if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.sync_vendor == true) && steps.ftp_deploy.outcome == 'failure' }}
       run: sleep 10
 
-    - name: Retry Sync files via FTP
-      if: steps.ftp_deploy.outcome == 'failure'
+    - name: Retry Sync files via FTP (cepat, tanpa vendor)
+      if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.sync_vendor == true) && steps.ftp_deploy.outcome == 'failure' }}
       uses: SamKirkland/FTP-Deploy-Action@v4.3.5
       env:
         NODE_OPTIONS: "--dns-result-order=ipv4first --no-network-family-autoselection"
@@ -78,5 +166,42 @@ jobs:
           **/node_modules/**
           vendor/**
           .env
+          .env.backup
+          .env.production
+          public/storage
+          storage/logs/**
+          storage/framework/cache/**
+          storage/framework/sessions/**
+          storage/framework/views/**
+          storage/app/public/**
+          storage/app/private/**
+          storage/app/credentials.json
+          database/*.sqlite*
           tests/**
           README.md
+
+    - name: Run remote Laravel migrations automatically
+      env:
+        MIGRATE_TOKEN: ${{ steps.gen_migrate_token.outputs.token }}
+        APP_DEPLOY_URL: ${{ vars.APP_URL || 'https://satusanzaya.my.id' }}
+      run: |
+        URL="${APP_DEPLOY_URL%/}/deploy/auto-migrate"
+        echo "Menjalankan auto-migrate ke $URL"
+        sleep 3
+        for attempt in 1 2 3; do
+          HTTP_CODE=$(curl -sS -o /tmp/migrate_resp.txt -w "%{http_code}" \
+            -X POST "$URL" \
+            -H "X-Deploy-Token: $MIGRATE_TOKEN" \
+            -H "Accept: application/json" \
+            --max-time 120 || echo "000")
+          echo "Percobaan $attempt -> HTTP $HTTP_CODE"
+          cat /tmp/migrate_resp.txt
+          echo ""
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "Auto-migrate berhasil!"
+            exit 0
+          fi
+          sleep 5
+        done
+        echo "Auto-migrate gagal setelah 3 percobaan."
+        exit 1
