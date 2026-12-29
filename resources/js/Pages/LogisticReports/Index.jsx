@@ -1634,46 +1634,62 @@ export default function Index({
                     </div>
 
                     {/* Quick-Filter Strip: Semua / BMHP / ALAT */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 items-stretch">
                         {[
                             {
                                 key: '',
-                                label: 'Semua Transaksi',
+                                label: 'Semua',
                                 count: jenisBreakdown.all_count,
                                 total: jenisBreakdown.all_total,
+                                pt: jenisBreakdown.all_pt || {},
                             },
                             {
                                 key: 'BMHP',
                                 label: 'Pendapatan BMHP',
                                 count: jenisBreakdown.bmhp_count,
                                 total: jenisBreakdown.bmhp_total,
+                                pt: jenisBreakdown.bmhp_pt || {},
                             },
                             {
                                 key: 'ALAT',
                                 label: 'Pendapatan ALAT',
                                 count: jenisBreakdown.alat_count,
                                 total: jenisBreakdown.alat_total,
+                                pt: jenisBreakdown.alat_pt || {},
                             },
                         ].map((seg) => {
                             const isActive = filterData.jenis_barang === seg.key;
+                            const ptEntries = Object.entries(seg.pt || {});
                             return (
                                 <button
                                     key={seg.key || 'all'}
                                     type="button"
                                     onClick={() => applyFilter('jenis_barang', seg.key)}
-                                    className={`text-left bg-white rounded-xl px-4 py-3 border transition-colors min-h-[44px] flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600 ${isActive
+                                    className={`text-left bg-white rounded-xl px-4 py-3 border transition-colors min-h-[44px] flex flex-col justify-start cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600 ${isActive
                                             ? 'border-blue-600 ring-1 ring-blue-600'
                                             : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                                         }`}
                                 >
-                                    <div className="min-w-0">
+                                    <div className="flex items-center justify-between gap-3 w-full">
                                         <p className={`text-xs font-semibold truncate ${isActive ? 'text-blue-700' : 'text-gray-600'}`}>
                                             {seg.label}
                                         </p>
+                                        <span className={`text-sm sm:text-base font-bold tabular-nums shrink-0 ${isActive ? 'text-blue-700' : 'text-gray-900'}`}>
+                                            {formatRupiah(seg.total || 0)}
+                                        </span>
                                     </div>
-                                    <span className={`text-sm sm:text-base font-bold tabular-nums shrink-0 ${isActive ? 'text-blue-700' : 'text-gray-900'}`}>
-                                        {formatRupiah(seg.total || 0)}
-                                    </span>
+                                    {ptEntries.length > 0 && (
+                                        <div className="mt-2.5 pt-2 border-t border-gray-100 w-full space-y-1">
+                                            {ptEntries.map(([ptName, ptVal]) => (
+                                                <div key={ptName} className="flex items-center justify-between gap-2 text-[11px]">
+                                                    <span className="text-gray-600 truncate min-w-0">{ptName}</span>
+                                                    <span className="font-semibold text-gray-800 tabular-nums shrink-0">
+                                                        {formatRupiah(ptVal || 0)}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </button>
                             );
                         })}

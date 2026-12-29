@@ -787,6 +787,20 @@ class LogisticReportController extends Controller
         $bmhpRows = $jenisScopeItems->filter(fn($r) => strtoupper(trim((string) ($r->jenis_barang ?? ''))) === 'BMHP');
         $alatRows = $jenisScopeItems->filter(fn($r) => strtoupper(trim((string) ($r->jenis_barang ?? ''))) === 'ALAT');
 
+        $buildPtTotals = function ($rows): array {
+            $map = [];
+            foreach ($rows as $r) {
+                $ptName = $this->resolveRowPtName($r);
+                $map[$ptName] = ($map[$ptName] ?? 0.0) + (float) ($r->total ?? 0);
+            }
+            arsort($map);
+            $out = [];
+            foreach ($map as $pt => $val) {
+                $out[$pt] = round($val, 2);
+            }
+            return $out;
+        };
+
         $topOutletName = !empty($outletDetailsMap) ? array_key_first($outletDetailsMap) : '-';
         $topProdukName = !empty($produkDetailsMap) ? array_key_first($produkDetailsMap) : '-';
 
@@ -798,10 +812,13 @@ class LogisticReportController extends Controller
             'jenis_breakdown' => [
                 'all_count' => $jenisScopeItems->count(),
                 'all_total' => round((float) $jenisScopeItems->sum('total'), 2),
+                'all_pt' => $buildPtTotals($jenisScopeItems),
                 'bmhp_count' => $bmhpRows->count(),
                 'bmhp_total' => round((float) $bmhpRows->sum('total'), 2),
+                'bmhp_pt' => $buildPtTotals($bmhpRows),
                 'alat_count' => $alatRows->count(),
                 'alat_total' => round((float) $alatRows->sum('total'), 2),
+                'alat_pt' => $buildPtTotals($alatRows),
             ],
             'monthly_period_label' => $monthlyPeriodLabel,
             'annual_period_label' => $annualPeriodLabel,
@@ -869,7 +886,8 @@ class LogisticReportController extends Controller
 
         $jenisScopeItems = $request->filled('jenis_barang')
             ? $this->buildFilteredQuery($request, $allowedCompanyIds, false, true, $authUser, $effectiveYear)
-                ->get(['id', 'jenis_barang', 'total'])
+                ->with(['company:id,name'])
+                ->get(['id', 'company_id', 'jenis_barang', 'total'])
             : $items;
 
         $summary = $this->buildAnalyticsSummary(
