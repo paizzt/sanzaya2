@@ -1537,7 +1537,7 @@ export default function Index({
                             }
                             className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                         >
-                            <div className="mb-3">
+                            <div>
                                 <p className="text-xs sm:text-sm font-semibold text-gray-600">Top Outlet</p>
                                 <h4
                                     className="text-base sm:text-lg xl:text-base 2xl:text-lg leading-snug break-words font-bold text-gray-900 mt-1"
@@ -1546,7 +1546,6 @@ export default function Index({
                                     {summary?.top_outlet || '-'}
                                 </h4>
                             </div>
-                            <p className="text-xs text-gray-500">Klik untuk melihat peringkat outlet</p>
                         </div>
 
                         {/* Top Produk */}
@@ -1573,7 +1572,7 @@ export default function Index({
                             }
                             className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200 flex flex-col justify-between transition-colors cursor-pointer hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-600 min-w-0"
                         >
-                            <div className="mb-3">
+                            <div>
                                 <p className="text-xs sm:text-sm font-semibold text-gray-600">Top Produk</p>
                                 <h4
                                     className="text-base sm:text-lg xl:text-base 2xl:text-lg leading-snug break-words font-bold text-gray-900 mt-1"
@@ -1582,7 +1581,6 @@ export default function Index({
                                     {summary?.top_produk || '-'}
                                 </h4>
                             </div>
-                            <p className="text-xs text-gray-500">Klik untuk melihat peringkat produk</p>
                         </div>
                     </div>
 
