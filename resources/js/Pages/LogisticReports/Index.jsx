@@ -1624,9 +1624,6 @@ export default function Index({
                                         <p className={`text-xs font-semibold truncate ${isActive ? 'text-blue-700' : 'text-gray-600'}`}>
                                             {seg.label}
                                         </p>
-                                        <p className="text-[11px] text-gray-500 tabular-nums mt-0.5">
-                                            {Number(seg.count || 0).toLocaleString('id-ID')} transaksi
-                                        </p>
                                     </div>
                                     <span className={`text-sm sm:text-base font-bold tabular-nums shrink-0 ${isActive ? 'text-blue-700' : 'text-gray-900'}`}>
                                         {formatRupiah(seg.total || 0)}
