@@ -99,12 +99,85 @@ class LogisticReportController extends Controller
         return $months;
     }
 
+    private function resolveYearState(
+        Request $request,
+        ?array $allowedCompanyIds = null,
+        ?User $authUser = null
+    ): array {
+        $yearQuery = LogisticReport::query()
+            ->whereNotNull('tanggal')
+            ->selectRaw('DISTINCT YEAR(tanggal) as yr');
+
+        if ($allowedCompanyIds !== null) {
+            $yearQuery->whereIn('company_id', $allowedCompanyIds);
+        }
+        if ($authUser && $authUser->isMarketingScopedUser()) {
+            $authUser->applySalesScope($yearQuery, 'nama_sales');
+        }
+
+        $dbYears = $yearQuery->pluck('yr')
+            ->map(fn($y) => (int) $y)
+            ->filter(fn($y) => $y >= 2000 && $y <= 2100)
+            ->unique()
+            ->sortDesc()
+            ->values()
+            ->all();
+
+        $currentYear = (int) date('Y');
+        $defaultYear = !empty($dbYears) ? $dbYears[0] : $currentYear;
+
+        $maxOptionYear = max($defaultYear, $currentYear);
+        $minOptionYear = !empty($dbYears) ? min(min($dbYears), $maxOptionYear - 4) : ($maxOptionYear - 9);
+        $yearOptions = [];
+        for ($y = $maxOptionYear; $y >= $minOptionYear; $y--) {
+            $yearOptions[] = $y;
+        }
+        foreach ($dbYears as $y) {
+            if (!in_array($y, $yearOptions, true)) {
+                $yearOptions[] = $y;
+            }
+        }
+        rsort($yearOptions);
+
+        $rawTahun = trim((string) $request->input('tahun', ''));
+        if (strtolower($rawTahun) === 'all') {
+            return [
+                'default_year' => $defaultYear,
+                'query_year' => null,
+                'filter_value' => 'all',
+                'year_options' => $yearOptions,
+            ];
+        }
+
+        if ($rawTahun !== '' && ctype_digit($rawTahun)) {
+            $parsedYear = (int) $rawTahun;
+            if (!in_array($parsedYear, $yearOptions, true)) {
+                $yearOptions[] = $parsedYear;
+                rsort($yearOptions);
+            }
+            return [
+                'default_year' => $defaultYear,
+                'query_year' => $parsedYear,
+                'filter_value' => (string) $parsedYear,
+                'year_options' => $yearOptions,
+            ];
+        }
+
+        return [
+            'default_year' => $defaultYear,
+            'query_year' => $defaultYear,
+            'filter_value' => (string) $defaultYear,
+            'year_options' => $yearOptions,
+        ];
+    }
+
     private function buildFilteredQuery(
         Request $request,
         ?array $allowedCompanyIds = null,
         bool $ignoreBulan = false,
         bool $ignoreJenisBarang = false,
-        ?User $authUser = null
+        ?User $authUser = null,
+        ?int $effectiveYear = null
     ) {
         $user = $authUser ?? auth()->user();
         $query = LogisticReport::query();
@@ -120,8 +193,8 @@ class LogisticReportController extends Controller
             }
         }
 
-        if ($request->filled('tahun')) {
-            $query->whereYear('tanggal', (int) $request->input('tahun'));
+        if ($effectiveYear !== null) {
+            $query->whereYear('tanggal', $effectiveYear);
         }
 
         if ($allowedCompanyIds !== null) {
@@ -291,7 +364,8 @@ class LogisticReportController extends Controller
         array $selectedCompanyIds,
         ?array $allowedCompanyIds,
         array $selectedBulans,
-        ?User $authUser = null
+        ?User $authUser = null,
+        ?int $effectiveYear = null
     ): array {
         $monthOrder = [
             'Januari' => 1, 'Februari' => 2, 'Maret' => 3, 'April' => 4,
@@ -474,7 +548,7 @@ class LogisticReportController extends Controller
         }
 
         // Hitung periode bulanan: bulan terpilih jika filter bulan aktif, atau bulan berjalan jika tidak
-        $selectedTahun = $request->filled('tahun') ? (int) $request->input('tahun') : null;
+        $selectedTahun = $effectiveYear;
         $refSalesBreakdown = [];
         $refPtBreakdown = [];
         $refTotalPenjualan = 0.0;
@@ -764,13 +838,15 @@ class LogisticReportController extends Controller
         $allowedCompanyIds = $authUser?->getAllowedCompanyIds();
         $selectedCompanyIds = $this->normalizeCompanyIds($request->input('company_id'));
         $selectedBulans = $this->normalizeMonths($request->input('bulan'));
+        $yearState = $this->resolveYearState($request, $allowedCompanyIds, $authUser);
+        $effectiveYear = $yearState['query_year'];
 
         $withRelations = ['company', 'outlet'];
         if ($hasStockLink) {
             $withRelations[] = 'warehouseStock:id,name,code,quantity,unit';
         }
 
-        $items = $this->buildFilteredQuery($request, $allowedCompanyIds, false, false, $authUser)
+        $items = $this->buildFilteredQuery($request, $allowedCompanyIds, false, false, $authUser, $effectiveYear)
             ->with($withRelations)
             ->orderBy('tanggal', 'desc')
             ->orderBy('id', 'desc')
@@ -779,12 +855,12 @@ class LogisticReportController extends Controller
 
         $annualItems = empty($selectedBulans)
             ? $items
-            : $this->buildFilteredQuery($request, $allowedCompanyIds, true, false, $authUser)
+            : $this->buildFilteredQuery($request, $allowedCompanyIds, true, false, $authUser, $effectiveYear)
                 ->with(['company:id,name'])
                 ->get(['id', 'company_id', 'nama_sales', 'total', 'tanggal']);
 
         $jenisScopeItems = $request->filled('jenis_barang')
-            ? $this->buildFilteredQuery($request, $allowedCompanyIds, false, true, $authUser)
+            ? $this->buildFilteredQuery($request, $allowedCompanyIds, false, true, $authUser, $effectiveYear)
                 ->get(['id', 'jenis_barang', 'total'])
             : $items;
 
@@ -796,7 +872,8 @@ class LogisticReportController extends Controller
             $selectedCompanyIds,
             $allowedCompanyIds,
             $selectedBulans,
-            $authUser
+            $authUser,
+            $effectiveYear
         );
 
         // Chart data backward-compatible array (derived from bulan_detail)
@@ -909,9 +986,11 @@ class LogisticReportController extends Controller
             'outlets' => $outlets,
             'companies' => $companies,
             'warehouseStocks' => $warehouseStocks,
+            'defaultYear' => (string) $yearState['default_year'],
+            'availableYears' => array_map('strval', $yearState['year_options']),
             'filters' => [
                 'bulan' => array_map('strval', $selectedBulans),
-                'tahun' => (string) $request->input('tahun', ''),
+                'tahun' => $yearState['filter_value'],
                 'company_id' => $selectedCompanyIds,
                 'jenis_barang' => (string) $request->input('jenis_barang', ''),
                 'metode_pembayaran' => (string) ($this->normalizePaymentMethod($request->input('metode_pembayaran')) ?? ''),
@@ -1184,8 +1263,10 @@ class LogisticReportController extends Controller
         $allowedCompanyIds = $authUser?->getAllowedCompanyIds();
         $selectedCompanyIds = $this->normalizeCompanyIds($request->input('company_id'));
         $selectedBulans = $this->normalizeMonths($request->input('bulan'));
+        $yearState = $this->resolveYearState($request, $allowedCompanyIds, $authUser);
+        $effectiveYear = $yearState['query_year'];
 
-        $items = $this->buildFilteredQuery($request, $allowedCompanyIds, false, false, $authUser)
+        $items = $this->buildFilteredQuery($request, $allowedCompanyIds, false, false, $authUser, $effectiveYear)
             ->with(['company', 'outlet'])
             ->orderBy('tanggal', 'desc')
             ->orderBy('id', 'desc')
@@ -1204,8 +1285,8 @@ class LogisticReportController extends Controller
             $bulanTexts = array_map(fn($b) => self::MONTHS_INDO[$b] ?? (string) $b, $selectedBulans);
             $activeFilters['Bulan'] = implode(', ', $bulanTexts);
         }
-        if ($request->filled('tahun')) {
-            $activeFilters['Tahun'] = $request->tahun;
+        if ($effectiveYear !== null) {
+            $activeFilters['Tahun'] = (string) $effectiveYear;
         }
         if (!empty($selectedCompanyIds)) {
             $companyNames = Company::whereIn('id', $selectedCompanyIds)->orderBy('name')->pluck('name')->toArray();
@@ -1306,8 +1387,10 @@ class LogisticReportController extends Controller
         WarehouseStockIn::ensureSchema();
         $authUser = auth()->user();
         $allowedCompanyIds = $authUser?->getAllowedCompanyIds();
+        $yearState = $this->resolveYearState($request, $allowedCompanyIds, $authUser);
+        $effectiveYear = $yearState['query_year'];
 
-        $items = $this->buildFilteredQuery($request, $allowedCompanyIds, false, false, $authUser)
+        $items = $this->buildFilteredQuery($request, $allowedCompanyIds, false, false, $authUser, $effectiveYear)
             ->with(['company', 'outlet'])
             ->orderBy('tanggal', 'desc')
             ->orderBy('id', 'desc')

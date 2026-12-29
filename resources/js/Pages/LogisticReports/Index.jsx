@@ -262,6 +262,8 @@ export default function Index({
     outlets = [],
     companies = [],
     warehouseStocks = [],
+    defaultYear = '',
+    availableYears = [],
     filters = {},
     isMarketingRestricted = false,
     lockedSalesName = '',
@@ -286,9 +288,12 @@ export default function Index({
         }
     }, []);
 
+    const currentYear = new Date().getFullYear();
+    const resolvedDefaultYear = String(defaultYear || availableYears?.[0] || currentYear);
+
     const [filterData, setFilterData] = useState({
         bulan: normalizeArrayFilter(filters?.bulan),
-        tahun: filters?.tahun || '',
+        tahun: filters?.tahun || resolvedDefaultYear,
         company_id: normalizeArrayFilter(filters?.company_id),
         jenis_barang: filters?.jenis_barang || '',
         metode_pembayaran: filters?.metode_pembayaran || '',
@@ -300,7 +305,7 @@ export default function Index({
     useEffect(() => {
         setFilterData({
             bulan: normalizeArrayFilter(filters?.bulan),
-            tahun: filters?.tahun || '',
+            tahun: filters?.tahun || resolvedDefaultYear,
             company_id: normalizeArrayFilter(filters?.company_id),
             jenis_barang: filters?.jenis_barang || '',
             metode_pembayaran: filters?.metode_pembayaran || '',
@@ -311,6 +316,7 @@ export default function Index({
     }, [
         JSON.stringify(filters?.bulan || []),
         filters?.tahun,
+        resolvedDefaultYear,
         JSON.stringify(filters?.company_id || []),
         filters?.jenis_barang,
         filters?.metode_pembayaran,
@@ -319,18 +325,21 @@ export default function Index({
         filters?.search,
     ]);
 
-    const currentYear = new Date().getFullYear();
+    const yearOptionValues = Array.isArray(availableYears) && availableYears.length > 0
+        ? availableYears.map((y) => String(y))
+        : Array.from({ length: 10 }, (_, i) => String(currentYear - i));
+
     const yearOptions = [
-        { value: '', label: 'Semua Tahun' },
-        ...Array.from({ length: 10 }, (_, i) => ({
-            value: String(currentYear - i),
-            label: String(currentYear - i),
+        { value: 'all', label: 'Semua Tahun' },
+        ...yearOptionValues.map((y) => ({
+            value: y,
+            label: y,
         })),
     ];
 
     const hasActiveFilters = Boolean(
         filterData.bulan.length > 0 ||
-        filterData.tahun ||
+        (filterData.tahun && filterData.tahun !== resolvedDefaultYear) ||
         filterData.company_id.length > 0 ||
         filterData.jenis_barang ||
         filterData.metode_pembayaran ||
@@ -342,7 +351,7 @@ export default function Index({
     const buildCleanRequestPayload = (next) => {
         const payload = {};
         if (next.bulan && next.bulan.length > 0) payload.bulan = next.bulan;
-        if (next.tahun) payload.tahun = next.tahun;
+        if (next.tahun && next.tahun !== resolvedDefaultYear) payload.tahun = next.tahun;
         if (next.company_id && next.company_id.length > 0) payload.company_id = next.company_id;
         if (next.jenis_barang) payload.jenis_barang = next.jenis_barang;
         if (next.metode_pembayaran) payload.metode_pembayaran = next.metode_pembayaran;
@@ -388,7 +397,7 @@ export default function Index({
     const resetFilter = () => {
         const cleared = {
             bulan: [],
-            tahun: '',
+            tahun: resolvedDefaultYear,
             company_id: [],
             jenis_barang: '',
             metode_pembayaran: '',
