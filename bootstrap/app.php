@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectUsersTo(function (\Illuminate\Http\Request $request) {
+            return route(\App\Http\Controllers\DashboardController::resolveHomeRoute($request->user()));
+        });
+
         $middleware->alias([
             'can.pdf' => \App\Http\Middleware\CheckPdfDownloadFeature::class,
         ]);

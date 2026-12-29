@@ -33,7 +33,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        $homeRoute = \App\Http\Controllers\DashboardController::resolveHomeRoute($request->user());
+        $user = $request->user();
+        $homeRoute = \App\Http\Controllers\DashboardController::resolveHomeRoute($user);
+
+        if (\App\Http\Controllers\DashboardController::shouldLandOnMarketingRekapan($user)) {
+            $request->session()->forget('url.intended');
+            return redirect()->route($homeRoute);
+        }
 
         return redirect()->intended(route($homeRoute, absolute: false));
     }

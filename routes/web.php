@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route(\App\Http\Controllers\DashboardController::resolveHomeRoute(auth()->user()));
+    }
+
     return redirect()->route('login');
 });
 

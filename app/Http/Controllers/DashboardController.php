@@ -17,11 +17,53 @@ use Illuminate\Support\Facades\Route;
 class DashboardController extends Controller
 {
     /**
+     * Check whether a Marketing role user has already checked in today
+     * and should be directed straight to the Marketing Rekapan page.
+     */
+    public static function shouldLandOnMarketingRekapan($user): bool
+    {
+        if (!$user || $user->isSuperAdminUser() || $user->isAdminUser()) {
+            return false;
+        }
+
+        $isMarketingRole = $user->hasMarketingRole() || $user->hasRoleCaseInsensitive([
+            'Manager Marketing',
+            'Supervisor Marketing',
+            'Head of Marketing',
+            'Admin Marketing',
+            'Marketing Manager',
+        ]);
+
+        if (!$isMarketingRole) {
+            return false;
+        }
+
+        if (!Route::has('marketing.rekapan.index') || !\App\Models\FeatureToggle::userHasFeature($user, 'Rekapan Marketing')) {
+            return false;
+        }
+
+        try {
+            $today = Carbon::today()->format('Y-m-d');
+            return Attendance::where('user_id', $user->id)
+                ->whereDate('date', $today)
+                ->whereNotNull('check_in_time')
+                ->exists();
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
      * Resolve the default landing route for a user.
-     * When the Dashboard toggle is disabled, send the user straight to the first enabled menu.
+     * - Marketing role users who have already checked in today land directly on Rekapan Marketing.
+     * - When the Dashboard toggle is disabled, send the user straight to the first enabled menu.
      */
     public static function resolveHomeRoute($user): string
     {
+        if (self::shouldLandOnMarketingRekapan($user)) {
+            return 'marketing.rekapan.index';
+        }
+
         if (!$user || $user->isSuperAdminUser() || \App\Models\FeatureToggle::userHasFeature($user, 'Dashboard')) {
             return 'dashboard';
         }
