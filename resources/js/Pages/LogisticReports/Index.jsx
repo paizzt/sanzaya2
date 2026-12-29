@@ -36,6 +36,7 @@ import {
     Trash2,
     TrendingUp,
     User as UserIcon,
+    X,
 } from 'lucide-react';
 import {
     Chart as ChartJS,
@@ -282,6 +283,7 @@ export default function Index({
     const [chartFormat, setChartFormat] = useState('compact'); // 'compact' | 'full'
     const [showFilters, setShowFilters] = useState(false);
     const [showCharts, setShowCharts] = useState(false);
+    const [selectedRowDetail, setSelectedRowDetail] = useState(null);
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -1715,7 +1717,14 @@ export default function Index({
                                         const companyLabel = item.company ? item.company.name : '';
                                         const salesLabel = item.nama_sales || (companyLabel ? `KANTOR ${companyLabel}` : '-');
                                         return (
-                                            <div key={item.id} className="p-4 space-y-2.5 hover:bg-gray-50 transition-colors">
+                                            <div
+                                                key={item.id}
+                                                role="button"
+                                                tabIndex={0}
+                                                onClick={() => setSelectedRowDetail(item)}
+                                                onKeyDown={(e) => handleCardKeyDown(e, () => setSelectedRowDetail(item))}
+                                                className="p-4 space-y-2.5 hover:bg-slate-50 focus:outline-none focus:bg-slate-100 transition-colors cursor-pointer"
+                                            >
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div className="min-w-0 flex-1">
                                                         <p className="text-xs font-bold text-gray-900 break-words flex items-start gap-1.5">
@@ -1754,10 +1763,16 @@ export default function Index({
                                                             <Calendar className="w-3 h-3 text-gray-400 shrink-0" /> {item.tanggal || '-'}
                                                         </span>
                                                     </div>
-                                                    <div className="inline-flex items-center gap-1.5 shrink-0">
+                                                    <div
+                                                        className="inline-flex items-center gap-1.5 shrink-0"
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    >
                                                         <button
                                                             type="button"
-                                                            onClick={() => openModal(item)}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                openModal(item);
+                                                            }}
                                                             aria-label="Edit data penjualan"
                                                             className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-blue-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors cursor-pointer"
                                                         >
@@ -1765,7 +1780,10 @@ export default function Index({
                                                         </button>
                                                         <button
                                                             type="button"
-                                                            onClick={() => handleDelete(item.id)}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleDelete(item.id);
+                                                            }}
                                                             aria-label="Hapus data penjualan"
                                                             className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-red-700 bg-white hover:bg-red-600 hover:text-white border border-gray-300 hover:border-red-600 rounded-lg transition-colors cursor-pointer"
                                                         >
@@ -1804,7 +1822,10 @@ export default function Index({
                                                 return (
                                                     <tr
                                                         key={item.id}
-                                                        className="bg-white border-b border-gray-50 hover:bg-gray-50 transition-colors"
+                                                        tabIndex={0}
+                                                        onClick={() => setSelectedRowDetail(item)}
+                                                        onKeyDown={(e) => handleCardKeyDown(e, () => setSelectedRowDetail(item))}
+                                                        className="bg-white border-b border-gray-50 hover:bg-slate-50 focus:outline-none focus:bg-slate-100 transition-colors cursor-pointer"
                                                     >
                                                         <td className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-xs xl:text-sm tabular-nums">
                                                             <Calendar className="w-3.5 h-3.5 inline mr-1 text-gray-400" />
@@ -1844,11 +1865,17 @@ export default function Index({
                                                                 {formatRupiah(item.total || 0)}
                                                             </div>
                                                         </td>
-                                                        <td className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-right">
+                                                        <td
+                                                            className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-right"
+                                                            onClick={(e) => e.stopPropagation()}
+                                                        >
                                                             <div className="inline-flex items-center gap-1.5">
                                                                 <button
                                                                     type="button"
-                                                                    onClick={() => openModal(item)}
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        openModal(item);
+                                                                    }}
                                                                     aria-label="Edit data logistik"
                                                                     className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center text-blue-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg transition-colors cursor-pointer"
                                                                 >
@@ -1856,7 +1883,10 @@ export default function Index({
                                                                 </button>
                                                                 <button
                                                                     type="button"
-                                                                    onClick={() => handleDelete(item.id)}
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        handleDelete(item.id);
+                                                                    }}
                                                                     aria-label="Hapus data logistik"
                                                                     className="min-w-[34px] min-h-[34px] inline-flex items-center justify-center text-red-700 bg-white hover:bg-red-600 hover:text-white border border-gray-300 hover:border-red-600 rounded-lg transition-colors cursor-pointer"
                                                                 >
@@ -1965,6 +1995,200 @@ export default function Index({
                         </div>
                     </Modal>
                 )}
+
+                {/* Row Detail Popup */}
+                <Modal
+                    show={Boolean(selectedRowDetail)}
+                    onClose={() => setSelectedRowDetail(null)}
+                    maxWidth="2xl"
+                >
+                    {selectedRowDetail && (() => {
+                        const row = selectedRowDetail;
+                        const compName = row.company?.name || '-';
+                        const outName = row.outlet?.name || '-';
+                        const salesLbl = row.nama_sales || (row.company?.name ? `KANTOR ${row.company.name}` : '-');
+                        const hasGrandDiff =
+                            row.grand_total !== null &&
+                            row.grand_total !== undefined &&
+                            Math.abs(Number(row.grand_total) - Number(row.total || 0)) > 0.01;
+                        return (
+                            <div className="p-4 sm:p-6">
+                                <div className="flex items-start justify-between gap-3 pb-4 border-b border-gray-200">
+                                    <div className="min-w-0">
+                                        <h3 className="text-base sm:text-lg font-bold text-gray-900">
+                                            Detail Penjualan
+                                        </h3>
+                                        <p className="text-xs sm:text-sm text-gray-600 mt-0.5 break-words">
+                                            {row.tanggal || '-'} · {compName}
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedRowDetail(null)}
+                                        aria-label="Tutup detail penjualan"
+                                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl bg-white border border-gray-300 text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                    >
+                                        <X className="w-5 h-5" aria-hidden="true" />
+                                    </button>
+                                </div>
+
+                                <div className="mt-4 max-h-[68vh] overflow-y-auto pr-1 custom-scrollbar space-y-4">
+                                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-semibold text-gray-600">Total Penjualan</p>
+                                            <p className="text-xl sm:text-2xl font-extrabold text-blue-700 tabular-nums mt-0.5">
+                                                {formatRupiah(row.total || 0)}
+                                            </p>
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {row.metode_pembayaran && (
+                                                <span
+                                                    className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold ${
+                                                        row.metode_pembayaran === 'Cash'
+                                                            ? 'bg-emerald-700 text-white'
+                                                            : 'bg-amber-600 text-white'
+                                                    }`}
+                                                >
+                                                    {row.metode_pembayaran}
+                                                </span>
+                                            )}
+                                            {row.jenis_barang && (
+                                                <span className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white">
+                                                    {row.jenis_barang}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Pelanggan</p>
+                                            <p className="font-semibold text-gray-900 mt-1 break-words">{outName}</p>
+                                        </div>
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Jenis Pelanggan</p>
+                                            <p className="font-semibold text-gray-900 mt-1 break-words">{row.jenis_pelanggan || '-'}</p>
+                                        </div>
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Nama PT</p>
+                                            <p className="font-semibold text-gray-900 mt-1 break-words">{compName}</p>
+                                        </div>
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Nama Sales</p>
+                                            <p className="font-semibold text-gray-900 mt-1 break-words">{salesLbl}</p>
+                                        </div>
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">No. Faktur</p>
+                                            <p className="font-semibold text-gray-900 mt-1 break-words tabular-nums">{row.no_faktur || '-'}</p>
+                                        </div>
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">ID Paket</p>
+                                            <p className="font-semibold text-gray-900 mt-1 break-words tabular-nums">{row.id_paket || '-'}</p>
+                                        </div>
+                                        <div className="sm:col-span-2 bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Produk</p>
+                                            <p className="font-semibold text-gray-900 mt-1 break-words">{row.nama_produk || '-'}</p>
+                                            {row.warehouse_stock_id && (
+                                                <p className="text-xs font-semibold text-blue-700 mt-1">
+                                                    Terhubung Stok Gudang{row.warehouse_stock?.code ? ` (${row.warehouse_stock.code})` : ''}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Brand</p>
+                                            <p className="font-semibold text-gray-900 mt-1 break-words">{row.brand || '-'}</p>
+                                        </div>
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Qty</p>
+                                            <p className="font-semibold text-gray-900 mt-1 tabular-nums">
+                                                {row.qty !== null && row.qty !== undefined && row.qty !== ''
+                                                    ? `${row.qty} ${row.satuan || ''}`.trim()
+                                                    : '-'}
+                                            </p>
+                                        </div>
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">HNA</p>
+                                            <p className="font-semibold text-gray-900 mt-1 tabular-nums">
+                                                {row.hna !== null && row.hna !== undefined && row.hna !== ''
+                                                    ? formatRupiah(row.hna)
+                                                    : '-'}
+                                            </p>
+                                        </div>
+                                        <div className="bg-white border border-gray-200 rounded-xl p-3 min-w-0">
+                                            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Cash / Kredit</p>
+                                            <p className="font-semibold text-gray-900 mt-1">{row.metode_pembayaran || '-'}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white border border-gray-200 rounded-xl p-3.5 space-y-2 text-sm">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-gray-600">Subtotal</span>
+                                            <span className="font-semibold text-gray-900 tabular-nums">
+                                                {formatRupiah(row.subtotal ?? row.total ?? 0)}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-gray-600">PPN</span>
+                                            <span className="font-semibold text-gray-900 tabular-nums">
+                                                {formatRupiah(row.ppn ?? 0)}
+                                            </span>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-gray-200">
+                                            <span className="font-bold text-gray-900">Total</span>
+                                            <span className="font-extrabold text-blue-700 tabular-nums">
+                                                {formatRupiah(row.total ?? 0)}
+                                            </span>
+                                        </div>
+                                        {hasGrandDiff && (
+                                            <div className="flex items-center justify-between gap-2 text-xs text-gray-600">
+                                                <span>Total Faktur</span>
+                                                <span className="font-semibold text-gray-800 tabular-nums">
+                                                    {formatRupiah(row.grand_total)}
+                                                </span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="mt-5 pt-4 border-t border-gray-200 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            const idToDelete = row.id;
+                                            setSelectedRowDetail(null);
+                                            handleDelete(idToDelete);
+                                        }}
+                                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold text-red-700 bg-white border border-red-300 hover:bg-red-600 hover:text-white hover:border-red-600 transition-colors cursor-pointer"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                        Hapus
+                                    </button>
+                                    <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5">
+                                        <SecondaryButton
+                                            type="button"
+                                            onClick={() => setSelectedRowDetail(null)}
+                                            className="w-full sm:w-auto justify-center min-h-[44px]"
+                                        >
+                                            Tutup
+                                        </SecondaryButton>
+                                        <PrimaryButton
+                                            type="button"
+                                            onClick={() => {
+                                                const itemToEdit = row;
+                                                setSelectedRowDetail(null);
+                                                openModal(itemToEdit);
+                                            }}
+                                            className="w-full sm:w-auto justify-center min-h-[44px] gap-2"
+                                        >
+                                            <Edit className="w-4 h-4" />
+                                            Edit Data
+                                        </PrimaryButton>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })()}
+                </Modal>
 
                 {/* Add / Edit Modal */}
                 <Modal show={isModalOpen} onClose={closeModal} maxWidth="4xl">
