@@ -1417,16 +1417,45 @@ class ReportController extends Controller
         ]);
     }
 
+    private function parseIniMemoryLimitMb(): int
+    {
+        $val = trim((string) @ini_get('memory_limit'));
+        if ($val === '' || $val === '-1') {
+            return -1;
+        }
+        $unit = strtolower(substr($val, -1));
+        $num = (float) $val;
+        if ($unit === 'g') {
+            return (int) round($num * 1024);
+        }
+        if ($unit === 'm') {
+            return (int) round($num);
+        }
+        if ($unit === 'k') {
+            return (int) max(1, round($num / 1024));
+        }
+        return (int) max(1, round($num / 1048576));
+    }
+
     public function exportPdf(Request $request)
     {
         try {
-            @ini_set('memory_limit', '-1');
-            @set_time_limit(600);
+            @ini_set('memory_limit', '512M');
+            @set_time_limit(300);
 
             $tab = $request->query('tab', 'logistik');
-            $period = $request->query('period', '1_bulan'); 
+            $period = $request->query('period', '1_bulan');
             $datasets = $request->query('datasets', ['logistik', 'pesanan', 'piutang', 'hutang']);
             if (!is_array($datasets)) $datasets = [$datasets];
+            $datasets = array_values(array_unique(array_filter(array_map('strval', $datasets))));
+            if (empty($datasets)) {
+                $datasets = ['logistik'];
+            }
+
+            $includeLogistik = in_array('logistik', $datasets, true);
+            $includePesanan = in_array('pesanan', $datasets, true);
+            $includePiutang = in_array('piutang', $datasets, true);
+            $includeHutang = in_array('hutang', $datasets, true);
 
         $days = 1;
         if ($period === '1_minggu') {
@@ -1597,108 +1626,147 @@ class ReportController extends Controller
 
         $targetPtNamesToSearch = $ptFilter ? array_map('trim', explode(',', $ptFilter)) : [];
 
-        if (!empty($targetPtNamesToSearch)) {
-            self::applyPtFilter($logistikQuery, $targetPtNamesToSearch);
-            $title .= " (" . implode(', ', $targetPtNamesToSearch) . ")";
-        } else {
+        if ($includeLogistik && \Illuminate\Support\Facades\Schema::hasTable('sync_logistik_data')) {
+            if (!empty($targetPtNamesToSearch)) {
+                self::applyPtFilter($logistikQuery, $targetPtNamesToSearch);
+                $title .= " (" . implode(', ', $targetPtNamesToSearch) . ")";
+            } else {
+                $logistikQuery->where(function($q) {
+                    $q->where(function($sub) {
+                        $sub->whereNotNull('nama_pt')->where('nama_pt', '!=', '')->where('nama_pt', '!=', '-');
+                    })->orWhere(function($sub) {
+                        $sub->whereNotNull('sheet_name')->where('sheet_name', '!=', '')->where('sheet_name', '!=', '-');
+                    });
+                });
+            }
             $logistikQuery->where(function($q) {
                 $q->where(function($sub) {
-                    $sub->whereNotNull('nama_pt')->where('nama_pt', '!=', '')->where('nama_pt', '!=', '-');
+                    $sub->whereNotNull('pelanggan')->where('pelanggan', '!=', '')->where('pelanggan', '!=', '-')->where('pelanggan', '!=', 'Pelanggan');
                 })->orWhere(function($sub) {
-                    $sub->whereNotNull('sheet_name')->where('sheet_name', '!=', '')->where('sheet_name', '!=', '-');
+                    $sub->whereNotNull('nama_produk')->where('nama_produk', '!=', '')->where('nama_produk', '!=', '-')->where('nama_produk', '!=', 'Nama Produk');
+                })->orWhere(function($sub) {
+                    $sub->whereNotNull('total')->where('total', '!=', '')->where('total', '!=', '0')->where('total', '!=', 'Total');
+                })->orWhere(function($sub) {
+                    $sub->whereNotNull('no_faktur')->where('no_faktur', '!=', '')->where('no_faktur', '!=', 'No Faktur');
                 });
             });
-        }
-        $logistikQuery->where(function($q) {
-            $q->where(function($sub) {
-                $sub->whereNotNull('pelanggan')->where('pelanggan', '!=', '')->where('pelanggan', '!=', '-')->where('pelanggan', '!=', 'Pelanggan');
-            })->orWhere(function($sub) {
-                $sub->whereNotNull('nama_produk')->where('nama_produk', '!=', '')->where('nama_produk', '!=', '-')->where('nama_produk', '!=', 'Nama Produk');
-            })->orWhere(function($sub) {
-                $sub->whereNotNull('total')->where('total', '!=', '')->where('total', '!=', '0')->where('total', '!=', 'Total');
-            })->orWhere(function($sub) {
-                $sub->whereNotNull('no_faktur')->where('no_faktur', '!=', '')->where('no_faktur', '!=', 'No Faktur');
-            });
-        });
-        if ($isMarketingRestricted) {
-            $authUser->applySalesScope($logistikQuery, 'nama_sales');
-        } elseif ($salesFilter) {
-            $logistikQuery->where('nama_sales', $salesFilter);
-        }
-        if ($outletFilter) {
-            $logistikQuery->where(function($q) use ($outletNamesToSearch) {
-                foreach ($outletNamesToSearch as $name) {
-                    $q->orWhere('pelanggan', 'like', $name);
-                }
-            });
-        }
-        if ($selectedOutlets !== null) {
-            if (empty($selectedOutlets)) {
-                $logistikQuery->whereRaw('1 = 0');
-            } else {
-                $logistikQuery->whereIn('pelanggan', $selectedOutlets);
+            if ($isMarketingRestricted) {
+                $authUser->applySalesScope($logistikQuery, 'nama_sales');
+            } elseif ($salesFilter) {
+                $logistikQuery->where('nama_sales', $salesFilter);
             }
-        }
-        if ($search) {
-            $logistikQuery->where(function($q) use ($search) {
-                $q->where('pelanggan', 'like', "%{$search}%")
-                  ->orWhere('nama_sales', 'like', "%{$search}%")
-                  ->orWhere('nama_produk', 'like', "%{$search}%")
-                  ->orWhere('brand', 'like', "%{$search}%")
-                  ->orWhere('nama_pt', 'like', "%{$search}%")
-                  ->orWhere('sheet_name', 'like', "%{$search}%")
-                  ->orWhere('no_faktur', 'like', "%{$search}%")
-                  ->orWhere('tanggal', 'like', "%{$search}%");
-            });
-        }
-        $logistik = $logistikQuery->orderByLatestTanggal()->take(2000)->get();
-
-        if ($keteranganFilter) $pesananQuery->where('keterangan', $keteranganFilter);
-        if ($outletFilter) {
-            $pesananQuery->where(function($q) use ($outletNamesToSearch) {
-                foreach ($outletNamesToSearch as $name) {
-                    $q->orWhere('nama_outlet', 'like', $name);
-                }
-            });
-        }
-        if ($selectedOutlets !== null) {
-            if (empty($selectedOutlets)) {
-                $pesananQuery->whereRaw('1 = 0');
-            } else {
-                $pesananQuery->whereIn('nama_outlet', $selectedOutlets);
+            if ($outletFilter) {
+                $logistikQuery->where(function($q) use ($outletNamesToSearch) {
+                    foreach ($outletNamesToSearch as $name) {
+                        $q->orWhere('pelanggan', 'like', $name);
+                    }
+                });
             }
-        }
-        if ($search) {
-            $pesananQuery->where(function($q) use ($search) {
-                $q->where('nama_outlet', 'like', "%{$search}%")
-                  ->orWhere('nama_produk', 'like', "%{$search}%");
-            });
-        }
-        $pesanan = $pesananQuery->orderByLatestTanggal()->take(2000)->get();
-
-        if ($outletFilter) {
-            $piutangQuery->where(function($q) use ($outletNamesToSearch) {
-                foreach ($outletNamesToSearch as $name) {
-                    $q->orWhere('nama_outlet', 'like', $name);
+            if ($selectedOutlets !== null) {
+                if (empty($selectedOutlets)) {
+                    $logistikQuery->whereRaw('1 = 0');
+                } else {
+                    $logistikQuery->whereIn('pelanggan', $selectedOutlets);
                 }
-            });
-        }
-        if ($selectedOutlets !== null) {
-            if (empty($selectedOutlets)) {
-                $piutangQuery->whereRaw('1 = 0');
-            } else {
-                $piutangQuery->whereIn('nama_outlet', $selectedOutlets);
             }
+            if ($search) {
+                $logistikQuery->where(function($q) use ($search) {
+                    $q->where('pelanggan', 'like', "%{$search}%")
+                      ->orWhere('nama_sales', 'like', "%{$search}%")
+                      ->orWhere('nama_produk', 'like', "%{$search}%")
+                      ->orWhere('brand', 'like', "%{$search}%")
+                      ->orWhere('nama_pt', 'like', "%{$search}%")
+                      ->orWhere('sheet_name', 'like', "%{$search}%")
+                      ->orWhere('no_faktur', 'like', "%{$search}%")
+                      ->orWhere('tanggal', 'like', "%{$search}%");
+                });
+            }
+            $logistik = $logistikQuery
+                ->orderByLatestTanggal()
+                ->select(['tanggal', 'nama_sales', 'pelanggan', 'nama_produk', 'no_faktur', 'nama_pt', 'sheet_name', 'brand', 'total'])
+                ->take(2000)
+                ->toBase()
+                ->get();
+        } else {
+            if (!empty($targetPtNamesToSearch)) {
+                $title .= " (" . implode(', ', $targetPtNamesToSearch) . ")";
+            }
+            $logistik = collect([]);
         }
-        if ($search) {
-            $piutangQuery->where('nama_outlet', 'like', "%{$search}%");
-        }
-        $piutang = $piutangQuery->orderBy('id', 'desc')->take(2000)->get();
 
-        if ($search) {
-            $hutangQuery->where('nama_penyedia', 'like', "%{$search}%");
+        if ($includePesanan && \Illuminate\Support\Facades\Schema::hasTable('sync_pesanan_data')) {
+            if ($keteranganFilter) $pesananQuery->where('keterangan', $keteranganFilter);
+            if ($outletFilter) {
+                $pesananQuery->where(function($q) use ($outletNamesToSearch) {
+                    foreach ($outletNamesToSearch as $name) {
+                        $q->orWhere('nama_outlet', 'like', $name);
+                    }
+                });
+            }
+            if ($selectedOutlets !== null) {
+                if (empty($selectedOutlets)) {
+                    $pesananQuery->whereRaw('1 = 0');
+                } else {
+                    $pesananQuery->whereIn('nama_outlet', $selectedOutlets);
+                }
+            }
+            if ($search) {
+                $pesananQuery->where(function($q) use ($search) {
+                    $q->where('nama_outlet', 'like', "%{$search}%")
+                      ->orWhere('nama_produk', 'like', "%{$search}%");
+                });
+            }
+            $pesanan = $pesananQuery
+                ->orderByLatestTanggal()
+                ->select(['tanggal', 'nomor_klikkan', 'nama_outlet', 'nama_produk', 'jumlah', 'satuan', 'harga_faktur', 'total_faktur', 'terkirim', 'belum_terkirim', 'nominal_sdh_kirim', 'nominal_blm_kirim', 'persen_terpenuhi', 'persen_belum_terpenuhi', 'keterangan'])
+                ->take(2000)
+                ->toBase()
+                ->get();
+        } else {
+            $pesanan = collect([]);
         }
-        $hutang = $hutangQuery->orderBy('id', 'desc')->take(2000)->get();
+
+        if ($includePiutang && \Illuminate\Support\Facades\Schema::hasTable('sync_piutang_data')) {
+            if ($outletFilter) {
+                $piutangQuery->where(function($q) use ($outletNamesToSearch) {
+                    foreach ($outletNamesToSearch as $name) {
+                        $q->orWhere('nama_outlet', 'like', $name);
+                    }
+                });
+            }
+            if ($selectedOutlets !== null) {
+                if (empty($selectedOutlets)) {
+                    $piutangQuery->whereRaw('1 = 0');
+                } else {
+                    $piutangQuery->whereIn('nama_outlet', $selectedOutlets);
+                }
+            }
+            if ($search) {
+                $piutangQuery->where('nama_outlet', 'like', "%{$search}%");
+            }
+            $piutang = $piutangQuery
+                ->orderBy('id', 'desc')
+                ->select(['nama_outlet', 'tahun_1', 'tahun_2', 'tahun_3', 'total_sanzaya', 'ruma_1', 'ruma_2', 'ruma_3', 'total_ruma', 'total_gabungan'])
+                ->take(2000)
+                ->toBase()
+                ->get();
+        } else {
+            $piutang = collect([]);
+        }
+
+        if ($includeHutang && \Illuminate\Support\Facades\Schema::hasTable('sync_hutang_data')) {
+            if ($search) {
+                $hutangQuery->where('nama_penyedia', 'like', "%{$search}%");
+            }
+            $hutang = $hutangQuery
+                ->orderBy('id', 'desc')
+                ->select(['no', 'nama_penyedia', 'nominal'])
+                ->take(2000)
+                ->toBase()
+                ->get();
+        } else {
+            $hutang = collect([]);
+        }
 
         // --- HITUNG RINGKASAN & DATA GRAFIK ---
         $totalPenjualan = 0;
@@ -1881,7 +1949,7 @@ class ReportController extends Controller
             'target_bulanan' => $targetBulanan,
         ];
 
-        // --- BUAT GRAFIK (QUICKCHART.IO) ---
+        // --- BUAT GRAFIK (QUICKCHART.IO - PARALEL & FORMAT JPEG TANPA GD ALPHA) ---
         $charts = [
             'penjualan_bulan' => null,
             'top_sales' => null,
@@ -1892,253 +1960,294 @@ class ReportController extends Controller
         ];
 
         $isPreview = $request->has('preview') && $request->query('preview') == '1';
-        $chartTimeout = $isPreview ? 2 : 4;
-        $quickChartActive = true;
+        $chartTimeout = $isPreview ? 2 : 3;
+        $chartRequests = [];
 
         // 1. Chart Penjualan Per Bulan
-        if ($quickChartActive && in_array('logistik', $datasets) && !empty($monthPenjualan)) {
-            $chartLabels = json_encode(array_keys($monthPenjualan));
-            $chartData = json_encode(array_values($monthPenjualan));
-            $chartStringBulan = "{
-                type: 'bar',
-                data: {
-                    labels: {$chartLabels},
-                    datasets: [{
-                        label: 'Penjualan',
-                        data: {$chartData},
-                        backgroundColor: '#3b82f6',
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    legend: { display: false },
-                    layout: { padding: { top: 25 } },
-                    plugins: {
-                        datalabels: {
-                            anchor: 'end',
-                            align: 'top',
-                            color: '#3b82f6',
-                            font: { weight: 'bold', size: 8 },
-                            formatter: function(value) {
-                                if (!value) return '';
-                                return 'Rp ' + value.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');
-                            }
-                        }
-                    },
-                    scales: {
-                        xAxes: [{ gridLines: { display: false }, ticks: { fontSize: 9, fontColor: '#6b7280' } }],
-                        yAxes: [{
-                            gridLines: { color: '#f0f0f0', drawBorder: false },
-                            ticks: {
-                                fontColor: '#6b7280',
-                                callback: function(value) { return 'Rp ' + (value / 1000000) + 'M'; }
-                            }
+        if ($includeLogistik && !empty($monthPenjualan)) {
+            $chartLabels = json_encode(array_keys($monthPenjualan), JSON_INVALID_UTF8_SUBSTITUTE);
+            $chartData = json_encode(array_values($monthPenjualan), JSON_INVALID_UTF8_SUBSTITUTE);
+            $chartRequests['penjualan_bulan'] = [
+                'chart' => "{
+                    type: 'bar',
+                    data: {
+                        labels: {$chartLabels},
+                        datasets: [{
+                            label: 'Penjualan',
+                            data: {$chartData},
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 6
                         }]
+                    },
+                    options: {
+                        legend: { display: false },
+                        layout: { padding: { top: 25 } },
+                        plugins: {
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'top',
+                                color: '#3b82f6',
+                                font: { weight: 'bold', size: 8 },
+                                formatter: function(value) {
+                                    if (!value) return '';
+                                    return 'Rp ' + value.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');
+                                }
+                            }
+                        },
+                        scales: {
+                            xAxes: [{ gridLines: { display: false }, ticks: { fontSize: 9, fontColor: '#6b7280' } }],
+                            yAxes: [{
+                                gridLines: { color: '#f0f0f0', drawBorder: false },
+                                ticks: {
+                                    fontColor: '#6b7280',
+                                    callback: function(value) { return 'Rp ' + (value / 1000000) + 'M'; }
+                                }
+                            }]
+                        }
                     }
-                }
-            }";
-            try {
-                $res = \Illuminate\Support\Facades\Http::timeout($chartTimeout)->post('https://quickchart.io/chart', [
-                    'chart' => $chartStringBulan,
-                    'width' => 750,
-                    'height' => 260,
-                    'format' => 'png',
-                    'backgroundColor' => 'white'
-                ]);
-                if ($res->successful()) $charts['penjualan_bulan'] = 'data:image/png;base64,' . base64_encode($res->body());
-            } catch (\Throwable $e) {
-                $quickChartActive = false;
-            }
+                }",
+                'width' => 750,
+                'height' => 260,
+                'format' => 'jpg',
+                'backgroundColor' => 'white',
+            ];
         }
 
         // 2. Chart Top 10 Penjualan per Sales
-        if ($quickChartActive && in_array('logistik', $datasets) && !empty($salesPenjualan)) {
+        if ($includeLogistik && !empty($salesPenjualan)) {
             $topSales = array_slice($salesPenjualan, 0, 10, true);
-            $salesLabels = json_encode(array_keys($topSales));
-            $salesValues = json_encode(array_values($topSales));
+            $salesLabels = json_encode(array_keys($topSales), JSON_INVALID_UTF8_SUBSTITUTE);
+            $salesValues = json_encode(array_values($topSales), JSON_INVALID_UTF8_SUBSTITUTE);
             $salesColors = json_encode([
-                '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', 
+                '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
                 '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'
             ]);
-            $chartStringSales = "{
-                type: 'pie',
-                data: {
-                    labels: {$salesLabels},
-                    datasets: [{
-                        data: {$salesValues},
-                        backgroundColor: {$salesColors},
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { fontSize: 9, boxWidth: 12, padding: 8 }
+            $chartRequests['top_sales'] = [
+                'chart' => "{
+                    type: 'pie',
+                    data: {
+                        labels: {$salesLabels},
+                        datasets: [{
+                            data: {$salesValues},
+                            backgroundColor: {$salesColors},
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
                     },
-                    plugins: {
-                        datalabels: { display: false }
+                    options: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { fontSize: 9, boxWidth: 12, padding: 8 }
+                        },
+                        plugins: {
+                            datalabels: { display: false }
+                        }
                     }
-                }
-            }";
-            try {
-                $res = \Illuminate\Support\Facades\Http::timeout($chartTimeout)->post('https://quickchart.io/chart', [
-                    'chart' => $chartStringSales,
-                    'width' => 380,
-                    'height' => 240,
-                    'format' => 'png',
-                    'backgroundColor' => 'white'
-                ]);
-                if ($res->successful()) $charts['top_sales'] = 'data:image/png;base64,' . base64_encode($res->body());
-            } catch (\Throwable $e) {
-                $quickChartActive = false;
-            }
+                }",
+                'width' => 380,
+                'height' => 240,
+                'format' => 'jpg',
+                'backgroundColor' => 'white',
+            ];
         }
 
         // 3. Chart Penjualan per Brand
-        if ($quickChartActive && in_array('logistik', $datasets) && !empty($brandPenjualan)) {
-            $brandLabels = json_encode(array_keys($brandPenjualan));
-            $brandValues = json_encode(array_values($brandPenjualan));
+        if ($includeLogistik && !empty($brandPenjualan)) {
+            $topBrands = array_slice($brandPenjualan, 0, 10, true);
+            $brandLabels = json_encode(array_keys($topBrands), JSON_INVALID_UTF8_SUBSTITUTE);
+            $brandValues = json_encode(array_values($topBrands), JSON_INVALID_UTF8_SUBSTITUTE);
             $brandColors = json_encode([
-                '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', 
+                '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
                 '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'
             ]);
-            $chartStringBrand = "{
-                type: 'pie',
-                data: {
-                    labels: {$brandLabels},
-                    datasets: [{
-                        data: {$brandValues},
-                        backgroundColor: {$brandColors},
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { fontSize: 9, boxWidth: 12, padding: 8 }
+            $chartRequests['brand'] = [
+                'chart' => "{
+                    type: 'pie',
+                    data: {
+                        labels: {$brandLabels},
+                        datasets: [{
+                            data: {$brandValues},
+                            backgroundColor: {$brandColors},
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
                     },
-                    plugins: {
-                        datalabels: { display: false }
+                    options: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { fontSize: 9, boxWidth: 12, padding: 8 }
+                        },
+                        plugins: {
+                            datalabels: { display: false }
+                        }
                     }
-                }
-            }";
-            try {
-                $res = \Illuminate\Support\Facades\Http::timeout($chartTimeout)->post('https://quickchart.io/chart', [
-                    'chart' => $chartStringBrand,
-                    'width' => 380,
-                    'height' => 240,
-                    'format' => 'png',
-                    'backgroundColor' => 'white'
-                ]);
-                if ($res->successful()) $charts['brand'] = 'data:image/png;base64,' . base64_encode($res->body());
-            } catch (\Throwable $e) {
-                $quickChartActive = false;
-            }
+                }",
+                'width' => 380,
+                'height' => 240,
+                'format' => 'jpg',
+                'backgroundColor' => 'white',
+            ];
         }
 
         // 4. Chart Piutang vs Hutang
-        if ($quickChartActive && (in_array('piutang', $datasets) || in_array('hutang', $datasets))) {
+        if ($includePiutang || $includeHutang) {
             $phLabels = [];
             $phData = [];
             $phColors = [];
-            if (in_array('piutang', $datasets)) { $phLabels[] = 'Piutang'; $phData[] = round($totalPiutang / 1000000, 2); $phColors[] = '#f59e0b'; }
-            if (in_array('hutang', $datasets)) { $phLabels[] = 'Hutang'; $phData[] = round($totalHutang / 1000000, 2); $phColors[] = '#ef4444'; }
-            
-            $configPH = [
-                'type' => 'bar',
-                'data' => [
-                    'labels' => $phLabels,
-                    'datasets' => [['label' => 'Total (Juta)', 'data' => $phData, 'backgroundColor' => $phColors]]
+            if ($includePiutang) { $phLabels[] = 'Piutang'; $phData[] = round($totalPiutang / 1000000, 2); $phColors[] = '#f59e0b'; }
+            if ($includeHutang) { $phLabels[] = 'Hutang'; $phData[] = round($totalHutang / 1000000, 2); $phColors[] = '#ef4444'; }
+
+            $chartRequests['piutang_hutang'] = [
+                'chart' => [
+                    'type' => 'bar',
+                    'data' => [
+                        'labels' => $phLabels,
+                        'datasets' => [['label' => 'Total (Juta)', 'data' => $phData, 'backgroundColor' => $phColors]]
+                    ],
+                    'options' => ['scales' => ['yAxes' => [['ticks' => ['beginAtZero' => true]]]]]
                 ],
-                'options' => ['scales' => ['yAxes' => [['ticks' => ['beginAtZero' => true]]]]]
+                'width' => 450,
+                'height' => 250,
+                'format' => 'jpg',
+                'backgroundColor' => 'white',
             ];
-            try {
-                $res = \Illuminate\Support\Facades\Http::timeout($chartTimeout)->get('https://quickchart.io/chart?w=450&h=250&bkg=white&c=' . urlencode(json_encode($configPH)));
-                if ($res->successful()) $charts['piutang_hutang'] = 'data:image/png;base64,' . base64_encode($res->body());
-            } catch (\Throwable $e) {
-                $quickChartActive = false;
-            }
         }
 
         // 5. Chart Doughnut Pesanan
-        if ($quickChartActive && in_array('pesanan', $datasets)) {
-            $configPesanan = [
-                'type' => 'doughnut',
-                'data' => [
-                    'labels' => ['Terkirim', 'Belum'],
-                    'datasets' => [['data' => [$pesananTerkirim, $pesananBelum], 'backgroundColor' => ['#10b981', '#f43f5e']]]
+        if ($includePesanan) {
+            $chartRequests['pesanan'] = [
+                'chart' => [
+                    'type' => 'doughnut',
+                    'data' => [
+                        'labels' => ['Terkirim', 'Belum'],
+                        'datasets' => [['data' => [$pesananTerkirim, $pesananBelum], 'backgroundColor' => ['#10b981', '#f43f5e']]]
+                    ],
+                    'options' => ['plugins' => ['datalabels' => ['color' => '#fff']]]
                 ],
-                'options' => ['plugins' => ['datalabels' => ['color' => '#fff']]]
+                'width' => 300,
+                'height' => 250,
+                'format' => 'jpg',
+                'backgroundColor' => 'white',
             ];
-            try {
-                $res = \Illuminate\Support\Facades\Http::timeout($chartTimeout)->get('https://quickchart.io/chart?w=300&h=250&bkg=white&c=' . urlencode(json_encode($configPesanan)));
-                if ($res->successful()) $charts['pesanan'] = 'data:image/png;base64,' . base64_encode($res->body());
-            } catch (\Throwable $e) {
-                $quickChartActive = false;
-            }
         }
 
         // 6. Chart Top Outlets
-        if ($quickChartActive && in_array('logistik', $datasets) && !empty($outletPenjualan)) {
+        if ($includeLogistik && !empty($outletPenjualan)) {
             $topOutlets = array_slice($outletPenjualan, 0, 5, true);
-            $configOutlets = [
-                'type' => 'bar',
-                'data' => [
-                    'labels' => array_keys($topOutlets),
-                    'datasets' => [['label' => 'Penjualan', 'data' => array_values($topOutlets), 'backgroundColor' => '#3b82f6']]
-                ],
-                'options' => [
-                    'plugins' => [
-                        'datalabels' => [
-                            'display' => true,
-                            'align' => 'end',
-                            'anchor' => 'end',
-                            'font' => ['size' => 9, 'weight' => 'bold'],
-                            'formatter' => "function(value) { return 'Rp ' + value.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.'); }"
-                        ]
+            $chartRequests['outlets'] = [
+                'chart' => [
+                    'type' => 'bar',
+                    'data' => [
+                        'labels' => array_keys($topOutlets),
+                        'datasets' => [['label' => 'Penjualan', 'data' => array_values($topOutlets), 'backgroundColor' => '#3b82f6']]
                     ],
-                    'scales' => [
-                        'yAxes' => [[
-                            'ticks' => [
-                                'beginAtZero' => true,
-                                'callback' => "function(value) { return (value/1000000) + ' Jt'; }"
+                    'options' => [
+                        'plugins' => [
+                            'datalabels' => [
+                                'display' => true,
+                                'align' => 'end',
+                                'anchor' => 'end',
+                                'font' => ['size' => 9, 'weight' => 'bold'],
+                                'formatter' => "function(value) { return 'Rp ' + value.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.'); }"
                             ]
-                        ]],
-                        'xAxes' => [[
-                            'ticks' => [
-                                'autoSkip' => false,
-                                'maxRotation' => 25,
-                                'minRotation' => 25,
-                                'fontSize' => 9
-                            ]
-                        ]]
+                        ],
+                        'scales' => [
+                            'yAxes' => [[
+                                'ticks' => [
+                                    'beginAtZero' => true,
+                                    'callback' => "function(value) { return (value/1000000) + ' Jt'; }"
+                                ]
+                            ]],
+                            'xAxes' => [[
+                                'ticks' => [
+                                    'autoSkip' => false,
+                                    'maxRotation' => 25,
+                                    'minRotation' => 25,
+                                    'fontSize' => 9
+                                ]
+                            ]]
+                        ]
                     ]
-                ]
+                ],
+                'width' => 700,
+                'height' => 300,
+                'format' => 'jpg',
+                'backgroundColor' => 'white',
             ];
+        }
+
+        if (!empty($chartRequests)) {
             try {
-                $res = \Illuminate\Support\Facades\Http::timeout($chartTimeout)->post('https://quickchart.io/chart', [
-                    'chart' => $configOutlets,
-                    'width' => 700,
-                    'height' => 300,
-                    'format' => 'png',
-                    'backgroundColor' => 'white'
-                ]);
-                if ($res->successful()) $charts['outlets'] = 'data:image/png;base64,' . base64_encode($res->body());
+                $responses = \Illuminate\Support\Facades\Http::pool(function (\Illuminate\Http\Client\Pool $pool) use ($chartRequests, $chartTimeout) {
+                    $pending = [];
+                    foreach ($chartRequests as $key => $payload) {
+                        $pending[] = $pool->as($key)
+                            ->connectTimeout(2)
+                            ->timeout($chartTimeout)
+                            ->post('https://quickchart.io/chart', $payload);
+                    }
+                    return $pending;
+                });
+
+                foreach ($chartRequests as $key => $_) {
+                    $res = $responses[$key] ?? null;
+                    if ($res instanceof \Illuminate\Http\Client\Response && $res->successful()) {
+                        $body = $res->body();
+                        if ($body !== '' && str_starts_with($body, "\xFF\xD8\xFF")) {
+                            $charts[$key] = 'data:image/jpeg;base64,' . base64_encode($body);
+                        }
+                    }
+                }
             } catch (\Throwable $e) {
-                $quickChartActive = false;
+                // Abaikan grafik bila QuickChart tidak terjangkau agar PDF tetap terbit
             }
         }
 
-        // Optimasi Pratinjau: Pada mode pratinjau (preview), batasi data tabel ke 50 baris pertama
-        // agar DomPDF selesai diproses cepat (< 1 detik) tanpa membebani browser atau memicu layar hitam (black screen).
-        $logistikRows = $isPreview ? $logistik->take(50) : $logistik;
-        $pesananRows = $isPreview ? $pesanan->take(50) : $pesanan;
-        $piutangRows = $isPreview ? $piutang->take(50) : $piutang;
-        $hutangRows = $isPreview ? $hutang->take(50) : $hutang;
+        // Batas baris aman dinamis sesuai memory_limit PHP server agar tidak OOM 500
+        $memLimitMb = $this->parseIniMemoryLimitMb();
+        $activeTableCount = max(1, (int) $includeLogistik + (int) $includePesanan + (int) $includePiutang + (int) $includeHutang);
+        if ($isPreview) {
+            $detailRowLimit = 50;
+        } elseif ($memLimitMb === -1 || $memLimitMb >= 512) {
+            $detailRowLimit = (int) floor(2000 / $activeTableCount);
+        } elseif ($memLimitMb >= 256) {
+            $detailRowLimit = (int) floor(1200 / $activeTableCount);
+        } elseif ($memLimitMb >= 192) {
+            $detailRowLimit = (int) floor(700 / $activeTableCount);
+        } else {
+            $detailRowLimit = (int) floor(350 / $activeTableCount);
+        }
 
-        $pdf = Pdf::loadView('pdf.reports', [
+        $totalLogistikCount = $logistik->count();
+        $totalPesananCount = $pesanan->count();
+        $totalPiutangCount = $piutang->count();
+        $totalHutangCount = $hutang->count();
+
+        $logistikRows = $logistik->take($detailRowLimit);
+        $pesananRows = $pesanan->take($detailRowLimit);
+        $piutangRows = $piutang->take($detailRowLimit);
+        $hutangRows = $hutang->take($detailRowLimit);
+
+        // Bebaskan koleksi penuh sebelum DomPDF merender HTML
+        unset($logistik, $pesanan, $piutang, $hutang);
+
+        $qrCode = '';
+        try {
+            $idMonthsQr = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            $nowQr = \Carbon\Carbon::now();
+            $printedQrTime = $nowQr->day . ' ' . ($idMonthsQr[$nowQr->month] ?? $nowQr->format('F')) . ' ' . $nowQr->year . ', ' . $nowQr->format('H:i:s');
+            $qrCode = base64_encode(\SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(70)->generate(
+                'Ditandatangani secara digital oleh: ' . (auth()->user()?->name ?? 'Admin') . ' pada ' . $printedQrTime
+            ));
+        } catch (\Throwable $e) {
+            $qrCode = '';
+        }
+
+        $pdf = Pdf::setOptions([
+            'isFontSubsettingEnabled' => false,
+            'isRemoteEnabled' => false,
+            'enable_php' => false,
+        ])->loadView('pdf.reports', [
             'logistik' => $logistikRows,
             'pesanan' => $pesananRows,
             'piutang' => $piutangRows,
@@ -2148,8 +2257,11 @@ class ReportController extends Controller
             'charts' => $charts,
             'datasets' => $datasets,
             'isPreview' => $isPreview,
-            'totalLogistikCount' => $logistik->count(),
-            'totalPesananCount' => $pesanan->count(),
+            'totalLogistikCount' => $totalLogistikCount,
+            'totalPesananCount' => $totalPesananCount,
+            'totalPiutangCount' => $totalPiutangCount,
+            'totalHutangCount' => $totalHutangCount,
+            'qrCode' => $qrCode,
         ])->setPaper(request()->query('paper') === 'f4' ? [0, 0, 609.4488, 935.433] : request()->query('paper', 'a4'), request()->query('orientation', 'portrait'));
 
         return $isPreview ? $pdf->stream("laporan_gabungan_{$period}.pdf") : $pdf->download("laporan_gabungan_{$period}.pdf");

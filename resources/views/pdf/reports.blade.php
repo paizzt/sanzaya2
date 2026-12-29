@@ -147,12 +147,14 @@
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 16px;
-            table-layout: auto;
+            table-layout: fixed;
             page-break-inside: auto;
         }
-        .data-table tr {
-            page-break-inside: avoid;
-            page-break-after: auto;
+        table.data-table.chunk-table {
+            margin-bottom: 0;
+        }
+        table.data-table.chunk-table-last {
+            margin-bottom: 16px;
         }
         .data-table thead { display: table-header-group; }
         .data-table tfoot { display: table-footer-group; }
@@ -191,7 +193,12 @@
             table-layout: fixed;
             page-break-inside: auto;
         }
-        .compact-table tr { page-break-inside: avoid; }
+        table.compact-table.chunk-table {
+            margin-bottom: 0;
+        }
+        table.compact-table.chunk-table-last {
+            margin-bottom: 16px;
+        }
         .compact-table thead { display: table-header-group; }
         .compact-table th {
             background-color: #1e40af;
@@ -508,51 +515,105 @@
     @if(in_array('logistik', $datasets ?? []))
     <!-- LOGISTIK -->
     <h3 class="section-title">1. Data Logistik</h3>
+    @php
+        $logistikShownCount = count($logistik);
+        $logistikTotalAll = $totalLogistikCount ?? $logistikShownCount;
+        $logistikChunks = $logistikShownCount > 0 ? $logistik->chunk(40)->values() : collect([]);
+        $logistikChunkTotal = $logistikChunks->count();
+    @endphp
     @if($isPreview ?? false)
     <p class="preview-note">
-        * Pratinjau menampilkan {{ count($logistik) }} baris data pertama dari {{ $totalLogistikCount ?? count($logistik) }} data. Unduh PDF untuk mengunduh seluruh data lengkap.
+        * Pratinjau menampilkan {{ $logistikShownCount }} baris data pertama dari {{ $logistikTotalAll }} data. Unduh PDF untuk mengunduh data lengkap.
+    </p>
+    @elseif($logistikShownCount < $logistikTotalAll)
+    <p class="preview-note">
+        * Menampilkan {{ number_format($logistikShownCount, 0, ',', '.') }} transaksi terbaru dari {{ number_format($logistikTotalAll, 0, ',', '.') }} data agar sesuai batas memori server (ringkasan &amp; grafik tetap menghitung seluruh {{ number_format($logistikTotalAll, 0, ',', '.') }} data). Gunakan filter bulan/outlet untuk mencetak seluruh rincian.
     </p>
     @endif
+    @if($logistikChunkTotal === 0)
     <table class="data-table">
+        <colgroup>
+            <col style="width: 12%;">
+            <col style="width: 20%;">
+            <col style="width: 24%;">
+            <col style="width: 26%;">
+            <col style="width: 18%;">
+        </colgroup>
         <thead>
             <tr>
-                <th class="text-center" style="width: 12%;">Tanggal</th>
-                <th style="width: 20%;">Nama Sales</th>
-                <th style="width: 24%;">Outlet / Pelanggan</th>
-                <th style="width: 26%;">Produk</th>
-                <th class="text-right" style="width: 18%;">Total (Rp)</th>
+                <th class="text-center">Tanggal</th>
+                <th>Nama Sales</th>
+                <th>Outlet / Pelanggan</th>
+                <th>Produk</th>
+                <th class="text-right">Total (Rp)</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($logistik as $row)
-                @php
-                    $rowPt = trim((string)($row->nama_pt ?: $row->sheet_name));
-                    $salesDisplay = $row->nama_sales ?: ($rowPt ? 'KANTOR ' . $rowPt : '-');
-                    $pelangganDisplay = $row->pelanggan ?: ($rowPt ? 'Non-Outlet (' . $rowPt . ')' : '-');
-                    $produkDisplay = $row->nama_produk ?: ($row->no_faktur ? 'Faktur ' . $row->no_faktur : ($rowPt ?: '-'));
-                @endphp
-                <tr>
-                    <td class="text-center nowrap">{{ $row->tanggal }}</td>
-                    <td>{{ $salesDisplay }}</td>
-                    <td>{{ $pelangganDisplay }}</td>
-                    <td>{{ $produkDisplay }}</td>
-                    <td class="text-right nowrap">{{ $row->total ? 'Rp ' . number_format(\App\Http\Controllers\ReportController::parseCurrency($row->total), 2, ',', '.') : '-' }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="5" class="text-center" style="padding: 14px; color: #64748b;">Tidak ada data logistik untuk periode ini</td></tr>
-            @endforelse
+            <tr><td colspan="5" class="text-center" style="padding: 14px; color: #64748b;">Tidak ada data logistik untuk periode ini</td></tr>
         </tbody>
     </table>
+    @else
+        @foreach($logistikChunks as $cIdx => $chunk)
+        <table class="data-table {{ $cIdx === $logistikChunkTotal - 1 ? 'chunk-table-last' : 'chunk-table' }}">
+            <colgroup>
+                <col style="width: 12%;">
+                <col style="width: 20%;">
+                <col style="width: 24%;">
+                <col style="width: 26%;">
+                <col style="width: 18%;">
+            </colgroup>
+            @if($cIdx === 0)
+            <thead>
+                <tr>
+                    <th class="text-center">Tanggal</th>
+                    <th>Nama Sales</th>
+                    <th>Outlet / Pelanggan</th>
+                    <th>Produk</th>
+                    <th class="text-right">Total (Rp)</th>
+                </tr>
+            </thead>
+            @endif
+            <tbody>
+                @foreach($chunk as $row)
+                    @php
+                        $rowPt = trim((string)($row->nama_pt ?: $row->sheet_name));
+                        $salesDisplay = $row->nama_sales ?: ($rowPt ? 'KANTOR ' . $rowPt : '-');
+                        $pelangganDisplay = $row->pelanggan ?: ($rowPt ? 'Non-Outlet (' . $rowPt . ')' : '-');
+                        $produkDisplay = $row->nama_produk ?: ($row->no_faktur ? 'Faktur ' . $row->no_faktur : ($rowPt ?: '-'));
+                    @endphp
+                    <tr>
+                        <td class="text-center nowrap">{{ $row->tanggal }}</td>
+                        <td>{{ $salesDisplay }}</td>
+                        <td>{{ $pelangganDisplay }}</td>
+                        <td>{{ $produkDisplay }}</td>
+                        <td class="text-right nowrap">{{ $row->total ? 'Rp ' . number_format(\App\Http\Controllers\ReportController::parseCurrency($row->total), 2, ',', '.') : '-' }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        @endforeach
+    @endif
     @endif
 
     @if(in_array('pesanan', $datasets ?? []))
     <!-- SURAT PESANAN -->
     <h3 class="section-title">2. Data Surat Pesanan</h3>
+    @php
+        $pesananShownCount = count($pesanan);
+        $pesananTotalAll = $totalPesananCount ?? $pesananShownCount;
+        $pesananChunks = $pesananShownCount > 0 ? $pesanan->chunk(40)->values() : collect([]);
+        $pesananChunkTotal = $pesananChunks->count();
+    @endphp
     @if($isPreview ?? false)
     <p class="preview-note">
-        * Pratinjau menampilkan {{ count($pesanan) }} baris data pertama dari {{ $totalPesananCount ?? count($pesanan) }} data. Unduh PDF untuk mengunduh seluruh data lengkap.
+        * Pratinjau menampilkan {{ $pesananShownCount }} baris data pertama dari {{ $pesananTotalAll }} data. Unduh PDF untuk mengunduh data lengkap.
+    </p>
+    @elseif($pesananShownCount < $pesananTotalAll)
+    <p class="preview-note">
+        * Menampilkan {{ number_format($pesananShownCount, 0, ',', '.') }} baris terbaru dari {{ number_format($pesananTotalAll, 0, ',', '.') }} data agar sesuai batas memori server.
     </p>
     @endif
+    @if($pesananChunkTotal === 0)
     <table class="compact-table">
         <thead>
             <tr>
@@ -574,35 +635,74 @@
             </tr>
         </thead>
         <tbody>
-            @forelse($pesanan as $row)
-                <tr>
-                    <td class="text-center">{{ $row->tanggal }}</td>
-                    <td>{{ $row->nomor_klikkan }}</td>
-                    <td>{{ $row->nama_outlet }}</td>
-                    <td>{{ $row->nama_produk }}</td>
-                    <td class="text-right">{{ $row->jumlah }}</td>
-                    <td class="text-center">{{ $row->satuan }}</td>
-                    <td class="text-right">{{ $row->harga_faktur }}</td>
-                    <td class="text-right">{{ $row->total_faktur }}</td>
-                    <td class="text-center">{{ $row->terkirim }}</td>
-                    <td class="text-center">{{ $row->belum_terkirim }}</td>
-                    <td class="text-right">{{ $row->nominal_sdh_kirim }}</td>
-                    <td class="text-right">{{ $row->nominal_blm_kirim }}</td>
-                    <td class="text-center" style="color: #15803d; font-weight: bold;">{{ $row->persen_terpenuhi }}</td>
-                    <td class="text-center" style="color: #dc2626; font-weight: bold;">{{ $row->persen_belum_terpenuhi }}</td>
-                    <td>{{ $row->keterangan }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="15" class="text-center" style="padding: 14px; color: #64748b;">Tidak ada data surat pesanan untuk periode ini</td></tr>
-            @endforelse
+            <tr><td colspan="15" class="text-center" style="padding: 14px; color: #64748b;">Tidak ada data surat pesanan untuk periode ini</td></tr>
         </tbody>
     </table>
+    @else
+        @foreach($pesananChunks as $cIdx => $chunk)
+        <table class="compact-table {{ $cIdx === $pesananChunkTotal - 1 ? 'chunk-table-last' : 'chunk-table' }}">
+            <colgroup>
+                <col style="width: 6%;"><col style="width: 7%;"><col style="width: 11%;"><col style="width: 13%;">
+                <col style="width: 5%;"><col style="width: 5%;"><col style="width: 7%;"><col style="width: 8%;">
+                <col style="width: 5%;"><col style="width: 5%;"><col style="width: 7%;"><col style="width: 7%;">
+                <col style="width: 4%;"><col style="width: 4%;"><col style="width: 6%;">
+            </colgroup>
+            @if($cIdx === 0)
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>No. Klikkan</th>
+                    <th>Pelanggan</th>
+                    <th>Nama Produk</th>
+                    <th>Jml</th>
+                    <th>Sat</th>
+                    <th>Harga</th>
+                    <th>Total</th>
+                    <th>Kirim</th>
+                    <th>Belum</th>
+                    <th>Nom. Kirim</th>
+                    <th>Nom. Blm</th>
+                    <th>% Ok</th>
+                    <th>% Blm</th>
+                    <th>Ket</th>
+                </tr>
+            </thead>
+            @endif
+            <tbody>
+                @foreach($chunk as $row)
+                    <tr>
+                        <td class="text-center">{{ $row->tanggal }}</td>
+                        <td>{{ $row->nomor_klikkan }}</td>
+                        <td>{{ $row->nama_outlet }}</td>
+                        <td>{{ $row->nama_produk }}</td>
+                        <td class="text-right">{{ $row->jumlah }}</td>
+                        <td class="text-center">{{ $row->satuan }}</td>
+                        <td class="text-right">{{ $row->harga_faktur }}</td>
+                        <td class="text-right">{{ $row->total_faktur }}</td>
+                        <td class="text-center">{{ $row->terkirim }}</td>
+                        <td class="text-center">{{ $row->belum_terkirim }}</td>
+                        <td class="text-right">{{ $row->nominal_sdh_kirim }}</td>
+                        <td class="text-right">{{ $row->nominal_blm_kirim }}</td>
+                        <td class="text-center" style="color: #15803d; font-weight: bold;">{{ $row->persen_terpenuhi }}</td>
+                        <td class="text-center" style="color: #dc2626; font-weight: bold;">{{ $row->persen_belum_terpenuhi }}</td>
+                        <td>{{ $row->keterangan }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        @endforeach
+    @endif
     @endif
 
     @if(in_array('piutang', $datasets ?? []))
     <!-- DATA PIUTANG -->
     <div class="page-break"></div>
     <h3 class="section-title">3. Data Piutang</h3>
+    @php
+        $piutangChunks = count($piutang) > 0 ? $piutang->chunk(40)->values() : collect([]);
+        $piutangChunkTotal = $piutangChunks->count();
+    @endphp
+    @if($piutangChunkTotal === 0)
     <table class="compact-table">
         <thead>
             <tr>
@@ -619,50 +719,109 @@
             </tr>
         </thead>
         <tbody>
-            @forelse($piutang as $row)
-                <tr>
-                    <td>{{ $row->nama_outlet }}</td>
-                    <td class="text-right">{{ $row->tahun_1 }}</td>
-                    <td class="text-right">{{ $row->tahun_2 }}</td>
-                    <td class="text-right">{{ $row->tahun_3 }}</td>
-                    <td class="text-right" style="font-weight: bold;">{{ $row->total_sanzaya }}</td>
-                    <td class="text-right">{{ $row->ruma_1 }}</td>
-                    <td class="text-right">{{ $row->ruma_2 }}</td>
-                    <td class="text-right">{{ $row->ruma_3 }}</td>
-                    <td class="text-right" style="font-weight: bold;">{{ $row->total_ruma }}</td>
-                    <td class="text-right" style="font-weight: bold; color: #1e3a8a;">{{ $row->total_gabungan }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="10" class="text-center" style="padding: 14px; color: #64748b;">Tidak ada data piutang untuk periode ini</td></tr>
-            @endforelse
+            <tr><td colspan="10" class="text-center" style="padding: 14px; color: #64748b;">Tidak ada data piutang untuk periode ini</td></tr>
         </tbody>
     </table>
+    @else
+        @foreach($piutangChunks as $cIdx => $chunk)
+        <table class="compact-table {{ $cIdx === $piutangChunkTotal - 1 ? 'chunk-table-last' : 'chunk-table' }}">
+            <colgroup>
+                <col style="width: 19%;"><col style="width: 9%;"><col style="width: 9%;"><col style="width: 9%;">
+                <col style="width: 9%;"><col style="width: 9%;"><col style="width: 9%;"><col style="width: 9%;">
+                <col style="width: 9%;"><col style="width: 9%;">
+            </colgroup>
+            @if($cIdx === 0)
+            <thead>
+                <tr>
+                    <th>Outlet</th>
+                    <th>Tahun 1</th>
+                    <th>Tahun 2</th>
+                    <th>Tahun 3</th>
+                    <th>Tot Sanzaya</th>
+                    <th>Ruma 1</th>
+                    <th>Ruma 2</th>
+                    <th>Ruma 3</th>
+                    <th>Tot Ruma</th>
+                    <th>Gabungan</th>
+                </tr>
+            </thead>
+            @endif
+            <tbody>
+                @foreach($chunk as $row)
+                    <tr>
+                        <td>{{ $row->nama_outlet }}</td>
+                        <td class="text-right">{{ $row->tahun_1 }}</td>
+                        <td class="text-right">{{ $row->tahun_2 }}</td>
+                        <td class="text-right">{{ $row->tahun_3 }}</td>
+                        <td class="text-right" style="font-weight: bold;">{{ $row->total_sanzaya }}</td>
+                        <td class="text-right">{{ $row->ruma_1 }}</td>
+                        <td class="text-right">{{ $row->ruma_2 }}</td>
+                        <td class="text-right">{{ $row->ruma_3 }}</td>
+                        <td class="text-right" style="font-weight: bold;">{{ $row->total_ruma }}</td>
+                        <td class="text-right" style="font-weight: bold; color: #1e3a8a;">{{ $row->total_gabungan }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        @endforeach
+    @endif
     @endif
 
     @if(in_array('hutang', $datasets ?? []))
     <!-- DATA HUTANG -->
     <div class="page-break"></div>
     <h3 class="section-title">4. Data Hutang</h3>
+    @php
+        $hutangChunks = count($hutang) > 0 ? $hutang->chunk(40)->values() : collect([]);
+        $hutangChunkTotal = $hutangChunks->count();
+    @endphp
+    @if($hutangChunkTotal === 0)
     <table class="data-table">
+        <colgroup>
+            <col style="width: 8%;">
+            <col style="width: 62%;">
+            <col style="width: 30%;">
+        </colgroup>
         <thead>
             <tr>
-                <th class="text-center" style="width: 8%;">No</th>
-                <th style="width: 62%;">Nama Penyedia</th>
-                <th class="text-right" style="width: 30%;">Nominal (Rp)</th>
+                <th class="text-center">No</th>
+                <th>Nama Penyedia</th>
+                <th class="text-right">Nominal (Rp)</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($hutang as $row)
-                <tr>
-                    <td class="text-center">{{ $row->no }}</td>
-                    <td>{{ $row->nama_penyedia }}</td>
-                    <td class="text-right nowrap">{{ $row->nominal }}</td>
-                </tr>
-            @empty
-                <tr><td colspan="3" class="text-center" style="padding: 14px; color: #64748b;">Tidak ada data hutang untuk periode ini</td></tr>
-            @endforelse
+            <tr><td colspan="3" class="text-center" style="padding: 14px; color: #64748b;">Tidak ada data hutang untuk periode ini</td></tr>
         </tbody>
     </table>
+    @else
+        @foreach($hutangChunks as $cIdx => $chunk)
+        <table class="data-table {{ $cIdx === $hutangChunkTotal - 1 ? 'chunk-table-last' : 'chunk-table' }}">
+            <colgroup>
+                <col style="width: 8%;">
+                <col style="width: 62%;">
+                <col style="width: 30%;">
+            </colgroup>
+            @if($cIdx === 0)
+            <thead>
+                <tr>
+                    <th class="text-center">No</th>
+                    <th>Nama Penyedia</th>
+                    <th class="text-right">Nominal (Rp)</th>
+                </tr>
+            </thead>
+            @endif
+            <tbody>
+                @foreach($chunk as $row)
+                    <tr>
+                        <td class="text-center">{{ $row->no }}</td>
+                        <td>{{ $row->nama_penyedia }}</td>
+                        <td class="text-right nowrap">{{ $row->nominal }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+        @endforeach
+    @endif
     @endif
 
     <div class="signature-wrap">
@@ -673,9 +832,13 @@
                     <div class="signature-box">
                         <p>Makassar, {{ $printedDateId }}</p>
                         <p>Mengetahui,</p>
+                        @if(!empty($qrCode))
                         <div style="margin: 8px 0;">
-                            <img src="data:image/svg+xml;base64,{{ base64_encode(QrCode::format('svg')->size(70)->generate('Ditandatangani secara digital oleh: ' . (auth()->user()?->name ?? 'Admin') . ' pada ' . $printedDateTimeId)) }}" alt="QR Code" width="68" height="68">
+                            <img src="data:image/svg+xml;base64,{{ $qrCode }}" alt="QR Code" width="68" height="68">
                         </div>
+                        @else
+                        <div style="height: 52px;"></div>
+                        @endif
                         <p style="text-decoration: underline; font-weight: bold; margin-bottom: 2px; color: #0f172a;">{{ auth()->user()?->name ?? '..........................................' }}</p>
                         <p style="margin-top: 0; font-size: 9px; color: #475569;">{{ auth()->user()?->division?->name ?? 'Admin' }}</p>
                     </div>
