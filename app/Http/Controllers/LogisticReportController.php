@@ -365,7 +365,8 @@ class LogisticReportController extends Controller
         ?array $allowedCompanyIds,
         array $selectedBulans,
         ?User $authUser = null,
-        ?int $effectiveYear = null
+        ?int $effectiveYear = null,
+        ?int $latestAvailableYear = null
     ): array {
         $monthOrder = [
             'Januari' => 1, 'Februari' => 2, 'Maret' => 3, 'April' => 4,
@@ -547,30 +548,37 @@ class LogisticReportController extends Controller
             $monthBreakdownFormatted[$m] = $this->formatRpSummary($v);
         }
 
-        // Hitung periode bulanan: bulan terpilih jika filter bulan aktif, atau bulan berjalan jika tidak
+        // Hitung periode bulanan: bulan terpilih jika filter bulan aktif, atau bulan berjalan jika tahun terbaru/berjalan.
+        // Untuk tahun sebelumnya tanpa filter bulan, kosongkan (0) agar tidak menampilkan bulan berjalan di tahun lampau.
         $selectedTahun = $effectiveYear;
+        $latestActiveYear = max((int) date('Y'), (int) ($latestAvailableYear ?? date('Y')));
         $refSalesBreakdown = [];
         $refPtBreakdown = [];
         $refTotalPenjualan = 0.0;
 
         if (empty($selectedBulans)) {
-            $currentMonthNum = (int) date('n');
-            $refYear = $selectedTahun ?? (int) date('Y');
-            $monthlyPeriodLabel = (self::MONTHS_INDO[$currentMonthNum] ?? 'Bulan Ini') . ' ' . $refYear;
             $monthCountForTarget = 1;
+            if ($selectedTahun !== null && $selectedTahun < $latestActiveYear) {
+                $monthlyPeriodLabel = "Tahun {$selectedTahun}";
+                $refItems = collect([]);
+            } else {
+                $currentMonthNum = (int) date('n');
+                $refYear = $selectedTahun ?? $latestActiveYear;
+                $monthlyPeriodLabel = (self::MONTHS_INDO[$currentMonthNum] ?? 'Bulan Ini') . ' ' . $refYear;
 
-            $refItems = $items->filter(function ($row) use ($currentMonthNum, $refYear) {
-                $dt = $this->parseItemDate($row->tanggal);
-                return $dt && $dt->month === $currentMonthNum && $dt->year === $refYear;
-            });
+                $refItems = $items->filter(function ($row) use ($currentMonthNum, $refYear) {
+                    $dt = $this->parseItemDate($row->tanggal);
+                    return $dt && $dt->month === $currentMonthNum && $dt->year === $refYear;
+                });
 
-            foreach ($refItems as $row) {
-                $val = (float) ($row->total ?? 0);
-                $refTotalPenjualan += $val;
-                $rowPt = $this->resolveRowPtName($row);
-                $nSales = $this->resolveRowSalesName($row, $rowPt);
-                $refSalesBreakdown[$nSales] = ($refSalesBreakdown[$nSales] ?? 0.0) + $val;
-                $refPtBreakdown[$rowPt] = ($refPtBreakdown[$rowPt] ?? 0.0) + $val;
+                foreach ($refItems as $row) {
+                    $val = (float) ($row->total ?? 0);
+                    $refTotalPenjualan += $val;
+                    $rowPt = $this->resolveRowPtName($row);
+                    $nSales = $this->resolveRowSalesName($row, $rowPt);
+                    $refSalesBreakdown[$nSales] = ($refSalesBreakdown[$nSales] ?? 0.0) + $val;
+                    $refPtBreakdown[$rowPt] = ($refPtBreakdown[$rowPt] ?? 0.0) + $val;
+                }
             }
         } else {
             $refItems = $items;
@@ -873,7 +881,8 @@ class LogisticReportController extends Controller
             $allowedCompanyIds,
             $selectedBulans,
             $authUser,
-            $effectiveYear
+            $effectiveYear,
+            (int) $yearState['default_year']
         );
 
         // Chart data backward-compatible array (derived from bulan_detail)
