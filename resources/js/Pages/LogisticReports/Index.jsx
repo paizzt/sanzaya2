@@ -30,6 +30,7 @@ import {
     Plus,
     RefreshCw,
     Search,
+    SlidersHorizontal,
     Store,
     Table,
     Trash2,
@@ -279,6 +280,8 @@ export default function Index({
     const [isDesktop, setIsDesktop] = useState(typeof window !== 'undefined' ? window.innerWidth >= 768 : true);
     const [bulanView, setBulanView] = useState('chart'); // 'chart' | 'table'
     const [chartFormat, setChartFormat] = useState('compact'); // 'compact' | 'full'
+    const [showFilters, setShowFilters] = useState(false);
+    const [showCharts, setShowCharts] = useState(false);
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -337,16 +340,18 @@ export default function Index({
         })),
     ];
 
-    const hasActiveFilters = Boolean(
-        filterData.bulan.length > 0 ||
-        (filterData.tahun && filterData.tahun !== resolvedDefaultYear) ||
-        filterData.company_id.length > 0 ||
-        filterData.jenis_barang ||
-        filterData.metode_pembayaran ||
-        filterData.outlet_id ||
-        (!isMarketingRestricted && filterData.nama_sales) ||
-        filterData.search.trim()
-    );
+    const activeFilterCount = [
+        filterData.bulan.length > 0,
+        Boolean(filterData.tahun && filterData.tahun !== resolvedDefaultYear),
+        filterData.company_id.length > 0,
+        Boolean(filterData.jenis_barang),
+        Boolean(filterData.metode_pembayaran),
+        Boolean(filterData.outlet_id),
+        Boolean(!isMarketingRestricted && filterData.nama_sales),
+        Boolean(filterData.search.trim()),
+    ].filter(Boolean).length;
+
+    const hasActiveFilters = activeFilterCount > 0;
 
     const buildCleanRequestPayload = (next) => {
         const payload = {};
@@ -836,11 +841,10 @@ export default function Index({
                                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start border-b border-gray-100 pb-3 mb-3 gap-2">
                                             <div className="flex items-start gap-2.5 min-w-0 flex-1">
                                                 <div
-                                                    className={`w-6 h-6 rounded-full ${
-                                                        detailModal.type === 'outlet'
+                                                    className={`w-6 h-6 rounded-full ${detailModal.type === 'outlet'
                                                             ? 'bg-blue-600 text-white'
                                                             : 'bg-slate-900 text-white'
-                                                    } flex items-center justify-center text-xs font-bold shrink-0`}
+                                                        } flex items-center justify-center text-xs font-bold shrink-0`}
                                                 >
                                                     {idx + 1}
                                                 </div>
@@ -1036,22 +1040,20 @@ export default function Index({
                                     <button
                                         type="button"
                                         onClick={() => setBulanView('chart')}
-                                        className={`px-3 py-1.5 min-h-[34px] rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                                            bulanView === 'chart'
+                                        className={`px-3 py-1.5 min-h-[34px] rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${bulanView === 'chart'
                                                 ? 'bg-white text-blue-600 shadow-sm'
                                                 : 'text-gray-600 hover:text-gray-900'
-                                        }`}
+                                            }`}
                                     >
                                         <BarChart2 className="w-3.5 h-3.5" /> Grafik
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setBulanView('table')}
-                                        className={`px-3 py-1.5 min-h-[34px] rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                                            bulanView === 'table'
+                                        className={`px-3 py-1.5 min-h-[34px] rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${bulanView === 'table'
                                                 ? 'bg-white text-blue-600 shadow-sm'
                                                 : 'text-gray-600 hover:text-gray-900'
-                                        }`}
+                                            }`}
                                     >
                                         <Table className="w-3.5 h-3.5" /> Rincian
                                     </button>
@@ -1253,7 +1255,7 @@ export default function Index({
 
                 <div className="pb-6 pt-0 space-y-5 sm:space-y-6">
                     {/* Top Bar */}
-                    <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4">
+                    <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 sm:gap-4">
                         <div className="min-w-0">
                             <h3 className="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2 min-w-0">
                                 <BarChart2 className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 shrink-0" />
@@ -1261,7 +1263,46 @@ export default function Index({
                             </h3>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+                        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full lg:w-auto">
+                            <button
+                                type="button"
+                                onClick={() => setShowFilters((prev) => !prev)}
+                                aria-expanded={showFilters}
+                                aria-controls="penjualan-filter-panel"
+                                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border shadow-sm transition-colors min-h-[44px] whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600 ${
+                                    showFilters
+                                        ? 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
+                                        : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-100 hover:text-blue-700'
+                                }`}
+                            >
+                                <SlidersHorizontal className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                <span>Filter</span>
+                                {activeFilterCount > 0 && (
+                                    <span
+                                        className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums ${
+                                            showFilters ? 'bg-white text-slate-900' : 'bg-blue-600 text-white'
+                                        }`}
+                                    >
+                                        {activeFilterCount}
+                                    </span>
+                                )}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => setShowCharts((prev) => !prev)}
+                                aria-expanded={showCharts}
+                                aria-controls="penjualan-charts-panel"
+                                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border shadow-sm transition-colors min-h-[44px] whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600 ${
+                                    showCharts
+                                        ? 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
+                                        : 'bg-white text-gray-800 border-gray-300 hover:bg-gray-100 hover:text-blue-700'
+                                }`}
+                            >
+                                <BarChart2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                <span>Grafik</span>
+                            </button>
+
                             <div className="w-full sm:w-auto [&>div]:w-full sm:[&>div]:w-auto">
                                 <ExportDropdown
                                     pdfRoute={`${route('logistic-reports.export.pdf')}?${getQueryString()}`}
@@ -1270,10 +1311,11 @@ export default function Index({
                                     className="w-full sm:w-auto min-h-[44px]"
                                 />
                             </div>
+
                             <button
                                 type="button"
                                 onClick={() => openModal()}
-                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm transition-colors min-h-[44px] whitespace-nowrap shrink-0 cursor-pointer"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm transition-colors min-h-[44px] whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600"
                             >
                                 <Plus className="w-4 h-4 shrink-0" />
                                 Tambah Data
@@ -1281,8 +1323,12 @@ export default function Index({
                         </div>
                     </div>
 
-                    {/* Filter Bar */}
-                    <div className="bg-white p-3.5 sm:p-4 lg:p-5 rounded-2xl shadow-sm border border-gray-100 relative z-30">
+                    {/* Filter Bar (Toggleable) */}
+                    {showFilters && (
+                    <div
+                        id="penjualan-filter-panel"
+                        className="bg-white p-3.5 sm:p-4 lg:p-5 rounded-2xl shadow-sm border border-gray-100 relative z-30 animate-panel-enter"
+                    >
                         <form
                             onSubmit={handleSearchSubmit}
                             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 items-start"
@@ -1420,6 +1466,7 @@ export default function Index({
                             </div>
                         </form>
                     </div>
+                    )}
 
                     {/* 4 Flagship KPI Cards (Mirroring Dashboard Laporan > Logistik) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
@@ -1612,11 +1659,10 @@ export default function Index({
                                     key={seg.key || 'all'}
                                     type="button"
                                     onClick={() => applyFilter('jenis_barang', seg.key)}
-                                    className={`text-left bg-white rounded-xl px-4 py-3 border transition-colors min-h-[44px] flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600 ${
-                                        isActive
+                                    className={`text-left bg-white rounded-xl px-4 py-3 border transition-colors min-h-[44px] flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-600 ${isActive
                                             ? 'border-blue-600 ring-1 ring-blue-600'
                                             : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                                    }`}
+                                        }`}
                                 >
                                     <div className="min-w-0">
                                         <p className={`text-xs font-semibold truncate ${isActive ? 'text-blue-700' : 'text-gray-600'}`}>
@@ -1639,7 +1685,11 @@ export default function Index({
                         renderDetailContent={renderDetailContent}
                     >
                         <div className="space-y-5 sm:space-y-6">
-                            {renderLogistikCharts()}
+                            {showCharts && (
+                                <div id="penjualan-charts-panel" className="animate-panel-enter">
+                                    {renderLogistikCharts()}
+                                </div>
+                            )}
 
                             {/* Data Table & Mobile Cards */}
                             <div
@@ -1704,11 +1754,10 @@ export default function Index({
                                                         </span>
                                                         {item.metode_pembayaran && (
                                                             <span
-                                                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                                                    item.metode_pembayaran === 'Cash'
+                                                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${item.metode_pembayaran === 'Cash'
                                                                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                                                         : 'bg-amber-50 text-amber-700 border-amber-200'
-                                                                }`}
+                                                                    }`}
                                                             >
                                                                 {item.metode_pembayaran}
                                                             </span>
@@ -1836,11 +1885,10 @@ export default function Index({
                                                         <td className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-center">
                                                             {item.metode_pembayaran ? (
                                                                 <span
-                                                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                                                                        item.metode_pembayaran === 'Cash'
+                                                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${item.metode_pembayaran === 'Cash'
                                                                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                                                             : 'bg-amber-50 text-amber-700 border-amber-200'
-                                                                    }`}
+                                                                        }`}
                                                                 >
                                                                     {item.metode_pembayaran}
                                                                 </span>
@@ -1922,13 +1970,11 @@ export default function Index({
                                                         preserveState
                                                         aria-label={navTitle}
                                                         title={navTitle}
-                                                        className={`inline-flex items-center justify-center text-xs sm:text-sm rounded-xl border min-h-[38px] min-w-[38px] ${
-                                                            isPrev || isNext ? 'px-2.5' : 'px-3'
-                                                        } ${
-                                                            link.active
+                                                        className={`inline-flex items-center justify-center text-xs sm:text-sm rounded-xl border min-h-[38px] min-w-[38px] ${isPrev || isNext ? 'px-2.5' : 'px-3'
+                                                            } ${link.active
                                                                 ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-sm'
                                                                 : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
-                                                        }`}
+                                                            }`}
                                                     >
                                                         {content}
                                                     </Link>
@@ -1937,9 +1983,8 @@ export default function Index({
                                                         key={index}
                                                         aria-label={navTitle}
                                                         title={navTitle}
-                                                        className={`inline-flex items-center justify-center text-xs sm:text-sm rounded-xl border min-h-[38px] min-w-[38px] bg-gray-50 text-gray-400 border-gray-200 cursor-not-allowed ${
-                                                            isPrev || isNext ? 'px-2.5' : 'px-3'
-                                                        }`}
+                                                        className={`inline-flex items-center justify-center text-xs sm:text-sm rounded-xl border min-h-[38px] min-w-[38px] bg-gray-50 text-gray-400 border-gray-200 cursor-not-allowed ${isPrev || isNext ? 'px-2.5' : 'px-3'
+                                                            }`}
                                                     >
                                                         {content}
                                                     </span>
@@ -2012,9 +2057,8 @@ export default function Index({
                                             </strong>
                                         </span>
                                         <span
-                                            className={`font-bold tabular-nums ${
-                                                projectedStockAfterSale < 0 ? 'text-amber-700' : 'text-blue-700'
-                                            }`}
+                                            className={`font-bold tabular-nums ${projectedStockAfterSale < 0 ? 'text-amber-700' : 'text-blue-700'
+                                                }`}
                                         >
                                             {projectedStockAfterSale < 0
                                                 ? `Qty melebihi stok (sisa akan jadi 0 ${selectedWarehouseStock.unit || ''})`
@@ -2220,13 +2264,12 @@ export default function Index({
                                                     setData('metode_pembayaran', isSelected ? '' : option)
                                                 }
                                                 aria-pressed={isSelected}
-                                                className={`min-h-[44px] px-3 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
-                                                    isSelected
+                                                className={`min-h-[44px] px-3 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${isSelected
                                                         ? option === 'Cash'
                                                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                                                             : 'bg-amber-600 text-white border-amber-600 shadow-sm'
                                                         : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
-                                                }`}
+                                                    }`}
                                             >
                                                 {option}
                                             </button>

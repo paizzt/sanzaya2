@@ -532,7 +532,7 @@
     ]
   },
   "resources/js/Pages/LogisticReports/Index.jsx": {
-    "file": "assets/Index-p20CTr6b.js",
+    "file": "assets/Index-D8Hse0RF.js",
     "name": "Index",
     "src": "resources/js/Pages/LogisticReports/Index.jsx",
     "isDynamicEntry": true,
@@ -1240,7 +1240,7 @@
     ]
   },
   "resources/js/Pages/Sops/Index.jsx": {
-    "file": "assets/Index-CrRe8qKd.js",
+    "file": "assets/Index-BmCRadI8.js",
     "name": "Index",
     "src": "resources/js/Pages/Sops/Index.jsx",
     "isDynamicEntry": true,
@@ -1261,7 +1261,7 @@
     ]
   },
   "resources/js/Pages/Sops/Show.jsx": {
-    "file": "assets/Show-DBSjU2ml.js",
+    "file": "assets/Show-DYocjkx0.js",
     "name": "Show",
     "src": "resources/js/Pages/Sops/Show.jsx",
     "isDynamicEntry": true,
@@ -1485,7 +1485,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-BT6-CgiZ.js",
+    "file": "assets/app-5YmtQHkN.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
