@@ -426,32 +426,41 @@
         </table>
         @endif
 
-        @if((in_array('logistik', $datasets ?? []) && !empty($charts['outlets'])) || ((in_array('piutang', $datasets ?? []) || in_array('hutang', $datasets ?? [])) && !empty($charts['piutang_hutang'])) || (in_array('pesanan', $datasets ?? []) && !empty($charts['pesanan'])))
+        @php
+            $hasOutletsChart = in_array('logistik', $datasets ?? []) && !empty($charts['outlets']);
+            $hasPhChart = (in_array('piutang', $datasets ?? []) || in_array('hutang', $datasets ?? [])) && !empty($charts['piutang_hutang']);
+            $hasPesananChart = in_array('pesanan', $datasets ?? []) && !empty($charts['pesanan']);
+            $bottomChartCount = (int)$hasOutletsChart + (int)$hasPhChart + (int)$hasPesananChart;
+            $outletsChartWidth = $bottomChartCount === 1 ? '100%' : ($bottomChartCount === 2 ? '60%' : '45%');
+            $phChartWidth = $bottomChartCount === 1 ? '100%' : ($bottomChartCount === 2 ? ($hasOutletsChart ? '40%' : '55%') : '30%');
+            $pesananChartWidth = $bottomChartCount === 1 ? '100%' : ($bottomChartCount === 2 ? ($hasOutletsChart ? '40%' : '45%') : '25%');
+        @endphp
+        @if($bottomChartCount > 0)
         <table class="layout-grid">
             <tr>
-                @if(in_array('logistik', $datasets ?? []) && !empty($charts['outlets']))
-                <td style="width: 45%;">
+                @if($hasOutletsChart)
+                <td style="width: {{ $outletsChartWidth }};">
                     <div class="chart-card" style="margin-bottom: 0;">
-                        <div class="chart-card-title">Top 5 Outlet (Juta)</div>
-                        <img src="{{ $charts['outlets'] }}" style="width: 100%; height: auto;" />
+                        <div class="chart-card-title">Top 5 Outlet</div>
+                        <img src="{{ $charts['outlets'] }}" style="width: 100%; height: auto; max-height: 240px;" />
                     </div>
                 </td>
                 @endif
 
-                @if((in_array('piutang', $datasets ?? []) || in_array('hutang', $datasets ?? [])) && !empty($charts['piutang_hutang']))
-                <td style="width: 30%;">
+                @if($hasPhChart)
+                <td style="width: {{ $phChartWidth }};">
                     <div class="chart-card" style="margin-bottom: 0;">
-                        <div class="chart-card-title">Piutang vs Hutang (Juta)</div>
-                        <img src="{{ $charts['piutang_hutang'] }}" style="width: 100%; height: auto;" />
+                        <div class="chart-card-title">Piutang vs Hutang</div>
+                        <img src="{{ $charts['piutang_hutang'] }}" style="width: 100%; height: auto; max-height: 240px;" />
                     </div>
                 </td>
                 @endif
 
-                @if(in_array('pesanan', $datasets ?? []) && !empty($charts['pesanan']))
-                <td style="width: 25%;">
+                @if($hasPesananChart)
+                <td style="width: {{ $pesananChartWidth }};">
                     <div class="chart-card" style="margin-bottom: 0;">
                         <div class="chart-card-title">Status Pesanan</div>
-                        <img src="{{ $charts['pesanan'] }}" style="width: 100%; height: auto;" />
+                        <img src="{{ $charts['pesanan'] }}" style="width: 100%; height: auto; max-height: 240px;" />
                     </div>
                 </td>
                 @endif

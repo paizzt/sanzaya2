@@ -1963,10 +1963,51 @@ class ReportController extends Controller
         $chartTimeout = $isPreview ? 2 : 3;
         $chartRequests = [];
 
+        $compactLabelJs = "function(value) {
+            var n = Number(value) || 0;
+            if (n === 0) return '';
+            var abs = Math.abs(n);
+            if (abs >= 1000000000) return (n / 1000000000).toFixed(2).replace('.', ',') + ' M';
+            if (abs >= 1000000) return Math.round(n / 1000000).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.') + ' Jt';
+            if (abs >= 1000) return Math.round(n / 1000).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.') + ' Rb';
+            return Math.round(n).toString();
+        }";
+
+        $compactAxisJs = "function(value) {
+            var n = Number(value) || 0;
+            if (n === 0) return 'Rp 0';
+            var abs = Math.abs(n);
+            if (abs >= 1000000000) {
+                var m = n / 1000000000;
+                var mStr = (Math.abs(m - Math.round(m)) < 0.01 ? Math.round(m).toString() : m.toFixed(1).replace('.', ','));
+                return 'Rp ' + mStr + ' M';
+            }
+            if (abs >= 1000000) return 'Rp ' + Math.round(n / 1000000) + ' Jt';
+            if (abs >= 1000) return 'Rp ' + Math.round(n / 1000) + ' Rb';
+            return 'Rp ' + Math.round(n);
+        }";
+
+        $shortMonthLabelMap = [
+            'Januari' => 'Jan', 'Februari' => 'Feb', 'Maret' => 'Mar', 'April' => 'Apr',
+            'Mei' => 'Mei', 'Juni' => 'Jun', 'Juli' => 'Jul', 'Agustus' => 'Agt',
+            'September' => 'Sep', 'Oktober' => 'Okt', 'November' => 'Nov', 'Desember' => 'Des',
+        ];
+
+        $truncateLabel = function (string $label, int $maxLen = 22): string {
+            $clean = trim(preg_replace('/\s+/', ' ', $label));
+            return mb_strlen($clean) > $maxLen ? (mb_substr($clean, 0, $maxLen - 1) . '…') : $clean;
+        };
+
         // 1. Chart Penjualan Per Bulan
         if ($includeLogistik && !empty($monthPenjualan)) {
-            $chartLabels = json_encode(array_keys($monthPenjualan), JSON_INVALID_UTF8_SUBSTITUTE);
-            $chartData = json_encode(array_values($monthPenjualan), JSON_INVALID_UTF8_SUBSTITUTE);
+            $useShortMonths = count($monthPenjualan) > 6;
+            $monthLabelsRaw = array_map(
+                fn($m) => $useShortMonths ? ($shortMonthLabelMap[$m] ?? $m) : $m,
+                array_keys($monthPenjualan)
+            );
+            $monthValuesClean = array_map(fn($v) => round((float) $v, 2), array_values($monthPenjualan));
+            $chartLabels = json_encode($monthLabelsRaw, JSON_INVALID_UTF8_SUBSTITUTE);
+            $chartData = json_encode($monthValuesClean, JSON_INVALID_UTF8_SUBSTITUTE);
             $chartRequests['penjualan_bulan'] = [
                 'chart' => "{
                     type: 'bar',
@@ -1975,39 +2016,45 @@ class ReportController extends Controller
                         datasets: [{
                             label: 'Penjualan',
                             data: {$chartData},
-                            backgroundColor: '#3b82f6',
-                            borderRadius: 6
+                            backgroundColor: '#2563eb',
+                            borderRadius: 4,
+                            maxBarThickness: 44
                         }]
                     },
                     options: {
                         legend: { display: false },
-                        layout: { padding: { top: 25 } },
+                        layout: { padding: { top: 28, left: 6, right: 16, bottom: 4 } },
                         plugins: {
                             datalabels: {
                                 anchor: 'end',
                                 align: 'top',
-                                color: '#3b82f6',
-                                font: { weight: 'bold', size: 8 },
-                                formatter: function(value) {
-                                    if (!value) return '';
-                                    return 'Rp ' + value.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');
-                                }
+                                offset: 2,
+                                clamp: true,
+                                color: '#1e3a8a',
+                                font: { weight: 'bold', size: 10 },
+                                formatter: {$compactLabelJs}
                             }
                         },
                         scales: {
-                            xAxes: [{ gridLines: { display: false }, ticks: { fontSize: 9, fontColor: '#6b7280' } }],
+                            xAxes: [{
+                                gridLines: { display: false },
+                                ticks: { fontSize: 10, fontColor: '#334155', autoSkip: false, maxRotation: 0 }
+                            }],
                             yAxes: [{
-                                gridLines: { color: '#f0f0f0', drawBorder: false },
+                                gridLines: { color: '#e2e8f0', drawBorder: false },
                                 ticks: {
-                                    fontColor: '#6b7280',
-                                    callback: function(value) { return 'Rp ' + (value / 1000000) + 'M'; }
+                                    beginAtZero: true,
+                                    fontSize: 10,
+                                    fontColor: '#475569',
+                                    padding: 6,
+                                    callback: {$compactAxisJs}
                                 }
                             }]
                         }
                     }
                 }",
-                'width' => 750,
-                'height' => 260,
+                'width' => 860,
+                'height' => 290,
                 'format' => 'jpg',
                 'backgroundColor' => 'white',
             ];
@@ -2016,10 +2063,13 @@ class ReportController extends Controller
         // 2. Chart Top 10 Penjualan per Sales
         if ($includeLogistik && !empty($salesPenjualan)) {
             $topSales = array_slice($salesPenjualan, 0, 10, true);
-            $salesLabels = json_encode(array_keys($topSales), JSON_INVALID_UTF8_SUBSTITUTE);
-            $salesValues = json_encode(array_values($topSales), JSON_INVALID_UTF8_SUBSTITUTE);
+            $salesLabels = json_encode(
+                array_map(fn($k) => $truncateLabel((string) $k, 20), array_keys($topSales)),
+                JSON_INVALID_UTF8_SUBSTITUTE
+            );
+            $salesValues = json_encode(array_map(fn($v) => round((float) $v, 2), array_values($topSales)), JSON_INVALID_UTF8_SUBSTITUTE);
             $salesColors = json_encode([
-                '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+                '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
                 '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'
             ]);
             $chartRequests['top_sales'] = [
@@ -2037,15 +2087,15 @@ class ReportController extends Controller
                     options: {
                         legend: {
                             position: 'bottom',
-                            labels: { fontSize: 9, boxWidth: 12, padding: 8 }
+                            labels: { fontSize: 9, boxWidth: 11, padding: 8 }
                         },
                         plugins: {
                             datalabels: { display: false }
                         }
                     }
                 }",
-                'width' => 380,
-                'height' => 240,
+                'width' => 420,
+                'height' => 260,
                 'format' => 'jpg',
                 'backgroundColor' => 'white',
             ];
@@ -2054,10 +2104,13 @@ class ReportController extends Controller
         // 3. Chart Penjualan per Brand
         if ($includeLogistik && !empty($brandPenjualan)) {
             $topBrands = array_slice($brandPenjualan, 0, 10, true);
-            $brandLabels = json_encode(array_keys($topBrands), JSON_INVALID_UTF8_SUBSTITUTE);
-            $brandValues = json_encode(array_values($topBrands), JSON_INVALID_UTF8_SUBSTITUTE);
+            $brandLabels = json_encode(
+                array_map(fn($k) => $truncateLabel((string) $k, 20), array_keys($topBrands)),
+                JSON_INVALID_UTF8_SUBSTITUTE
+            );
+            $brandValues = json_encode(array_map(fn($v) => round((float) $v, 2), array_values($topBrands)), JSON_INVALID_UTF8_SUBSTITUTE);
             $brandColors = json_encode([
-                '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
+                '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
                 '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'
             ]);
             $chartRequests['brand'] = [
@@ -2075,15 +2128,15 @@ class ReportController extends Controller
                     options: {
                         legend: {
                             position: 'bottom',
-                            labels: { fontSize: 9, boxWidth: 12, padding: 8 }
+                            labels: { fontSize: 9, boxWidth: 11, padding: 8 }
                         },
                         plugins: {
                             datalabels: { display: false }
                         }
                     }
                 }",
-                'width' => 380,
-                'height' => 240,
+                'width' => 420,
+                'height' => 260,
                 'format' => 'jpg',
                 'backgroundColor' => 'white',
             ];
@@ -2094,20 +2147,43 @@ class ReportController extends Controller
             $phLabels = [];
             $phData = [];
             $phColors = [];
-            if ($includePiutang) { $phLabels[] = 'Piutang'; $phData[] = round($totalPiutang / 1000000, 2); $phColors[] = '#f59e0b'; }
-            if ($includeHutang) { $phLabels[] = 'Hutang'; $phData[] = round($totalHutang / 1000000, 2); $phColors[] = '#ef4444'; }
+            if ($includePiutang) { $phLabels[] = 'Piutang'; $phData[] = round((float) $totalPiutang, 2); $phColors[] = '#f59e0b'; }
+            if ($includeHutang) { $phLabels[] = 'Hutang'; $phData[] = round((float) $totalHutang, 2); $phColors[] = '#ef4444'; }
 
+            $phLabelsJson = json_encode($phLabels, JSON_INVALID_UTF8_SUBSTITUTE);
+            $phDataJson = json_encode($phData, JSON_INVALID_UTF8_SUBSTITUTE);
+            $phColorsJson = json_encode($phColors);
             $chartRequests['piutang_hutang'] = [
-                'chart' => [
-                    'type' => 'bar',
-                    'data' => [
-                        'labels' => $phLabels,
-                        'datasets' => [['label' => 'Total (Juta)', 'data' => $phData, 'backgroundColor' => $phColors]]
-                    ],
-                    'options' => ['scales' => ['yAxes' => [['ticks' => ['beginAtZero' => true]]]]]
-                ],
+                'chart' => "{
+                    type: 'bar',
+                    data: {
+                        labels: {$phLabelsJson},
+                        datasets: [{ label: 'Total', data: {$phDataJson}, backgroundColor: {$phColorsJson}, maxBarThickness: 64 }]
+                    },
+                    options: {
+                        legend: { display: false },
+                        layout: { padding: { top: 26, left: 6, right: 12 } },
+                        plugins: {
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'top',
+                                offset: 2,
+                                color: '#1e293b',
+                                font: { weight: 'bold', size: 10 },
+                                formatter: {$compactLabelJs}
+                            }
+                        },
+                        scales: {
+                            xAxes: [{ gridLines: { display: false }, ticks: { fontSize: 10, fontColor: '#334155' } }],
+                            yAxes: [{
+                                gridLines: { color: '#e2e8f0', drawBorder: false },
+                                ticks: { beginAtZero: true, fontSize: 9, fontColor: '#475569', callback: {$compactAxisJs} }
+                            }]
+                        }
+                    }
+                }",
                 'width' => 450,
-                'height' => 250,
+                'height' => 260,
                 'format' => 'jpg',
                 'backgroundColor' => 'white',
             ];
@@ -2120,9 +2196,12 @@ class ReportController extends Controller
                     'type' => 'doughnut',
                     'data' => [
                         'labels' => ['Terkirim', 'Belum'],
-                        'datasets' => [['data' => [$pesananTerkirim, $pesananBelum], 'backgroundColor' => ['#10b981', '#f43f5e']]]
+                        'datasets' => [['data' => [round((float) $pesananTerkirim, 2), round((float) $pesananBelum, 2)], 'backgroundColor' => ['#10b981', '#f43f5e']]]
                     ],
-                    'options' => ['plugins' => ['datalabels' => ['color' => '#fff']]]
+                    'options' => [
+                        'legend' => ['position' => 'bottom', 'labels' => ['fontSize' => 9, 'boxWidth' => 11]],
+                        'plugins' => ['datalabels' => ['color' => '#fff', 'font' => ['weight' => 'bold', 'size' => 10]]]
+                    ]
                 ],
                 'width' => 300,
                 'height' => 250,
@@ -2134,42 +2213,66 @@ class ReportController extends Controller
         // 6. Chart Top Outlets
         if ($includeLogistik && !empty($outletPenjualan)) {
             $topOutlets = array_slice($outletPenjualan, 0, 5, true);
+            $outletLabelsJson = json_encode(
+                array_map(fn($k) => $truncateLabel((string) $k, 22), array_keys($topOutlets)),
+                JSON_INVALID_UTF8_SUBSTITUTE
+            );
+            $outletValuesJson = json_encode(
+                array_map(fn($v) => round((float) $v, 2), array_values($topOutlets)),
+                JSON_INVALID_UTF8_SUBSTITUTE
+            );
             $chartRequests['outlets'] = [
-                'chart' => [
-                    'type' => 'bar',
-                    'data' => [
-                        'labels' => array_keys($topOutlets),
-                        'datasets' => [['label' => 'Penjualan', 'data' => array_values($topOutlets), 'backgroundColor' => '#3b82f6']]
-                    ],
-                    'options' => [
-                        'plugins' => [
-                            'datalabels' => [
-                                'display' => true,
-                                'align' => 'end',
-                                'anchor' => 'end',
-                                'font' => ['size' => 9, 'weight' => 'bold'],
-                                'formatter' => "function(value) { return 'Rp ' + value.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.'); }"
-                            ]
-                        ],
-                        'scales' => [
-                            'yAxes' => [[
-                                'ticks' => [
-                                    'beginAtZero' => true,
-                                    'callback' => "function(value) { return (value/1000000) + ' Jt'; }"
-                                ]
-                            ]],
-                            'xAxes' => [[
-                                'ticks' => [
-                                    'autoSkip' => false,
-                                    'maxRotation' => 25,
-                                    'minRotation' => 25,
-                                    'fontSize' => 9
-                                ]
-                            ]]
-                        ]
-                    ]
-                ],
-                'width' => 700,
+                'chart' => "{
+                    type: 'bar',
+                    data: {
+                        labels: {$outletLabelsJson},
+                        datasets: [{
+                            label: 'Penjualan',
+                            data: {$outletValuesJson},
+                            backgroundColor: '#2563eb',
+                            borderRadius: 4,
+                            maxBarThickness: 56
+                        }]
+                    },
+                    options: {
+                        legend: { display: false },
+                        layout: { padding: { top: 28, left: 6, right: 16, bottom: 4 } },
+                        plugins: {
+                            datalabels: {
+                                display: true,
+                                anchor: 'end',
+                                align: 'top',
+                                offset: 2,
+                                clamp: true,
+                                color: '#1e3a8a',
+                                font: { size: 10, weight: 'bold' },
+                                formatter: {$compactLabelJs}
+                            }
+                        },
+                        scales: {
+                            yAxes: [{
+                                gridLines: { color: '#e2e8f0', drawBorder: false },
+                                ticks: {
+                                    beginAtZero: true,
+                                    fontSize: 10,
+                                    fontColor: '#475569',
+                                    callback: {$compactAxisJs}
+                                }
+                            }],
+                            xAxes: [{
+                                gridLines: { display: false },
+                                ticks: {
+                                    autoSkip: false,
+                                    maxRotation: 22,
+                                    minRotation: 12,
+                                    fontSize: 9,
+                                    fontColor: '#334155'
+                                }
+                            }]
+                        }
+                    }
+                }",
+                'width' => 760,
                 'height' => 300,
                 'format' => 'jpg',
                 'backgroundColor' => 'white',
