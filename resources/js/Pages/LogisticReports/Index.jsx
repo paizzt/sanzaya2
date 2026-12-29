@@ -1714,9 +1714,6 @@ export default function Index({
                                         const outletLabel = item.outlet ? item.outlet.name : '-';
                                         const companyLabel = item.company ? item.company.name : '';
                                         const salesLabel = item.nama_sales || (companyLabel ? `KANTOR ${companyLabel}` : '-');
-                                        const showFakturTotal =
-                                            item.grand_total &&
-                                            Math.abs(Number(item.grand_total) - Number(item.total || 0)) > 0.01;
                                         return (
                                             <div key={item.id} className="p-4 space-y-2.5 hover:bg-gray-50 transition-colors">
                                                 <div className="flex items-start justify-between gap-3">
@@ -1725,48 +1722,26 @@ export default function Index({
                                                             <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" />
                                                             <span>{outletLabel}</span>
                                                         </p>
-                                                        {companyLabel && (
-                                                            <p className="text-[11px] text-gray-500 mt-0.5 pl-5 break-words">
-                                                                {companyLabel}
-                                                                {item.jenis_barang ? ` · ${item.jenis_barang}` : ''}
-                                                            </p>
-                                                        )}
                                                     </div>
                                                     <div className="text-right shrink-0">
                                                         <span className="text-xs font-bold text-blue-700 tabular-nums block">
                                                             {formatRupiah(item.total || 0)}
                                                         </span>
-                                                        {showFakturTotal && (
-                                                            <span className="text-[10px] text-gray-500 tabular-nums block">
-                                                                Faktur: {formatRupiah(item.grand_total)}
-                                                            </span>
-                                                        )}
                                                     </div>
                                                 </div>
 
                                                 <div className="bg-gray-50 rounded-xl px-3 py-2 border border-gray-100 space-y-1">
                                                     <p className="text-xs font-medium text-gray-800 break-words leading-snug">
-                                                        {item.nama_produk || (item.no_faktur ? `Faktur: ${item.no_faktur}` : '-')}
+                                                        {item.nama_produk || '-'}
                                                     </p>
                                                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-600 tabular-nums">
                                                         <span>
                                                             Qty: {item.qty || 0} {item.satuan || ''}
                                                         </span>
-                                                        {item.metode_pembayaran && (
-                                                            <span
-                                                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${item.metode_pembayaran === 'Cash'
-                                                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                                                        : 'bg-amber-50 text-amber-700 border-amber-200'
-                                                                    }`}
-                                                            >
-                                                                {item.metode_pembayaran}
-                                                            </span>
-                                                        )}
                                                         {item.warehouse_stock_id && (
                                                             <span className="text-blue-700 font-semibold">· Stok Gudang</span>
                                                         )}
                                                         {item.brand && <span>· {item.brand}</span>}
-                                                        {item.no_faktur && <span>· Inv: {item.no_faktur}</span>}
                                                     </div>
                                                 </div>
 
@@ -1817,8 +1792,7 @@ export default function Index({
                                                 <th className="px-4 xl:px-5 py-3.5">Nama Sales</th>
                                                 <th className="px-4 xl:px-5 py-3.5">Pelanggan</th>
                                                 <th className="px-4 xl:px-5 py-3.5">Produk</th>
-                                                <th className="px-4 xl:px-5 py-3.5 whitespace-nowrap">Qty &amp; Jenis</th>
-                                                <th className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-center">Cash / Kredit</th>
+                                                <th className="px-4 xl:px-5 py-3.5 whitespace-nowrap">Qty</th>
                                                 <th className="px-4 xl:px-5 py-3.5 text-right whitespace-nowrap">Total (Rp)</th>
                                                 <th className="px-4 xl:px-5 py-3.5 text-right whitespace-nowrap w-24">Aksi</th>
                                             </tr>
@@ -1827,9 +1801,6 @@ export default function Index({
                                             {reportRows.map((item) => {
                                                 const companyLabel = item.company ? item.company.name : '';
                                                 const salesLabel = item.nama_sales || (companyLabel ? `KANTOR ${companyLabel}` : '-');
-                                                const showFakturTotal =
-                                                    item.grand_total &&
-                                                    Math.abs(Number(item.grand_total) - Number(item.total || 0)) > 0.01;
                                                 return (
                                                     <tr
                                                         key={item.id}
@@ -1848,27 +1819,18 @@ export default function Index({
                                                                 <MapPin className="w-3.5 h-3.5 inline mr-1 text-gray-400" />
                                                                 {item.outlet ? item.outlet.name : '-'}
                                                             </div>
-                                                            {(companyLabel || item.jenis_pelanggan) && (
-                                                                <div className="text-[11px] text-gray-500 mt-0.5">
-                                                                    {[companyLabel, item.jenis_pelanggan].filter(Boolean).join(' · ')}
-                                                                </div>
-                                                            )}
                                                         </td>
                                                         <td className="px-4 xl:px-5 py-3.5 max-w-[270px] break-words">
                                                             <div className="text-gray-900" title={item.nama_produk || ''}>
-                                                                {item.nama_produk || (item.no_faktur ? `Faktur: ${item.no_faktur}` : '-')}
+                                                                {item.nama_produk || '-'}
                                                             </div>
-                                                            {(item.brand || item.no_faktur || item.warehouse_stock_id) && (
+                                                            {(item.brand || item.warehouse_stock_id) && (
                                                                 <div className="text-[11px] text-gray-500 mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                                                                     {item.warehouse_stock_id && (
                                                                         <span className="text-blue-700 font-semibold">Stok Gudang</span>
                                                                     )}
-                                                                    {item.warehouse_stock_id && (item.brand || item.no_faktur) && <span>·</span>}
-                                                                    <span>
-                                                                        {[item.brand, item.no_faktur ? `Inv: ${item.no_faktur}` : null]
-                                                                            .filter(Boolean)
-                                                                            .join(' · ')}
-                                                                    </span>
+                                                                    {item.warehouse_stock_id && item.brand && <span>·</span>}
+                                                                    {item.brand && <span>{item.brand}</span>}
                                                                 </div>
                                                             )}
                                                         </td>
@@ -1876,35 +1838,11 @@ export default function Index({
                                                             <div className="font-medium text-gray-800 tabular-nums">
                                                                 {item.qty || 0} {item.satuan || ''}
                                                             </div>
-                                                            {item.jenis_barang && (
-                                                                <div className="text-[11px] font-semibold text-gray-600 mt-0.5">
-                                                                    {item.jenis_barang}
-                                                                </div>
-                                                            )}
-                                                        </td>
-                                                        <td className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-center">
-                                                            {item.metode_pembayaran ? (
-                                                                <span
-                                                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${item.metode_pembayaran === 'Cash'
-                                                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                                                            : 'bg-amber-50 text-amber-700 border-amber-200'
-                                                                        }`}
-                                                                >
-                                                                    {item.metode_pembayaran}
-                                                                </span>
-                                                            ) : (
-                                                                <span className="text-xs text-gray-400">-</span>
-                                                            )}
                                                         </td>
                                                         <td className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-right tabular-nums">
                                                             <div className="font-bold text-blue-600">
                                                                 {formatRupiah(item.total || 0)}
                                                             </div>
-                                                            {showFakturTotal && (
-                                                                <div className="text-[11px] text-gray-500 mt-0.5">
-                                                                    Faktur: {formatRupiah(item.grand_total)}
-                                                                </div>
-                                                            )}
                                                         </td>
                                                         <td className="px-4 xl:px-5 py-3.5 whitespace-nowrap text-right">
                                                             <div className="inline-flex items-center gap-1.5">
@@ -1931,7 +1869,7 @@ export default function Index({
                                             })}
                                             {reportRows.length === 0 && (
                                                 <tr>
-                                                    <td colSpan="8" className="px-6 py-10 text-center text-gray-500">
+                                                    <td colSpan="7" className="px-6 py-10 text-center text-gray-500">
                                                         Data penjualan kosong atau tidak ditemukan.
                                                     </td>
                                                 </tr>
