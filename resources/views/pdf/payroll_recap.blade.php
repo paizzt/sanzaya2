@@ -28,8 +28,8 @@
             $totBpjsKes += $p->bpjs_kesehatan;
             $totBpjsTk += $p->bpjs_ketenagakerjaan;
             $totPajak += $p->pajak;
-            $totPiutang += $p->piutang;
-            $totAbsen += $p->potongan_absen;
+            $totPiutang += ($p->piutang ?? 0) + ($p->potongan_pinjaman ?? 0);
+            $totAbsen += ($p->potongan_keterlambatan ?? 0) + ($p->potongan_absen ?? 0);
             $totLain += $p->potongan_lainnya;
             $totPotongan += $p->total_potongan;
             $totBpjsPerusahaan += $p->total_bpjs_perusahaan;
@@ -285,8 +285,8 @@
                 <th>BPJS Kes</th>
                 <th>BPJS TK</th>
                 <th>Pajak</th>
-                <th>Piutang</th>
-                <th>Absen</th>
+                <th>Pinj./Piutang</th>
+                <th>Telat/Absen</th>
                 <th>Lainnya</th>
             </tr>
         </thead>
@@ -311,8 +311,8 @@
                     <td class="text-right">{{ number_format($p->bpjs_kesehatan, 0, ',', '.') }}</td>
                     <td class="text-right">{{ number_format($p->bpjs_ketenagakerjaan, 0, ',', '.') }}</td>
                     <td class="text-right">{{ number_format($p->pajak, 0, ',', '.') }}</td>
-                    <td class="text-right">{{ number_format($p->piutang, 0, ',', '.') }}</td>
-                    <td class="text-right">{{ number_format($p->potongan_absen, 0, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format(($p->piutang ?? 0) + ($p->potongan_pinjaman ?? 0), 0, ',', '.') }}</td>
+                    <td class="text-right">{{ number_format(($p->potongan_keterlambatan ?? 0) + ($p->potongan_absen ?? 0), 0, ',', '.') }}</td>
                     <td class="text-right">{{ number_format($p->potongan_lainnya, 0, ',', '.') }}</td>
                     <td class="text-right" style="font-weight: bold; color: #b91c1c;">{{ number_format($p->total_potongan, 0, ',', '.') }}</td>
                     <td class="text-right" style="color: #1d4ed8;">{{ number_format($p->total_bpjs_perusahaan, 0, ',', '.') }}</td>
