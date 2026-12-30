@@ -122,11 +122,12 @@ export default function Index({
 
     const defaultRates = {
         tarif_potongan_terlambat: Number(payrollSettings?.tarif_potongan_terlambat ?? 20000),
-        tarif_lembur_per_jam: Number(
-            payrollSettings?.tarif_lembur_per_jam ?? payrollSettings?.tarif_lembur_weekday_berikutnya ?? 20000
-        ),
+        tarif_lembur_weekday_pertama: Number(payrollSettings?.tarif_lembur_weekday_pertama ?? 30000),
+        tarif_lembur_weekday_berikutnya: Number(payrollSettings?.tarif_lembur_weekday_berikutnya ?? 20000),
+        tarif_lembur_sabtu: Number(payrollSettings?.tarif_lembur_sabtu ?? 20000),
         umk: Number(payrollSettings?.umk ?? 0),
         jam_mulai_lembur_weekday: payrollSettings?.jam_mulai_lembur_weekday || '20:00',
+        jam_mulai_lembur_sabtu: payrollSettings?.jam_mulai_lembur_sabtu || '14:00',
     };
 
     const [currentPage, setCurrentPage] = useState(1);
@@ -146,7 +147,9 @@ export default function Index({
 
     const settingsForm = useForm({
         tarif_potongan_terlambat: defaultRates.tarif_potongan_terlambat,
-        tarif_lembur_per_jam: defaultRates.tarif_lembur_per_jam,
+        tarif_lembur_weekday_pertama: defaultRates.tarif_lembur_weekday_pertama,
+        tarif_lembur_weekday_berikutnya: defaultRates.tarif_lembur_weekday_berikutnya,
+        tarif_lembur_sabtu: defaultRates.tarif_lembur_sabtu,
         umk: defaultRates.umk,
         month: month,
         year: year,
@@ -172,10 +175,12 @@ export default function Index({
         tarif_potongan_terlambat: defaultRates.tarif_potongan_terlambat,
         potongan_keterlambatan: '',
         jumlah_jam_lembur: 0,
-        tarif_lembur_per_jam: defaultRates.tarif_lembur_per_jam,
         jumlah_lembur_weekday_pertama: 0,
+        tarif_lembur_weekday_pertama: defaultRates.tarif_lembur_weekday_pertama,
         jumlah_jam_lembur_weekday_berikutnya: 0,
+        tarif_lembur_weekday_berikutnya: defaultRates.tarif_lembur_weekday_berikutnya,
         jumlah_jam_lembur_sabtu: 0,
+        tarif_lembur_sabtu: defaultRates.tarif_lembur_sabtu,
 
         tanpa_potongan_bpjs: false,
         bpjs_kesehatan_persen: '1.0',
@@ -238,13 +243,20 @@ export default function Index({
             const tarifTerlambat = Math.max(0, parseFloat(next.tarif_potongan_terlambat) || 0);
             const potTerlambat = Math.round(jmlTerlambat * tarifTerlambat);
 
-            const jmlJamLembur = Math.max(0, parseInt(next.jumlah_jam_lembur, 10) || 0);
-            const tarifLemburJam = Math.max(0, parseFloat(next.tarif_lembur_per_jam) || 0);
-            const totalLembur = Math.round(jmlJamLembur * tarifLemburJam);
+            const jmlWk1 = Math.max(0, parseInt(next.jumlah_lembur_weekday_pertama, 10) || 0);
+            const tarifWk1 = Math.max(0, parseFloat(next.tarif_lembur_weekday_pertama) || 0);
+            const jmlWkNext = Math.max(0, parseInt(next.jumlah_jam_lembur_weekday_berikutnya, 10) || 0);
+            const tarifWkNext = Math.max(0, parseFloat(next.tarif_lembur_weekday_berikutnya) || 0);
+            const jmlSabtu = Math.max(0, parseInt(next.jumlah_jam_lembur_sabtu, 10) || 0);
+            const tarifSabtu = Math.max(0, parseFloat(next.tarif_lembur_sabtu) || 0);
+
+            const totalJamLembur = jmlWk1 + jmlWkNext + jmlSabtu;
+            const totalLembur = Math.round((jmlWk1 * tarifWk1) + (jmlWkNext * tarifWkNext) + (jmlSabtu * tarifSabtu));
 
             return {
                 ...next,
                 potongan_keterlambatan: potTerlambat,
+                jumlah_jam_lembur: totalJamLembur,
                 lembur: totalLembur,
             };
         });
@@ -344,26 +356,27 @@ export default function Index({
             if (autoApplyToForm && att) {
                 setData((prev) => {
                     const tarifTerlambat = parseFloat(prev.tarif_potongan_terlambat) || defaultRates.tarif_potongan_terlambat;
-                    const tarifLemburJam = parseFloat(prev.tarif_lembur_per_jam) || defaultRates.tarif_lembur_per_jam;
+                    const tarifWk1 = parseFloat(prev.tarif_lembur_weekday_pertama) || defaultRates.tarif_lembur_weekday_pertama;
+                    const tarifWkNext = parseFloat(prev.tarif_lembur_weekday_berikutnya) || defaultRates.tarif_lembur_weekday_berikutnya;
+                    const tarifSabtu = parseFloat(prev.tarif_lembur_sabtu) || defaultRates.tarif_lembur_sabtu;
 
                     const jmlTerlambat = att.jumlah_terlambat ?? att.terlambat ?? 0;
-                    const jmlJamLembur =
-                        att.jumlah_jam_lembur ??
-                        ((att.jumlah_lembur_weekday_pertama ?? 0) +
-                            (att.jumlah_jam_lembur_weekday_berikutnya ?? 0) +
-                            (att.jumlah_jam_lembur_sabtu ?? 0));
+                    const jmlWk1 = att.jumlah_lembur_weekday_pertama ?? 0;
+                    const jmlWkNext = att.jumlah_jam_lembur_weekday_berikutnya ?? 0;
+                    const jmlSabtu = att.jumlah_jam_lembur_sabtu ?? 0;
+                    const jmlJamLembur = jmlWk1 + jmlWkNext + jmlSabtu;
 
                     const potTerlambat = Math.round(jmlTerlambat * tarifTerlambat);
-                    const totalLembur = Math.round(jmlJamLembur * tarifLemburJam);
+                    const totalLembur = Math.round((jmlWk1 * tarifWk1) + (jmlWkNext * tarifWkNext) + (jmlSabtu * tarifSabtu));
 
                     return {
                         ...prev,
                         jumlah_terlambat: jmlTerlambat,
                         potongan_keterlambatan: potTerlambat,
                         jumlah_jam_lembur: jmlJamLembur,
-                        jumlah_lembur_weekday_pertama: att.jumlah_lembur_weekday_pertama ?? 0,
-                        jumlah_jam_lembur_weekday_berikutnya: att.jumlah_jam_lembur_weekday_berikutnya ?? 0,
-                        jumlah_jam_lembur_sabtu: att.jumlah_jam_lembur_sabtu ?? 0,
+                        jumlah_lembur_weekday_pertama: jmlWk1,
+                        jumlah_jam_lembur_weekday_berikutnya: jmlWkNext,
+                        jumlah_jam_lembur_sabtu: jmlSabtu,
                         lembur: totalLembur,
                     };
                 });
@@ -458,10 +471,12 @@ export default function Index({
             tarif_potongan_terlambat: defaultRates.tarif_potongan_terlambat,
             potongan_keterlambatan: '',
             jumlah_jam_lembur: 0,
-            tarif_lembur_per_jam: defaultRates.tarif_lembur_per_jam,
             jumlah_lembur_weekday_pertama: 0,
+            tarif_lembur_weekday_pertama: defaultRates.tarif_lembur_weekday_pertama,
             jumlah_jam_lembur_weekday_berikutnya: 0,
+            tarif_lembur_weekday_berikutnya: defaultRates.tarif_lembur_weekday_berikutnya,
             jumlah_jam_lembur_sabtu: 0,
+            tarif_lembur_sabtu: defaultRates.tarif_lembur_sabtu,
             tanpa_potongan_bpjs: false,
             bpjs_kesehatan_persen: '1.0',
             bpjs_kesehatan: '',
@@ -520,10 +535,12 @@ export default function Index({
             tarif_potongan_terlambat: p.tarif_potongan_terlambat ?? defaultRates.tarif_potongan_terlambat,
             potongan_keterlambatan: potonganKeterlambatan || '',
             jumlah_jam_lembur: jamLembur,
-            tarif_lembur_per_jam: p.tarif_lembur_per_jam ?? defaultRates.tarif_lembur_per_jam,
             jumlah_lembur_weekday_pertama: p.jumlah_lembur_weekday_pertama ?? 0,
+            tarif_lembur_weekday_pertama: p.tarif_lembur_weekday_pertama ?? defaultRates.tarif_lembur_weekday_pertama,
             jumlah_jam_lembur_weekday_berikutnya: p.jumlah_jam_lembur_weekday_berikutnya ?? 0,
+            tarif_lembur_weekday_berikutnya: p.tarif_lembur_weekday_berikutnya ?? defaultRates.tarif_lembur_weekday_berikutnya,
             jumlah_jam_lembur_sabtu: p.jumlah_jam_lembur_sabtu ?? 0,
+            tarif_lembur_sabtu: p.tarif_lembur_sabtu ?? defaultRates.tarif_lembur_sabtu,
 
             tanpa_potongan_bpjs: isTanpaBpjs,
             bpjs_kesehatan_persen: isTanpaBpjs ? '0' : String(p.bpjs_kesehatan_persen ?? '1.0'),
@@ -552,7 +569,9 @@ export default function Index({
     const openSettingsModal = () => {
         settingsForm.setData({
             tarif_potongan_terlambat: defaultRates.tarif_potongan_terlambat,
-            tarif_lembur_per_jam: defaultRates.tarif_lembur_per_jam,
+            tarif_lembur_weekday_pertama: defaultRates.tarif_lembur_weekday_pertama,
+            tarif_lembur_weekday_berikutnya: defaultRates.tarif_lembur_weekday_berikutnya,
+            tarif_lembur_sabtu: defaultRates.tarif_lembur_sabtu,
             umk: defaultRates.umk,
             month: month,
             year: year,
@@ -1346,12 +1365,34 @@ export default function Index({
                             />
                         </div>
 
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="min-w-0">
+                                <InputLabel value={`Lembur Sen-Jum Jam ${defaultRates.jam_mulai_lembur_weekday} (1 Jam Pertama)`} />
+                                <CurrencyInput
+                                    className="mt-1 block w-full min-h-[42px] text-sm"
+                                    value={settingsForm.data.tarif_lembur_weekday_pertama}
+                                    onChange={(val) => settingsForm.setData('tarif_lembur_weekday_pertama', val)}
+                                    placeholder="30000"
+                                />
+                            </div>
+
+                            <div className="min-w-0">
+                                <InputLabel value="Lembur Sen-Jum Jam Berikutnya (Rp/Jam)" />
+                                <CurrencyInput
+                                    className="mt-1 block w-full min-h-[42px] text-sm"
+                                    value={settingsForm.data.tarif_lembur_weekday_berikutnya}
+                                    onChange={(val) => settingsForm.setData('tarif_lembur_weekday_berikutnya', val)}
+                                    placeholder="20000"
+                                />
+                            </div>
+                        </div>
+
                         <div>
-                            <InputLabel value="Tarif Lembur per Jam (Rp/Jam)" />
+                            <InputLabel value={`Lembur Sabtu Mulai ${defaultRates.jam_mulai_lembur_sabtu} / Hari Libur (Rp/Jam)`} />
                             <CurrencyInput
                                 className="mt-1 block w-full min-h-[42px] text-sm"
-                                value={settingsForm.data.tarif_lembur_per_jam}
-                                onChange={(val) => settingsForm.setData('tarif_lembur_per_jam', val)}
+                                value={settingsForm.data.tarif_lembur_sabtu}
+                                onChange={(val) => settingsForm.setData('tarif_lembur_sabtu', val)}
                                 placeholder="20000"
                             />
                         </div>
@@ -1529,31 +1570,77 @@ export default function Index({
                                     </div>
                                 </div>
 
-                                {/* Lembur Per Jam */}
+                                {/* Rincian Lembur */}
                                 <div className="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5 min-w-0">
                                     <div className="flex items-center justify-between gap-2 text-xs font-bold text-gray-900">
-                                        <span>Jam Lembur (Per Jam)</span>
+                                        <span>Rincian Lembur ({data.jumlah_jam_lembur || 0} Jam)</span>
                                         <span className="text-blue-700 tabular-nums whitespace-nowrap">+{formatRp(data.lembur)}</span>
                                     </div>
-                                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                                        <div className="sm:col-span-4 min-w-0">
-                                            <InputLabel value="Total Jam" />
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                value={data.jumlah_jam_lembur}
-                                                onChange={(e) => updateOvertimeAndLateFields({ jumlah_jam_lembur: e.target.value })}
-                                                className="mt-1 block w-full min-h-[42px] rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-600 focus:ring-blue-600"
-                                            />
+                                    <div className="space-y-2.5">
+                                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                            <div className="sm:col-span-4 min-w-0">
+                                                <InputLabel value={`Sen-Jum ${defaultRates.jam_mulai_lembur_weekday} (Jam)`} />
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={data.jumlah_lembur_weekday_pertama}
+                                                    onChange={(e) => updateOvertimeAndLateFields({ jumlah_lembur_weekday_pertama: e.target.value })}
+                                                    className="mt-1 block w-full min-h-[42px] rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-600 focus:ring-blue-600"
+                                                />
+                                            </div>
+                                            <div className="sm:col-span-8 min-w-0">
+                                                <InputLabel value={`Tarif ${defaultRates.jam_mulai_lembur_weekday} (Rp)`} />
+                                                <CurrencyInput
+                                                    className="mt-1 block w-full min-h-[42px] text-sm"
+                                                    value={data.tarif_lembur_weekday_pertama}
+                                                    onChange={(val) => updateOvertimeAndLateFields({ tarif_lembur_weekday_pertama: val })}
+                                                    placeholder="30000"
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="sm:col-span-8 min-w-0">
-                                            <InputLabel value="Tarif / Jam (Rp)" />
-                                            <CurrencyInput
-                                                className="mt-1 block w-full min-h-[42px] text-sm"
-                                                value={data.tarif_lembur_per_jam}
-                                                onChange={(val) => updateOvertimeAndLateFields({ tarif_lembur_per_jam: val })}
-                                                placeholder="20000"
-                                            />
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                            <div className="sm:col-span-4 min-w-0">
+                                                <InputLabel value="Jam Berikutnya" />
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={data.jumlah_jam_lembur_weekday_berikutnya}
+                                                    onChange={(e) => updateOvertimeAndLateFields({ jumlah_jam_lembur_weekday_berikutnya: e.target.value })}
+                                                    className="mt-1 block w-full min-h-[42px] rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-600 focus:ring-blue-600"
+                                                />
+                                            </div>
+                                            <div className="sm:col-span-8 min-w-0">
+                                                <InputLabel value="Tarif Berikutnya (Rp/Jam)" />
+                                                <CurrencyInput
+                                                    className="mt-1 block w-full min-h-[42px] text-sm"
+                                                    value={data.tarif_lembur_weekday_berikutnya}
+                                                    onChange={(val) => updateOvertimeAndLateFields({ tarif_lembur_weekday_berikutnya: val })}
+                                                    placeholder="20000"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                            <div className="sm:col-span-4 min-w-0">
+                                                <InputLabel value="Sabtu / Libur (Jam)" />
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    value={data.jumlah_jam_lembur_sabtu}
+                                                    onChange={(e) => updateOvertimeAndLateFields({ jumlah_jam_lembur_sabtu: e.target.value })}
+                                                    className="mt-1 block w-full min-h-[42px] rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-600 focus:ring-blue-600"
+                                                />
+                                            </div>
+                                            <div className="sm:col-span-8 min-w-0">
+                                                <InputLabel value="Tarif Sabtu/Libur (Rp/Jam)" />
+                                                <CurrencyInput
+                                                    className="mt-1 block w-full min-h-[42px] text-sm"
+                                                    value={data.tarif_lembur_sabtu}
+                                                    onChange={(val) => updateOvertimeAndLateFields({ tarif_lembur_sabtu: val })}
+                                                    placeholder="20000"
+                                                />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

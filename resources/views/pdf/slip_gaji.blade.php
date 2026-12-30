@@ -377,7 +377,7 @@
                 <td class="col-no">{{ $rowNo++ }}</td>
                 <td class="col-jenis">JAM LEMBUR</td>
                 <td class="col-satuan">{{ $jamLembur > 0 ? $jamLembur . ' Jam' : '-' }}</td>
-                <td class="col-jumlah">{{ $jamLembur > 0 ? 'Rp ' . number_format($tarifLembur, 0, ',', '.') : '-' }}</td>
+                <td class="col-jumlah">{{ $jamLembur > 0 ? $jamLembur : '-' }}</td>
                 <td class="col-nominal">{{ $fmtRp($payroll->lembur) }}</td>
             </tr>
             @if((float) $payroll->tunjangan_jabatan > 0)

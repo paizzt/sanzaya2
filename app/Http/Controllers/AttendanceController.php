@@ -751,7 +751,7 @@ class AttendanceController extends Controller
                     'tarif_potongan_terlambat' => 20000,
                     'tarif_lembur_per_jam' => 20000,
                     'umk' => 0,
-                    'tarif_lembur_weekday_pertama' => 20000,
+                    'tarif_lembur_weekday_pertama' => 30000,
                     'tarif_lembur_weekday_berikutnya' => 20000,
                     'tarif_lembur_sabtu' => 20000,
                     'jam_pulang_otomatis' => $jamPulang,

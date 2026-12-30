@@ -437,14 +437,15 @@ class AttendanceRecapController extends Controller
         }
 
         $payrollSettings = PayrollController::getPayrollSettings();
-        $tarifLemburPerJam = (float)($payrollSettings['tarif_lembur_per_jam'] ?? 20000);
         foreach ($userSummaries as $userId => &$uSum) {
             $uSum['lembur_weekday_pertama'] = $uSum['lembur_weekday_pertama'] ?? 0;
             $uSum['lembur_weekday_berikutnya'] = $uSum['lembur_weekday_berikutnya'] ?? 0;
             $uSum['lembur_sabtu'] = $uSum['lembur_sabtu'] ?? 0;
             $uSum['total_jam_lembur'] = $uSum['lembur_weekday_pertama'] + $uSum['lembur_weekday_berikutnya'] + $uSum['lembur_sabtu'];
             $uSum['nominal_potongan_terlambat'] = ($uSum['terlambat'] ?? 0) * $payrollSettings['tarif_potongan_terlambat'];
-            $uSum['nominal_lembur'] = $uSum['total_jam_lembur'] * $tarifLemburPerJam;
+            $uSum['nominal_lembur'] = ($uSum['lembur_weekday_pertama'] * $payrollSettings['tarif_lembur_weekday_pertama'])
+                + ($uSum['lembur_weekday_berikutnya'] * $payrollSettings['tarif_lembur_weekday_berikutnya'])
+                + ($uSum['lembur_sabtu'] * $payrollSettings['tarif_lembur_sabtu']);
             if (!empty($uSum['is_satpam'])) {
                 // Khusus SATPAM: Tidak ada istilah alpa
                 $uSum['alpa'] = 0;

@@ -137,7 +137,7 @@ class PayrollController extends Controller
                     $table->decimal('tarif_potongan_terlambat', 15, 2)->default(20000);
                     $table->decimal('tarif_lembur_per_jam', 15, 2)->default(20000);
                     $table->decimal('umk', 15, 2)->default(0);
-                    $table->decimal('tarif_lembur_weekday_pertama', 15, 2)->default(20000);
+                    $table->decimal('tarif_lembur_weekday_pertama', 15, 2)->default(30000);
                     $table->decimal('tarif_lembur_weekday_berikutnya', 15, 2)->default(20000);
                     $table->decimal('tarif_lembur_sabtu', 15, 2)->default(20000);
                     $table->string('jam_pulang_otomatis', 10)->default('17:00');
@@ -216,7 +216,7 @@ class PayrollController extends Controller
     }
 
     /**
-     * Get global payroll settings (default rates for late deduction, overtime per hour, and UMK)
+     * Get global payroll settings (default rates for late deduction, overtime tiers, and UMK)
      */
     public static function getPayrollSettings(): array
     {
@@ -224,7 +224,7 @@ class PayrollController extends Controller
             'tarif_potongan_terlambat' => 20000.0,
             'tarif_lembur_per_jam' => 20000.0,
             'umk' => 0.0,
-            'tarif_lembur_weekday_pertama' => 20000.0,
+            'tarif_lembur_weekday_pertama' => 30000.0,
             'tarif_lembur_weekday_berikutnya' => 20000.0,
             'tarif_lembur_sabtu' => 20000.0,
             'jam_pulang_otomatis' => '17:00',
@@ -246,14 +246,16 @@ class PayrollController extends Controller
                     ]));
                     return $defaults;
                 }
-                $tarifLemburPerJam = (float)($row->tarif_lembur_per_jam ?? $row->tarif_lembur_weekday_berikutnya ?? 20000);
+                $tarifWk1 = (float)($row->tarif_lembur_weekday_pertama ?? 30000);
+                $tarifWkNext = (float)($row->tarif_lembur_weekday_berikutnya ?? 20000);
+                $tarifSabtu = (float)($row->tarif_lembur_sabtu ?? 20000);
                 return [
                     'tarif_potongan_terlambat' => (float)($row->tarif_potongan_terlambat ?? 20000),
-                    'tarif_lembur_per_jam' => $tarifLemburPerJam,
+                    'tarif_lembur_per_jam' => $tarifWkNext,
                     'umk' => (float)($row->umk ?? 0),
-                    'tarif_lembur_weekday_pertama' => $tarifLemburPerJam,
-                    'tarif_lembur_weekday_berikutnya' => $tarifLemburPerJam,
-                    'tarif_lembur_sabtu' => $tarifLemburPerJam,
+                    'tarif_lembur_weekday_pertama' => $tarifWk1,
+                    'tarif_lembur_weekday_berikutnya' => $tarifWkNext,
+                    'tarif_lembur_sabtu' => $tarifSabtu,
                     'jam_pulang_otomatis' => substr((string)($row->jam_pulang_otomatis ?? '17:00'), 0, 5),
                     'jam_pulang_otomatis_sabtu' => substr((string)($row->jam_pulang_otomatis_sabtu ?? '13:00'), 0, 5),
                     'jam_mulai_lembur_weekday' => substr((string)($row->jam_mulai_lembur_weekday ?? '20:00'), 0, 5),
@@ -269,16 +271,16 @@ class PayrollController extends Controller
 
     /**
      * Calculate attendance, late count, and per-hour overtime metrics directly from Rekap Absensi rules.
-     * Aturan lembur per jam: ketika sudah mencapai jam mulai lembur (misal 20:00 / jam 8 malam), sudah terhitung 1 jam,
-     * dan setiap penambahan jam berikutnya menambah +1 jam.
+     * Aturan lembur per jam: ketika sudah mencapai jam mulai lembur (misal 20:00 / jam 8 malam), sudah terhitung 1 jam pertama,
+     * dan setiap penambahan jam berikutnya menambah +1 jam dengan tarif masing-masing (jam 20:00, jam berikutnya, Sabtu/hari libur).
      */
     public static function calculateAttendanceMetrics(User $user, int $month, int $year, array $customRates = []): array
     {
         $settings = self::getPayrollSettings();
         $tarifTerlambat = isset($customRates['tarif_potongan_terlambat']) ? (float)$customRates['tarif_potongan_terlambat'] : $settings['tarif_potongan_terlambat'];
-        $tarifLemburPerJam = isset($customRates['tarif_lembur_per_jam'])
-            ? (float)$customRates['tarif_lembur_per_jam']
-            : (isset($customRates['tarif_lembur_weekday_berikutnya']) ? (float)$customRates['tarif_lembur_weekday_berikutnya'] : $settings['tarif_lembur_per_jam']);
+        $tarifWeekdayPertama = isset($customRates['tarif_lembur_weekday_pertama']) ? (float)$customRates['tarif_lembur_weekday_pertama'] : $settings['tarif_lembur_weekday_pertama'];
+        $tarifWeekdayBerikutnya = isset($customRates['tarif_lembur_weekday_berikutnya']) ? (float)$customRates['tarif_lembur_weekday_berikutnya'] : $settings['tarif_lembur_weekday_berikutnya'];
+        $tarifSabtu = isset($customRates['tarif_lembur_sabtu']) ? (float)$customRates['tarif_lembur_sabtu'] : $settings['tarif_lembur_sabtu'];
 
         $jamMulaiWeekday = substr($settings['jam_mulai_lembur_weekday'] ?? '20:00', 0, 5) . ':00';
         $jamMulaiSabtu = substr($settings['jam_mulai_lembur_sabtu'] ?? '14:00', 0, 5) . ':00';
@@ -443,7 +445,7 @@ class PayrollController extends Controller
                             'jam_berikutnya' => 0,
                             'jam_sabtu' => $offHours,
                             'total_jam' => $offHours,
-                            'nominal' => $offHours * $tarifLemburPerJam,
+                            'nominal' => $offHours * $tarifSabtu,
                             'notes' => $checkOutNotes ?: ($att->notes ?? 'Masuk di hari libur'),
                         ];
                     } elseif ($isSaturday) {
@@ -458,11 +460,11 @@ class PayrollController extends Controller
                             'jam_berikutnya' => 0,
                             'jam_sabtu' => $satHours,
                             'total_jam' => $satHours,
-                            'nominal' => $satHours * $tarifLemburPerJam,
+                            'nominal' => $satHours * $tarifSabtu,
                             'notes' => $checkOutNotes ?: ($att->notes ?? '-'),
                         ];
                     } else {
-                        // Senin - Jumat: mencapai jam 20:00 (jam 8 malam) sudah terhitung 1 jam + jam berikutnya s/d 24:00
+                        // Senin - Jumat: mencapai jam 20:00 (jam 8 malam) sudah terhitung 1 jam pertama + jam berikutnya s/d 24:00
                         $extraHours = max(0, min(max(0, 24 - $hourMulaiWeekday), $checkOutHour - $hourMulaiWeekday));
                         $weekdayTotalHours = 1 + $extraHours;
                         $jumlahWeekdayPertama += 1;
@@ -475,7 +477,7 @@ class PayrollController extends Controller
                             'jam_berikutnya' => $extraHours,
                             'jam_sabtu' => 0,
                             'total_jam' => $weekdayTotalHours,
-                            'nominal' => $weekdayTotalHours * $tarifLemburPerJam,
+                            'nominal' => $tarifWeekdayPertama + ($extraHours * $tarifWeekdayBerikutnya),
                             'notes' => $checkOutNotes ?: ($att->notes ?? '-'),
                         ];
                     }
@@ -515,7 +517,7 @@ class PayrollController extends Controller
                                     'jam_berikutnya' => 0,
                                     'jam_sabtu' => 1,
                                     'total_jam' => 1,
-                                    'nominal' => $tarifLemburPerJam,
+                                    'nominal' => $tarifSabtu,
                                     'notes' => $req->reason ?? 'Pengajuan Lembur',
                                 ];
                             } else {
@@ -528,7 +530,7 @@ class PayrollController extends Controller
                                     'jam_berikutnya' => 0,
                                     'jam_sabtu' => 0,
                                     'total_jam' => 1,
-                                    'nominal' => $tarifLemburPerJam,
+                                    'nominal' => $tarifWeekdayPertama,
                                     'notes' => $req->reason ?? 'Pengajuan Lembur',
                                 ];
                             }
@@ -561,10 +563,10 @@ class PayrollController extends Controller
 
         $totalJamLembur = $jumlahWeekdayPertama + $jumlahJamWeekdayBerikutnya + $jumlahJamSabtu;
         $nominalPotonganTerlambat = $terlambat * $tarifTerlambat;
-        $nominalWeekdayPertama = $jumlahWeekdayPertama * $tarifLemburPerJam;
-        $nominalWeekdayBerikutnya = $jumlahJamWeekdayBerikutnya * $tarifLemburPerJam;
-        $nominalSabtu = $jumlahJamSabtu * $tarifLemburPerJam;
-        $totalNominalLembur = $totalJamLembur * $tarifLemburPerJam;
+        $nominalWeekdayPertama = $jumlahWeekdayPertama * $tarifWeekdayPertama;
+        $nominalWeekdayBerikutnya = $jumlahJamWeekdayBerikutnya * $tarifWeekdayBerikutnya;
+        $nominalSabtu = $jumlahJamSabtu * $tarifSabtu;
+        $totalNominalLembur = $nominalWeekdayPertama + $nominalWeekdayBerikutnya + $nominalSabtu;
 
         return [
             'hadir' => $hadir,
@@ -578,15 +580,15 @@ class PayrollController extends Controller
             'tarif_potongan_terlambat' => $tarifTerlambat,
             'nominal_potongan_terlambat' => $nominalPotonganTerlambat,
             'jumlah_jam_lembur' => $totalJamLembur,
-            'tarif_lembur_per_jam' => $tarifLemburPerJam,
+            'tarif_lembur_per_jam' => $tarifWeekdayBerikutnya,
             'jumlah_lembur_weekday_pertama' => $jumlahWeekdayPertama,
-            'tarif_lembur_weekday_pertama' => $tarifLemburPerJam,
+            'tarif_lembur_weekday_pertama' => $tarifWeekdayPertama,
             'nominal_lembur_weekday_pertama' => $nominalWeekdayPertama,
             'jumlah_jam_lembur_weekday_berikutnya' => $jumlahJamWeekdayBerikutnya,
-            'tarif_lembur_weekday_berikutnya' => $tarifLemburPerJam,
+            'tarif_lembur_weekday_berikutnya' => $tarifWeekdayBerikutnya,
             'nominal_lembur_weekday_berikutnya' => $nominalWeekdayBerikutnya,
             'jumlah_jam_lembur_sabtu' => $jumlahJamSabtu,
-            'tarif_lembur_sabtu' => $tarifLemburPerJam,
+            'tarif_lembur_sabtu' => $tarifSabtu,
             'nominal_lembur_sabtu' => $nominalSabtu,
             'total_nominal_lembur' => $totalNominalLembur,
             'late_details' => $lateDetails,
@@ -616,10 +618,11 @@ class PayrollController extends Controller
             }
 
             $settings = self::getPayrollSettings();
-            $tarifLembur = $payroll->tarif_lembur_per_jam > 0 ? $payroll->tarif_lembur_per_jam : $settings['tarif_lembur_per_jam'];
             $customRates = [
                 'tarif_potongan_terlambat' => $payroll->tarif_potongan_terlambat > 0 ? $payroll->tarif_potongan_terlambat : $settings['tarif_potongan_terlambat'],
-                'tarif_lembur_per_jam' => $tarifLembur,
+                'tarif_lembur_weekday_pertama' => $payroll->tarif_lembur_weekday_pertama > 0 ? $payroll->tarif_lembur_weekday_pertama : $settings['tarif_lembur_weekday_pertama'],
+                'tarif_lembur_weekday_berikutnya' => $payroll->tarif_lembur_weekday_berikutnya > 0 ? $payroll->tarif_lembur_weekday_berikutnya : $settings['tarif_lembur_weekday_berikutnya'],
+                'tarif_lembur_sabtu' => $payroll->tarif_lembur_sabtu > 0 ? $payroll->tarif_lembur_sabtu : $settings['tarif_lembur_sabtu'],
             ];
 
             $metrics = self::calculateAttendanceMetrics($user, $month, $year, $customRates);
@@ -629,13 +632,13 @@ class PayrollController extends Controller
             $payroll->potongan_keterlambatan = $metrics['nominal_potongan_terlambat'];
 
             $payroll->jumlah_jam_lembur = $metrics['jumlah_jam_lembur'];
-            $payroll->tarif_lembur_per_jam = $metrics['tarif_lembur_per_jam'];
+            $payroll->tarif_lembur_per_jam = $metrics['tarif_lembur_weekday_berikutnya'];
             $payroll->jumlah_lembur_weekday_pertama = $metrics['jumlah_lembur_weekday_pertama'];
-            $payroll->tarif_lembur_weekday_pertama = $metrics['tarif_lembur_per_jam'];
+            $payroll->tarif_lembur_weekday_pertama = $metrics['tarif_lembur_weekday_pertama'];
             $payroll->jumlah_jam_lembur_weekday_berikutnya = $metrics['jumlah_jam_lembur_weekday_berikutnya'];
-            $payroll->tarif_lembur_weekday_berikutnya = $metrics['tarif_lembur_per_jam'];
+            $payroll->tarif_lembur_weekday_berikutnya = $metrics['tarif_lembur_weekday_berikutnya'];
             $payroll->jumlah_jam_lembur_sabtu = $metrics['jumlah_jam_lembur_sabtu'];
-            $payroll->tarif_lembur_sabtu = $metrics['tarif_lembur_per_jam'];
+            $payroll->tarif_lembur_sabtu = $metrics['tarif_lembur_sabtu'];
             $payroll->lembur = $metrics['total_nominal_lembur'];
 
             $payroll->recalculate();
@@ -664,23 +667,27 @@ class PayrollController extends Controller
 
         $request->validate([
             'tarif_potongan_terlambat' => 'required|numeric|min:0',
-            'tarif_lembur_per_jam' => 'required|numeric|min:0',
+            'tarif_lembur_weekday_pertama' => 'required|numeric|min:0',
+            'tarif_lembur_weekday_berikutnya' => 'required|numeric|min:0',
+            'tarif_lembur_sabtu' => 'required|numeric|min:0',
             'umk' => 'nullable|numeric|min:0',
             'month' => 'nullable|integer|between:1,12',
             'year' => 'nullable|integer|min:2020|max:2050',
             'sync_existing' => 'nullable|boolean',
         ]);
 
-        $tarifLemburPerJam = (float)$request->tarif_lembur_per_jam;
+        $tarifWk1 = (float)$request->tarif_lembur_weekday_pertama;
+        $tarifWkNext = (float)$request->tarif_lembur_weekday_berikutnya;
+        $tarifSabtu = (float)$request->tarif_lembur_sabtu;
         $umk = (float)($request->umk ?? 0);
 
         $newSettings = [
             'tarif_potongan_terlambat' => (float)$request->tarif_potongan_terlambat,
-            'tarif_lembur_per_jam' => $tarifLemburPerJam,
+            'tarif_lembur_per_jam' => $tarifWkNext,
             'umk' => $umk,
-            'tarif_lembur_weekday_pertama' => $tarifLemburPerJam,
-            'tarif_lembur_weekday_berikutnya' => $tarifLemburPerJam,
-            'tarif_lembur_sabtu' => $tarifLemburPerJam,
+            'tarif_lembur_weekday_pertama' => $tarifWk1,
+            'tarif_lembur_weekday_berikutnya' => $tarifWkNext,
+            'tarif_lembur_sabtu' => $tarifSabtu,
             'updated_at' => now(),
         ];
 
@@ -712,13 +719,13 @@ class PayrollController extends Controller
                 $payroll->potongan_keterlambatan = $metrics['nominal_potongan_terlambat'];
 
                 $payroll->jumlah_jam_lembur = $metrics['jumlah_jam_lembur'];
-                $payroll->tarif_lembur_per_jam = $tarifLemburPerJam;
+                $payroll->tarif_lembur_per_jam = $tarifWkNext;
                 $payroll->jumlah_lembur_weekday_pertama = $metrics['jumlah_lembur_weekday_pertama'];
-                $payroll->tarif_lembur_weekday_pertama = $tarifLemburPerJam;
+                $payroll->tarif_lembur_weekday_pertama = $tarifWk1;
                 $payroll->jumlah_jam_lembur_weekday_berikutnya = $metrics['jumlah_jam_lembur_weekday_berikutnya'];
-                $payroll->tarif_lembur_weekday_berikutnya = $tarifLemburPerJam;
+                $payroll->tarif_lembur_weekday_berikutnya = $tarifWkNext;
                 $payroll->jumlah_jam_lembur_sabtu = $metrics['jumlah_jam_lembur_sabtu'];
-                $payroll->tarif_lembur_sabtu = $tarifLemburPerJam;
+                $payroll->tarif_lembur_sabtu = $tarifSabtu;
                 $payroll->lembur = $metrics['total_nominal_lembur'];
 
                 // Sinkronkan dasar perhitungan BPJS dengan UMK terbaru
@@ -934,13 +941,13 @@ class PayrollController extends Controller
                 'potongan_absen' => 0.0,
                 'potongan_pinjaman' => 0.0,
                 'jumlah_jam_lembur' => $metrics['jumlah_jam_lembur'],
-                'tarif_lembur_per_jam' => $metrics['tarif_lembur_per_jam'],
+                'tarif_lembur_per_jam' => $metrics['tarif_lembur_weekday_berikutnya'],
                 'jumlah_lembur_weekday_pertama' => $metrics['jumlah_lembur_weekday_pertama'],
-                'tarif_lembur_weekday_pertama' => $metrics['tarif_lembur_per_jam'],
+                'tarif_lembur_weekday_pertama' => $metrics['tarif_lembur_weekday_pertama'],
                 'jumlah_jam_lembur_weekday_berikutnya' => $metrics['jumlah_jam_lembur_weekday_berikutnya'],
-                'tarif_lembur_weekday_berikutnya' => $metrics['tarif_lembur_per_jam'],
+                'tarif_lembur_weekday_berikutnya' => $metrics['tarif_lembur_weekday_berikutnya'],
                 'jumlah_jam_lembur_sabtu' => $metrics['jumlah_jam_lembur_sabtu'],
-                'tarif_lembur_sabtu' => $metrics['tarif_lembur_per_jam'],
+                'tarif_lembur_sabtu' => $metrics['tarif_lembur_sabtu'],
                 'lembur' => $metrics['total_nominal_lembur'],
             ]
         ]);
@@ -1036,12 +1043,6 @@ class PayrollController extends Controller
         $payroll->tunjangan_jabatan = (float)($request->tunjangan_jabatan ?? 0);
         $payroll->thr = (float)($request->thr ?? 0);
 
-        $tarifLemburPerJam = (float)($request->tarif_lembur_per_jam ?? $settings['tarif_lembur_per_jam']);
-        $jumlahJamLembur = (int)($request->jumlah_jam_lembur ?? 0);
-        $payroll->jumlah_jam_lembur = $jumlahJamLembur;
-        $payroll->tarif_lembur_per_jam = $tarifLemburPerJam;
-        $payroll->lembur = $request->filled('lembur') ? (float)$request->lembur : round($jumlahJamLembur * $tarifLemburPerJam);
-
         // Lembur breakdown & Keterlambatan
         $payroll->jumlah_terlambat = (int)($request->jumlah_terlambat ?? 0);
         $payroll->tarif_potongan_terlambat = (float)($request->tarif_potongan_terlambat ?? $settings['tarif_potongan_terlambat']);
@@ -1049,12 +1050,26 @@ class PayrollController extends Controller
             ? (float)$request->potongan_keterlambatan
             : round($payroll->jumlah_terlambat * $payroll->tarif_potongan_terlambat);
 
-        $payroll->jumlah_lembur_weekday_pertama = (int)($request->jumlah_lembur_weekday_pertama ?? 0);
-        $payroll->tarif_lembur_weekday_pertama = $tarifLemburPerJam;
-        $payroll->jumlah_jam_lembur_weekday_berikutnya = (int)($request->jumlah_jam_lembur_weekday_berikutnya ?? 0);
-        $payroll->tarif_lembur_weekday_berikutnya = $tarifLemburPerJam;
-        $payroll->jumlah_jam_lembur_sabtu = (int)($request->jumlah_jam_lembur_sabtu ?? 0);
-        $payroll->tarif_lembur_sabtu = $tarifLemburPerJam;
+        $jmlWk1 = (int)($request->jumlah_lembur_weekday_pertama ?? 0);
+        $tarifWk1 = (float)($request->tarif_lembur_weekday_pertama ?? $settings['tarif_lembur_weekday_pertama']);
+        $jmlWkNext = (int)($request->jumlah_jam_lembur_weekday_berikutnya ?? 0);
+        $tarifWkNext = (float)($request->tarif_lembur_weekday_berikutnya ?? $settings['tarif_lembur_weekday_berikutnya']);
+        $jmlSabtu = (int)($request->jumlah_jam_lembur_sabtu ?? 0);
+        $tarifSabtu = (float)($request->tarif_lembur_sabtu ?? $settings['tarif_lembur_sabtu']);
+
+        $payroll->jumlah_lembur_weekday_pertama = $jmlWk1;
+        $payroll->tarif_lembur_weekday_pertama = $tarifWk1;
+        $payroll->jumlah_jam_lembur_weekday_berikutnya = $jmlWkNext;
+        $payroll->tarif_lembur_weekday_berikutnya = $tarifWkNext;
+        $payroll->jumlah_jam_lembur_sabtu = $jmlSabtu;
+        $payroll->tarif_lembur_sabtu = $tarifSabtu;
+
+        $totalJamLembur = $jmlWk1 + $jmlWkNext + $jmlSabtu;
+        $payroll->jumlah_jam_lembur = $request->filled('jumlah_jam_lembur') ? (int)$request->jumlah_jam_lembur : $totalJamLembur;
+        $payroll->tarif_lembur_per_jam = $tarifWkNext;
+        $payroll->lembur = $request->filled('lembur')
+            ? (float)$request->lembur
+            : round(($jmlWk1 * $tarifWk1) + ($jmlWkNext * $tarifWkNext) + ($jmlSabtu * $tarifSabtu));
 
         $bpjsBase = Payroll::resolveBpjsBase((float)$payroll->gaji_pokok, $umk);
 
@@ -1200,21 +1215,24 @@ class PayrollController extends Controller
         if ($request->has('thr')) $payroll->thr = (float)$request->thr;
         if ($request->has('lembur')) $payroll->lembur = (float)$request->lembur;
 
-        // Lembur per jam & Keterlambatan
+        // Lembur & Keterlambatan
         if ($request->has('jumlah_terlambat')) $payroll->jumlah_terlambat = (int)$request->jumlah_terlambat;
         if ($request->has('tarif_potongan_terlambat')) $payroll->tarif_potongan_terlambat = (float)$request->tarif_potongan_terlambat;
         if ($request->has('potongan_keterlambatan')) $payroll->potongan_keterlambatan = (float)$request->potongan_keterlambatan;
-        if ($request->has('jumlah_jam_lembur')) $payroll->jumlah_jam_lembur = (int)$request->jumlah_jam_lembur;
-        if ($request->has('tarif_lembur_per_jam')) {
-            $tarifJam = (float)$request->tarif_lembur_per_jam;
-            $payroll->tarif_lembur_per_jam = $tarifJam;
-            $payroll->tarif_lembur_weekday_pertama = $tarifJam;
-            $payroll->tarif_lembur_weekday_berikutnya = $tarifJam;
-            $payroll->tarif_lembur_sabtu = $tarifJam;
-        }
         if ($request->has('jumlah_lembur_weekday_pertama')) $payroll->jumlah_lembur_weekday_pertama = (int)$request->jumlah_lembur_weekday_pertama;
+        if ($request->has('tarif_lembur_weekday_pertama')) $payroll->tarif_lembur_weekday_pertama = (float)$request->tarif_lembur_weekday_pertama;
         if ($request->has('jumlah_jam_lembur_weekday_berikutnya')) $payroll->jumlah_jam_lembur_weekday_berikutnya = (int)$request->jumlah_jam_lembur_weekday_berikutnya;
+        if ($request->has('tarif_lembur_weekday_berikutnya')) {
+            $payroll->tarif_lembur_weekday_berikutnya = (float)$request->tarif_lembur_weekday_berikutnya;
+            $payroll->tarif_lembur_per_jam = (float)$request->tarif_lembur_weekday_berikutnya;
+        }
         if ($request->has('jumlah_jam_lembur_sabtu')) $payroll->jumlah_jam_lembur_sabtu = (int)$request->jumlah_jam_lembur_sabtu;
+        if ($request->has('tarif_lembur_sabtu')) $payroll->tarif_lembur_sabtu = (float)$request->tarif_lembur_sabtu;
+        if ($request->has('jumlah_jam_lembur')) {
+            $payroll->jumlah_jam_lembur = (int)$request->jumlah_jam_lembur;
+        } else {
+            $payroll->jumlah_jam_lembur = (int)$payroll->jumlah_lembur_weekday_pertama + (int)$payroll->jumlah_jam_lembur_weekday_berikutnya + (int)$payroll->jumlah_jam_lembur_sabtu;
+        }
 
         // Potongan
         if ($request->has('tanpa_potongan_bpjs')) {
@@ -1357,7 +1375,6 @@ class PayrollController extends Controller
         $users = $userQuery->get();
         $settings = self::getPayrollSettings();
         $umk = (float)($settings['umk'] ?? 0);
-        $tarifLemburPerJam = (float)($settings['tarif_lembur_per_jam'] ?? 20000);
         $countCreated = 0;
         $countUpdated = 0;
 
@@ -1380,7 +1397,7 @@ class PayrollController extends Controller
             $payroll->operasional = (float)($user->operational_allowance ?? 0);
             $payroll->umk = $umk;
 
-            // Calculate attendance metrics (late & per-hour overtime) from Rekap Absensi
+            // Calculate attendance metrics (late & overtime) from Rekap Absensi
             $metrics = self::calculateAttendanceMetrics($user, $month, $year, $settings);
 
             $payroll->jumlah_terlambat = $metrics['jumlah_terlambat'];
@@ -1388,13 +1405,13 @@ class PayrollController extends Controller
             $payroll->potongan_keterlambatan = $metrics['nominal_potongan_terlambat'];
 
             $payroll->jumlah_jam_lembur = $metrics['jumlah_jam_lembur'];
-            $payroll->tarif_lembur_per_jam = $tarifLemburPerJam;
+            $payroll->tarif_lembur_per_jam = $metrics['tarif_lembur_weekday_berikutnya'];
             $payroll->jumlah_lembur_weekday_pertama = $metrics['jumlah_lembur_weekday_pertama'];
-            $payroll->tarif_lembur_weekday_pertama = $tarifLemburPerJam;
+            $payroll->tarif_lembur_weekday_pertama = $metrics['tarif_lembur_weekday_pertama'];
             $payroll->jumlah_jam_lembur_weekday_berikutnya = $metrics['jumlah_jam_lembur_weekday_berikutnya'];
-            $payroll->tarif_lembur_weekday_berikutnya = $tarifLemburPerJam;
+            $payroll->tarif_lembur_weekday_berikutnya = $metrics['tarif_lembur_weekday_berikutnya'];
             $payroll->jumlah_jam_lembur_sabtu = $metrics['jumlah_jam_lembur_sabtu'];
-            $payroll->tarif_lembur_sabtu = $tarifLemburPerJam;
+            $payroll->tarif_lembur_sabtu = $metrics['tarif_lembur_sabtu'];
             $payroll->lembur = $metrics['total_nominal_lembur'];
 
             // Base perhitungan BPJS: gunakan UMK jika gaji pokok < UMK, sebaliknya ikuti gaji pokok
@@ -1634,8 +1651,10 @@ class PayrollController extends Controller
             'Operasional',
             'Tunjangan Jabatan',
             'THR',
+            'Lembur Jam 20:00 (Jam)',
+            'Lembur Jam Berikutnya (Jam)',
+            'Lembur Sabtu/Libur (Jam)',
             'Total Jam Lembur (Jam)',
-            'Tarif Lembur/Jam',
             'Total Lembur (Rp)',
             'Total Penerimaan',
             'Tunjangan JKN (5%)',
@@ -1672,8 +1691,10 @@ class PayrollController extends Controller
                 $p->operasional,
                 $p->tunjangan_jabatan,
                 $p->thr,
+                $p->jumlah_lembur_weekday_pertama ?? 0,
+                $p->jumlah_jam_lembur_weekday_berikutnya ?? 0,
+                $p->jumlah_jam_lembur_sabtu ?? 0,
                 $jamLembur,
-                $p->tarif_lembur_per_jam ?? 20000,
                 $p->lembur,
                 $p->total_penerimaan,
                 $p->tunjangan_jkn ?? 0,
