@@ -351,9 +351,9 @@ export default function MySlip({ auth, slips = [], year, user }) {
             {/* Modal: Pratinjau Detail Slip Gaji */}
             <Modal show={!!previewSlip} onClose={() => setPreviewSlip(null)} maxWidth="2xl">
                 {previewSlip && (
-                    <div className="flex flex-col bg-white">
+                    <div className="flex flex-col bg-white max-h-[88dvh] overflow-hidden">
                         {/* Sticky Header */}
-                        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-gray-200 bg-gray-50">
+                        <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-200 bg-gray-50">
                             <div className="min-w-0">
                                 <h3 className="font-bold text-gray-900 text-base sm:text-lg truncate">
                                     Slip Gaji {MONTHS.find((m) => m.value === previewSlip.period_month)?.label} {previewSlip.period_year}
@@ -366,14 +366,14 @@ export default function MySlip({ auth, slips = [], year, user }) {
                                 type="button"
                                 onClick={() => setPreviewSlip(null)}
                                 aria-label="Tutup slip gaji"
-                                className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
+                                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
                             >
                                 <X className="w-4 h-4 sm:w-5 sm:h-5" />
                             </button>
                         </div>
 
                         {/* Body */}
-                        <div className="p-5 sm:p-6 space-y-4 text-xs sm:text-sm">
+                        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs sm:text-sm custom-scrollbar">
                             {/* Employee Info */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
                                 <div>
@@ -496,8 +496,8 @@ export default function MySlip({ auth, slips = [], year, user }) {
                         </div>
 
                         {/* Footer */}
-                        <div className="px-5 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex flex-wrap items-center justify-end gap-2">
-                            <SecondaryButton type="button" onClick={() => setPreviewSlip(null)} className="rounded-xl px-4 py-2">
+                        <div className="shrink-0 px-4 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex flex-wrap items-center justify-end gap-2">
+                            <SecondaryButton type="button" onClick={() => setPreviewSlip(null)} className="rounded-xl px-4 py-2 min-h-[42px]">
                                 Tutup
                             </SecondaryButton>
                             <ExportDropdown
@@ -507,7 +507,7 @@ export default function MySlip({ auth, slips = [], year, user }) {
                                 trigger={
                                     <button
                                         type="button"
-                                        className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-sm"
+                                        className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-sm"
                                     >
                                         <Download className="w-4 h-4" />
                                         Pratinjau &amp; Unduh PDF

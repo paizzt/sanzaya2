@@ -1315,9 +1315,9 @@ export default function Index({
 
             {/* Modal: Pengaturan Tarif Lembur & Keterlambatan */}
             <Modal show={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} maxWidth="lg">
-                <form onSubmit={handleSaveSettings} className="flex flex-col bg-white">
-                    <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-200 bg-gray-50">
-                        <div>
+                <form onSubmit={handleSaveSettings} className="flex flex-col bg-white max-h-[88dvh] overflow-hidden">
+                    <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-200 bg-gray-50">
+                        <div className="min-w-0">
                             <h3 className="font-bold text-gray-900 text-base">
                                 Atur Tarif Lembur &amp; Keterlambatan
                             </h3>
@@ -1328,17 +1328,18 @@ export default function Index({
                         <button
                             type="button"
                             onClick={() => setIsSettingsOpen(false)}
-                            className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors"
+                            aria-label="Tutup pengaturan tarif"
+                            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
                         >
                             <X className="w-4 h-4 sm:w-5 sm:h-5" />
                         </button>
                     </div>
 
-                    <div className="p-5 sm:p-6 space-y-4">
+                    <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 custom-scrollbar">
                         <div>
                             <InputLabel value="Potongan Operasional per Terlambat (Rp)" />
                             <CurrencyInput
-                                className="mt-1 block w-full"
+                                className="mt-1 block w-full min-h-[42px] text-sm"
                                 value={settingsForm.data.tarif_potongan_terlambat}
                                 onChange={(val) => settingsForm.setData('tarif_potongan_terlambat', val)}
                                 placeholder="20000"
@@ -1348,7 +1349,7 @@ export default function Index({
                         <div>
                             <InputLabel value="Tarif Lembur per Jam (Rp/Jam)" />
                             <CurrencyInput
-                                className="mt-1 block w-full"
+                                className="mt-1 block w-full min-h-[42px] text-sm"
                                 value={settingsForm.data.tarif_lembur_per_jam}
                                 onChange={(val) => settingsForm.setData('tarif_lembur_per_jam', val)}
                                 placeholder="20000"
@@ -1358,29 +1359,29 @@ export default function Index({
                         <div>
                             <InputLabel value="Nominal UMK (Rp)" />
                             <CurrencyInput
-                                className="mt-1 block w-full"
+                                className="mt-1 block w-full min-h-[42px] text-sm"
                                 value={settingsForm.data.umk}
                                 onChange={(val) => settingsForm.setData('umk', val)}
                                 placeholder="0"
                             />
                         </div>
 
-                        <label className="flex items-center gap-2.5 p-3.5 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer text-xs text-gray-700">
+                        <label className="flex items-start sm:items-center gap-2.5 p-3.5 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer text-xs text-gray-700">
                             <input
                                 type="checkbox"
                                 checked={settingsForm.data.sync_existing}
                                 onChange={(e) => settingsForm.setData('sync_existing', e.target.checked)}
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-600"
+                                className="mt-0.5 sm:mt-0 rounded border-gray-300 text-blue-600 focus:ring-blue-600 shrink-0"
                             />
                             <span>Sinkronkan semua gaji periode {currentMonthLabel} {year} dengan Rekap Absensi &amp; UMK</span>
                         </label>
                     </div>
 
-                    <div className="px-5 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-2">
-                        <SecondaryButton type="button" onClick={() => setIsSettingsOpen(false)}>
+                    <div className="shrink-0 px-4 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
+                        <SecondaryButton type="button" onClick={() => setIsSettingsOpen(false)} className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-[40px]">
                             Batal
                         </SecondaryButton>
-                        <PrimaryButton disabled={settingsForm.processing}>
+                        <PrimaryButton disabled={settingsForm.processing} className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-[40px]">
                             Simpan
                         </PrimaryButton>
                     </div>
@@ -1388,30 +1389,31 @@ export default function Index({
             </Modal>
 
             {/* Modal: Tambah / Edit Gaji */}
-            <Modal show={isFormOpen} onClose={() => setIsFormOpen(false)} maxWidth="3xl">
-                <form onSubmit={handleSubmit} className="flex flex-col bg-white">
-                    <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-200 bg-gray-50">
-                        <div>
-                            <h3 className="font-bold text-gray-900 text-base sm:text-lg">
+            <Modal show={isFormOpen} onClose={() => setIsFormOpen(false)} maxWidth="4xl">
+                <form onSubmit={handleSubmit} className="flex flex-col bg-white max-h-[88dvh] overflow-hidden">
+                    <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-200 bg-gray-50">
+                        <div className="min-w-0">
+                            <h3 className="font-bold text-gray-900 text-base sm:text-lg truncate">
                                 {editingPayroll ? 'Edit Gaji Karyawan' : 'Tambah Gaji Karyawan'}
                             </h3>
                         </div>
                         <button
                             type="button"
                             onClick={() => setIsFormOpen(false)}
-                            className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors"
+                            aria-label="Tutup form gaji"
+                            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
                         >
                             <X className="w-4 h-4 sm:w-5 sm:h-5" />
                         </button>
                     </div>
 
-                    <div className="p-5 sm:p-6 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                    <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 custom-scrollbar">
                         {/* Employee & Period Selector */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
-                            <div>
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-gray-50 p-3.5 sm:p-4 rounded-xl border border-gray-200">
+                            <div className="md:col-span-12 min-w-0">
                                 <InputLabel value="Karyawan *" />
                                 {editingPayroll ? (
-                                    <div className="mt-1 px-3 py-2 bg-white border border-gray-200 rounded-xl font-semibold text-gray-900 text-sm">
+                                    <div className="mt-1 px-3 py-2.5 bg-white border border-gray-200 rounded-xl font-semibold text-gray-900 text-sm break-words">
                                         {editingPayroll.user?.name}
                                     </div>
                                 ) : (
@@ -1430,31 +1432,35 @@ export default function Index({
                                 <InputError message={errors.user_id} className="mt-1" />
                             </div>
 
-                            <div>
+                            <div className="md:col-span-7 min-w-0">
                                 <InputLabel value="Periode *" />
-                                <div className="grid grid-cols-2 gap-2 mt-1">
-                                    <CustomSelect
-                                        value={data.period_month}
-                                        onChange={(val) => {
-                                            const m = parseInt(val, 10);
-                                            setData('period_month', m);
-                                            if (data.user_id) fetchAttendanceSummary(data.user_id, m, data.period_year, !editingPayroll);
-                                        }}
-                                        options={MONTHS.map((m) => ({ value: m.value, label: m.label }))}
-                                    />
-                                    <CustomSelect
-                                        value={data.period_year}
-                                        onChange={(val) => {
-                                            const y = parseInt(val, 10);
-                                            setData('period_year', y);
-                                            if (data.user_id) fetchAttendanceSummary(data.user_id, data.period_month, y, !editingPayroll);
-                                        }}
-                                        options={[2024, 2025, 2026, 2027, 2028].map((y) => ({ value: y, label: String(y) }))}
-                                    />
+                                <div className="grid grid-cols-12 gap-2 mt-1">
+                                    <div className="col-span-7 min-w-0">
+                                        <CustomSelect
+                                            value={data.period_month}
+                                            onChange={(val) => {
+                                                const m = parseInt(val, 10);
+                                                setData('period_month', m);
+                                                if (data.user_id) fetchAttendanceSummary(data.user_id, m, data.period_year, !editingPayroll);
+                                            }}
+                                            options={MONTHS.map((m) => ({ value: m.value, label: m.label }))}
+                                        />
+                                    </div>
+                                    <div className="col-span-5 min-w-0">
+                                        <CustomSelect
+                                            value={data.period_year}
+                                            onChange={(val) => {
+                                                const y = parseInt(val, 10);
+                                                setData('period_year', y);
+                                                if (data.user_id) fetchAttendanceSummary(data.user_id, data.period_month, y, !editingPayroll);
+                                            }}
+                                            options={[2024, 2025, 2026, 2027, 2028].map((y) => ({ value: y, label: String(y) }))}
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
-                            <div>
+                            <div className="md:col-span-5 min-w-0">
                                 <InputLabel value="Tanggal Bayar" />
                                 <div className="mt-1">
                                     <CustomDatePicker
@@ -1466,9 +1472,9 @@ export default function Index({
                         </div>
 
                         {/* Lembur & Keterlambatan */}
-                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2">
-                                <div className="text-xs font-bold text-gray-900 flex flex-wrap items-center gap-2">
+                        <div className="bg-gray-50 p-3.5 sm:p-4 rounded-xl border border-gray-200 space-y-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-200 pb-2.5">
+                                <div className="text-xs font-bold text-gray-900 flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                                     <span>Lembur &amp; Keterlambatan (Rekap Absensi)</span>
                                     {userAttendance && (
                                         <span className="font-normal text-gray-600 tabular-nums">
@@ -1481,7 +1487,7 @@ export default function Index({
                                         type="button"
                                         disabled={loadingAttendance}
                                         onClick={() => fetchAttendanceSummary(data.user_id, data.period_month, data.period_year, true)}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors"
+                                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors self-start sm:self-auto shrink-0"
                                     >
                                         <RefreshCw className={`w-3.5 h-3.5 ${loadingAttendance ? 'animate-spin' : ''}`} />
                                         Sinkron
@@ -1489,61 +1495,61 @@ export default function Index({
                                 )}
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 {/* Keterlambatan */}
-                                <div className="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5">
-                                    <div className="flex justify-between text-xs font-bold text-gray-900">
+                                <div className="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5 min-w-0">
+                                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-gray-900">
                                         <span>Keterlambatan</span>
-                                        <span className="text-red-700 tabular-nums">-{formatRp(data.potongan_keterlambatan)}</span>
+                                        <span className="text-red-700 tabular-nums whitespace-nowrap">-{formatRp(data.potongan_keterlambatan)}</span>
                                     </div>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                        <div className="sm:col-span-4 min-w-0">
                                             <InputLabel value="Jumlah (Kali)" />
                                             <input
                                                 type="number"
                                                 min="0"
                                                 value={data.jumlah_terlambat}
                                                 onChange={(e) => updateOvertimeAndLateFields({ jumlah_terlambat: e.target.value })}
-                                                className="mt-1 block w-full rounded-lg border-gray-300 text-sm"
+                                                className="mt-1 block w-full min-h-[42px] rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-600 focus:ring-blue-600"
                                             />
                                         </div>
-                                        <div>
+                                        <div className="sm:col-span-8 min-w-0">
                                             <InputLabel value="Potongan / Kali (Rp)" />
                                             <CurrencyInput
-                                                className="mt-1 block w-full"
+                                                className="mt-1 block w-full min-h-[42px] text-sm"
                                                 value={data.tarif_potongan_terlambat}
                                                 onChange={(val) => updateOvertimeAndLateFields({ tarif_potongan_terlambat: val })}
                                                 placeholder="20000"
                                             />
                                         </div>
                                     </div>
-                                    <div className="flex justify-between text-xs text-gray-600 pt-2 border-t border-gray-100">
+                                    <div className="flex justify-between gap-2 text-xs text-gray-600 pt-2 border-t border-gray-100">
                                         <span>Sisa Operasional</span>
-                                        <strong className="text-emerald-700 tabular-nums">{formatRp(computedTotals.sisaOperasional)}</strong>
+                                        <strong className="text-emerald-700 tabular-nums whitespace-nowrap">{formatRp(computedTotals.sisaOperasional)}</strong>
                                     </div>
                                 </div>
 
                                 {/* Lembur Per Jam */}
-                                <div className="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5">
-                                    <div className="flex justify-between text-xs font-bold text-gray-900">
+                                <div className="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2.5 min-w-0">
+                                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-gray-900">
                                         <span>Jam Lembur (Per Jam)</span>
-                                        <span className="text-blue-700 tabular-nums">+{formatRp(data.lembur)}</span>
+                                        <span className="text-blue-700 tabular-nums whitespace-nowrap">+{formatRp(data.lembur)}</span>
                                     </div>
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <div>
-                                            <InputLabel value="Total Jam Lembur" />
+                                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                        <div className="sm:col-span-4 min-w-0">
+                                            <InputLabel value="Total Jam" />
                                             <input
                                                 type="number"
                                                 min="0"
                                                 value={data.jumlah_jam_lembur}
                                                 onChange={(e) => updateOvertimeAndLateFields({ jumlah_jam_lembur: e.target.value })}
-                                                className="mt-1 block w-full rounded-lg border-gray-300 text-sm"
+                                                className="mt-1 block w-full min-h-[42px] rounded-md border-gray-300 shadow-sm text-sm focus:border-blue-600 focus:ring-blue-600"
                                             />
                                         </div>
-                                        <div>
+                                        <div className="sm:col-span-8 min-w-0">
                                             <InputLabel value="Tarif / Jam (Rp)" />
                                             <CurrencyInput
-                                                className="mt-1 block w-full"
+                                                className="mt-1 block w-full min-h-[42px] text-sm"
                                                 value={data.tarif_lembur_per_jam}
                                                 onChange={(val) => updateOvertimeAndLateFields({ tarif_lembur_per_jam: val })}
                                                 placeholder="20000"
@@ -1555,54 +1561,54 @@ export default function Index({
                         </div>
 
                         {/* 1. Penerimaan */}
-                        <div className="bg-white p-4 rounded-xl border border-gray-200">
-                            <div className="flex items-center justify-between mb-3 border-b border-gray-200 pb-2">
+                        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200">
+                            <div className="flex items-center justify-between gap-2 mb-3 border-b border-gray-200 pb-2">
                                 <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">1. Penerimaan</h4>
-                                <span className="text-xs font-bold text-blue-700 tabular-nums">{formatRp(computedTotals.totalPenerimaan)}</span>
+                                <span className="text-xs font-bold text-blue-700 tabular-nums whitespace-nowrap">{formatRp(computedTotals.totalPenerimaan)}</span>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div className="min-w-0">
                                     <InputLabel value="Gaji Pokok (Rp) *" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.gaji_pokok}
                                         onChange={handleGajiPokokChange}
                                         placeholder="0"
                                         required
                                     />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <InputLabel value="Operasional (Rp)" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.operasional}
                                         onChange={(val) => setData('operasional', val)}
                                         placeholder="0"
                                     />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <InputLabel value="Total Lembur (Rp)" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.lembur}
                                         onChange={(val) => setData('lembur', val)}
                                         placeholder="0"
                                     />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <InputLabel value="Tunjangan Jabatan (Rp)" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.tunjangan_jabatan}
                                         onChange={(val) => setData('tunjangan_jabatan', val)}
                                         placeholder="0"
                                     />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <InputLabel value="THR (Rp)" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.thr}
                                         onChange={(val) => setData('thr', val)}
                                         placeholder="0"
@@ -1612,19 +1618,19 @@ export default function Index({
                         </div>
 
                         {/* 2. Tunjangan BPJS Perusahaan */}
-                        <div className="bg-white p-4 rounded-xl border border-gray-200 space-y-3">
+                        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200 space-y-3">
                             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2">
                                 <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">
                                     2. Tunjangan BPJS Perusahaan
                                 </h4>
-                                <span className="text-xs font-bold text-slate-800 tabular-nums">{formatRp(computedTotals.totalBpjsPerusahaan)}</span>
+                                <span className="text-xs font-bold text-slate-800 tabular-nums whitespace-nowrap">{formatRp(computedTotals.totalBpjsPerusahaan)}</span>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                <div>
-                                    <div className="flex justify-between items-center">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="min-w-0">
+                                    <div className="flex justify-between items-center gap-2">
                                         <InputLabel value="Tunjangan JKN" />
-                                        <div className="flex items-center gap-1">
+                                        <div className="flex items-center gap-1 shrink-0">
                                             <input
                                                 type="number"
                                                 step="0.01"
@@ -1636,23 +1642,23 @@ export default function Index({
                                                     const val = computedTotals.bpjsBase > 0 ? Math.round((computedTotals.bpjsBase * parseFloat(pct || 0)) / 100) : '';
                                                     setData((prev) => ({ ...prev, tunjangan_jkn_persen: pct, tunjangan_jkn: val }));
                                                 }}
-                                                className="w-14 text-xs py-0.5 px-1 rounded border-gray-300 text-right"
+                                                className="w-16 text-xs py-1 px-1.5 rounded border-gray-300 text-right"
                                             />
                                             <span className="text-xs text-gray-500">%</span>
                                         </div>
                                     </div>
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.tunjangan_jkn !== '' ? data.tunjangan_jkn : computedTotals.tunjanganJkn}
                                         onChange={(val) => setData('tunjangan_jkn', val)}
                                         placeholder="0"
                                     />
                                 </div>
 
-                                <div>
-                                    <div className="flex justify-between items-center">
+                                <div className="min-w-0">
+                                    <div className="flex justify-between items-center gap-2">
                                         <InputLabel value="Tunjangan JKK" />
-                                        <div className="flex items-center gap-1">
+                                        <div className="flex items-center gap-1 shrink-0">
                                             <input
                                                 type="number"
                                                 step="0.01"
@@ -1664,23 +1670,23 @@ export default function Index({
                                                     const val = computedTotals.bpjsBase > 0 ? Math.round((computedTotals.bpjsBase * parseFloat(pct || 0)) / 100) : '';
                                                     setData((prev) => ({ ...prev, tunjangan_jkk_persen: pct, tunjangan_jkk: val }));
                                                 }}
-                                                className="w-14 text-xs py-0.5 px-1 rounded border-gray-300 text-right"
+                                                className="w-16 text-xs py-1 px-1.5 rounded border-gray-300 text-right"
                                             />
                                             <span className="text-xs text-gray-500">%</span>
                                         </div>
                                     </div>
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.tunjangan_jkk !== '' ? data.tunjangan_jkk : computedTotals.tunjanganJkk}
                                         onChange={(val) => setData('tunjangan_jkk', val)}
                                         placeholder="0"
                                     />
                                 </div>
 
-                                <div>
-                                    <div className="flex justify-between items-center">
+                                <div className="min-w-0">
+                                    <div className="flex justify-between items-center gap-2">
                                         <InputLabel value="Tunjangan JKM" />
-                                        <div className="flex items-center gap-1">
+                                        <div className="flex items-center gap-1 shrink-0">
                                             <input
                                                 type="number"
                                                 step="0.01"
@@ -1692,23 +1698,23 @@ export default function Index({
                                                     const val = computedTotals.bpjsBase > 0 ? Math.round((computedTotals.bpjsBase * parseFloat(pct || 0)) / 100) : '';
                                                     setData((prev) => ({ ...prev, tunjangan_jkm_persen: pct, tunjangan_jkm: val }));
                                                 }}
-                                                className="w-14 text-xs py-0.5 px-1 rounded border-gray-300 text-right"
+                                                className="w-16 text-xs py-1 px-1.5 rounded border-gray-300 text-right"
                                             />
                                             <span className="text-xs text-gray-500">%</span>
                                         </div>
                                     </div>
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.tunjangan_jkm !== '' ? data.tunjangan_jkm : computedTotals.tunjanganJkm}
                                         onChange={(val) => setData('tunjangan_jkm', val)}
                                         placeholder="0"
                                     />
                                 </div>
 
-                                <div>
-                                    <div className="flex justify-between items-center">
+                                <div className="min-w-0">
+                                    <div className="flex justify-between items-center gap-2">
                                         <InputLabel value="Tunjangan JHT" />
-                                        <div className="flex items-center gap-1">
+                                        <div className="flex items-center gap-1 shrink-0">
                                             <input
                                                 type="number"
                                                 step="0.01"
@@ -1720,13 +1726,13 @@ export default function Index({
                                                     const val = computedTotals.bpjsBase > 0 ? Math.round((computedTotals.bpjsBase * parseFloat(pct || 0)) / 100) : '';
                                                     setData((prev) => ({ ...prev, tunjangan_jht_persen: pct, tunjangan_jht: val }));
                                                 }}
-                                                className="w-14 text-xs py-0.5 px-1 rounded border-gray-300 text-right"
+                                                className="w-16 text-xs py-1 px-1.5 rounded border-gray-300 text-right"
                                             />
                                             <span className="text-xs text-gray-500">%</span>
                                         </div>
                                     </div>
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.tunjangan_jht !== '' ? data.tunjangan_jht : computedTotals.tunjanganJht}
                                         onChange={(val) => setData('tunjangan_jht', val)}
                                         placeholder="0"
@@ -1736,7 +1742,7 @@ export default function Index({
                         </div>
 
                         {/* 3. Potongan */}
-                        <div className="bg-white p-4 rounded-xl border border-gray-200">
+                        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-gray-200">
                             <div className="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-gray-200 pb-2">
                                 <div className="flex flex-wrap items-center gap-2.5">
                                     <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">3. Potongan</h4>
@@ -1744,7 +1750,7 @@ export default function Index({
                                         type="button"
                                         onClick={handleToggleFormTanpaBpjs}
                                         aria-pressed={Boolean(data.tanpa_potongan_bpjs)}
-                                        className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                                        className={`inline-flex items-center gap-2 px-2.5 py-1.5 min-h-[34px] rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                                             data.tanpa_potongan_bpjs
                                                 ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
                                                 : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
@@ -1756,24 +1762,24 @@ export default function Index({
                                         </span>
                                     </button>
                                 </div>
-                                <span className="text-xs font-bold text-red-700 tabular-nums">{formatRp(computedTotals.totalPotongan)}</span>
+                                <span className="text-xs font-bold text-red-700 tabular-nums whitespace-nowrap">{formatRp(computedTotals.totalPotongan)}</span>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                <div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div className="min-w-0">
                                     <InputLabel value="Keterlambatan (Rp)" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.potongan_keterlambatan}
                                         onChange={(val) => setData('potongan_keterlambatan', val)}
                                         placeholder="0"
                                     />
                                 </div>
 
-                                <div className={data.tanpa_potongan_bpjs ? 'opacity-60' : ''}>
-                                    <div className="flex justify-between items-center">
+                                <div className={`min-w-0 ${data.tanpa_potongan_bpjs ? 'opacity-60' : ''}`}>
+                                    <div className="flex justify-between items-center gap-2">
                                         <InputLabel value="Iuran BPJS Kesehatan" />
-                                        <div className="flex items-center gap-1">
+                                        <div className="flex items-center gap-1 shrink-0">
                                             <input
                                                 type="number"
                                                 step="0.1"
@@ -1786,13 +1792,13 @@ export default function Index({
                                                     const val = computedTotals.bpjsBase > 0 ? Math.round((computedTotals.bpjsBase * parseFloat(pct || 0)) / 100) : '';
                                                     setData((prev) => ({ ...prev, bpjs_kesehatan_persen: pct, bpjs_kesehatan: val }));
                                                 }}
-                                                className="w-12 text-xs py-0.5 px-1 rounded border-gray-300 text-right disabled:bg-gray-100"
+                                                className="w-16 text-xs py-1 px-1.5 rounded border-gray-300 text-right disabled:bg-gray-100"
                                             />
                                             <span className="text-xs text-gray-500">%</span>
                                         </div>
                                     </div>
                                     <CurrencyInput
-                                        className={`mt-1 block w-full ${data.tanpa_potongan_bpjs ? 'bg-gray-100' : ''}`}
+                                        className={`mt-1 block w-full min-h-[42px] text-sm ${data.tanpa_potongan_bpjs ? 'bg-gray-100' : ''}`}
                                         disabled={Boolean(data.tanpa_potongan_bpjs)}
                                         value={data.tanpa_potongan_bpjs ? 0 : (data.bpjs_kesehatan !== '' ? data.bpjs_kesehatan : computedTotals.bpjsKes)}
                                         onChange={(val) => setData('bpjs_kesehatan', val)}
@@ -1800,10 +1806,10 @@ export default function Index({
                                     />
                                 </div>
 
-                                <div className={data.tanpa_potongan_bpjs ? 'opacity-60' : ''}>
-                                    <div className="flex justify-between items-center">
-                                        <InputLabel value="Iuran BPJS TK" />
-                                        <div className="flex items-center gap-1">
+                                <div className={`min-w-0 ${data.tanpa_potongan_bpjs ? 'opacity-60' : ''}`}>
+                                    <div className="flex justify-between items-center gap-2">
+                                        <InputLabel value="Iuran BPJS Ketenagakerjaan" />
+                                        <div className="flex items-center gap-1 shrink-0">
                                             <input
                                                 type="number"
                                                 step="0.1"
@@ -1816,13 +1822,13 @@ export default function Index({
                                                     const val = computedTotals.bpjsBase > 0 ? Math.round((computedTotals.bpjsBase * parseFloat(pct || 0)) / 100) : '';
                                                     setData((prev) => ({ ...prev, bpjs_ketenagakerjaan_persen: pct, bpjs_ketenagakerjaan: val }));
                                                 }}
-                                                className="w-12 text-xs py-0.5 px-1 rounded border-gray-300 text-right disabled:bg-gray-100"
+                                                className="w-16 text-xs py-1 px-1.5 rounded border-gray-300 text-right disabled:bg-gray-100"
                                             />
                                             <span className="text-xs text-gray-500">%</span>
                                         </div>
                                     </div>
                                     <CurrencyInput
-                                        className={`mt-1 block w-full ${data.tanpa_potongan_bpjs ? 'bg-gray-100' : ''}`}
+                                        className={`mt-1 block w-full min-h-[42px] text-sm ${data.tanpa_potongan_bpjs ? 'bg-gray-100' : ''}`}
                                         disabled={Boolean(data.tanpa_potongan_bpjs)}
                                         value={data.tanpa_potongan_bpjs ? 0 : (data.bpjs_ketenagakerjaan !== '' ? data.bpjs_ketenagakerjaan : computedTotals.bpjsTk)}
                                         onChange={(val) => setData('bpjs_ketenagakerjaan', val)}
@@ -1830,50 +1836,50 @@ export default function Index({
                                     />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <InputLabel value="Potongan Pinjaman" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.potongan_pinjaman}
                                         onChange={(val) => setData('potongan_pinjaman', val)}
                                         placeholder="0"
                                     />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <InputLabel value="Pajak (PPh 21)" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.pajak}
                                         onChange={(val) => setData('pajak', val)}
                                         placeholder="0"
                                     />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <InputLabel value="Potongan Absen" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.potongan_absen}
                                         onChange={(val) => setData('potongan_absen', val)}
                                         placeholder="0"
                                     />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <InputLabel value="Piutang" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.piutang}
                                         onChange={(val) => setData('piutang', val)}
                                         placeholder="0"
                                     />
                                 </div>
 
-                                <div>
+                                <div className="min-w-0">
                                     <InputLabel value="Potongan Lainnya" />
                                     <CurrencyInput
-                                        className="mt-1 block w-full"
+                                        className="mt-1 block w-full min-h-[42px] text-sm"
                                         value={data.potongan_lainnya}
                                         onChange={(val) => setData('potongan_lainnya', val)}
                                         placeholder="0"
@@ -1883,13 +1889,13 @@ export default function Index({
                         </div>
 
                         {/* THP & Status */}
-                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
+                        <div className="bg-gray-50 p-3.5 sm:p-4 rounded-xl border border-gray-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="min-w-0">
                                 <span className="text-xs font-bold text-emerald-900 uppercase block tracking-wide">Gaji Bersih (THP)</span>
-                                <span className="text-xl font-extrabold text-emerald-800 tabular-nums">{formatRp(computedTotals.totalDiterima)}</span>
+                                <span className="text-lg sm:text-xl font-extrabold text-emerald-800 tabular-nums break-words">{formatRp(computedTotals.totalDiterima)}</span>
                             </div>
 
-                            <div className="w-full sm:w-48">
+                            <div className="w-full sm:w-48 shrink-0">
                                 <CustomSelect
                                     value={data.status}
                                     onChange={(val) => setData('status', val)}
@@ -1908,16 +1914,16 @@ export default function Index({
                                 value={data.notes}
                                 onChange={(e) => setData('notes', e.target.value)}
                                 placeholder="Catatan tambahan..."
-                                className="mt-1 block w-full text-sm"
+                                className="mt-1 block w-full min-h-[42px] text-sm"
                             />
                         </div>
                     </div>
 
-                    <div className="px-5 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-2">
-                        <SecondaryButton type="button" onClick={() => setIsFormOpen(false)}>
+                    <div className="shrink-0 px-4 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
+                        <SecondaryButton type="button" onClick={() => setIsFormOpen(false)} className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-[40px]">
                             Batal
                         </SecondaryButton>
-                        <PrimaryButton disabled={processing}>
+                        <PrimaryButton disabled={processing} className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-[40px]">
                             Simpan
                         </PrimaryButton>
                     </div>
@@ -1927,8 +1933,8 @@ export default function Index({
             {/* Modal: Preview Slip Gaji */}
             <Modal show={!!previewPayroll} onClose={() => setPreviewPayroll(null)} maxWidth="xl">
                 {previewPayroll && (
-                    <div className="flex flex-col bg-white">
-                        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-gray-200 bg-gray-50">
+                    <div className="flex flex-col bg-white max-h-[88dvh] overflow-hidden">
+                        <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-200 bg-gray-50">
                             <div className="min-w-0">
                                 <h3 className="font-bold text-gray-900 text-base truncate">
                                     Slip Gaji {MONTHS.find((m) => m.value === previewPayroll.period_month)?.label} {previewPayroll.period_year}
@@ -1940,13 +1946,14 @@ export default function Index({
                             <button
                                 type="button"
                                 onClick={() => setPreviewPayroll(null)}
-                                className="p-2 bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
+                                aria-label="Tutup pratinjau slip"
+                                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] bg-white border border-gray-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
                             >
                                 <X className="w-4 h-4 sm:w-5 sm:h-5" />
                             </button>
                         </div>
 
-                        <div className="p-5 sm:p-6 space-y-4 text-xs">
+                        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs custom-scrollbar">
                             {(() => {
                                 const jamLembur = getJamLembur(previewPayroll);
                                 const { potonganKeterlambatan, potonganAbsen } = getLateAndAbsen(previewPayroll);
@@ -2006,17 +2013,17 @@ export default function Index({
                                             )}
                                         </div>
 
-                                        <div className="bg-gray-50 border border-gray-300 p-3.5 rounded-xl flex justify-between items-center">
+                                        <div className="bg-gray-50 border border-gray-300 p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                                             <span className="font-bold text-emerald-900 uppercase tracking-wide">Total Diterima Karyawan (THP)</span>
-                                            <span className="text-base font-extrabold text-emerald-800 tabular-nums">{formatRp(previewPayroll.total_diterima)}</span>
+                                            <span className="text-base font-extrabold text-emerald-800 tabular-nums whitespace-nowrap">{formatRp(previewPayroll.total_diterima)}</span>
                                         </div>
                                     </>
                                 );
                             })()}
                         </div>
 
-                        <div className="px-5 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-2">
-                            <SecondaryButton type="button" onClick={() => setPreviewPayroll(null)}>
+                        <div className="shrink-0 px-4 sm:px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex flex-wrap items-center justify-end gap-2">
+                            <SecondaryButton type="button" onClick={() => setPreviewPayroll(null)} className="min-h-[42px]">
                                 Tutup
                             </SecondaryButton>
                             <ExportDropdown
@@ -2025,7 +2032,7 @@ export default function Index({
                                 trigger={
                                     <button
                                         type="button"
-                                        className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors shadow-sm"
+                                        className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors shadow-sm"
                                     >
                                         <Download className="w-4 h-4" />
                                         Pratinjau &amp; Unduh PDF
