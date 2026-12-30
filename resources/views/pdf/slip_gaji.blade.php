@@ -518,9 +518,6 @@
 
     <div class="terbilang-line">
         Terbilang: <strong>{{ $terbilang }}</strong>
-        @if((float) ($payroll->umk ?? 0) > 0)
-            &nbsp;|&nbsp; Acuan UMK: Rp {{ number_format($payroll->umk, 0, ',', '.') }}
-        @endif
     </div>
 
     @if(!empty($payroll->notes))
