@@ -1366,9 +1366,6 @@ export default function Index({
                                 onChange={(val) => settingsForm.setData('umk', val)}
                                 placeholder="0"
                             />
-                            <p className="mt-1 text-xs text-gray-500">
-                                Jika Gaji Pokok karyawan di bawah UMK, potongan Iuran BPJS Kesehatan (1%) &amp; Ketenagakerjaan (2%) serta Tunjangan BPJS Perusahaan dihitung dari nominal UMK ini. Jika Gaji Pokok di atas UMK, mengikuti Gaji Pokok.
-                            </p>
                         </div>
 
                         <label className="flex items-center gap-2.5 p-3.5 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer text-xs text-gray-700">

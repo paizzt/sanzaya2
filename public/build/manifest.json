@@ -1184,7 +1184,7 @@
     ]
   },
   "resources/js/Pages/Salaries/Index.jsx": {
-    "file": "assets/Index-CiM8_1lq.js",
+    "file": "assets/Index--le6QvuK.js",
     "name": "Index",
     "src": "resources/js/Pages/Salaries/Index.jsx",
     "isDynamicEntry": true,
@@ -1240,7 +1240,7 @@
     ]
   },
   "resources/js/Pages/Sops/Index.jsx": {
-    "file": "assets/Index-DlLzNApn.js",
+    "file": "assets/Index-DnwEneuK.js",
     "name": "Index",
     "src": "resources/js/Pages/Sops/Index.jsx",
     "isDynamicEntry": true,
@@ -1261,7 +1261,7 @@
     ]
   },
   "resources/js/Pages/Sops/Show.jsx": {
-    "file": "assets/Show-DNy0JgpF.js",
+    "file": "assets/Show-p1iVRHOj.js",
     "name": "Show",
     "src": "resources/js/Pages/Sops/Show.jsx",
     "isDynamicEntry": true,
@@ -1485,7 +1485,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-C3xfYfw4.js",
+    "file": "assets/app-DUHbU0aa.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
