@@ -663,14 +663,6 @@ export default function Index({
                                     ({summary.total_karyawan || payrolls.length} karyawan)
                                 </span>
                             </div>
-                            <p className="mt-1 text-xs sm:text-sm text-gray-500">
-                                Tarif Lembur: <strong className="text-gray-700">{formatRp(defaultRates.tarif_lembur_per_jam)}/jam</strong>
-                                {defaultRates.umk > 0 ? (
-                                    <> &bull; Acuan UMK: <strong className="text-gray-700">{formatRp(defaultRates.umk)}</strong></>
-                                ) : (
-                                    <> &bull; UMK belum diatur (BPJS mengikuti Gaji Pokok)</>
-                                )}
-                            </p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
