@@ -1353,9 +1353,6 @@ export default function Index({
                                 onChange={(val) => settingsForm.setData('tarif_lembur_per_jam', val)}
                                 placeholder="20000"
                             />
-                            <p className="mt-1 text-xs text-gray-500">
-                                Mencapai jam {defaultRates.jam_mulai_lembur_weekday} (jam 8 malam) sudah terhitung 1 jam lembur, dan setiap jam berikutnya menambah +1 jam.
-                            </p>
                         </div>
 
                         <div>
@@ -1556,9 +1553,6 @@ export default function Index({
                                             />
                                         </div>
                                     </div>
-                                    <p className="text-[11px] text-gray-500 pt-2 border-t border-gray-100">
-                                        Jam {defaultRates.jam_mulai_lembur_weekday} sudah terhitung 1 jam lembur, tiap jam berikutnya +1 jam.
-                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -1620,17 +1614,12 @@ export default function Index({
                             </div>
                         </div>
 
-                        {/* 2. Tunjangan BPJS Perusahaan (Tidak Mempengaruhi Gaji Pokok / THP) */}
+                        {/* 2. Tunjangan BPJS Perusahaan */}
                         <div className="bg-white p-4 rounded-xl border border-gray-200 space-y-3">
                             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2">
-                                <div>
-                                    <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">
-                                        2. Tunjangan BPJS Perusahaan (Tambahan, Tidak Mempengaruhi Gaji Pokok)
-                                    </h4>
-                                    <p className="text-[11px] text-gray-500 mt-0.5">
-                                        Dasar hitung: {computedTotals.usingUmk ? `UMK (${formatRp(data.umk)}) karena Gaji Pokok di bawah UMK` : `Gaji Pokok (${formatRp(computedTotals.bpjsBase)})`}
-                                    </p>
-                                </div>
+                                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">
+                                    2. Tunjangan BPJS Perusahaan
+                                </h4>
                                 <span className="text-xs font-bold text-slate-800 tabular-nums">{formatRp(computedTotals.totalBpjsPerusahaan)}</span>
                             </div>
 

@@ -455,7 +455,7 @@ export default function MySlip({ auth, slips = [], year, user }) {
                                         {/* Tunjangan BPJS Perusahaan */}
                                         <div className="bg-gray-50 border border-gray-200 p-3.5 rounded-xl text-xs text-gray-700 space-y-2">
                                             <div className="flex items-center justify-between gap-2 border-b border-gray-200 pb-1.5">
-                                                <span className="font-bold text-gray-900">Tunjangan BPJS Dibayarkan Perusahaan (Tidak Mempengaruhi Gaji Pokok)</span>
+                                                <span className="font-bold text-gray-900">Tunjangan BPJS Dibayarkan Perusahaan</span>
                                                 <strong className="font-bold text-gray-900 tabular-nums whitespace-nowrap">
                                                     {formatRp(previewSlip.total_bpjs_perusahaan)}
                                                 </strong>
