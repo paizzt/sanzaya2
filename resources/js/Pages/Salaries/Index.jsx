@@ -1395,9 +1395,6 @@ export default function Index({
                             <h3 className="font-bold text-gray-900 text-base sm:text-lg">
                                 {editingPayroll ? 'Edit Gaji Karyawan' : 'Tambah Gaji Karyawan'}
                             </h3>
-                            <p className="text-xs text-gray-500 mt-0.5">
-                                Hitung penerimaan, lembur, potongan keterlambatan, dan BPJS secara otomatis.
-                            </p>
                         </div>
                         <button
                             type="button"
