@@ -2005,7 +2005,7 @@ class ReportController extends Controller
                 fn($m) => $useShortMonths ? ($shortMonthLabelMap[$m] ?? $m) : $m,
                 array_keys($monthPenjualan)
             );
-            $monthValuesClean = array_map(fn($v) => round((float) $v, 2), array_values($monthPenjualan));
+            $monthValuesClean = array_map(fn($v) => (int) round((float) $v), array_values($monthPenjualan));
             $chartLabels = json_encode($monthLabelsRaw, JSON_INVALID_UTF8_SUBSTITUTE);
             $chartData = json_encode($monthValuesClean, JSON_INVALID_UTF8_SUBSTITUTE);
             $chartRequests['penjualan_bulan'] = [
@@ -2067,7 +2067,7 @@ class ReportController extends Controller
                 array_map(fn($k) => $truncateLabel((string) $k, 20), array_keys($topSales)),
                 JSON_INVALID_UTF8_SUBSTITUTE
             );
-            $salesValues = json_encode(array_map(fn($v) => round((float) $v, 2), array_values($topSales)), JSON_INVALID_UTF8_SUBSTITUTE);
+            $salesValues = json_encode(array_map(fn($v) => (int) round((float) $v), array_values($topSales)), JSON_INVALID_UTF8_SUBSTITUTE);
             $salesColors = json_encode([
                 '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
                 '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'
@@ -2108,7 +2108,7 @@ class ReportController extends Controller
                 array_map(fn($k) => $truncateLabel((string) $k, 20), array_keys($topBrands)),
                 JSON_INVALID_UTF8_SUBSTITUTE
             );
-            $brandValues = json_encode(array_map(fn($v) => round((float) $v, 2), array_values($topBrands)), JSON_INVALID_UTF8_SUBSTITUTE);
+            $brandValues = json_encode(array_map(fn($v) => (int) round((float) $v), array_values($topBrands)), JSON_INVALID_UTF8_SUBSTITUTE);
             $brandColors = json_encode([
                 '#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
                 '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'
@@ -2147,8 +2147,8 @@ class ReportController extends Controller
             $phLabels = [];
             $phData = [];
             $phColors = [];
-            if ($includePiutang) { $phLabels[] = 'Piutang'; $phData[] = round((float) $totalPiutang, 2); $phColors[] = '#f59e0b'; }
-            if ($includeHutang) { $phLabels[] = 'Hutang'; $phData[] = round((float) $totalHutang, 2); $phColors[] = '#ef4444'; }
+            if ($includePiutang) { $phLabels[] = 'Piutang'; $phData[] = (int) round((float) $totalPiutang); $phColors[] = '#f59e0b'; }
+            if ($includeHutang) { $phLabels[] = 'Hutang'; $phData[] = (int) round((float) $totalHutang); $phColors[] = '#ef4444'; }
 
             $phLabelsJson = json_encode($phLabels, JSON_INVALID_UTF8_SUBSTITUTE);
             $phDataJson = json_encode($phData, JSON_INVALID_UTF8_SUBSTITUTE);
@@ -2218,7 +2218,7 @@ class ReportController extends Controller
                 JSON_INVALID_UTF8_SUBSTITUTE
             );
             $outletValuesJson = json_encode(
-                array_map(fn($v) => round((float) $v, 2), array_values($topOutlets)),
+                array_map(fn($v) => (int) round((float) $v), array_values($topOutlets)),
                 JSON_INVALID_UTF8_SUBSTITUTE
             );
             $chartRequests['outlets'] = [
@@ -2367,7 +2367,11 @@ class ReportController extends Controller
             'qrCode' => $qrCode,
         ])->setPaper(request()->query('paper') === 'f4' ? [0, 0, 609.4488, 935.433] : request()->query('paper', 'a4'), request()->query('orientation', 'portrait'));
 
-        return $isPreview ? $pdf->stream("laporan_gabungan_{$period}.pdf") : $pdf->download("laporan_gabungan_{$period}.pdf");
+        $pdfResponse = $isPreview ? $pdf->stream("laporan_gabungan_{$period}.pdf") : $pdf->download("laporan_gabungan_{$period}.pdf");
+        return $pdfResponse
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error("PDF Error: " . $e->getMessage() . " at " . $e->getFile() . ":" . $e->getLine());
             return response("Terjadi kesalahan saat membuat PDF: " . $e->getMessage() . " (Baris " . $e->getLine() . ")", 500);

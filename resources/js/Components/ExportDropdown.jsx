@@ -173,7 +173,9 @@ export default function ExportDropdown({
         const params = new URLSearchParams();
         if (isPreview) {
             params.append('preview', '1');
-            if (previewNonce) params.append('_t', String(previewNonce));
+        }
+        if (previewNonce) {
+            params.append('_t', String(previewNonce));
         }
 
         if (currentTab === 'pdf' || currentTab === 'excel') {
