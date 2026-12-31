@@ -284,6 +284,8 @@ export default function Index({
     const [showFilters, setShowFilters] = useState(false);
     const [showCharts, setShowCharts] = useState(false);
     const [selectedRowDetail, setSelectedRowDetail] = useState(null);
+    const [isTableLoading, setIsTableLoading] = useState(false);
+    const searchDebounceRef = useRef(null);
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -305,6 +307,7 @@ export default function Index({
         outlet_id: filters?.outlet_id || '',
         nama_sales: filters?.nama_sales || '',
         search: filters?.search || '',
+        per_page: Number(filters?.per_page || 50),
     });
 
     useEffect(() => {
@@ -317,6 +320,7 @@ export default function Index({
             outlet_id: filters?.outlet_id || '',
             nama_sales: filters?.nama_sales || '',
             search: filters?.search || '',
+            per_page: Number(filters?.per_page || 50),
         });
     }, [
         JSON.stringify(filters?.bulan || []),
@@ -328,6 +332,7 @@ export default function Index({
         filters?.outlet_id,
         filters?.nama_sales,
         filters?.search,
+        filters?.per_page,
     ]);
 
     const yearOptionValues = Array.isArray(availableYears) && availableYears.length > 0
@@ -365,12 +370,14 @@ export default function Index({
         if (next.outlet_id) payload.outlet_id = next.outlet_id;
         if (next.nama_sales) payload.nama_sales = next.nama_sales;
         if (next.search && next.search.trim() !== '') payload.search = next.search.trim();
+        if (next.per_page && Number(next.per_page) !== 50) payload.per_page = Number(next.per_page);
         return payload;
     };
 
     const getQueryString = () => {
         const params = new URLSearchParams();
         Object.entries(filterData).forEach(([key, value]) => {
+            if (key === 'per_page') return;
             if (Array.isArray(value)) {
                 value.forEach((val) => {
                     if (val !== '') params.append(`${key}[]`, val);
@@ -382,12 +389,43 @@ export default function Index({
         return params.toString();
     };
 
-    const visitWithFilters = (nextFilters) => {
+    const visitWithFilters = (nextFilters, onlyProps = ['items', 'summary', 'chartData', 'filters']) => {
+        if (searchDebounceRef.current) {
+            clearTimeout(searchDebounceRef.current);
+            searchDebounceRef.current = null;
+        }
         router.get(route('logistic-reports.index'), buildCleanRequestPayload(nextFilters), {
+            only: onlyProps,
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onStart: () => setIsTableLoading(true),
+            onFinish: () => setIsTableLoading(false),
         });
+    };
+
+    // Debounce live search (400ms) so typing does not spam heavy server queries
+    useEffect(() => {
+        const currentTrimmed = (filterData.search || '').trim();
+        const serverTrimmed = (filters?.search || '').trim();
+        if (currentTrimmed === serverTrimmed) return undefined;
+
+        searchDebounceRef.current = setTimeout(() => {
+            visitWithFilters(filterData);
+        }, 400);
+
+        return () => {
+            if (searchDebounceRef.current) {
+                clearTimeout(searchDebounceRef.current);
+                searchDebounceRef.current = null;
+            }
+        };
+    }, [filterData.search]);
+
+    const handlePerPageChange = (nextPerPage) => {
+        const nextFilters = { ...filterData, per_page: Number(nextPerPage) };
+        setFilterData(nextFilters);
+        visitWithFilters(nextFilters, ['items', 'filters']);
     };
 
     const handleSearchSubmit = (e) => {
@@ -411,6 +449,7 @@ export default function Index({
             outlet_id: '',
             nama_sales: isMarketingRestricted ? lockedSalesName : '',
             search: '',
+            per_page: filterData.per_page || 50,
         };
         setFilterData(cleared);
         visitWithFilters(cleared);
@@ -1712,7 +1751,7 @@ export default function Index({
                             {/* Data Table & Mobile Cards */}
                             <div
                                 id="data-table-container"
-                                className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+                                className={`bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transition-opacity duration-200 ${isTableLoading ? 'opacity-60' : 'opacity-100'}`}
                             >
                                 <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex items-center gap-2 min-w-0">
@@ -1720,10 +1759,25 @@ export default function Index({
                                         <h4 className="text-sm sm:text-base font-bold text-gray-800 truncate">
                                             Data Penjualan
                                         </h4>
+                                        {isTableLoading && (
+                                            <RefreshCw className="w-3.5 h-3.5 text-blue-600 animate-spin shrink-0" />
+                                        )}
                                     </div>
-                                    <span className="text-xs font-semibold text-gray-600 tabular-nums">
-                                        {Number(items?.total ?? reportRows.length).toLocaleString('id-ID')} data
-                                    </span>
+                                    <div className="flex items-center gap-2.5">
+                                        <select
+                                            value={filterData.per_page || 50}
+                                            onChange={(e) => handlePerPageChange(e.target.value)}
+                                            aria-label="Jumlah baris per halaman"
+                                            className="min-h-[34px] rounded-lg border-gray-200 text-xs font-semibold text-gray-700 py-1 pl-2.5 pr-7 focus:border-blue-600 focus:ring-blue-600"
+                                        >
+                                            <option value={25}>25 / hal</option>
+                                            <option value={50}>50 / hal</option>
+                                            <option value={100}>100 / hal</option>
+                                        </select>
+                                        <span className="text-xs font-semibold text-gray-600 tabular-nums">
+                                            {Number(items?.total ?? reportRows.length).toLocaleString('id-ID')} data
+                                        </span>
+                                    </div>
                                 </div>
 
                                 {/* Mobile Cards */}
@@ -1951,7 +2005,11 @@ export default function Index({
                                                     <Link
                                                         key={index}
                                                         href={link.url}
+                                                        only={['items']}
                                                         preserveState
+                                                        preserveScroll
+                                                        onStart={() => setIsTableLoading(true)}
+                                                        onFinish={() => setIsTableLoading(false)}
                                                         aria-label={navTitle}
                                                         title={navTitle}
                                                         className={`inline-flex items-center justify-center text-xs sm:text-sm rounded-xl border min-h-[38px] min-w-[38px] ${isPrev || isNext ? 'px-2.5' : 'px-3'
