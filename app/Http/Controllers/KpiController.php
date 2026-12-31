@@ -118,13 +118,43 @@ class KpiController extends Controller
                 return;
             }
 
+            // Upgrade legacy combined sheets (logistik-driver-helper / security-staff) to individual Excel sheets when unused
+            $legacyCodes = ['logistik-driver-helper', 'security-staff'];
+            $hasLegacy = KpiTemplate::whereIn('code', $legacyCodes)->exists();
+            if ($hasLegacy) {
+                $legacyTemplates = KpiTemplate::whereIn('code', $legacyCodes)->get();
+                foreach ($legacyTemplates as $leg) {
+                    $hasAssessments = Schema::hasTable('kpi_assessments')
+                        && KpiAssessment::where('kpi_template_id', $leg->id)->exists();
+                    if (!$hasAssessments) {
+                        $leg->items()->delete();
+                        $leg->delete();
+                    }
+                }
+                $forceRestoreMissing = true;
+            }
+
             if (!$forceRestoreMissing && KpiTemplate::count() > 0) {
+                // Keep default template display titles in sync when unchanged
+                foreach (KpiTemplateDefaults::templates() as $tplData) {
+                    $row = KpiTemplate::where('code', $tplData['code'])->first();
+                    if ($row && in_array($row->position_name, ['DRIVER PIMPINAN', 'DRIVER KELUARGA PIMPINAN', 'SPV SALES MARKETING', 'MARKETING SUPPORT'], true)) {
+                        $row->position_name = $tplData['position_name'];
+                        $row->sort_order = (int) ($tplData['sort_order'] ?? $row->sort_order);
+                        $row->save();
+                    }
+                }
                 return;
             }
 
             foreach (KpiTemplateDefaults::templates() as $tplData) {
                 $existing = KpiTemplate::where('code', $tplData['code'])->first();
                 if ($existing) {
+                    $existing->sort_order = (int) ($tplData['sort_order'] ?? $existing->sort_order);
+                    if (in_array($existing->position_name, ['DRIVER PIMPINAN', 'DRIVER KELUARGA PIMPINAN', 'SPV SALES MARKETING', 'MARKETING SUPPORT'], true)) {
+                        $existing->position_name = $tplData['position_name'];
+                    }
+                    $existing->save();
                     continue;
                 }
 
@@ -172,8 +202,8 @@ class KpiController extends Controller
 
         $monthParam = $request->input('month');
         $yearParam = $request->input('year');
-        $month = ($monthParam === 'all') ? null : (int) ($monthParam ?: now()->month);
-        if ($month !== null && ($month < 1 || $month > 12)) {
+        $month = (int) ($monthParam ?: now()->month);
+        if ($month < 1 || $month > 12) {
             $month = (int) now()->month;
         }
         $year = (int) ($yearParam ?: now()->year);
@@ -198,31 +228,11 @@ class KpiController extends Controller
             ->values()
             ->all();
 
-        $query = KpiAssessment::with(['items', 'user:id,name,division_id,position_id', 'evaluator:id,name'])
-            ->where('year', $year);
-
-        if ($month !== null) {
-            $query->where('month', $month);
-        }
-        if ($divisionFilter !== '') {
-            $query->where('division', $divisionFilter);
-        }
-        if ($statusFilter !== '' && in_array($statusFilter, ['draft', 'final'], true)) {
-            $query->where('status', $statusFilter);
-        }
-        if ($search !== '') {
-            $like = '%' . $search . '%';
-            $query->where(function ($q) use ($like) {
-                $q->where('employee_name', 'like', $like)
-                    ->orWhere('position_name', 'like', $like)
-                    ->orWhere('division', 'like', $like);
-            });
-        }
-
-        $assessments = $query
-            ->orderByDesc('year')
-            ->orderByDesc('month')
+        $assessments = KpiAssessment::with(['items', 'user:id,name,division_id,position_id', 'evaluator:id,name'])
+            ->where('year', $year)
+            ->where('month', $month)
             ->orderBy('division')
+            ->orderBy('position_name')
             ->orderBy('employee_name')
             ->get();
 
@@ -241,6 +251,7 @@ class KpiController extends Controller
             ->pluck('year')
             ->map(fn ($y) => (int) $y)
             ->push((int) now()->year)
+            ->push((int) now()->year - 1)
             ->unique()
             ->sortDesc()
             ->values()
@@ -264,7 +275,7 @@ class KpiController extends Controller
             'calcTypes' => KpiTemplateDefaults::CALC_TYPES,
             'summary' => $summary,
             'filters' => [
-                'month' => $month === null ? 'all' : $month,
+                'month' => $month,
                 'year' => $year,
                 'division' => $divisionFilter,
                 'status' => $statusFilter,
@@ -408,6 +419,86 @@ class KpiController extends Controller
         self::seedDefaultTemplatesIfEmpty(true);
 
         return redirect()->back()->with('success', 'Template KPI bawaan dari folder KPI berhasil disinkronkan.');
+    }
+
+    public function saveWorksheet(Request $request)
+    {
+        $this->authorizeKpiAccess();
+        self::ensureKpiTablesStatic();
+
+        $validated = $request->validate([
+            'assessment_id' => 'nullable|integer|exists:kpi_assessments,id',
+            'kpi_template_id' => 'nullable|integer|exists:kpi_templates,id',
+            'division' => 'required|string|max:120',
+            'position_name' => 'required|string|max:180',
+            'user_id' => 'nullable|integer|exists:users,id',
+            'employee_name' => 'required|string|max:180',
+            'month' => 'required|integer|min:1|max:12',
+            'year' => 'required|integer|min:2020|max:2100',
+            'status' => 'required|in:draft,final',
+            'notes' => 'nullable|string',
+            'items' => 'required|array|min:1',
+            'items.*.indicator' => 'required|string|max:500',
+            'items.*.definition' => 'nullable|string',
+            'items.*.weight' => 'required|numeric|min:0|max:100',
+            'items.*.target_value' => 'required|numeric|min:0',
+            'items.*.target_label' => 'nullable|string|max:100',
+            'items.*.unit_type' => 'required|in:percent,currency,number',
+            'items.*.realization_value' => 'nullable|numeric',
+            'items.*.formula_text' => 'nullable|string',
+            'items.*.calc_type' => 'required|in:standard,pelanggaran_driver,temuan_acc,temuan_it,pelanggan_aktif,akuisisi_baru,manual',
+            'items.*.score' => 'nullable|numeric|min:0',
+            'items.*.notes' => 'nullable|string',
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            $computed = $this->computeAssessmentItems($validated['items']);
+
+            $assessment = null;
+            if (!empty($validated['assessment_id'])) {
+                $assessment = KpiAssessment::find($validated['assessment_id']);
+            }
+            if (!$assessment && !empty($validated['kpi_template_id'])) {
+                $assessment = KpiAssessment::where('kpi_template_id', $validated['kpi_template_id'])
+                    ->where('month', (int) $validated['month'])
+                    ->where('year', (int) $validated['year'])
+                    ->first();
+            }
+
+            $attrs = [
+                'kpi_template_id' => $validated['kpi_template_id'] ?? null,
+                'division' => strtoupper(trim($validated['division'])),
+                'position_name' => strtoupper(trim($validated['position_name'])),
+                'user_id' => $validated['user_id'] ?? null,
+                'employee_name' => trim($validated['employee_name']),
+                'month' => (int) $validated['month'],
+                'year' => (int) $validated['year'],
+                'status' => $validated['status'],
+                'total_weight' => $computed['total_weight'],
+                'total_score' => $computed['total_score'],
+                'grade' => $computed['grade'],
+                'notes' => $validated['notes'] ?? null,
+                'evaluated_by' => Auth::id(),
+                'evaluated_at' => now(),
+            ];
+
+            if ($assessment) {
+                $assessment->update($attrs);
+                $assessment->items()->delete();
+            } else {
+                $assessment = KpiAssessment::create($attrs);
+            }
+
+            foreach ($computed['rows'] as $row) {
+                KpiAssessmentItem::create(array_merge($row, [
+                    'kpi_assessment_id' => $assessment->id,
+                ]));
+            }
+        });
+
+        $label = $validated['status'] === 'final' ? 'disimpan & difinalkan' : 'disimpan sebagai draft';
+
+        return redirect()->back()->with('success', "KPI {$validated['employee_name']} berhasil {$label}.");
     }
 
     public function storeAssessment(Request $request)

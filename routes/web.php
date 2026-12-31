@@ -321,6 +321,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/kpi/templates/{template}', [\App\Http\Controllers\KpiController::class, 'updateTemplate'])->name('kpi.templates.update');
     Route::delete('/kpi/templates/{template}', [\App\Http\Controllers\KpiController::class, 'destroyTemplate'])->name('kpi.templates.destroy');
     Route::post('/kpi/templates/restore-defaults', [\App\Http\Controllers\KpiController::class, 'restoreDefaultTemplates'])->name('kpi.templates.restore');
+    Route::post('/kpi/worksheet', [\App\Http\Controllers\KpiController::class, 'saveWorksheet'])->name('kpi.worksheet.save');
     Route::post('/kpi/assessments', [\App\Http\Controllers\KpiController::class, 'storeAssessment'])->name('kpi.assessments.store');
     Route::put('/kpi/assessments/{assessment}', [\App\Http\Controllers\KpiController::class, 'updateAssessment'])->name('kpi.assessments.update');
     Route::delete('/kpi/assessments/{assessment}', [\App\Http\Controllers\KpiController::class, 'destroyAssessment'])->name('kpi.assessments.destroy');
