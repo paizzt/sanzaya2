@@ -126,42 +126,107 @@ class KpiController extends Controller
                 return;
             }
 
-            // Upgrade legacy combined sheets (logistik-driver-helper / security-staff) to individual Excel sheets when unused
-            $legacyCodes = ['logistik-driver-helper', 'security-staff'];
-            $hasLegacy = KpiTemplate::whereIn('code', $legacyCodes)->exists();
-            if ($hasLegacy) {
-                $legacyTemplates = KpiTemplate::whereIn('code', $legacyCodes)->get();
-                foreach ($legacyTemplates as $leg) {
-                    $hasAssessments = Schema::hasTable('kpi_assessments')
-                        && KpiAssessment::where('kpi_template_id', $leg->id)->exists();
-                    if (!$hasAssessments) {
-                        $leg->items()->delete();
-                        $leg->delete();
+            $canonicalDefs = KpiTemplateDefaults::templates();
+            $canonicalByCode = [];
+            foreach ($canonicalDefs as $def) {
+                $canonicalByCode[$def['code']] = $def;
+            }
+
+            // Consolidate legacy person-named templates into clean role-based templates without losing links
+            $legacyMap = [
+                'logistik-driver-haerul' => 'logistik-driver-helper',
+                'logistik-driver-egi' => 'logistik-driver-helper',
+                'sales-marketing-alamsyah' => 'sales-marketing',
+                'sales-marketing-fadly' => 'sales-marketing',
+                'sales-marketing-robby' => 'sales-marketing',
+                'sales-marketing-ida' => 'sales-marketing',
+                'sales-marketing-darma' => 'sales-marketing',
+                'security-emba' => 'security-staff',
+                'security-ilyas' => 'security-staff',
+                'security-ride' => 'security-staff',
+            ];
+
+            $legacyRows = KpiTemplate::whereIn('code', array_keys($legacyMap))->get();
+            if ($legacyRows->isNotEmpty()) {
+                // Ensure target canonical templates exist first
+                foreach (array_unique(array_values($legacyMap)) as $targetCode) {
+                    if (!KpiTemplate::where('code', $targetCode)->exists() && isset($canonicalByCode[$targetCode])) {
+                        $tplData = $canonicalByCode[$targetCode];
+                        $created = KpiTemplate::create([
+                            'code' => $tplData['code'],
+                            'division' => $tplData['division'],
+                            'position_name' => $tplData['position_name'],
+                            'sheet_label' => $tplData['sheet_label'] ?? null,
+                            'default_employees' => $tplData['default_employees'] ?? null,
+                            'description' => $tplData['description'] ?? null,
+                            'sort_order' => (int) ($tplData['sort_order'] ?? 0),
+                            'is_active' => true,
+                        ]);
+                        foreach ($tplData['items'] as $idx => $item) {
+                            KpiTemplateItem::create([
+                                'kpi_template_id' => $created->id,
+                                'sort_order' => $idx + 1,
+                                'indicator' => $item['indicator'],
+                                'definition' => $item['definition'] ?? null,
+                                'weight' => (float) ($item['weight'] ?? 0),
+                                'target_value' => (float) ($item['target_value'] ?? 0),
+                                'target_label' => $item['target_label'] ?? null,
+                                'unit_type' => $item['unit_type'] ?? 'percent',
+                                'formula_text' => $item['formula_text'] ?? null,
+                                'calc_type' => $item['calc_type'] ?? 'standard',
+                            ]);
+                        }
                     }
                 }
-                $forceRestoreMissing = true;
+
+                $hasUserKpiCol = Schema::hasTable('users') && Schema::hasColumn('users', 'kpi_template_id');
+                $hasAssessmentsTbl = Schema::hasTable('kpi_assessments');
+
+                foreach ($legacyRows as $leg) {
+                    $targetCode = $legacyMap[$leg->code] ?? null;
+                    $targetTpl = $targetCode ? KpiTemplate::where('code', $targetCode)->first() : null;
+                    if ($targetTpl) {
+                        if ($hasUserKpiCol) {
+                            User::where('kpi_template_id', $leg->id)->update(['kpi_template_id' => $targetTpl->id]);
+                        }
+                        if ($hasAssessmentsTbl) {
+                            KpiAssessment::where('kpi_template_id', $leg->id)->update([
+                                'kpi_template_id' => $targetTpl->id,
+                                'position_name' => $targetTpl->position_name,
+                            ]);
+                        }
+                    }
+                    $leg->items()->delete();
+                    $leg->delete();
+                }
+            }
+
+            // Strip any personal names in parentheses from canonical default template titles
+            $legacyTitlesToClean = [
+                'driver-pribadi-driver-pimpinan' => 'DRIVER PIMPINAN',
+                'driver-pribadi-driver-keluarga-pimpinan' => 'DRIVER KELUARGA PIMPINAN',
+                'sales-spv-sales-marketing' => 'SPV SALES MARKETING',
+                'sales-marketing-support' => 'MARKETING SUPPORT',
+            ];
+            foreach ($legacyTitlesToClean as $cCode => $cleanTitle) {
+                $row = KpiTemplate::where('code', $cCode)->first();
+                if ($row && preg_match('/\((ARI|REZA|ILHAM|FAUZIA)\)/i', (string) $row->position_name)) {
+                    $row->position_name = $cleanTitle;
+                    $row->sheet_label = $cleanTitle;
+                    $row->default_employees = null;
+                    $row->sort_order = (int) ($canonicalByCode[$cCode]['sort_order'] ?? $row->sort_order);
+                    $row->save();
+                }
             }
 
             if (!$forceRestoreMissing && KpiTemplate::count() > 0) {
-                // Keep default template display titles in sync when unchanged
-                foreach (KpiTemplateDefaults::templates() as $tplData) {
-                    $row = KpiTemplate::where('code', $tplData['code'])->first();
-                    if ($row && in_array($row->position_name, ['DRIVER PIMPINAN', 'DRIVER KELUARGA PIMPINAN', 'SPV SALES MARKETING', 'MARKETING SUPPORT'], true)) {
-                        $row->position_name = $tplData['position_name'];
-                        $row->sort_order = (int) ($tplData['sort_order'] ?? $row->sort_order);
-                        $row->save();
-                    }
-                }
                 return;
             }
 
-            foreach (KpiTemplateDefaults::templates() as $tplData) {
+            foreach ($canonicalDefs as $tplData) {
                 $existing = KpiTemplate::where('code', $tplData['code'])->first();
                 if ($existing) {
                     $existing->sort_order = (int) ($tplData['sort_order'] ?? $existing->sort_order);
-                    if (in_array($existing->position_name, ['DRIVER PIMPINAN', 'DRIVER KELUARGA PIMPINAN', 'SPV SALES MARKETING', 'MARKETING SUPPORT'], true)) {
-                        $existing->position_name = $tplData['position_name'];
-                    }
                     $existing->save();
                     continue;
                 }
@@ -251,7 +316,7 @@ class KpiController extends Controller
                 }
             })
             ->orderBy('name')
-            ->get(['id', 'name', 'division_id', 'position_id', 'kpi_template_id']);
+            ->get(['id', 'name', 'division_id', 'position_id', 'kpi_template_id', 'monthly_target']);
 
         $availableYears = KpiAssessment::select('year')
             ->distinct()

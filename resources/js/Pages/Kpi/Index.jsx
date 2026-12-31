@@ -197,18 +197,7 @@ const getScorePalette = (score, active) => {
 };
 
 const getShortSheetName = (tpl) => {
-    if (tpl.default_employees && !tpl.default_employees.includes(',')) {
-        const person = tpl.default_employees.trim();
-        const pos = (tpl.position_name || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
-        if (pos.toLowerCase().includes('sales marketing') && !pos.toLowerCase().includes('spv')) {
-            return person;
-        }
-        if (pos.toLowerCase().includes('security') || pos.toLowerCase().includes('driver/helper')) {
-            return person;
-        }
-        return `${person}`;
-    }
-    return tpl.position_name;
+    return (tpl.position_name || '').trim();
 };
 
 const emptyTemplateItem = () => ({
@@ -378,6 +367,7 @@ export default function KpiIndex({
                         division: tpl.division,
                         position_name: tpl.position_name,
                         userId: u.id,
+                        userMonthlyTarget: u.monthly_target ? Number(u.monthly_target) : null,
                         employeeName: u.name,
                         shortLabel: u.name,
                         isLinkedUser: true,
@@ -523,19 +513,24 @@ export default function KpiIndex({
             setWorksheetNotes('');
             setShowNotesBox(false);
             setWorksheetItems(
-                (activeTemplate.items || []).map((it) => ({
-                    indicator: it.indicator || '',
-                    definition: it.definition || '',
-                    weight: Number(it.weight || 0),
-                    target_value: Number(it.target_value || 0),
-                    target_label: it.target_label || '',
-                    unit_type: it.unit_type || 'percent',
-                    realization_value: '',
-                    formula_text: it.formula_text || '',
-                    calc_type: it.calc_type || 'standard',
-                    score: '',
-                    notes: '',
-                }))
+                (activeTemplate.items || []).map((it) => {
+                    const useUserTarget = it.unit_type === 'currency'
+                        && activeSheet.userMonthlyTarget
+                        && activeSheet.userMonthlyTarget > 0;
+                    return {
+                        indicator: it.indicator || '',
+                        definition: it.definition || '',
+                        weight: Number(it.weight || 0),
+                        target_value: useUserTarget ? Number(activeSheet.userMonthlyTarget) : Number(it.target_value || 0),
+                        target_label: useUserTarget ? '' : (it.target_label || ''),
+                        unit_type: it.unit_type || 'percent',
+                        realization_value: '',
+                        formula_text: it.formula_text || '',
+                        calc_type: it.calc_type || 'standard',
+                        score: '',
+                        notes: '',
+                    };
+                })
             );
         }
 
