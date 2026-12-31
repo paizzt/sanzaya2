@@ -29,7 +29,7 @@ import {
     Download,
 } from 'lucide-react';
 import Swal from 'sweetalert2';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
@@ -196,6 +196,40 @@ const TAB_FIELD_MAP = {
     akses: ['is_active', 'allowed_companies', 'feature_toggles', 'tanpa_keterlambatan', 'tanpa_lembur', 'tanpa_potongan_bpjs'],
     tampilan: ['preferences'],
 };
+
+function AnimatedStatValue({ value }) {
+    const [display, setDisplay] = useState(Number(value || 0));
+    const prevRef = useRef(Number(value || 0));
+
+    useEffect(() => {
+        const start = prevRef.current;
+        const end = Number(value || 0);
+        if (start === end) {
+            setDisplay(end);
+            return undefined;
+        }
+        let rafId = null;
+        const startTime = performance.now();
+        const duration = 380;
+        const tick = (now) => {
+            const t = Math.min(1, (now - startTime) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            setDisplay(Math.round(start + (end - start) * eased));
+            if (t < 1) {
+                rafId = requestAnimationFrame(tick);
+            } else {
+                prevRef.current = end;
+            }
+        };
+        rafId = requestAnimationFrame(tick);
+        return () => {
+            if (rafId) cancelAnimationFrame(rafId);
+            prevRef.current = end;
+        };
+    }, [value]);
+
+    return <>{display}</>;
+}
 
 function SolidSwitch({ checked }) {
     return (
@@ -928,25 +962,20 @@ export default function Index({
         >
             <Head title="Pengguna" />
 
-            <div className="pb-8 pt-1 space-y-5">
+            <div className="pb-8 pt-1 space-y-4 sm:space-y-5">
                 {/* Command Hero Banner */}
-                <div className="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-800">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                            <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 flex items-center justify-center shrink-0">
-                                <Users className="w-6 h-6" />
+                <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-6 shadow-md border border-slate-800 animate-panel-enter">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 flex items-center justify-center shrink-0">
+                                <Users className="w-5 h-5 sm:w-6 sm:h-6" />
                             </div>
-                            <div className="min-w-0">
-                                <h1 className="text-lg sm:text-2xl font-bold text-white tracking-tight">
-                                    Manajemen Data Pengguna
-                                </h1>
-                                <p className="mt-0.5 text-xs sm:text-sm text-slate-300">
-                                    Kelola akun karyawan, jabatan, divisi, akses perusahaan (PT), serta saklar fitur sistem.
-                                </p>
-                            </div>
+                            <h1 className="text-base sm:text-2xl font-bold text-white tracking-tight truncate">
+                                Manajemen Data Pengguna
+                            </h1>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 shrink-0">
                             <div className="w-full sm:w-auto">
                                 <ExportDropdown
                                     pdfRoute={route('users.export.pdf')}
@@ -954,10 +983,10 @@ export default function Index({
                                     trigger={
                                         <button
                                             type="button"
-                                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-sm w-full sm:w-auto whitespace-nowrap cursor-pointer"
+                                            className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 min-h-[44px] bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 ease-snappy hover:-translate-y-0.5 active:scale-[0.98] shadow-sm w-full sm:w-auto whitespace-nowrap cursor-pointer"
                                         >
                                             <Download className="w-4 h-4 text-slate-300 shrink-0" />
-                                            Unduh
+                                            <span>Unduh</span>
                                         </button>
                                     }
                                 />
@@ -965,27 +994,30 @@ export default function Index({
                             <button
                                 type="button"
                                 onClick={openCreateModal}
-                                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white rounded-xl font-semibold text-xs sm:text-sm transition-colors shadow-sm w-full sm:w-auto whitespace-nowrap cursor-pointer"
+                                className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2.5 min-h-[44px] bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white rounded-xl font-semibold text-xs sm:text-sm transition-all duration-200 ease-snappy hover:-translate-y-0.5 active:scale-[0.98] shadow-sm w-full sm:w-auto whitespace-nowrap cursor-pointer"
                             >
                                 <Plus className="w-4 h-4 shrink-0" />
-                                Tambah Pengguna
+                                <span>Tambah Pengguna</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
                 {/* Clean Monochrome KPI Summary Strip */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                            <Users className="w-5 h-5" />
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
+                    <div
+                        style={{ animationDelay: '0ms' }}
+                        className="animate-kpi-row bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 ease-snappy flex items-center gap-2.5 sm:gap-3.5 min-w-0"
+                    >
+                        <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                            <Users className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">Total Pengguna</p>
-                            <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
-                                {userStats.total}
+                            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">Total Pengguna</p>
+                            <p className="text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
+                                <AnimatedStatValue value={userStats.total} />
                             </p>
-                            <p className="text-[11px] text-slate-500 truncate">
+                            <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">
                                 {userStats.inactive > 0
                                     ? `${userStats.active} aktif · ${userStats.inactive} nonaktif`
                                     : `${userStats.active} akun aktif`}
@@ -993,68 +1025,77 @@ export default function Index({
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                            <Building className="w-5 h-5" />
+                    <div
+                        style={{ animationDelay: '45ms' }}
+                        className="animate-kpi-row bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 ease-snappy flex items-center gap-2.5 sm:gap-3.5 min-w-0"
+                    >
+                        <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                            <Building className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">Perusahaan (PT)</p>
-                            <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
-                                {userStats.companies}
+                            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">Perusahaan (PT)</p>
+                            <p className="text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
+                                <AnimatedStatValue value={userStats.companies} />
                             </p>
-                            <p className="text-[11px] text-slate-500 truncate">Entitas aktif</p>
+                            <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Entitas aktif</p>
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                            <ShieldCheck className="w-5 h-5" />
+                    <div
+                        style={{ animationDelay: '90ms' }}
+                        className="animate-kpi-row bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 ease-snappy flex items-center gap-2.5 sm:gap-3.5 min-w-0"
+                    >
+                        <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                            <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">Pengelola</p>
-                            <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
-                                {userStats.adminManager}
+                            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">Pengelola</p>
+                            <p className="text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
+                                <AnimatedStatValue value={userStats.adminManager} />
                             </p>
-                            <p className="text-[11px] text-slate-500 truncate">Admin, Manager &amp; Finance</p>
+                            <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Admin &amp; Manager</p>
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                            <CreditCard className="w-5 h-5" />
+                    <div
+                        style={{ animationDelay: '135ms' }}
+                        className="animate-kpi-row bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 ease-snappy flex items-center gap-2.5 sm:gap-3.5 min-w-0"
+                    >
+                        <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                            <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">
+                            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">
                                 {hasActiveFilter ? 'Hasil Filter' : 'Data Rekening'}
                             </p>
-                            <p className="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
-                                {hasActiveFilter ? filteredUsers.length : userStats.withBank}
+                            <p className="text-lg sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-tight mt-0.5">
+                                <AnimatedStatValue value={hasActiveFilter ? filteredUsers.length : userStats.withBank} />
                             </p>
-                            <p className="text-[11px] text-slate-500 truncate">
+                            <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">
                                 {hasActiveFilter ? `Dari ${userStats.total} pengguna` : 'Rekening terisi'}
                             </p>
                         </div>
                     </div>
                 </div>
 
-                {/* User Directory Container (Filter + Table / Mobile Cards) */}
+                {/* User Directory Container (Filter + Responsive 3-State Grid / Desktop Table) */}
                 <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     {/* Cool-Slate Filter Bar */}
-                    <div className="px-4 sm:px-6 py-4 bg-slate-100 border-b border-slate-200 space-y-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-                            <div className="sm:col-span-2 lg:col-span-6 relative min-w-0">
+                    <div className="px-3.5 sm:px-6 py-3.5 sm:py-4 bg-slate-100 border-b border-slate-200 space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-2.5 sm:gap-3 items-end">
+                            <div className="sm:col-span-2 xl:col-span-6 relative min-w-0">
                                 <label className="block text-xs font-semibold text-slate-700 mb-1">Cari Pengguna</label>
                                 <div className="relative">
                                     <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                     <input
                                         type="text"
-                                        placeholder="Cari nama, email, role, divisi, atau PT..."
+                                        placeholder="Cari nama, email, role, jabatan, divisi, atau PT..."
                                         value={searchUserTerm}
                                         onChange={(e) => {
                                             setSearchUserTerm(e.target.value);
                                             setCurrentPage(1);
                                         }}
-                                        className="w-full min-h-[42px] pl-10 pr-9 py-2 border border-slate-300 rounded-xl text-sm text-slate-900 bg-white shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                                        className="w-full min-h-[44px] pl-10 pr-9 py-2 border border-slate-300 rounded-xl text-sm text-slate-900 bg-white shadow-sm placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-colors"
                                     />
                                     {searchUserTerm && (
                                         <button
@@ -1064,7 +1105,7 @@ export default function Index({
                                                 setCurrentPage(1);
                                             }}
                                             aria-label="Hapus pencarian"
-                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
+                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
                                         >
                                             <X className="w-4 h-4" />
                                         </button>
@@ -1072,7 +1113,7 @@ export default function Index({
                                 </div>
                             </div>
 
-                            <div className="lg:col-span-3 relative z-20 min-w-0">
+                            <div className="xl:col-span-3 relative z-20 min-w-0">
                                 <label className="block text-xs font-semibold text-slate-700 mb-1">Role</label>
                                 <CustomSelect
                                     value={roleFilter}
@@ -1085,7 +1126,7 @@ export default function Index({
                                 />
                             </div>
 
-                            <div className="lg:col-span-3 relative z-10 min-w-0">
+                            <div className="xl:col-span-3 relative z-10 min-w-0">
                                 <label className="block text-xs font-semibold text-slate-700 mb-1">PT Utama</label>
                                 <CustomSelect
                                     value={companyFilter}
@@ -1099,41 +1140,35 @@ export default function Index({
                             </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <div className="inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl">
-                                    {[
-                                        { key: 'all', label: `Semua (${userStats.total})` },
-                                        { key: 'active', label: `Aktif (${userStats.active})` },
-                                        { key: 'inactive', label: `Nonaktif (${userStats.inactive})` },
-                                    ].map((opt) => (
-                                        <button
-                                            key={opt.key}
-                                            type="button"
-                                            onClick={() => {
-                                                setStatusFilter(opt.key);
-                                                setCurrentPage(1);
-                                            }}
-                                            className={`px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                                                statusFilter === opt.key
-                                                    ? 'bg-blue-600 text-white shadow-sm'
-                                                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                                            }`}
-                                        >
-                                            {opt.label}
-                                        </button>
-                                    ))}
-                                </div>
-                                <p className="text-xs font-medium text-slate-600">
-                                    Menampilkan <strong className="text-slate-900 tabular-nums">{filteredUsers.length}</strong>
-                                    {hasActiveFilter ? ` dari ${users.length}` : ''} pengguna
-                                </p>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
+                            <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl w-full sm:w-auto">
+                                {[
+                                    { key: 'all', label: `Semua (${userStats.total})` },
+                                    { key: 'active', label: `Aktif (${userStats.active})` },
+                                    { key: 'inactive', label: `Nonaktif (${userStats.inactive})` },
+                                ].map((opt) => (
+                                    <button
+                                        key={opt.key}
+                                        type="button"
+                                        onClick={() => {
+                                            setStatusFilter(opt.key);
+                                            setCurrentPage(1);
+                                        }}
+                                        className={`px-2 sm:px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-semibold transition-all duration-200 ease-snappy active:scale-95 cursor-pointer truncate ${
+                                            statusFilter === opt.key
+                                                ? 'bg-blue-600 text-white shadow-sm'
+                                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                                        }`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
                             </div>
                             {hasActiveFilter && (
                                 <button
                                     type="button"
                                     onClick={resetListFilters}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-white hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[40px] bg-white hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer w-full sm:w-auto"
                                 >
                                     <RotateCcw className="w-3.5 h-3.5" />
                                     Reset Filter
@@ -1142,116 +1177,122 @@ export default function Index({
                         </div>
                     </div>
 
-                    {/* Mobile & Tablet Cards (< lg) */}
-                    <div className="block lg:hidden bg-slate-100 p-3 sm:p-4 space-y-3">
+                    {/* Phone (1-col) & Tablet / Small Laptop (2-col) Cards (< xl) */}
+                    <div
+                        key={`cards-${statusFilter}-${roleFilter}-${companyFilter}-${currentPage}`}
+                        className="block xl:hidden bg-slate-100 p-3 sm:p-4"
+                    >
                         {paginatedUsers.length > 0 ? (
-                            paginatedUsers.map((user) => {
-                                const roleName = user.roles && user.roles.length > 0 ? user.roles[0].name : 'Tanpa Role';
-                                const ptAccess = getUserAllowedPtSummary(user);
-                                const isSuper = isSuperAdminRole(user);
-                                const active = isUserActive(user);
-                                const avatarBg = getAvatarColor(user.name, isSuper, active);
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {paginatedUsers.map((user, idx) => {
+                                    const roleName = user.roles && user.roles.length > 0 ? user.roles[0].name : 'Tanpa Role';
+                                    const ptAccess = getUserAllowedPtSummary(user);
+                                    const isSuper = isSuperAdminRole(user);
+                                    const active = isUserActive(user);
+                                    const avatarBg = getAvatarColor(user.name, isSuper, active);
 
-                                return (
-                                    <div
-                                        key={user.id}
-                                        className={`bg-white rounded-2xl border shadow-sm overflow-hidden ${
-                                            active ? 'border-slate-200' : 'border-red-200 bg-slate-50/70'
-                                        }`}
-                                    >
+                                    return (
                                         <div
-                                            onClick={() => openPreviewModal(user)}
-                                            className="p-4 cursor-pointer space-y-3"
+                                            key={user.id}
+                                            style={{ animationDelay: `${Math.min(idx * 25, 250)}ms` }}
+                                            className={`animate-kpi-row bg-white rounded-2xl border shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 ease-snappy overflow-hidden flex flex-col justify-between ${
+                                                active ? 'border-slate-200' : 'border-red-200 bg-slate-50/70'
+                                            }`}
                                         >
-                                            <div className="flex items-start gap-3">
-                                                <div
-                                                    className={`w-10 h-10 rounded-xl ${avatarBg} text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm`}
-                                                >
-                                                    {getInitials(user.name)}
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="flex items-baseline justify-between gap-2">
-                                                        <div className="flex items-center gap-1.5 min-w-0">
-                                                            <h3 className={`font-bold text-sm sm:text-base truncate ${active ? 'text-slate-900' : 'text-slate-600'}`}>
-                                                                {user.name}
-                                                            </h3>
-                                                            {!active && (
-                                                                <span className="shrink-0 px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-bold uppercase tracking-wide">
-                                                                    Nonaktif
-                                                                </span>
-                                                            )}
+                                            <div
+                                                onClick={() => openPreviewModal(user)}
+                                                className="p-3.5 sm:p-4 cursor-pointer space-y-3"
+                                            >
+                                                <div className="flex items-start gap-3">
+                                                    <div
+                                                        className={`w-10 h-10 rounded-xl ${avatarBg} text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm`}
+                                                    >
+                                                        {getInitials(user.name)}
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="flex items-baseline justify-between gap-2">
+                                                            <div className="flex items-center gap-1.5 min-w-0">
+                                                                <h3 className={`font-bold text-sm sm:text-base truncate ${active ? 'text-slate-900' : 'text-slate-600'}`}>
+                                                                    {user.name}
+                                                                </h3>
+                                                                {!active && (
+                                                                    <span className="shrink-0 px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-bold uppercase tracking-wide">
+                                                                        Nonaktif
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <span className={`shrink-0 text-xs font-bold ${isSuper ? 'text-blue-700' : 'text-slate-700'}`}>
+                                                                {roleName}
+                                                            </span>
                                                         </div>
-                                                        <span className={`shrink-0 text-xs font-bold ${isSuper ? 'text-blue-700' : 'text-slate-700'}`}>
-                                                            {roleName}
+                                                        <p className="text-xs text-slate-500 truncate mt-0.5">{user.email}</p>
+                                                    </div>
+                                                </div>
+
+                                                <div className="bg-slate-50 rounded-xl border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                                    <div className="min-w-0">
+                                                        <span className="text-[11px] font-semibold text-slate-500 block">Perusahaan &amp; Akses PT</span>
+                                                        <span className="font-semibold text-slate-900 block truncate mt-0.5">
+                                                            {user.company?.name || '-'}
+                                                        </span>
+                                                        <span className={`inline-flex items-center gap-1.5 mt-0.5 font-medium ${ptAccess.text}`}>
+                                                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ptAccess.dot}`} />
+                                                            <span className="truncate">{ptAccess.label}</span>
                                                         </span>
                                                     </div>
-                                                    <p className="text-xs text-slate-500 truncate mt-0.5">{user.email}</p>
+                                                    <div className="min-w-0">
+                                                        <span className="text-[11px] font-semibold text-slate-500 block">Jabatan &amp; Divisi</span>
+                                                        <span className="font-semibold text-slate-900 block truncate mt-0.5">
+                                                            {user.kpi_template?.position_name || user.position?.name || '-'}
+                                                        </span>
+                                                        <span className="text-slate-600 block truncate mt-0.5">
+                                                            {user.kpi_template?.division || user.division?.name || '-'}
+                                                        </span>
+                                                    </div>
                                                 </div>
                                             </div>
 
-                                            <div className="bg-slate-50 rounded-xl border border-slate-200 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                                                <div className="min-w-0">
-                                                    <span className="text-[11px] font-semibold text-slate-500 block">Perusahaan &amp; Akses PT</span>
-                                                    <span className="font-semibold text-slate-900 block truncate mt-0.5">
-                                                        {user.company?.name || '-'}
-                                                    </span>
-                                                    <span className={`inline-flex items-center gap-1.5 mt-0.5 font-medium ${ptAccess.text}`}>
-                                                        <span className={`w-1.5 h-1.5 rounded-full ${ptAccess.dot}`} />
-                                                        {ptAccess.label}
-                                                    </span>
-                                                </div>
-                                                <div className="min-w-0">
-                                                    <span className="text-[11px] font-semibold text-slate-500 block">Jabatan &amp; Divisi</span>
-                                                    <span className="font-semibold text-slate-900 block truncate mt-0.5">
-                                                        {user.kpi_template?.position_name || user.position?.name || '-'}
-                                                    </span>
-                                                    <span className="text-slate-600 block truncate mt-0.5">
-                                                        {user.kpi_template?.division || user.division?.name || '-'}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => openPreviewModal(user)}
-                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] bg-white hover:bg-slate-800 hover:text-white text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                                            >
-                                                <Eye className="w-3.5 h-3.5 shrink-0" />
-                                                <span>Detail</span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => openBarcodeModal(user)}
-                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] bg-white hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-emerald-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                                            >
-                                                <QrCode className="w-3.5 h-3.5 shrink-0" />
-                                                <span>QR</span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => openEditModal(user)}
-                                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[40px] bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-sm"
-                                            >
-                                                <Edit className="w-3.5 h-3.5 shrink-0" />
-                                                <span>Edit</span>
-                                            </button>
-                                            {auth?.user?.id !== user.id && (
+                                            <div className="px-3.5 sm:px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center gap-1.5 sm:gap-2">
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleDelete(user.id)}
-                                                    aria-label={`Hapus ${user.name}`}
-                                                    className="inline-flex items-center justify-center px-3 py-2 min-h-[40px] bg-white hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
-                                                    title="Hapus"
+                                                    onClick={() => openPreviewModal(user)}
+                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[44px] bg-white hover:bg-slate-800 hover:text-white text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer"
                                                 >
-                                                    <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                                                    <Eye className="w-3.5 h-3.5 shrink-0" />
+                                                    <span>Detail</span>
                                                 </button>
-                                            )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openBarcodeModal(user)}
+                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[44px] bg-white hover:bg-emerald-600 hover:text-white hover:border-emerald-600 text-emerald-700 border border-slate-300 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+                                                >
+                                                    <QrCode className="w-3.5 h-3.5 shrink-0" />
+                                                    <span>QR</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEditModal(user)}
+                                                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer shadow-sm"
+                                                >
+                                                    <Edit className="w-3.5 h-3.5 shrink-0" />
+                                                    <span>Edit</span>
+                                                </button>
+                                                {auth?.user?.id !== user.id && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDelete(user.id)}
+                                                        aria-label={`Hapus ${user.name}`}
+                                                        className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-white hover:bg-red-600 hover:text-white hover:border-red-600 text-red-600 border border-red-300 rounded-xl text-xs font-semibold transition-all active:scale-95 cursor-pointer shrink-0"
+                                                        title="Hapus"
+                                                    >
+                                                        <Trash2 className="w-4 h-4 shrink-0" />
+                                                    </button>
+                                                )}
+                                            </div>
                                         </div>
-                                    </div>
-                                );
-                            })
+                                    );
+                                })}
+                            </div>
                         ) : (
                             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">
                                 {hasActiveFilter
@@ -1261,8 +1302,8 @@ export default function Index({
                         )}
                     </div>
 
-                    {/* Desktop Table (>= lg) */}
-                    <div className="hidden lg:block overflow-x-auto">
+                    {/* Wide Desktop Table (>= xl) */}
+                    <div className="hidden xl:block overflow-x-auto">
                         <table className="w-full text-sm text-left text-slate-700 border-collapse">
                             <thead className="text-xs text-slate-600 uppercase tracking-wider bg-slate-100 border-b border-slate-200">
                                 <tr>
@@ -1275,8 +1316,11 @@ export default function Index({
                                     <th className="px-5 py-3.5 font-semibold text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-200">
-                                {paginatedUsers.map((user) => {
+                            <tbody
+                                key={`tbl-${statusFilter}-${roleFilter}-${companyFilter}-${currentPage}`}
+                                className="divide-y divide-slate-200"
+                            >
+                                {paginatedUsers.map((user, idx) => {
                                     const roleName = user.roles && user.roles.length > 0 ? user.roles[0].name : '-';
                                     const ptAccess = getUserAllowedPtSummary(user);
                                     const isSuper = isSuperAdminRole(user);
@@ -1286,8 +1330,9 @@ export default function Index({
                                     return (
                                         <tr
                                             key={user.id}
+                                            style={{ animationDelay: `${Math.min(idx * 20, 220)}ms` }}
                                             onClick={() => openPreviewModal(user)}
-                                            className={`transition-colors cursor-pointer ${
+                                            className={`animate-kpi-row transition-colors duration-150 cursor-pointer ${
                                                 active
                                                     ? 'odd:bg-white even:bg-slate-50 hover:bg-blue-50'
                                                     : 'bg-red-50/40 hover:bg-red-50/70'
@@ -1510,6 +1555,7 @@ export default function Index({
                             <form onSubmit={submitForm} className="flex flex-col flex-1 min-h-0" noValidate>
                                 {/* Scrollable Tab Body */}
                                 <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 custom-scrollbar bg-slate-100">
+                                    <div key={activeFormTab} className="animate-panel-enter">
                                     {/* TAB 1: AKUN & PEKERJAAN */}
                                     {activeFormTab === 'akun' && (
                                         <div className={`grid grid-cols-1 ${isSalesOrMarketing ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-5`}>
@@ -2119,18 +2165,18 @@ export default function Index({
                                                             Menentukan PT mana saja yang dapat dilihat &amp; disetujui oleh akun ini.
                                                         </p>
                                                     </div>
-                                                    <div className="flex items-center gap-2 shrink-0">
+                                                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                                                         <button
                                                             type="button"
                                                             onClick={selectAllAllowedCompanies}
-                                                            className="px-3 py-1.5 min-h-[36px] bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors"
+                                                            className="flex-1 sm:flex-initial px-3 py-1.5 min-h-[38px] bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all active:scale-95"
                                                         >
                                                             Aktifkan Semua PT
                                                         </button>
                                                         <button
                                                             type="button"
                                                             onClick={deselectAllAllowedCompanies}
-                                                            className="px-3 py-1.5 min-h-[36px] bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg text-xs font-bold transition-colors"
+                                                            className="flex-1 sm:flex-initial px-3 py-1.5 min-h-[38px] bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg text-xs font-bold transition-all active:scale-95"
                                                         >
                                                             Nonaktifkan Semua
                                                         </button>
@@ -2458,6 +2504,7 @@ export default function Index({
                                             </div>
                                         </div>
                                     )}
+                                    </div>
                                 </div>
 
                                 {/* Sticky Modal Footer */}
