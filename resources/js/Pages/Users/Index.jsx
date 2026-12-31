@@ -191,7 +191,7 @@ const getInitials = (name = '') => {
 };
 
 const TAB_FIELD_MAP = {
-    akun: ['name', 'email', 'password', 'role', 'company_id', 'position_id', 'division_name', 'spreadsheet_sales_name', 'monthly_target', 'marketing_areas'],
+    akun: ['name', 'email', 'password', 'role', 'company_id', 'position_id', 'kpi_template_id', 'division_name', 'spreadsheet_sales_name', 'monthly_target', 'marketing_areas'],
     kepegawaian: ['nik', 'address', 'education', 'phone', 'emergency_contact', 'employee_id', 'start_date', 'employment_status', 'salary', 'operational_allowance', 'bank_name', 'bank_account_number', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan', 'work_days_per_week'],
     akses: ['is_active', 'allowed_companies', 'feature_toggles', 'tanpa_keterlambatan', 'tanpa_lembur', 'tanpa_potongan_bpjs'],
     tampilan: ['preferences'],
@@ -218,6 +218,7 @@ export default function Index({
     users = [],
     divisions = [],
     positions = [],
+    kpiTemplates = [],
     areas = [],
     areaProvinces = [],
     roles = [],
@@ -266,6 +267,7 @@ export default function Index({
         role: '',
         division_name: '',
         position_id: '',
+        kpi_template_id: '',
         marketing_areas: [],
         company_id: '',
         allowed_companies: [],
@@ -406,6 +408,7 @@ export default function Index({
             role: user.roles && user.roles.length > 0 ? user.roles[0].name : '',
             division_name: user.division?.name || '',
             position_id: user.position_id || '',
+            kpi_template_id: user.kpi_template_id ? String(user.kpi_template_id) : '',
             marketing_areas: user.marketing_areas ? user.marketing_areas.map((a) => a.id) : [],
             company_id: user.company_id || '',
             allowed_companies: allowedCompIds,
@@ -804,7 +807,9 @@ export default function Index({
                 roleName.toLowerCase().includes(q) ||
                 (user.company?.name || '').toLowerCase().includes(q) ||
                 (user.division?.name || '').toLowerCase().includes(q) ||
-                (user.position?.name || '').toLowerCase().includes(q)
+                (user.position?.name || '').toLowerCase().includes(q) ||
+                (user.kpi_template?.position_name || '').toLowerCase().includes(q) ||
+                (user.kpi_template?.division || '').toLowerCase().includes(q)
             );
         });
     }, [users, searchUserTerm, roleFilter, companyFilter, statusFilter]);
@@ -1196,16 +1201,12 @@ export default function Index({
                                                     </span>
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <span className="text-[11px] font-semibold text-slate-500 block">Jabatan &amp; Rekening</span>
+                                                    <span className="text-[11px] font-semibold text-slate-500 block">Jabatan &amp; Divisi</span>
                                                     <span className="font-semibold text-slate-900 block truncate mt-0.5">
-                                                        {isSuper
-                                                            ? 'Semua Akses'
-                                                            : `${user.position?.name || '-'} / ${user.division?.name || '-'}`}
+                                                        {user.kpi_template?.position_name || user.position?.name || '-'}
                                                     </span>
-                                                    <span className="text-slate-600 block truncate mt-0.5 tabular-nums">
-                                                        {user.bank_account_number
-                                                            ? `${user.bank_name || 'Bank'} ${user.bank_account_number}`
-                                                            : 'Rekening belum diisi'}
+                                                    <span className="text-slate-600 block truncate mt-0.5">
+                                                        {user.kpi_template?.division || user.division?.name || '-'}
                                                     </span>
                                                 </div>
                                             </div>
@@ -1268,7 +1269,8 @@ export default function Index({
                                     <th className="px-5 py-3.5 font-semibold">Pengguna</th>
                                     <th className="px-4 py-3.5 font-semibold">Perusahaan &amp; Akses PT</th>
                                     <th className="px-4 py-3.5 font-semibold">Role</th>
-                                    <th className="px-4 py-3.5 font-semibold">Jabatan &amp; Divisi</th>
+                                    <th className="px-4 py-3.5 font-semibold">Jabatan</th>
+                                    <th className="px-4 py-3.5 font-semibold">Divisi</th>
                                     <th className="px-4 py-3.5 font-semibold">Rekening</th>
                                     <th className="px-5 py-3.5 font-semibold text-right">Aksi</th>
                                 </tr>
@@ -1332,20 +1334,22 @@ export default function Index({
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3.5">
-                                                {!isSuper ? (
-                                                    <div className="min-w-0">
-                                                        <div className="font-semibold text-slate-900 text-sm">
+                                                <div className="min-w-0">
+                                                    {user.kpi_template?.position_name ? (
+                                                        <span className="inline-block px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold leading-tight">
+                                                            {user.kpi_template.position_name}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="font-semibold text-slate-700 text-sm">
                                                             {user.position?.name || '-'}
-                                                        </div>
-                                                        <div className="text-xs text-slate-500">
-                                                            {user.division?.name || '-'}
-                                                        </div>
-                                                    </div>
-                                                ) : (
-                                                    <span className="text-xs font-bold text-emerald-700">
-                                                        Semua Akses
-                                                    </span>
-                                                )}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3.5">
+                                                <span className="text-sm font-medium text-slate-700">
+                                                    {user.kpi_template?.division || user.division?.name || '-'}
+                                                </span>
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 {user.bank_account_number ? (
@@ -1639,15 +1643,30 @@ export default function Index({
                                                 )}
 
                                                 <div className="relative z-10">
-                                                    <InputLabel value="Jabatan" />
+                                                    <InputLabel value="Jabatan (KPI)" />
                                                     <div className="mt-1">
                                                         <CustomSelect
-                                                            value={data.position_id}
-                                                            onChange={(val) => setData('position_id', val)}
-                                                            options={positions.map((p) => ({ value: p.id, label: p.name }))}
+                                                            value={data.kpi_template_id ? String(data.kpi_template_id) : ''}
+                                                            placeholder="Pilih Jabatan sesuai KPI..."
+                                                            searchable={true}
+                                                            onChange={(val) => {
+                                                                const tpl = kpiTemplates.find((t) => String(t.id) === String(val));
+                                                                setData((prev) => ({
+                                                                    ...prev,
+                                                                    kpi_template_id: val || '',
+                                                                    division_name: tpl ? tpl.division : prev.division_name,
+                                                                }));
+                                                            }}
+                                                            options={[
+                                                                { value: '', label: 'Tanpa Jabatan KPI' },
+                                                                ...kpiTemplates.map((t) => ({
+                                                                    value: String(t.id),
+                                                                    label: `${t.division} - ${t.position_name}`,
+                                                                })),
+                                                            ]}
                                                         />
                                                     </div>
-                                                    <InputError message={errors.position_id} className="mt-1" />
+                                                    <InputError message={errors.kpi_template_id || errors.position_id} className="mt-1" />
                                                 </div>
 
                                                 <div>
@@ -2588,14 +2607,15 @@ export default function Index({
                                             </p>
                                         </div>
 
+                                        <div>
+                                            <p className="text-xs text-gray-500 font-medium">Jabatan &amp; Divisi</p>
+                                            <p className="font-semibold text-sm text-gray-900 mt-0.5">
+                                                {previewUser.kpi_template?.position_name || previewUser.position?.name || '-'} / {previewUser.kpi_template?.division || previewUser.division?.name || '-'}
+                                            </p>
+                                        </div>
+
                                         {!isSuperAdminRole(previewUser) && (
                                             <>
-                                                <div>
-                                                    <p className="text-xs text-gray-500 font-medium">Jabatan &amp; Divisi</p>
-                                                    <p className="font-semibold text-sm text-gray-900 mt-0.5">
-                                                        {previewUser.position?.name || '-'} / {previewUser.division?.name || '-'}
-                                                    </p>
-                                                </div>
                                                 <div>
                                                     <p className="text-xs text-gray-500 font-medium">Area Marketing</p>
                                                     {previewUser.marketing_areas && previewUser.marketing_areas.length > 0 ? (

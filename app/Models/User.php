@@ -80,6 +80,11 @@ class User extends Authenticatable
         return $this->belongsTo(Position::class);
     }
 
+    public function kpiTemplate()
+    {
+        return $this->belongsTo(KpiTemplate::class, 'kpi_template_id');
+    }
+
     public function marketingAreas()
     {
         return $this->belongsToMany(MarketingArea::class);

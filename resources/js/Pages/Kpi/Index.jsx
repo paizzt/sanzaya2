@@ -324,10 +324,7 @@ export default function KpiIndex({
 
     const initialDivision = divisions[0] || templates[0]?.division || '';
     const [selectedDivision, setSelectedDivision] = useState(initialDivision);
-    const [selectedTemplateId, setSelectedTemplateId] = useState(() => {
-        const firstInDiv = templates.find((t) => t.division === initialDivision) || templates[0];
-        return firstInDiv ? firstInDiv.id : null;
-    });
+    const [selectedSheetKey, setSelectedSheetKey] = useState(null);
 
     // Worksheet state
     const [employeeName, setEmployeeName] = useState('');
@@ -359,41 +356,108 @@ export default function KpiIndex({
         items: [emptyTemplateItem()],
     });
 
-    const assessmentByTemplateId = useMemo(() => {
+    // Build unified sheets roster: linked users from Data Pengguna (via user.kpi_template_id) + fallback default templates
+    const allSheets = useMemo(() => {
+        const usersByTplId = {};
+        users.forEach((u) => {
+            if (u.kpi_template_id) {
+                const tid = Number(u.kpi_template_id);
+                if (!usersByTplId[tid]) usersByTplId[tid] = [];
+                usersByTplId[tid].push(u);
+            }
+        });
+
+        const list = [];
+        templates.forEach((tpl) => {
+            const linked = usersByTplId[Number(tpl.id)] || [];
+            if (linked.length > 0) {
+                linked.forEach((u) => {
+                    list.push({
+                        key: `u-${u.id}-t-${tpl.id}`,
+                        template: tpl,
+                        division: tpl.division,
+                        position_name: tpl.position_name,
+                        userId: u.id,
+                        employeeName: u.name,
+                        shortLabel: u.name,
+                        isLinkedUser: true,
+                        sharedTemplateCount: linked.length,
+                    });
+                });
+            } else {
+                const fallbackName = tpl.default_employees
+                    ? tpl.default_employees.split(',')[0].trim()
+                    : tpl.position_name;
+                list.push({
+                    key: `t-${tpl.id}`,
+                    template: tpl,
+                    division: tpl.division,
+                    position_name: tpl.position_name,
+                    userId: null,
+                    employeeName: fallbackName,
+                    shortLabel: getShortSheetName(tpl),
+                    isLinkedUser: false,
+                    sharedTemplateCount: 0,
+                });
+            }
+        });
+        return list;
+    }, [templates, users]);
+
+    // Map assessments to each sheet key cleanly (supports multiple users sharing the same KPI Jabatan)
+    const assessmentBySheetKey = useMemo(() => {
         const map = {};
-        assessments.forEach((a) => {
-            if (a.kpi_template_id) map[a.kpi_template_id] = a;
+        allSheets.forEach((sheet) => {
+            const tid = Number(sheet.template.id);
+            let match = null;
+            if (sheet.userId) {
+                match = assessments.find(
+                    (a) => Number(a.user_id) === Number(sheet.userId) && Number(a.kpi_template_id) === tid
+                ) || null;
+                if (!match && sheet.sharedTemplateCount === 1) {
+                    match = assessments.find(
+                        (a) => !a.user_id && Number(a.kpi_template_id) === tid
+                    ) || null;
+                }
+            } else {
+                match = assessments.find(
+                    (a) => !a.user_id && Number(a.kpi_template_id) === tid
+                ) || assessments.find((a) => Number(a.kpi_template_id) === tid) || null;
+            }
+            if (match) map[sheet.key] = match;
         });
         return map;
-    }, [assessments]);
+    }, [allSheets, assessments]);
 
-    const templatesByDivision = useMemo(() => {
+    const sheetsByDivision = useMemo(() => {
         const grouped = {};
         divisions.forEach((d) => {
             grouped[d] = [];
         });
-        templates.forEach((t) => {
-            if (!grouped[t.division]) grouped[t.division] = [];
-            grouped[t.division].push(t);
+        allSheets.forEach((s) => {
+            if (!grouped[s.division]) grouped[s.division] = [];
+            grouped[s.division].push(s);
         });
         return grouped;
-    }, [templates, divisions]);
+    }, [allSheets, divisions]);
 
-    const currentDivisionTemplates = useMemo(() => {
-        return templatesByDivision[selectedDivision] || [];
-    }, [templatesByDivision, selectedDivision]);
+    const currentDivisionSheets = useMemo(() => {
+        return sheetsByDivision[selectedDivision] || [];
+    }, [sheetsByDivision, selectedDivision]);
 
-    const activeTemplate = useMemo(() => {
-        return templates.find((t) => Number(t.id) === Number(selectedTemplateId))
-            || currentDivisionTemplates[0]
-            || templates[0]
+    const activeSheet = useMemo(() => {
+        return allSheets.find((s) => s.key === selectedSheetKey)
+            || currentDivisionSheets[0]
+            || allSheets[0]
             || null;
-    }, [templates, selectedTemplateId, currentDivisionTemplates]);
+    }, [allSheets, selectedSheetKey, currentDivisionSheets]);
+
+    const activeTemplate = activeSheet?.template || null;
 
     const activeAssessment = useMemo(() => {
-        if (!activeTemplate) return null;
-        return assessmentByTemplateId[activeTemplate.id] || null;
-    }, [activeTemplate, assessmentByTemplateId]);
+        if (!activeSheet) return null;
+        return assessmentBySheetKey[activeSheet.key] || null;
+    }, [activeSheet, assessmentBySheetKey]);
 
     const findMatchingUser = (tpl) => {
         if (!tpl?.default_employees) return null;
@@ -406,7 +470,7 @@ export default function KpiIndex({
     };
 
     useEffect(() => {
-        if (!activeTemplate) {
+        if (!activeSheet || !activeTemplate) {
             setWorksheetItems([]);
             setEmployeeName('');
             setSelectedUserId('');
@@ -419,8 +483,12 @@ export default function KpiIndex({
         }
 
         if (activeAssessment) {
-            setEmployeeName(activeAssessment.employee_name || '');
-            setSelectedUserId(activeAssessment.user_id ? String(activeAssessment.user_id) : '');
+            setEmployeeName(activeAssessment.employee_name || activeSheet.employeeName || '');
+            setSelectedUserId(
+                activeAssessment.user_id
+                    ? String(activeAssessment.user_id)
+                    : (activeSheet.userId ? String(activeSheet.userId) : '')
+            );
             setWorksheetNotes(activeAssessment.notes || '');
             setShowNotesBox(Boolean(activeAssessment.notes));
             setWorksheetItems(
@@ -441,13 +509,17 @@ export default function KpiIndex({
                 }))
             );
         } else {
-            const matched = findMatchingUser(activeTemplate);
-            const fallbackName = activeTemplate.default_employees
-                ? activeTemplate.default_employees.split(',')[0].trim()
-                : activeTemplate.position_name;
-
-            setSelectedUserId(matched ? String(matched.id) : '');
-            setEmployeeName(matched ? matched.name : fallbackName);
+            const matched = activeSheet.userId ? null : findMatchingUser(activeTemplate);
+            setSelectedUserId(
+                activeSheet.userId
+                    ? String(activeSheet.userId)
+                    : (matched ? String(matched.id) : '')
+            );
+            setEmployeeName(
+                activeSheet.isLinkedUser
+                    ? activeSheet.employeeName
+                    : (matched ? matched.name : activeSheet.employeeName)
+            );
             setWorksheetNotes('');
             setShowNotesBox(false);
             setWorksheetItems(
@@ -471,7 +543,7 @@ export default function KpiIndex({
         setEditingTargetIdx(null);
         setEditingPerson(false);
         setOpenInfoMap({});
-    }, [activeTemplate?.id, activeAssessment?.id, activeAssessment?.updated_at, periodMonth, periodYear]);
+    }, [activeSheet?.key, activeAssessment?.id, activeAssessment?.updated_at, periodMonth, periodYear]);
 
     useEffect(() => {
         if (filters.month) setPeriodMonth(Number(filters.month));
@@ -532,13 +604,13 @@ export default function KpiIndex({
     }, [worksheetItems]);
 
     const overallProgress = useMemo(() => {
-        const total = templates.length;
-        const assessed = templates.filter((t) => Boolean(assessmentByTemplateId[t.id])).length;
+        const total = allSheets.length;
+        const assessed = allSheets.filter((s) => Boolean(assessmentBySheetKey[s.key])).length;
         const pct = total > 0 ? Math.round((assessed / total) * 100) : 0;
         const scores = assessments.map((a) => Number(a.total_score || 0));
         const avg = scores.length > 0 ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : 0;
         return { total, assessed, pct, avg };
-    }, [templates, assessmentByTemplateId, assessments]);
+    }, [allSheets, assessmentBySheetKey, assessments]);
 
     const confirmIfDirty = (callback) => {
         if (!isDirty) {
@@ -573,16 +645,16 @@ export default function KpiIndex({
         if (div === selectedDivision) return;
         confirmIfDirty(() => {
             setSelectedDivision(div);
-            const first = (templatesByDivision[div] || [])[0];
-            if (first) setSelectedTemplateId(first.id);
+            const first = (sheetsByDivision[div] || [])[0];
+            if (first) setSelectedSheetKey(first.key);
         });
     };
 
-    const switchTemplate = (tpl) => {
-        if (Number(tpl.id) === Number(activeTemplate?.id)) return;
+    const switchSheet = (sheet) => {
+        if (sheet.key === activeSheet?.key) return;
         confirmIfDirty(() => {
-            setSelectedDivision(tpl.division);
-            setSelectedTemplateId(tpl.id);
+            setSelectedDivision(sheet.division);
+            setSelectedSheetKey(sheet.key);
         });
     };
 
@@ -653,12 +725,12 @@ export default function KpiIndex({
         });
     };
 
-    const nextTemplateInDivision = useMemo(() => {
-        if (!activeTemplate) return null;
-        const idx = currentDivisionTemplates.findIndex((t) => Number(t.id) === Number(activeTemplate.id));
-        if (idx >= 0 && idx < currentDivisionTemplates.length - 1) return currentDivisionTemplates[idx + 1];
+    const nextSheetInDivision = useMemo(() => {
+        if (!activeSheet) return null;
+        const idx = currentDivisionSheets.findIndex((s) => s.key === activeSheet.key);
+        if (idx >= 0 && idx < currentDivisionSheets.length - 1) return currentDivisionSheets[idx + 1];
         return null;
-    }, [activeTemplate, currentDivisionTemplates]);
+    }, [activeSheet, currentDivisionSheets]);
 
     // Template Editor Modal
     const templateTotalWeight = useMemo(() => {
@@ -736,17 +808,19 @@ export default function KpiIndex({
     };
 
     const recapRows = useMemo(() => {
-        const rows = templates.map((tpl) => {
-            const a = assessmentByTemplateId[tpl.id] || null;
+        const rows = allSheets.map((sheet) => {
+            const a = assessmentBySheetKey[sheet.key] || null;
             return {
-                template: tpl,
+                sheet,
+                template: sheet.template,
                 assessment: a,
-                division: tpl.division,
-                position_name: tpl.position_name,
-                employee_name: a?.employee_name || tpl.default_employees || '-',
+                division: sheet.division,
+                position_name: sheet.position_name,
+                employee_name: a?.employee_name || sheet.employeeName || '-',
                 total_score: a ? Number(a.total_score || 0) : null,
                 grade: a ? a.grade : 'Belum Diisi',
                 status: a ? a.status : 'empty',
+                isLinkedUser: sheet.isLinkedUser,
             };
         });
 
@@ -760,7 +834,7 @@ export default function KpiIndex({
             }
             return true;
         });
-    }, [templates, assessmentByTemplateId, recapDivision, recapFilter, recapSearch]);
+    }, [allSheets, assessmentBySheetKey, recapDivision, recapFilter, recapSearch]);
 
     const exportQuery = `month=${periodMonth}&year=${periodYear}${recapDivision ? `&division=${encodeURIComponent(recapDivision)}` : ''}`;
     const activePalette = getScorePalette(computed.totalScore, computed.filledCount > 0);
@@ -855,8 +929,8 @@ export default function KpiIndex({
                             {/* 9 Divisions */}
                             <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
                                 {divisions.map((div) => {
-                                    const list = templatesByDivision[div] || [];
-                                    const done = list.filter((t) => Boolean(assessmentByTemplateId[t.id])).length;
+                                    const list = sheetsByDivision[div] || [];
+                                    const done = list.filter((s) => Boolean(assessmentBySheetKey[s.key])).length;
                                     const isActive = selectedDivision === div;
                                     const allDone = list.length > 0 && done === list.length;
 
@@ -891,15 +965,15 @@ export default function KpiIndex({
 
                             {/* People / Sheets in Division */}
                             <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100">
-                                {currentDivisionTemplates.map((tpl) => {
-                                    const saved = assessmentByTemplateId[tpl.id];
-                                    const isActive = Number(activeTemplate?.id) === Number(tpl.id);
+                                {currentDivisionSheets.map((sheet) => {
+                                    const saved = assessmentBySheetKey[sheet.key];
+                                    const isActive = activeSheet?.key === sheet.key;
 
                                     return (
                                         <button
-                                            key={tpl.id}
+                                            key={sheet.key}
                                             type="button"
-                                            onClick={() => switchTemplate(tpl)}
+                                            onClick={() => switchSheet(sheet)}
                                             className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 border transition-all duration-200 ease-snappy active:scale-[0.97] ${
                                                 isActive
                                                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
@@ -917,7 +991,10 @@ export default function KpiIndex({
                                                                 : 'bg-slate-300'
                                                 }`}
                                             />
-                                            <span>{getShortSheetName(tpl)}</span>
+                                            <span>{sheet.shortLabel}</span>
+                                            {sheet.isLinkedUser && (
+                                                <User className={`w-3 h-3 shrink-0 ${isActive ? 'text-blue-300' : 'text-blue-600'}`} />
+                                            )}
                                             {saved && (
                                                 <span className={`text-[11px] font-black tabular-nums ${isActive ? 'text-blue-300' : 'text-blue-600'}`}>
                                                     {formatNumberID(saved.total_score, 0)}%
@@ -939,9 +1016,9 @@ export default function KpiIndex({
                         </div>
 
                         {/* Active Sheet Card with Smooth Keyed Panel Transition */}
-                        {activeTemplate && (
+                        {activeSheet && activeTemplate && (
                             <div
-                                key={`${activeTemplate.id}-${periodMonth}-${periodYear}`}
+                                key={`${activeSheet.key}-${periodMonth}-${periodYear}`}
                                 className="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-panel-enter"
                             >
                                 {/* Hero Strip: Avatar + Name + Animated Score Gauge */}
@@ -1391,14 +1468,14 @@ export default function KpiIndex({
                                             <CheckCircle2 className="w-4 h-4" />
                                             <span>{isSaving ? 'Menyimpan...' : 'Simpan'}</span>
                                         </button>
-                                        {nextTemplateInDivision && (
+                                        {nextSheetInDivision && (
                                             <button
                                                 type="button"
-                                                onClick={() => switchTemplate(nextTemplateInDivision)}
-                                                title={`Lanjut ke ${getShortSheetName(nextTemplateInDivision)}`}
+                                                onClick={() => switchSheet(nextSheetInDivision)}
+                                                title={`Lanjut ke ${nextSheetInDivision.shortLabel}`}
                                                 className="min-h-[44px] px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold inline-flex items-center gap-1 transition-all active:scale-[0.98]"
                                             >
-                                                <span className="hidden sm:inline">{getShortSheetName(nextTemplateInDivision)}</span>
+                                                <span className="hidden sm:inline">{nextSheetInDivision.shortLabel}</span>
                                                 <ChevronRight className="w-4 h-4" />
                                             </button>
                                         )}
@@ -1417,10 +1494,10 @@ export default function KpiIndex({
                         {/* 9 Visual Division Ring Cards */}
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                             {divisions.map((div, idx) => {
-                                const list = templatesByDivision[div] || [];
-                                const filled = list.filter((t) => Boolean(assessmentByTemplateId[t.id]));
+                                const list = sheetsByDivision[div] || [];
+                                const filled = list.filter((s) => Boolean(assessmentBySheetKey[s.key]));
                                 const avg = filled.length > 0
-                                    ? Math.round((filled.reduce((s, t) => s + Number(assessmentByTemplateId[t.id].total_score || 0), 0) / filled.length) * 10) / 10
+                                    ? Math.round((filled.reduce((s, sh) => s + Number(assessmentBySheetKey[sh.key].total_score || 0), 0) / filled.length) * 10) / 10
                                     : 0;
 
                                 return (
@@ -1430,7 +1507,7 @@ export default function KpiIndex({
                                         style={{ animationDelay: `${idx * 30}ms` }}
                                         onClick={() => {
                                             setSelectedDivision(div);
-                                            if (list[0]) setSelectedTemplateId(list[0].id);
+                                            if (list[0]) setSelectedSheetKey(list[0].key);
                                             setViewMode('worksheet');
                                         }}
                                         className="animate-kpi-row bg-white rounded-2xl border border-slate-200 hover:border-blue-600 hover:-translate-y-0.5 hover:shadow-md p-3.5 flex items-center gap-3 text-left transition-all duration-200 ease-snappy group"
@@ -1454,7 +1531,7 @@ export default function KpiIndex({
                             <div className="flex flex-wrap items-center gap-2 flex-1">
                                 <div className="inline-flex bg-slate-100 p-1 rounded-xl">
                                     {[
-                                        { id: 'all', label: `Semua (${templates.length})` },
+                                        { id: 'all', label: `Semua (${allSheets.length})` },
                                         { id: 'filled', label: `Dinilai (${overallProgress.assessed})` },
                                         { id: 'empty', label: `Belum (${overallProgress.total - overallProgress.assessed})` },
                                     ].map((tab) => (
@@ -1526,11 +1603,11 @@ export default function KpiIndex({
 
                                 return (
                                     <div
-                                        key={row.template.id}
+                                        key={row.sheet.key}
                                         style={{ animationDelay: `${Math.min(idx * 25, 250)}ms` }}
                                         onClick={() => {
-                                            setSelectedDivision(row.template.division);
-                                            setSelectedTemplateId(row.template.id);
+                                            setSelectedDivision(row.sheet.division);
+                                            setSelectedSheetKey(row.sheet.key);
                                             setViewMode('worksheet');
                                         }}
                                         className="animate-kpi-row p-3.5 sm:px-5 hover:bg-slate-50 cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -1583,8 +1660,8 @@ export default function KpiIndex({
                                             <button
                                                 type="button"
                                                 onClick={() => {
-                                                    setSelectedDivision(row.template.division);
-                                                    setSelectedTemplateId(row.template.id);
+                                                    setSelectedDivision(row.sheet.division);
+                                                    setSelectedSheetKey(row.sheet.key);
                                                     setViewMode('worksheet');
                                                 }}
                                                 className="min-h-[36px] px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold active:scale-95 transition-transform"

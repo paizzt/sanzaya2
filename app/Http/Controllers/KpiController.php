@@ -108,6 +108,14 @@ class KpiController extends Controller
             }
         } catch (\Throwable $e) {}
 
+        try {
+            if (Schema::hasTable('users') && !Schema::hasColumn('users', 'kpi_template_id')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->unsignedBigInteger('kpi_template_id')->nullable()->index();
+                });
+            }
+        } catch (\Throwable $e) {}
+
         self::seedDefaultTemplatesIfEmpty();
     }
 
@@ -236,14 +244,14 @@ class KpiController extends Controller
             ->orderBy('employee_name')
             ->get();
 
-        $users = User::with(['division:id,name', 'position:id,name'])
+        $users = User::with(['division:id,name', 'position:id,name', 'kpiTemplate:id,division,position_name'])
             ->where(function ($q) {
                 if (Schema::hasColumn('users', 'is_active')) {
                     $q->where('is_active', true)->orWhereNull('is_active');
                 }
             })
             ->orderBy('name')
-            ->get(['id', 'name', 'division_id', 'position_id']);
+            ->get(['id', 'name', 'division_id', 'position_id', 'kpi_template_id']);
 
         $availableYears = KpiAssessment::select('year')
             ->distinct()
@@ -458,8 +466,16 @@ class KpiController extends Controller
             if (!empty($validated['assessment_id'])) {
                 $assessment = KpiAssessment::find($validated['assessment_id']);
             }
-            if (!$assessment && !empty($validated['kpi_template_id'])) {
-                $assessment = KpiAssessment::where('kpi_template_id', $validated['kpi_template_id'])
+            if (!$assessment && !empty($validated['user_id']) && !empty($validated['kpi_template_id'])) {
+                $assessment = KpiAssessment::where('user_id', (int) $validated['user_id'])
+                    ->where('kpi_template_id', (int) $validated['kpi_template_id'])
+                    ->where('month', (int) $validated['month'])
+                    ->where('year', (int) $validated['year'])
+                    ->first();
+            }
+            if (!$assessment && empty($validated['user_id']) && !empty($validated['kpi_template_id'])) {
+                $assessment = KpiAssessment::whereNull('user_id')
+                    ->where('kpi_template_id', (int) $validated['kpi_template_id'])
                     ->where('month', (int) $validated['month'])
                     ->where('year', (int) $validated['year'])
                     ->first();

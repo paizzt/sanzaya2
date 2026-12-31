@@ -12,6 +12,7 @@ use App\Models\Position;
 use App\Models\MarketingArea;
 use App\Models\Company;
 use App\Models\FeatureToggle;
+use App\Models\KpiTemplate;
 use App\Models\SyncLogistikData;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
@@ -66,10 +67,15 @@ class UserController extends Controller
         } catch (\Throwable $e) {}
 
         MarketingArea::ensureCatalog();
+        KpiController::ensureKpiTablesStatic();
 
-        $users = User::with(['division', 'position', 'marketingAreas', 'roles', 'company'])->get();
+        $users = User::with(['division', 'position', 'kpiTemplate', 'marketingAreas', 'roles', 'company'])->get();
         $divisions = Division::all();
         $positions = Position::all();
+        $kpiTemplates = KpiTemplate::orderBy('sort_order')
+            ->orderBy('division')
+            ->orderBy('position_name')
+            ->get(['id', 'division', 'position_name', 'default_employees']);
         $hasProvinceCol = Schema::hasTable('marketing_areas') && Schema::hasColumn('marketing_areas', 'province');
         $areas = ($hasProvinceCol
             ? MarketingArea::orderBy('province')->orderBy('name')->get(['id', 'name', 'province'])
@@ -123,6 +129,7 @@ class UserController extends Controller
             'users' => $users,
             'divisions' => $divisions,
             'positions' => $positions,
+            'kpiTemplates' => $kpiTemplates,
             'areas' => $areas,
             'areaProvinces' => $areaProvinces,
             'roles' => $roles,
@@ -209,6 +216,7 @@ class UserController extends Controller
         $nullableFields = [
             'password',
             'position_id',
+            'kpi_template_id',
             'company_id',
             'monthly_target',
             'salary',
@@ -267,6 +275,7 @@ class UserController extends Controller
             'role' => 'required|string',
             'division_name' => 'nullable|string|max:255',
             'position_id' => 'nullable|exists:positions,id',
+            'kpi_template_id' => 'nullable|exists:kpi_templates,id',
             'marketing_areas' => 'nullable|array',
             'marketing_areas.*' => 'exists:marketing_areas,id',
             'company_id' => 'nullable|exists:companies,id',
@@ -299,9 +308,25 @@ class UserController extends Controller
             'tanpa_potongan_bpjs' => 'nullable|boolean',
         ]);
 
+        KpiController::ensureKpiTablesStatic();
+
+        $kpiTemplate = $request->filled('kpi_template_id')
+            ? KpiTemplate::find($request->kpi_template_id)
+            : null;
+
+        $resolvedDivisionName = $request->filled('division_name')
+            ? $request->division_name
+            : ($kpiTemplate ? $kpiTemplate->division : null);
+
         $division = null;
-        if ($request->filled('division_name')) {
-            $division = Division::firstOrCreate(['name' => $request->division_name]);
+        if (!empty($resolvedDivisionName)) {
+            $division = Division::firstOrCreate(['name' => $resolvedDivisionName]);
+        }
+
+        $resolvedPositionId = $request->position_id ?: null;
+        if ($kpiTemplate) {
+            $pos = Position::firstOrCreate(['name' => $kpiTemplate->position_name]);
+            $resolvedPositionId = $pos->id;
         }
 
         $allowedCompanies = $request->has('allowed_companies') && is_array($request->allowed_companies)
@@ -315,7 +340,8 @@ class UserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'division_id' => $division ? $division->id : null,
-            'position_id' => $request->position_id ?: null,
+            'position_id' => $resolvedPositionId,
+            'kpi_template_id' => $kpiTemplate ? $kpiTemplate->id : null,
             'company_id' => $request->company_id ?: null,
             'allowed_companies' => $allowedCompanies,
             'spreadsheet_sales_name' => $request->spreadsheet_sales_name ?: null,
@@ -359,6 +385,7 @@ class UserController extends Controller
         $nullableFields = [
             'password',
             'position_id',
+            'kpi_template_id',
             'company_id',
             'monthly_target',
             'salary',
@@ -417,6 +444,7 @@ class UserController extends Controller
             'role' => 'required|string',
             'division_name' => 'nullable|string|max:255',
             'position_id' => 'nullable|exists:positions,id',
+            'kpi_template_id' => 'nullable|exists:kpi_templates,id',
             'marketing_areas' => 'nullable|array',
             'marketing_areas.*' => 'exists:marketing_areas,id',
             'company_id' => 'nullable|exists:companies,id',
@@ -450,6 +478,7 @@ class UserController extends Controller
         ]);
 
         PayrollController::ensurePayrollTablesStatic();
+        KpiController::ensureKpiTablesStatic();
 
         $user->name = $request->name;
         $user->email = $request->email;
@@ -486,14 +515,29 @@ class UserController extends Controller
                 : null;
         }
 
-        if ($request->filled('division_name')) {
-            $division = \App\Models\Division::firstOrCreate(['name' => $request->division_name]);
+        $kpiTemplate = $request->filled('kpi_template_id')
+            ? KpiTemplate::find($request->kpi_template_id)
+            : null;
+
+        $resolvedDivisionName = $request->filled('division_name')
+            ? $request->division_name
+            : ($kpiTemplate ? $kpiTemplate->division : null);
+
+        if (!empty($resolvedDivisionName)) {
+            $division = \App\Models\Division::firstOrCreate(['name' => $resolvedDivisionName]);
             $user->division_id = $division->id;
         } else {
             $user->division_id = null;
         }
 
-        $user->position_id = $request->position_id ?: null;
+        if ($kpiTemplate) {
+            $pos = Position::firstOrCreate(['name' => $kpiTemplate->position_name]);
+            $user->position_id = $pos->id;
+            $user->kpi_template_id = $kpiTemplate->id;
+        } else {
+            $user->position_id = $request->position_id ?: null;
+            $user->kpi_template_id = null;
+        }
         $user->company_id = $request->company_id ?: null;
         $user->spreadsheet_sales_name = $request->spreadsheet_sales_name ?: null;
         $user->monthly_target = $request->monthly_target !== null && $request->monthly_target !== '' ? $request->monthly_target : null;
