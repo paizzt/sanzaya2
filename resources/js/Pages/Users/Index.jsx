@@ -1412,7 +1412,7 @@ export default function Index({
                                 })}
                                 {filteredUsers.length === 0 && (
                                     <tr>
-                                        <td colSpan="6" className="px-6 py-12 text-center text-slate-500 text-sm bg-white">
+                                        <td colSpan="7" className="px-6 py-12 text-center text-slate-500 text-sm bg-white">
                                             {hasActiveFilter
                                                 ? 'Tidak ada pengguna yang cocok dengan pencarian atau filter.'
                                                 : 'Belum ada pengguna terdaftar.'}
