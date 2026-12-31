@@ -1,6 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, Link } from '@inertiajs/react';
-import { Users, CreditCard, Building, FileText, ClipboardList, Package, PackagePlus, Archive, X, LayoutDashboard, Camera, Briefcase, Search, FileSignature, CheckCircle, FileSpreadsheet, Box, Map, Truck, ShieldCheck, FileClock, Bell, User, Landmark, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { Users, CreditCard, Building, FileText, ClipboardList, Package, PackagePlus, Archive, X, LayoutDashboard, Camera, Briefcase, Search, FileSignature, CheckCircle, FileSpreadsheet, Box, Map, Truck, ShieldCheck, FileClock, Bell, User, Landmark, ArrowDownLeft, ArrowUpRight, Target } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import Modal from '@/Components/Modal';
 
@@ -92,6 +92,9 @@ export default function Dashboard({ auth, stats, isAdmin }) {
             'Lapor WBS': { title: '', value: 'Lapor WBS', icon: FileText, color: 'red', action: () => router.visit(route('wbs-reports.my-reports')) },
             'Laporan WBS': { title: '', value: 'Laporan WBS', icon: FileText, color: 'red', action: () => router.visit(route('wbs-reports.index')) },
             'Manajemen SOP': { title: '', value: 'SOP', icon: ShieldCheck, color: 'slate', action: () => router.visit(route('sops.index')) },
+            ...(Array.isArray(auth?.active_feature_names) && auth.active_feature_names.some((f) => (f || '').toLowerCase().replace(/[^a-z0-9]/g, '') === 'kpi')
+                ? { 'KPI': { title: '', value: 'KPI', icon: Target, color: 'blue', action: () => router.visit(route('kpi.index')) } }
+                : {}),
             'Rekap Absensi': { title: 'Rekap Absensi (Hari Ini)', value: stats.attendance_today || 0, icon: FileSpreadsheet, color: 'blue', action: () => router.visit(route('absensi.rekap')) },
             'Riwayat Perubahan': { title: '', value: 'Riwayat Log', icon: FileClock, color: 'slate', action: () => router.visit(route('system.activity-logs')) },
             'Notifikasi': { title: '', value: 'Notifikasi', icon: Bell, color: 'slate', action: () => router.visit(route('notifications.index')) },

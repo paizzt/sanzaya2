@@ -23,6 +23,34 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(function (User $user) {
+            try {
+                if (!\Illuminate\Support\Facades\Schema::hasTable('feature_toggles')) {
+                    return;
+                }
+                FeatureToggle::ensureAllFeaturesExist();
+                $defaultOffNorms = array_map(
+                    fn($n) => FeatureToggle::normalizeFeatureKey($n),
+                    FeatureToggle::defaultOffFeatureNames()
+                );
+                $userIdStr = (string) $user->id;
+                foreach (FeatureToggle::all() as $feature) {
+                    if (in_array(FeatureToggle::normalizeFeatureKey((string) $feature->name), $defaultOffNorms, true)) {
+                        $disabled = json_decode($feature->disabled_for_users, true) ?? [];
+                        $disabledIds = array_map('strval', (array) $disabled);
+                        if (!in_array($userIdStr, $disabledIds, true)) {
+                            $disabledIds[] = $userIdStr;
+                            $feature->disabled_for_users = json_encode(array_values(array_unique($disabledIds)));
+                            $feature->save();
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {}
+        });
+    }
+
     protected function casts(): array
     {
         return [

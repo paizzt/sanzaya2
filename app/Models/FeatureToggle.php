@@ -54,6 +54,7 @@ class FeatureToggle extends Model
             'Data Pengguna',
             'Manajemen Gaji',
             'Manajemen SOP',
+            'KPI',
             'Rekap Absensi',
             'Slip Gaji',
             'Pemetaan Outlet',
@@ -77,6 +78,18 @@ class FeatureToggle extends Model
             'Purchase Direksi',
             'Marketing Support Direksi',
             'Riwayat Pengajuan Direksi',
+            'KPI',
+        ];
+    }
+
+    /**
+     * Features that MUST default to OFF for all existing and newly created users
+     * until explicitly turned ON per user in Data Pengguna -> Akses PT & Fitur.
+     */
+    public static function defaultOffFeatureNames(): array
+    {
+        return [
+            'KPI',
         ];
     }
 
@@ -364,6 +377,30 @@ class FeatureToggle extends Model
                 self::strictFeatureNames()
             );
 
+            $defaultOffNormKeys = array_map(
+                fn($n) => self::normalizeFeatureKey($n),
+                self::defaultOffFeatureNames()
+            );
+
+            $allUserIdsJson = null;
+            $getAllUserIdsJson = function () use (&$allUserIdsJson): string {
+                if ($allUserIdsJson !== null) {
+                    return $allUserIdsJson;
+                }
+                try {
+                    if (Schema::hasTable('users')) {
+                        $ids = \App\Models\User::pluck('id')
+                            ->map(fn($id) => (string) $id)
+                            ->values()
+                            ->all();
+                        $allUserIdsJson = json_encode($ids);
+                        return $allUserIdsJson;
+                    }
+                } catch (\Throwable $e) {}
+                $allUserIdsJson = json_encode([]);
+                return $allUserIdsJson;
+            };
+
             $stokGudangKey = self::normalizeFeatureKey('Stok Gudang');
             $stokGudangRow = $existingRows->first(
                 fn($row) => self::normalizeFeatureKey((string)$row->name) === $stokGudangKey
@@ -379,15 +416,19 @@ class FeatureToggle extends Model
             foreach (self::allFeatureNames() as $name) {
                 $norm = self::normalizeFeatureKey($name);
                 if (!in_array($norm, $existing, true)) {
-                    $disabled = in_array($name, ['Purchase Direksi', 'Marketing Support Direksi'], true)
-                        ? $inheritedDireksiDisabled
-                        : (in_array($norm, $strictNormKeys, true)
-                            ? $defaultStrictDisabled
-                            : ($name === 'Barang Masuk'
-                                ? $inheritedStokDisabled
-                                : (in_array($name, ['Pemasukan', 'Pengeluaran'], true)
-                                    ? $inheritedFinanceDisabled
-                                    : json_encode([]))));
+                    if (in_array($norm, $defaultOffNormKeys, true)) {
+                        $disabled = $getAllUserIdsJson();
+                    } elseif (in_array($name, ['Purchase Direksi', 'Marketing Support Direksi'], true)) {
+                        $disabled = $inheritedDireksiDisabled;
+                    } elseif (in_array($norm, $strictNormKeys, true)) {
+                        $disabled = $defaultStrictDisabled;
+                    } elseif ($name === 'Barang Masuk') {
+                        $disabled = $inheritedStokDisabled;
+                    } elseif (in_array($name, ['Pemasukan', 'Pengeluaran'], true)) {
+                        $disabled = $inheritedFinanceDisabled;
+                    } else {
+                        $disabled = json_encode([]);
+                    }
                     self::create([
                         'name' => $name,
                         'is_active' => true,

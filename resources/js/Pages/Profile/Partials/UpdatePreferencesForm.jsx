@@ -65,6 +65,7 @@ export default function UpdatePreferencesForm({ className = '' }) {
         { key: 'Data Pengguna', label: 'Data Pengguna' },
         { key: 'Manajemen Gaji', label: 'Manajemen Gaji' },
         { key: 'Manajemen SOP', label: 'Manajemen SOP' },
+        { key: 'KPI', label: 'KPI' },
         { key: 'Rekap Absensi', label: 'Rekap Absensi' },
         { key: 'Slip Gaji', label: 'Slip Gaji' },
         { key: 'Lapor WBS', label: 'Lapor WBS' },

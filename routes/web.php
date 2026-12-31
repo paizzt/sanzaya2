@@ -315,6 +315,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/salaries-export-pdf', [PayrollController::class, 'exportPdf'])->name('salaries.export.pdf');
     Route::get('/salaries-export-excel', [PayrollController::class, 'exportExcel'])->name('salaries.export.excel');
 
+    // Manajemen KPI (Dikontrol ketat melalui FeatureToggle 'KPI' yang default OFF untuk semua user)
+    Route::get('/kpi', [\App\Http\Controllers\KpiController::class, 'index'])->name('kpi.index');
+    Route::post('/kpi/templates', [\App\Http\Controllers\KpiController::class, 'storeTemplate'])->name('kpi.templates.store');
+    Route::put('/kpi/templates/{template}', [\App\Http\Controllers\KpiController::class, 'updateTemplate'])->name('kpi.templates.update');
+    Route::delete('/kpi/templates/{template}', [\App\Http\Controllers\KpiController::class, 'destroyTemplate'])->name('kpi.templates.destroy');
+    Route::post('/kpi/templates/restore-defaults', [\App\Http\Controllers\KpiController::class, 'restoreDefaultTemplates'])->name('kpi.templates.restore');
+    Route::post('/kpi/assessments', [\App\Http\Controllers\KpiController::class, 'storeAssessment'])->name('kpi.assessments.store');
+    Route::put('/kpi/assessments/{assessment}', [\App\Http\Controllers\KpiController::class, 'updateAssessment'])->name('kpi.assessments.update');
+    Route::delete('/kpi/assessments/{assessment}', [\App\Http\Controllers\KpiController::class, 'destroyAssessment'])->name('kpi.assessments.destroy');
+    Route::get('/kpi/assessments/{assessment}/pdf', [\App\Http\Controllers\KpiController::class, 'exportAssessmentPdf'])->name('kpi.assessments.pdf')->middleware('can.pdf');
+    Route::get('/kpi/export-pdf', [\App\Http\Controllers\KpiController::class, 'exportRecapPdf'])->name('kpi.export.pdf')->middleware('can.pdf');
+    Route::get('/kpi/export-excel', [\App\Http\Controllers\KpiController::class, 'exportExcel'])->name('kpi.export.excel');
+
     Route::get('/company/{id}/logo', [CompanyController::class, 'logo'])->name('company.logo');
 
     Route::middleware(['can:manage company'])->group(function() {

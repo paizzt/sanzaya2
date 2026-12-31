@@ -76,6 +76,7 @@ const MENU_PREFERENCE_OPTIONS = [
     { key: 'Data Pengguna', label: 'Data Pengguna' },
     { key: 'Manajemen Gaji', label: 'Manajemen Gaji' },
     { key: 'Manajemen SOP', label: 'Manajemen SOP' },
+    { key: 'KPI', label: 'KPI' },
     { key: 'Rekap Absensi', label: 'Rekap Absensi' },
     { key: 'Slip Gaji', label: 'Slip Gaji' },
     { key: 'Lapor WBS', label: 'Lapor WBS' },
@@ -145,6 +146,7 @@ const FEATURE_GROUPS = {
         { label: 'Data Pengguna', db: 'Data Pengguna' },
         { label: 'Manajemen Gaji', db: 'Manajemen Gaji' },
         { label: 'Manajemen SOP', db: 'Manajemen SOP' },
+        { label: 'KPI', db: 'KPI' },
         { label: 'Rekap Absensi', db: 'Rekap Absensi' },
     ],
     Sistem: [
@@ -330,6 +332,15 @@ export default function Index({
         return ids;
     }, [featureToggles, resolvedPdfFeatureId]);
 
+    const defaultCreateFeatureIds = useMemo(() => {
+        const defaultOffNorms = new Set(['kpi']);
+        const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        return allResolvedFeatureIds.filter((id) => {
+            const feat = featureToggles.find((f) => f.id === id);
+            return !feat || !defaultOffNorms.has(norm(feat.name));
+        });
+    }, [allResolvedFeatureIds, featureToggles]);
+
     const openCreateModal = () => {
         setIsEditMode(false);
         setEditingUser(null);
@@ -342,7 +353,7 @@ export default function Index({
             ...prev,
             company_id: '',
             allowed_companies: companies.map((c) => Number(c.id)),
-            feature_toggles: [...allResolvedFeatureIds],
+            feature_toggles: [...defaultCreateFeatureIds],
             is_active: true,
             tanpa_keterlambatan: false,
             tanpa_lembur: false,
